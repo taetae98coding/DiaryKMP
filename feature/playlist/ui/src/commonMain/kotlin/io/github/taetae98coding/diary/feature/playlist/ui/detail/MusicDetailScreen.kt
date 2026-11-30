@@ -99,7 +99,6 @@ internal fun MusicDetailScreen(
             uiStateProvider = { uiState },
             tagUiStateProvider = { tagUiState },
             componentVisibleProvider = componentVisibleProvider,
-            isShareSupported = shareAction.isSupported,
         )
     }
 }

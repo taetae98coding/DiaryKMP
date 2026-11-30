@@ -85,12 +85,8 @@ internal fun ComposeContentTestRule.clickFetch() {
 
 internal fun ComposeContentTestRule.nodeCount(contentDescription: String): Int = onAllNodesWithContentDescription(contentDescription).fetchSemanticsNodes().size
 
-internal fun testContentSharer(
-    isTextSupported: Boolean = true,
-    result: ShareResult = ShareResult.COMPLETED,
-): ContentSharer {
+internal fun testContentSharer(result: ShareResult = ShareResult.COMPLETED): ContentSharer {
     val sharer = mockk<ContentSharer>()
-    every { sharer.isTextSupported } returns isTextSupported
     coEvery { sharer.share(content = any()) } returns result
 
     return sharer

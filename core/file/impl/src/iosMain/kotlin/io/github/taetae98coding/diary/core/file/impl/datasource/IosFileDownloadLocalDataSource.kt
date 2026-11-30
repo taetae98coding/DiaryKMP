@@ -41,8 +41,6 @@ internal class IosFileDownloadLocalDataSource(
     @FileDownloadDefaultDirectory
     private val defaultDirectory: String,
 ) : FileDownloadLocalDataSource {
-    override val isDirectorySelectable: Boolean = true
-
     override suspend fun save(
         directory: FileDownloadDirectory?,
         nameCandidate: (index: Int) -> String,
@@ -56,7 +54,7 @@ internal class IosFileDownloadLocalDataSource(
                     directory.accessScoped { path -> path.saveNewFile(nameCandidate = nameCandidate, write = write) }
                 }
 
-            FileDownloadResult.Saved(name = name)
+            FileDownloadResult(name = name)
         }
 
     // 폴더 선택 도구가 준 위치는 이번 실행에서만 열 수 있어, 다음 실행에도 열 수 있는 북마크로 바꿔 둔다.

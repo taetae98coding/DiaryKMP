@@ -110,7 +110,6 @@ class QrDetailShareTest {
     fun `TC-61509433-21d2-463c-a7c6-c0c46f9b6b90 PNG 이미지를 공유할 수 없으면 공유 버튼을 두지 않는다`() {
         val sharer =
             mockk<ContentSharer> {
-                every { isTextSupported } returns true
                 every { isFileSupported(type = any()) } returns false
             }
         val sharerFactory = sharerFactoryOf(sharer = sharer)
@@ -248,7 +247,6 @@ class QrDetailShareTest {
     fun `TC-cb8ac985-9c74-4322-835c-6b2fc431d9b6 재생성되어도 공유를 다시 시작하지 않는다`() {
         val sharer =
             mockk<ContentSharer> {
-                every { isTextSupported } returns true
                 every { isFileSupported(type = any()) } returns true
                 coEvery { share(content = any()) } coAnswers { awaitCancellation() }
             }

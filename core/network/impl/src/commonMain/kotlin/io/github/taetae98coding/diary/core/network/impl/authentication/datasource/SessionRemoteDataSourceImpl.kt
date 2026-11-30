@@ -21,7 +21,7 @@ internal class SessionRemoteDataSourceImpl(
         code: String,
         clientId: String,
         redirectUri: String,
-        codeVerifier: String?,
+        codeVerifier: String,
     ): SessionRemoteEntity =
         supabaseFunction(
             function = "v1-session-google-authorization-code",

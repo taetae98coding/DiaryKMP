@@ -252,7 +252,7 @@ class FileDetailViewModelTest : FunSpec() {
                 val updateUseCase = mockk<UpdateFileUseCase>()
                 coEvery { updateUseCase(parameter = any()) } returns Result.success(updated)
                 val downloadUseCase = mockk<DownloadFileUseCase>()
-                coEvery { downloadUseCase(parameter = any()) } returns Result.success(FileDownloadResult.Saved(name = updated.name))
+                coEvery { downloadUseCase(parameter = any()) } returns Result.success(FileDownloadResult(name = updated.name))
                 val viewModel = loadedViewModel(file = file, updateUseCase = updateUseCase, downloadUseCase = downloadUseCase)
 
                 viewModel.download()
@@ -289,7 +289,7 @@ class FileDetailViewModelTest : FunSpec() {
                 val savedName = Arb.string().next()
 
                 listOf(
-                    Result.success<FileDownloadResult>(FileDownloadResult.Saved(name = savedName)) to FileDetailEffect.DownloadSucceeded(name = savedName),
+                    Result.success(FileDownloadResult(name = savedName)) to FileDetailEffect.DownloadSucceeded(name = savedName),
                     Result.failure<FileDownloadResult>(FileDownloadDirectoryUnavailableException()) to FileDetailEffect.DownloadDirectoryUnavailable,
                     Result.failure<FileDownloadResult>(IllegalStateException()) to FileDetailEffect.DownloadFailed,
                 ).forEach { (result, expected) ->
@@ -305,24 +305,6 @@ class FileDetailViewModelTest : FunSpec() {
 
                     viewModel.uiState.value shouldBe FileDetailUiState.Content(file = file)
                 }
-            }
-        }
-
-        test("TC-21540fda-5da1-47f7-bd56-38d1e054ba04 브라우저에 파일을 넘겨 끝나면 따로 알리지 않고 진행 중이 끝난다") {
-            runTest(mainDispatcher) {
-                val file = Arb.diaryFile().next()
-                val downloadUseCase = mockk<DownloadFileUseCase>()
-                coEvery { downloadUseCase(parameter = file) } returns Result.success(FileDownloadResult.HandedToBrowser)
-                val viewModel = loadedViewModel(file = file, downloadUseCase = downloadUseCase)
-
-                viewModel.effect.test {
-                    viewModel.download()
-                    advanceUntilIdle()
-
-                    expectNoEvents()
-                }
-
-                viewModel.uiState.value shouldBe FileDetailUiState.Content(file = file)
             }
         }
 

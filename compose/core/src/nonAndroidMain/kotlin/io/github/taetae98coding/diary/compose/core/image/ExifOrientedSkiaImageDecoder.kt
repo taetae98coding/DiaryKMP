@@ -102,7 +102,7 @@ internal class ExifOrientedSkiaImageDecoder(
     }
 }
 
-// Skia 객체는 wasm에서 AutoCloseable이 아니어서 stdlib의 use를 쓸 수 없다.
+// Skia 객체는 공통 선언이 AutoCloseable이 아니어서 stdlib의 use를 쓸 수 없다.
 private inline fun <T : Managed, R> T.useManaged(block: (T) -> R): R =
     try {
         block(this)

@@ -359,28 +359,6 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-2a6ac1ab-ec1e-4738-96e5-212aa8a06d82 열지 못한 것을 실행 환경이 알려 주지 않으면 안내하지 않는다`() {
-        var navigateUpCount = 0
-        // 열지 못한 것을 알려 주지 않는 실행 환경에서는 여는 요청이 오류 없이 끝나므로, 정상 반환하는 처리기로 그 환경을 흉내 낸다.
-        val uriHandler =
-            mockk<UriHandler> {
-                every { openUri(any()) } returns Unit
-            }
-        setMusicDetailScreen(uiState = contentUiState(), navigateUp = { navigateUpCount += 1 }, uriHandler = uriHandler)
-        composeRule.titleInput().performTextReplacement(EDITING_TITLE)
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        verify(exactly = 1) { uriHandler.openUri(STORED_LINK) }
-        navigateUpCount shouldBe 0
-        composeRule.onNodeWithText("Couldn't open the link.").assertDoesNotExist()
-        composeRule.titleInput().assert(hasText(EDITING_TITLE))
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).assertExists()
-    }
-
-    @Test
     fun `TC-357cb158-ffce-4531-8b75-1b02484fb538 저장된 링크가 비어 있으면 외부로 열기를 제공하지 않는다`() {
         setMusicDetailScreen(uiState = contentUiState(detail = testMusicDetail(link = "")))
 

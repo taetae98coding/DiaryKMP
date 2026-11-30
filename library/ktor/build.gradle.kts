@@ -33,11 +33,5 @@ kotlin {
                 implementation(ktorLibs.client.mock)
             }
         }
-
-        wasmJsMain {
-            dependencies {
-                implementation(ktorLibs.client.js)
-            }
-        }
     }
 }

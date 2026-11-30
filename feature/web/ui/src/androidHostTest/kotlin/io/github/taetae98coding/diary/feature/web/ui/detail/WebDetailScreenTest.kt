@@ -217,28 +217,6 @@ class WebDetailScreenTest {
     }
 
     @Test
-    fun `TC-8beec23c-b2f5-4b8e-b422-7fe5704dbdc0 열지 못한 것을 실행 환경이 알려 주지 않으면 안내하지 않는다`() {
-        val detail = testWebDetail()
-        // 열지 못한 것을 알려 주지 않는 실행 환경에서는 여는 요청이 오류 없이 끝나므로, 정상 반환하는 처리기로 그 환경을 흉내 낸다.
-        val uriHandler =
-            mockk<UriHandler> {
-                every { openUri(any()) } returns Unit
-            }
-
-        setWebDetailScreen(uiState = testContentUiState(detail = detail), uriHandler = uriHandler)
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        verify(exactly = 1) { uriHandler.openUri(detail.url) }
-        composeRule.onNodeWithText("Couldn't open the link.").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_PAGE_DESCRIPTION).assertExists()
-        composeRule.selectFormTab()
-        composeRule.titleInput().assert(hasText(detail.title))
-        composeRule.urlInput().assert(hasText(detail.url))
-    }
-
-    @Test
     fun `TC-26a8fc6b-6a03-477f-a070-e03027088d87 외부로 열기는 웹 페이지 요청을 일으키지 않는다`() {
         val detail = testWebDetail()
         val webViewModel = webViewModel(uiState = testContentUiState(detail = detail))

@@ -31,7 +31,6 @@ internal fun MemoDetailTopBar(
     uiStateProvider: () -> MemoDetailUiState = { MemoDetailUiState.Loading },
     componentVisibleProvider: () -> MemoDetailScaffoldComponentVisible = { MemoDetailScaffoldComponentVisible() },
     geminiUiStateProvider: () -> MemoGeminiUiState = { MemoGeminiUiState() },
-    isShareSupported: Boolean = false,
 ) {
     val uiState = uiStateProvider()
     val navigateUpContentDescription = stringResource(Res.string.memo_detail_navigate_up_button_content_description)
@@ -56,9 +55,7 @@ internal fun MemoDetailTopBar(
         },
         actions = {
             if (uiState is MemoDetailUiState.Content) {
-                if (isShareSupported) {
-                    ShareAction(onClick = { onEvent(MemoDetailScaffoldEvent.ClickShare) })
-                }
+                ShareAction(onClick = { onEvent(MemoDetailScaffoldEvent.ClickShare) })
                 if (geminiUiStateProvider().isButtonVisible) {
                     IconAction(
                         icon = DiaryIcons.AutoAwesome,

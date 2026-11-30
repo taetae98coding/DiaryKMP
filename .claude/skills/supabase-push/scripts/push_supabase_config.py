@@ -244,15 +244,13 @@ def resolve_environment(flavor: str, root: Path) -> Dict[str, str]:
     local_values = parse_assignments(local_path, ("#", "!"))
     ios_values = parse_assignments(ios_path, ("//", "#"))
 
-    web_key = f"{flavor}.wasm.googleCredentialsClientId"
-    android_key = f"{flavor}.android.googleCredentialsServerClientId"
+    web_key = f"{flavor}.android.googleCredentialsServerClientId"
     jvm_key = f"{flavor}.jvm.googleCredentialsClientId"
-    secret_key = f"{flavor}.wasm.googleSecret"
+    secret_key = f"{flavor}.android.googleCredentialsServerClientSecret"
     apple_client_ids_key = f"{flavor}.apple.clientIds"
     apple_web_client_id_key = f"{flavor}.apple.webClientId"
 
     web_client_id = require_value(local_values, web_key, local_path)
-    android_client_id = require_value(local_values, android_key, local_path)
     jvm_client_id = require_value(local_values, jvm_key, local_path)
     ios_server_client_id = require_value(ios_values, "GID_SERVER_CLIENT_ID", ios_path)
     ios_client_id = require_value(ios_values, "GID_CLIENT_ID", ios_path)
@@ -262,7 +260,6 @@ def resolve_environment(flavor: str, root: Path) -> Dict[str, str]:
 
     client_sources = {
         web_key: web_client_id,
-        android_key: android_client_id,
         jvm_key: jvm_client_id,
         "GID_SERVER_CLIENT_ID": ios_server_client_id,
         "GID_CLIENT_ID": ios_client_id,
@@ -270,9 +267,9 @@ def resolve_environment(flavor: str, root: Path) -> Dict[str, str]:
     for source_name, value in client_sources.items():
         validate_client_id(value, source_name)
 
-    if not web_client_id == android_client_id == ios_server_client_id:
+    if web_client_id != ios_server_client_id:
         raise PreflightError(
-            "웹 client ID가 flavor별 Android/WASM/iOS 설정에서 서로 다릅니다."
+            "웹 client ID가 flavor별 Android/iOS 설정에서 서로 다릅니다."
         )
 
     client_ids = ",".join(deduplicate((web_client_id, ios_client_id, jvm_client_id)))

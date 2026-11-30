@@ -20,7 +20,7 @@ Metro 그래프 구성과, 코드가 그래프를 직접 꺼내 써도 되는 �
 | --- | --- |
 | Android `Activity` | `app:android`의 `Context.appGraph`. `DiaryApplication`이 들고 있는 `AndroidAppGraph`를 돌려준다 |
 | Android `AppFunctionService` | `applicationContext`를 `work:appfunction`의 `AppActionGraphOwner`로 받아 `appActionGraph`를 꺼낸다. `DiaryApplication`이 구현한다 |
-| JVM·wasm `main`, iOS `DiaryStartupInitializer` | 플랫폼 소스셋의 `StartupInitializer.initialize()`가 그래프를 만들어 돌려준다 |
+| JVM `main`, iOS `DiaryStartupInitializer` | 플랫폼 소스셋의 `StartupInitializer.initialize()`가 그래프를 만들어 돌려준다 |
 | Swift가 부르는 최상위 함수·`object` (`DiaryDeepLink`, 앱 동작) | `DiaryStartupInitializer.graph` (`diaryAppActionGraph()`) |
 | 앱 시작 initializer, 창이 닫힌 뒤 프로세스 종료 전 처리(`saveWebLoginOnExit`) | `StartupInitializer`가 만든 그래프의 accessor |
 
@@ -31,7 +31,7 @@ Metro 그래프 구성과, 코드가 그래프를 직접 꺼내 써도 되는 �
 
 ## 그래프는 플랫폼 소스셋에 둔다
 
-**`@DependencyGraph(AppScope::class)`는 `app:shared`의 플랫폼 소스셋(`AndroidAppGraph`, `IosAppGraph`, `JvmAppGraph`, `WasmAppGraph`)에 하나씩 두고, 모든 플랫폼이 내주는 accessor만 `commonMain`의 `AppGraph`에 둔다.** 그래프가 `commonMain`에 있으면 플랫폼 소스셋의 기여를 보지 못한다([Metro 멀티플랫폼](https://zacsweers.github.io/metro/latest/multiplatform/)).
+**`@DependencyGraph(AppScope::class)`는 `app:shared`의 플랫폼 소스셋(`AndroidAppGraph`, `IosAppGraph`, `JvmAppGraph`)에 하나씩 두고, 모든 플랫폼이 내주는 accessor만 `commonMain`의 `AppGraph`에 둔다.** 그래프가 `commonMain`에 있으면 플랫폼 소스셋의 기여를 보지 못한다([Metro 멀티플랫폼](https://zacsweers.github.io/metro/latest/multiplatform/)).
 
 - Android 그래프만 `@DependencyGraph.Factory`로 `Context`를 받는다. 그래프는 [수동 DI 가이드](https://developer.android.com/training/dependency-injection/manual)의 Application 컨테이너처럼 `app:android`의 `DiaryApplication`이 처음 쓰일 때 만들어 들고 있다. `app:android`는 Metro 플러그인을 쓰지 않으므로 `app:shared`의 `createAndroidAppGraph(context)`로 만든다. 하위 모듈의 진입점이 그래프를 받아야 하면 그 모듈이 `XxxOwner` 인터페이스를 두고 `DiaryApplication`이 구현한다. 전역 holder에 그래프를 넣지 않는다.
 - 진입점이 따로 필요한 객체(`AppDeepLink`, 플랫폼 시작 작업)는 그 플랫폼 그래프의 accessor로 둔다.
@@ -42,7 +42,7 @@ Metro 그래프 구성과, 코드가 그래프를 직접 꺼내 써도 되는 �
 **`App(dependencies: AppDependencies)`가 화면 트리의 유일한 뿌리다.** `AppDependencies`는 `app:shared`의 `@SingleIn(AppScope::class)` class로, 화면 트리가 쓰는 앱 범위 객체를 생성자로 받는다. `AppDeepLink`, `Set<DeepLinkNavigation>`, `Set<ScreenEntryInstaller>`, 플랫폼 지도 구현(`DiaryMapContentOverride`), ViewModel 팩토리(`MetroViewModelFactory`)가 여기 속한다. `App`은 루트에서 `LocalMetroViewModelFactory`를 한 번 제공한다.
 
 - 여러 모듈이 등록하는 구현은 `@ContributesIntoSet(AppScope::class, binding = binding<T>())`로 기여하고 `Set<T>`로 받는다. 순서가 밖으로 드러나는 목록은 받는 쪽이 순서 목록을 소유해 정렬하고 목록에 없는 구현은 실패시킨다(`McpToolRegistry`의 `mcpToolSetOrderList`).
-- 플랫폼마다 다른 구현은 `app:shared`의 플랫폼 소스셋 binding container(`AndroidAppModule`, `IosAppModule`, `JvmAppModule`, `WasmAppModule`)가 제공한다. `compose:*` 모듈은 Metro를 모르는 구현 class만 두고, 설정값(`BuildKonfig`)과 `Dispatchers.*`는 제공 함수에서만 참조한다.
+- 플랫폼마다 다른 구현은 `app:shared`의 플랫폼 소스셋 binding container(`AndroidAppModule`, `IosAppModule`, `JvmAppModule`)가 제공한다. `compose:*` 모듈은 Metro를 모르는 구현 class만 두고, 설정값(`BuildKonfig`)과 `Dispatchers.*`는 제공 함수에서만 참조한다.
 - 플랫폼 진입점은 `AppDependencies`를 `App`에 넘기기만 하고 그 안을 열어 쓰지 않는다.
 
 ## Composable이 만드는 플랫폼 보조 class는 팩토리를 주입받는다

@@ -119,7 +119,7 @@ internal class FileDetailViewModel(
             isDownloadInProgress.value = true
             try {
                 downloadFileUseCase(parameter = file)
-                    .onSuccess { result -> if (result is FileDownloadResult.Saved) _effect.send(FileDetailEffect.DownloadSucceeded(name = result.name)) }
+                    .onSuccess { result -> _effect.send(FileDetailEffect.DownloadSucceeded(name = result.name)) }
                     .onFailure { throwable -> _effect.send(throwable.toDownloadFailureEffect()) }
             } finally {
                 isDownloadInProgress.value = false

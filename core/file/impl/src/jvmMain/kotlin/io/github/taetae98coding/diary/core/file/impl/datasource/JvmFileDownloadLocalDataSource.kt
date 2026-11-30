@@ -31,8 +31,6 @@ internal class JvmFileDownloadLocalDataSource(
     private val defaultDirectory: String,
     private val directoryBookmark: DirectoryBookmark,
 ) : FileDownloadLocalDataSource {
-    override val isDirectorySelectable: Boolean = true
-
     override suspend fun save(
         directory: FileDownloadDirectory?,
         nameCandidate: (index: Int) -> String,
@@ -46,7 +44,7 @@ internal class JvmFileDownloadLocalDataSource(
                     directory.accessScoped { directory.toPath().saveNewFile(nameCandidate = nameCandidate, write = write) }
                 }
 
-            FileDownloadResult.Saved(name = name)
+            FileDownloadResult(name = name)
         }
 
     override suspend fun retainDirectory(uri: String): FileDownloadDirectory =

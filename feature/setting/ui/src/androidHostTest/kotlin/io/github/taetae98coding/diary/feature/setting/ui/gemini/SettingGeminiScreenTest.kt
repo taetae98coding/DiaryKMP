@@ -144,31 +144,6 @@ class SettingGeminiScreenTest {
     }
 
     @Test
-    fun `TC-6882d5f7-6a85-40cd-9751-aa47bd44e615 열지 못한 것을 실행 환경이 알려 주지 않으면 안내하지 않는다`() {
-        val editingApiKey = editingApiKey()
-        var navigateUpCount = 0
-        // 열지 못한 것을 알려 주지 않는 실행 환경에서는 여는 요청이 오류 없이 끝나므로, 정상 반환하는 처리기로 그 환경을 흉내 낸다.
-        val uriHandler =
-            mockk<UriHandler> {
-                every { openUri(any()) } returns Unit
-            }
-        setScreen(
-            settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = geminiSetting())),
-            navigateUp = { navigateUpCount += 1 },
-            uriHandler = uriHandler,
-        )
-        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].performTextReplacement(editingApiKey)
-
-        composeRule.onNodeWithContentDescription(DEFAULT_API_KEY_ISSUE_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        navigateUpCount shouldBe 0
-        composeRule.onNodeWithText(DEFAULT_API_KEY_ISSUE_OPEN_FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_SHOW_API_KEY_DESCRIPTION).performClick()
-        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].assert(hasText(editingApiKey))
-    }
-
-    @Test
     fun `TC-6796fe79-fe6f-47b2-b2e3-5c415fab622d 설정을 확인하기 전에도 발급 페이지를 연다`() {
         val uriHandler = mockk<UriHandler>(relaxed = true)
         setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Loading), uriHandler = uriHandler)

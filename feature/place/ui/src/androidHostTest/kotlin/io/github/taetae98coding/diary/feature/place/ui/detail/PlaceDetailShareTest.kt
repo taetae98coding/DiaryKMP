@@ -281,15 +281,6 @@ class PlaceDetailShareTest {
         composeRule.runOnIdle { coVerify(exactly = 1) { contentSharer.share(any()) } }
     }
 
-    @Test
-    fun `TC-e48e7251-2a94-435c-9e10-dcbc23926df3 공유를 제공하지 않는 환경에서는 공유 버튼이 없다`() {
-        setScreen(contentSharer = testContentSharer(isTextSupported = false))
-
-        composeRule.onNodeWithContentDescription(DEFAULT_SHARE_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_NAVER_MAP_BUTTON_DESCRIPTION).assert(hasClickAction())
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
-    }
-
     private fun assertSavedTitleShared(inputTitle: String) {
         val contentSharer = testContentSharer()
         val detail = placeDetail(title = SAVED_TITLE, coordinate = SAVED_COORDINATE)

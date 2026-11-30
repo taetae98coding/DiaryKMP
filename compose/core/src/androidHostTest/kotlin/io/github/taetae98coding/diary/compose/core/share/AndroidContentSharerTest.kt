@@ -41,7 +41,7 @@ class AndroidContentSharerTest {
         runTest {
             val sharer = AndroidContentSharer(context = application, dispatcher = StandardTestDispatcher(testScheduler))
 
-            sharer.isTextSupported shouldBe true
+            sharer.share(content = ShareContent.Text(text = Arb.nonBlankString().next())) shouldBe ShareResult.COMPLETED
             ShareFileType.entries.forEach { type -> sharer.isFileSupported(type = type) shouldBe true }
         }
 

@@ -30,7 +30,7 @@ public fun Arb.Companion.googleCredentialAuthorizationCode(): Arb<GoogleCredenti
             code = Arb.string().bind(),
             clientId = Arb.string().bind(),
             redirectUri = Arb.string().bind(),
-            codeVerifier = Arb.string().orNull().bind(),
+            codeVerifier = Arb.string().bind(),
         )
     }
 

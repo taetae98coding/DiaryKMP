@@ -8,5 +8,5 @@ internal data class GoogleAuthorizationCodeRequestRemoteEntity(
     @SerialName("authorizationCode") val authorizationCode: String,
     @SerialName("clientId") val clientId: String,
     @SerialName("redirectUri") val redirectUri: String,
-    @SerialName("codeVerifier") val codeVerifier: String? = null,
+    @SerialName("codeVerifier") val codeVerifier: String,
 )

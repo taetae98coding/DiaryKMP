@@ -69,7 +69,7 @@ class MemoDetailScreenShareTest {
     @Test
     fun `TC-85f0763d-7a1d-4056-a218-9b036ecc4aaa 조회 중에는 공유 버튼이 없다`() {
         val uiState = MutableStateFlow<MemoDetailUiState>(MemoDetailUiState.Loading)
-        setMemoDetailScreen(viewModel = screenTestViewModel(uiState = uiState), sharer = screenTestContentSharer(isTextSupported = true))
+        setMemoDetailScreen(viewModel = screenTestViewModel(uiState = uiState), sharer = screenTestContentSharer())
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).assertDoesNotExist()
 
@@ -80,18 +80,8 @@ class MemoDetailScreenShareTest {
     }
 
     @Test
-    fun `TC-b1fda7b7-a97f-4d91-86fc-e7d9d6681738 공유를 제공하지 않으면 공유 버튼이 없다`() {
-        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(isTextSupported = false))
-
-        composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertExists()
-    }
-
-    @Test
     fun `TC-2ed845cb-b896-4cd4-a347-89cbed7f93f4 기간이 없으면 누르는 즉시 글로 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(), sharer = sharer)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -103,7 +93,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-a677b5b4-751c-451e-a689-6c9b52a36d46 제목 입력이 비면 저장된 제목으로 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(), sharer = sharer)
 
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextClearance()
@@ -115,7 +105,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-a677b5b4-751c-451e-a689-6c9b52a36d46 제목 입력이 공백뿐이면 저장된 제목으로 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(), sharer = sharer)
 
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("   ")
@@ -127,7 +117,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-d1acc93b-c1b3-4530-85f2-d594d841866b 반영하지 않은 입력으로 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         val viewModel = loadedViewModel(detail = memoDetail(MEMO_TITLE))
         setMemoDetailScreen(viewModel = viewModel, sharer = sharer)
 
@@ -142,7 +132,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-b507df2c-69c6-40e3-9822-3c1e0fe528f4 미리보기 중에도 설명 원문을 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(detail = memoDetail(MEMO_TITLE).copy(description = MARKDOWN_DESCRIPTION)), sharer = sharer)
         composeRule.waitUntil(timeoutMillis = MARKDOWN_TIMEOUT_MILLIS) { composeRule.onAllNodesWithText(MARKDOWN_RENDERED_TEXT, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
@@ -154,7 +144,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-a57cd1b8-7861-406a-9f85-d478a5fb769c 기간이 있으면 공유 형식을 고르게 한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -167,7 +157,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-e987373a-c976-4ac1-83ca-a42f8215931e 글을 고르면 제목, 기간, 설명을 이어 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -188,7 +178,7 @@ class MemoDetailScreenShareTest {
                 MemoDateTime.DateTime(start = LocalDateTime(2026, 11, 20, 23, 0), endInclusive = LocalDateTime(2026, 11, 21, 1, 0)) to "Nov 20, 2026 11:00 PM ~ Nov 21, 2026 1:00 AM",
             )
         val uiState = MutableStateFlow<MemoDetailUiState>(MemoDetailUiState.Loading)
-        val sharer = screenTestContentSharer(isTextSupported = true, isCalendarFileSupported = false)
+        val sharer = screenTestContentSharer(isCalendarFileSupported = false)
         setMemoDetailScreen(viewModel = screenTestViewModel(uiState = uiState), sharer = sharer)
 
         caseList.forEach { (dateTime, periodText) ->
@@ -204,7 +194,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-121f4d10-5ab2-4f66-86fc-f06e1386b158 일정 파일을 고르면 메모 제목 이름의 일정 파일을 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -221,7 +211,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-d367cad0-1f77-4063-8cb1-0b802cc61a8e 형식을 고르지 않고 닫으면 공유하지 않는다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
 
@@ -236,7 +226,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-8b6589d3-86c3-427b-adad-213deead39c0 일정 파일을 공유할 수 없으면 바로 글로 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true, isCalendarFileSupported = false)
+        val sharer = screenTestContentSharer(isCalendarFileSupported = false)
         setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -248,7 +238,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-a9faa51e-0106-4bed-afb8-1808b142d2a7 공유 시트를 열지 못하면 안내를 표시한다`() {
-        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(isTextSupported = true, result = ShareResult.FAILED))
+        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(result = ShareResult.FAILED))
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -260,7 +250,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-cfc70a80-a936-4db1-bb5c-c5e9ca812da6 복사로 대신하면 복사 안내를 표시한다`() {
-        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(isTextSupported = true, result = ShareResult.COPIED))
+        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(result = ShareResult.COPIED))
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -273,7 +263,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-f0c699bc-44ba-4f66-8cf1-23155d89ed03 공유를 마치면 안내를 표시하지 않는다`() {
-        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(isTextSupported = true, result = ShareResult.COMPLETED))
+        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(result = ShareResult.COMPLETED))
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
@@ -284,7 +274,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-f0c699bc-44ba-4f66-8cf1-23155d89ed03 공유 시트를 닫으면 안내를 표시하지 않는다`() {
-        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(isTextSupported = true, result = ShareResult.DISMISSED))
+        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(result = ShareResult.DISMISSED))
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
@@ -295,7 +285,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-d366f5f4-013b-4635-ad4d-621d8aa15908 공유해도 입력과 수정 동작은 그대로다`() {
-        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(isTextSupported = true))
+        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer())
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -308,7 +298,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-9882761c-b242-4bc8-bf0f-50a28eb70bcd 일정 파일 없이 복사로 대신하면 바로 복사한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true, isCalendarFileSupported = false, result = ShareResult.COPIED)
+        val sharer = screenTestContentSharer(isCalendarFileSupported = false, result = ShareResult.COPIED)
         setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
@@ -321,7 +311,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-3bbe2855-7f42-4640-8082-48bc9263f4c6 기간을 지우고 공유하면 글로 공유한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
         composeRule.onNode(hasRole(Role.Switch)).performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -335,7 +325,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-53bc4247-3c13-4f15-b55c-393470b3c3a9 기간을 넣고 공유하면 형식을 고르게 한다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = loadedViewModel(), sharer = sharer)
         composeRule.onNode(hasRole(Role.Switch)).performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -375,7 +365,7 @@ class MemoDetailScreenShareTest {
 
     @Test
     fun `TC-1c25880b-c06c-4d62-a498-666875f1b58a 재생성되어도 공유를 다시 시작하지 않는다`() {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         coEvery { sharer.share(content = any()) } coAnswers { awaitCancellation() }
         val viewModel = loadedViewModel(detail = Arb.memoDetail().next())
         val factory = screenTestContentSharerFactory(sharer = sharer)
@@ -397,7 +387,7 @@ class MemoDetailScreenShareTest {
     fun `TC-a9bbd712-38cb-44fc-bb45-9c2f14a4ec05 형식을 고르는 동안 재생성되어도 선택지가 남는다`() {
         val restorationTester = StateRestorationTester(composeRule)
         val viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME)
-        val factory = screenTestContentSharerFactory(sharer = screenTestContentSharer(isTextSupported = true))
+        val factory = screenTestContentSharerFactory(sharer = screenTestContentSharer())
         restorationTester.setContent { ShareScreen(viewModel = viewModel, contentSharerFactory = factory) }
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
         composeRule.onNodeWithText(SHARE_TEXT_ROW).assertExists()
@@ -412,7 +402,7 @@ class MemoDetailScreenShareTest {
     @Test
     fun `TC-9a9e1b4e-a5ac-4371-8b3e-89916f46613b 대상이 바뀌면 선택지가 닫힌다`() {
         val uiState = MutableStateFlow<MemoDetailUiState>(memoDetailUiState(detail = memoDetail(MEMO_TITLE).copy(dateTime = SAME_DAY_DATE_TIME)))
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = screenTestViewModel(uiState = uiState), sharer = sharer)
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
         composeRule.onNodeWithText(SHARE_TEXT_ROW).assertExists()
@@ -430,7 +420,7 @@ class MemoDetailScreenShareTest {
     fun `TC-4f682245-e58f-4b9b-abd1-f0c9eb108b3f 새로 진입하면 선택지가 닫혀 있다`() {
         var launchCount by mutableIntStateOf(0)
         val savedDetail = memoDetail(MEMO_TITLE).copy(dateTime = SAME_DAY_DATE_TIME)
-        val factory = screenTestContentSharerFactory(sharer = screenTestContentSharer(isTextSupported = true))
+        val factory = screenTestContentSharerFactory(sharer = screenTestContentSharer())
         // 앱을 다시 실행하면 저장해 둔 화면 상태가 없고 메모를 다시 조회하는 새 인스턴스가 만들어지므로, 새 키로 저장 상태 없이 화면을 다시 구성한다.
         composeRule.setContent {
             key(launchCount) {
@@ -459,7 +449,7 @@ class MemoDetailScreenShareTest {
     }
 
     private fun assertShareDuringProgress(uiState: MemoDetailUiState.Content) {
-        val sharer = screenTestContentSharer(isTextSupported = true)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = screenTestViewModel(uiState = MutableStateFlow(uiState)), sharer = sharer)
 
         composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).assertIsEnabled().performClick()

@@ -61,10 +61,8 @@ scope를 만드는 제공 함수는 `workCoroutineScope(dispatcher = ...)`처럼
 
 **`Dispatchers.IO`·`Dispatchers.Default`를 직접 참조하지 않고, `CoroutineDispatcher`를 생성자로 주입받아 `withContext(dispatcher)`로 쓴다.** Composable이 만드는 보조 class는 qualifier를 public으로 두고 앱 모듈의 플랫폼 binding container가 공급하며, 그래프가 만드는 `XxxFactory` 구현이 생성자로 받아 `rememberXxx()`에서 생성자에 넘긴다([di.md](di.md)). `compose:*`의 보조 class는 qualifier 없이 앱 모듈의 제공 함수가 dispatcher를 팩토리 생성자에 직접 넘긴다. 컴포넌트가 만드는 보조 class는 그 컴포넌트가 주입받은 dispatcher를 그대로 넘긴다.
 
-wasm처럼 `IO`가 없는 플랫폼이 있으므로 어떤 dispatcher를 줄지는 플랫폼 소스셋의 binding container가 소유한다.
-
 1. 모듈의 `di` 패키지에 `internal` `@Qualifier` 어노테이션을 하나 둔다(`FileDispatcher`, `LocationDispatcher`, `DiarySettingDispatcher`, `HolidayDispatcher`). 하나의 모듈 안에서는 dispatcher 하나를 공유한다. `feature:*:ui`에서 Composable이 만드는 보조 class의 qualifier는 위에 적은 대로 public으로 보조 class 곁에 둔다.
-2. binding container의 제공 함수가 그 qualifier로 `CoroutineDispatcher`를 제공한다. `Dispatchers.IO`·`Dispatchers.Default`는 제공 함수에서만 참조하고, 기본 인자로도 두지 않는다. `IO`는 wasm에 없으므로 플랫폼 소스셋의 모듈에서, 모든 플랫폼에 있는 `Default`는 `commonMain` 모듈에서 제공해도 된다. 작업 전용 `CoroutineScope`를 만드는 제공 함수도 dispatcher를 명시해 넘긴다.
+2. binding container의 제공 함수가 그 qualifier로 `CoroutineDispatcher`를 제공한다. `Dispatchers.IO`·`Dispatchers.Default`는 제공 함수에서만 참조하고, 기본 인자로도 두지 않는다. 모든 플랫폼이 같은 dispatcher를 쓰면 `commonMain` 모듈에서, 플랫폼마다 다르면 플랫폼 소스셋의 모듈에서 제공한다. 작업 전용 `CoroutineScope`를 만드는 제공 함수도 dispatcher를 명시해 넘긴다.
 3. 컴포넌트는 같은 qualifier로 `CoroutineDispatcher`를 주입받는다.
 4. 테스트는 `runTest`의 `testScheduler`를 공유하는 `TestDispatcher`를 생성자에 넘기고, scope를 받는 컴포넌트에는 `backgroundScope`를 넘긴다. 실패를 삼키는 `CoroutineExceptionHandler`처럼 제공 함수의 scope와 같은 구성이 필요하면 `CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler) + ...)`로 직접 만들어도 된다. 실제 서버처럼 다른 스레드의 작업을 기다릴 때는 `withTimeout` 대신 `runTest(timeout = ...)`로 한도를 준다. `runTest` 안의 `withTimeout`은 가상 시간으로 흘러 곧바로 시간 초과가 난다.
 
@@ -77,11 +75,11 @@ wasm처럼 `IO`가 없는 플랫폼이 있으므로 어떤 dispatcher를 줄지�
 @Retention(AnnotationRetention.RUNTIME)
 internal annotation class FileDispatcher
 
-// core:file:impl nonWasmMain
-@Module
-@Configuration
-public class NonWasmFileModule {
-    @Factory
+// core:file:impl commonMain
+@BindingContainer
+@ContributesTo(AppScope::class)
+public object FileModule {
+    @Provides
     @FileDispatcher
     internal fun providesFileDispatcher(): CoroutineDispatcher = Dispatchers.IO
 }

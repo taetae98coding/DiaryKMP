@@ -1,7 +1,6 @@
 [versions]
 kotlin = "2.4.21" # https://github.com/JetBrains/kotlin/releases
 
-kotlinxBrowser = "0.5.0" # https://github.com/Kotlin/kotlinx-browser
 kotlinxCoroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
 kotlinxDatetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime/releases
 kotlinxIo = "0.9.3" # https://github.com/Kotlin/kotlinx-io/releases
@@ -53,7 +52,6 @@ googleMlkitBarcodeScanning = "17.3.0" # https://developers.google.com/ml-kit/rel
 googleMaterial = "1.14.0" # https://github.com/material-components/material-components-android/releases
 googlePlayIntegrity = "1.6.0" # https://developer.android.com/google/play/integrity/reference/com/google/android/play/core/release-notes
 googleServicesGradlePlugin = "4.6.0" # https://developers.google.com/android/guides/google-services-plugin?hl=en
-jsqr = "1.4.0" # https://github.com/cozmo/jsQR
 kotest = "6.2.7" # https://github.com/kotest/kotest/releases
 kotlinCryptoHash = "0.8.0" # https://github.com/KotlinCrypto/hash/releases
 ksp = "2.3.14" # https://github.com/google/ksp/releases
@@ -71,7 +69,6 @@ turbine = "1.2.1" # https://github.com/cashapp/turbine/releases
 [libraries]
 kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
 
-kotlinx-browser = { group = "org.jetbrains.kotlinx", name = "kotlinx-browser", version.ref = "kotlinxBrowser" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "kotlinxCoroutines" }
@@ -117,7 +114,6 @@ androidx-room3-paging = { group = "androidx.room3", name = "room3-paging", versi
 androidx-room3-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "androidxRoom3" }
 androidx-room3-testing = { group = "androidx.room3", name = "room3-testing", version.ref = "androidxRoom3" }
 androidx-sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "androidxSqlite" }
-androidx-sqlite-web = { group = "androidx.sqlite", name = "sqlite-web", version.ref = "androidxSqlite" }
 androidx-startup-runtime = { group = "androidx.startup", name = "startup-runtime", version.ref = "androidxStartup" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "androidxTestUiautomator" }

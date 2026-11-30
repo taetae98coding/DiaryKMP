@@ -6,8 +6,6 @@ import kotlinx.coroutines.flow.Flow
 public interface FileDownloadSettingRepository {
     public fun get(): Flow<FileDownloadSetting>
 
-    public fun isDirectorySelectable(): Boolean
-
     public suspend fun setDirectory(uri: String)
 
     public suspend fun unsetDirectory()

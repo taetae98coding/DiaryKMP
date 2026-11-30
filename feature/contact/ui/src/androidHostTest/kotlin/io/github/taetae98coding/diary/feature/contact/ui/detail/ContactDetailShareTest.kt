@@ -285,7 +285,6 @@ class ContactDetailShareTest {
             result: ShareResult = ShareResult.COMPLETED,
         ): ContentSharer =
             mockk<ContentSharer> {
-                every { isTextSupported } returns isVCardSupported
                 every { isFileSupported(type = any()) } answers { isVCardSupported && firstArg<ShareFileType>() == ShareFileType.VCARD }
                 coEvery { share(content = any()) } returns result
             }

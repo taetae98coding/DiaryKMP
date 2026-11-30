@@ -8,7 +8,6 @@ import io.github.taetae98coding.diary.feature.memo.ui.detail.share.memoShareText
 import io.github.taetae98coding.diary.feature.memo.ui.form.MemoFormState
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiViewModel
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
@@ -46,15 +45,14 @@ internal fun handleMemoDetailShareEvent(
     val detail = scaffoldState.detail
 
     fun share(shareContent: ShareContent) {
-        // 웹은 사용자 조작 직후에만 공유 시트를 열 수 있으므로 다음 프레임을 기다리지 않고 바로 부른다.
-        coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) { sharer.share(content = shareContent) }
+        coroutineScope.launch { sharer.share(content = shareContent) }
     }
 
     when (event) {
         is MemoDetailScaffoldEvent.ClickShare -> {
             when {
                 savedTitle == null -> Unit
-                detail.dateTime != null && sharer.support.isCalendarFileSupported -> shareSheetState.show()
+                detail.dateTime != null && sharer.isCalendarFileSupported -> shareSheetState.show()
                 else -> share(memoShareTextOf(detail = detail, savedTitle = savedTitle, periodText = periodText))
             }
         }

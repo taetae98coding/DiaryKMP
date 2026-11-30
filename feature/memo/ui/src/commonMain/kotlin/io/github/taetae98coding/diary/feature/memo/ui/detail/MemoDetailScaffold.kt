@@ -76,7 +76,6 @@ internal fun MemoDetailScaffold(
     geminiUiStateProvider: () -> MemoGeminiUiState = { MemoGeminiUiState() },
     componentVisibleProvider: () -> MemoDetailScaffoldComponentVisible = { MemoDetailScaffoldComponentVisible() },
     isStandalone: Boolean = true,
-    isShareSupported: Boolean = false,
     shareSheetState: DialogState = rememberDialogState(),
 ) {
     val placeMapState = rememberMemoPlaceMapState(uiState = placeCardUiStateProvider())
@@ -85,7 +84,7 @@ internal fun MemoDetailScaffold(
     Scaffold(
         modifier = modifier.submitShortcut(isEnabledProvider = { isChanged }) { onEvent(MemoDetailScaffoldEvent.ClickUpdate) },
         topBar = {
-            MemoDetailTopBar(onEvent = onEvent, uiStateProvider = uiStateProvider, componentVisibleProvider = componentVisibleProvider, geminiUiStateProvider = geminiUiStateProvider, isShareSupported = isShareSupported)
+            MemoDetailTopBar(onEvent = onEvent, uiStateProvider = uiStateProvider, componentVisibleProvider = componentVisibleProvider, geminiUiStateProvider = geminiUiStateProvider)
         },
         snackbarHost = { SnackbarHost(hostState = state.snackbarHostState) },
         floatingActionButton = {

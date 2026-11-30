@@ -26,13 +26,9 @@
 
 지도처럼 정밀한 위치가 필요한 기능을 대비해 플랫폼이 제공하는 가장 정확한 위치 사용 권한을 요청한다. 시스템이 대략적인 위치만 허용하는 선택지를 제공해 사용자가 그렇게 허용한 경우에도 허용으로 본다.
 
-웹은 위치 권한을 정확도별로 나누지 않으므로 하나의 위치 권한을 요청한다.
-
 ### 요청 제공 범위
 
-위치 권한 요청은 Android, iOS와 웹에서 제공한다. 그 밖의 기준은 [권한 요청 공통 스펙](./permission.md)의 요청 제공 범위를 따른다.
-
-웹에서 브라우저가 위치 기능을 제공하는지는 [현재 위치 확인 스펙](./current-location.md)의 디바이스 위치를 따른다.
+위치 권한 요청은 Android와 iOS에서 제공한다. 그 밖의 기준은 [권한 요청 공통 스펙](./permission.md)의 요청 제공 범위를 따른다.
 
 ### 요청 결과의 사용
 
@@ -42,7 +38,7 @@
 
 ### 허용 여부 조회
 
-위치 권한 허용 여부는 요청과 별개로 확인할 수 있다. 확인 결과와 확인할 수 없는 환경의 처리는 [권한 요청 공통 스펙](./permission.md)의 허용 여부 조회를 따른다.
+위치 권한 허용 여부는 요청과 별개로 확인할 수 있다. 확인 결과는 [권한 요청 공통 스펙](./permission.md)의 허용 여부 조회를 따른다.
 
 허용 여부에 따라 동작이 달라지는 기능은 [DiaryMap 컴포넌트 스펙](./diary-map.md)의 현 위치 표시와 [현재 위치 확인 스펙](./current-location.md)의 디바이스 위치다. 각 기능이 언제 확인하고 무엇에 반영할지는 그 문서가 정한다.
 
@@ -50,4 +46,3 @@
 
 - [Android 위치 권한 요청](https://developer.android.com/develop/sensors-and-location/location/permissions)
 - [Apple Requesting authorization to use location services](https://developer.apple.com/documentation/corelocation/requesting-authorization-to-use-location-services)
-- [웹 브라우저 위치 확인 안내(MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API)

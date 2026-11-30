@@ -321,7 +321,7 @@ class FileDetailScreenTest {
     @Test
     fun `TC-b7301a82-d6ad-41f0-b36b-51306b263a7f 다운로드 결과를 알린다`() {
         listOf<Pair<Result<FileDownloadResult>, String>>(
-            Result.success<FileDownloadResult>(FileDownloadResult.Saved(name = "report (1).pdf")) to "파일을 내려받았습니다: report (1).pdf",
+            Result.success(FileDownloadResult(name = "report (1).pdf")) to "파일을 내려받았습니다: report (1).pdf",
             Result.failure<FileDownloadResult>(FileDownloadDirectoryUnavailableException()) to DOWNLOAD_DIRECTORY_UNAVAILABLE,
             Result.failure<FileDownloadResult>(IllegalStateException(FAILURE_MESSAGE)) to DOWNLOAD_FAILED,
         ).forEach { (result, message) ->
@@ -337,26 +337,6 @@ class FileDetailScreenTest {
             }
             composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertDoesNotExist()
         }
-    }
-
-    @Test
-    fun `TC-21540fda-5da1-47f7-bd56-38d1e054ba04 브라우저에 파일을 넘겨 내려받기에 성공하면 진행 중 표시만 사라지고 안내는 없다`() {
-        val screen = FileDetailTestScreen()
-        val response = CompletableDeferred<Unit>()
-        screen.mocks.downloadAnswer = {
-            response.await()
-            Result.success(FileDownloadResult.HandedToBrowser)
-        }
-
-        setScreen(screen = screen)
-        composeRule.clickDownload()
-        composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertExists()
-        composeRule.runOnIdle { response.complete(Unit) }
-        composeRule.waitForIdle()
-
-        composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertDoesNotExist()
-        listOf(DOWNLOAD_FAILED, DOWNLOAD_DIRECTORY_UNAVAILABLE).forEach { message -> composeRule.textCount(message) shouldBe 0 }
-        composeRule.onAllNodes(hasText(DOWNLOAD_SUCCEEDED_PREFIX, substring = true), useUnmergedTree = true).fetchSemanticsNodes().size shouldBe 0
     }
 
     @Test

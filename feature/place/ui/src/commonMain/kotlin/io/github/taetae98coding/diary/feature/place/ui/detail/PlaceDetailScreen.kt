@@ -97,7 +97,6 @@ internal fun PlaceDetailScreen(
         uiStateProvider = { uiState },
         searchUiStateProvider = { searchUiState },
         tagUiStateProvider = { tagUiState },
-        isShareSupported = contentSharer.isTextSupported,
         tabFloatingActionButton = { tab ->
             TabFloatingActionButton(
                 tab = tab,

@@ -1,6 +1,6 @@
 # Diary KMP 지침
 
-Kotlin Multiplatform(Android·iOS·JVM·Wasm) 다이어리 앱이다. 이 문서에는 코드와 `settings.gradle.kts`·`build-logic`에서 유추할 수 없는 판단 기준과 라우팅만 둔다. 절차는 스킬이, 코드 규칙은 규칙 문서가, 어기면 안 되는 금지는 hook이 소유한다.
+Kotlin Multiplatform(Android·iOS·JVM) 다이어리 앱이다. 이 문서에는 코드와 `settings.gradle.kts`·`build-logic`에서 유추할 수 없는 판단 기준과 라우팅만 둔다. 절차는 스킬이, 코드 규칙은 규칙 문서가, 어기면 안 되는 금지는 hook이 소유한다.
 
 하네스(`.claude/`)의 구성과 고치는 방법은 [.claude/README.md](.claude/README.md)를 따른다.
 

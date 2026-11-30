@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.core.datastore.impl
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.core.okio.OkioStorage
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -17,7 +18,11 @@ import io.github.taetae98coding.diary.core.datastore.impl.di.McpSettingDataStore
 import io.github.taetae98coding.diary.core.datastore.impl.di.SyncTimeDataStore
 import io.github.taetae98coding.diary.core.datastore.impl.di.WebLoginDataStore
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
+import okio.FileSystem
+import okio.Path.Companion.toPath
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -32,87 +37,96 @@ public object DataStoreModule {
     internal const val LOGIN_PROVIDER_NAME: String = "login-provider.json"
 
     @Provides
+    @DiarySettingDispatcher
+    internal fun providesDiarySettingDispatcher(): CoroutineDispatcher = Dispatchers.IO
+
+    @Provides
     @SingleIn(AppScope::class)
     @MapSettingDataStore
     internal fun providesMapSettingDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<MapSettingData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = MapSettingSerializer, name = MAP_SETTING_NAME)
+    ): DataStore<MapSettingData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = MapSettingSerializer, name = MAP_SETTING_NAME)
 
     @Provides
     @SingleIn(AppScope::class)
     @McpSettingDataStore
     internal fun providesMcpSettingDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<McpSettingData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = McpSettingSerializer, name = MCP_SETTING_NAME)
+    ): DataStore<McpSettingData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = McpSettingSerializer, name = MCP_SETTING_NAME)
 
     @Provides
     @SingleIn(AppScope::class)
     @HolidaySettingDataStore
     internal fun providesHolidaySettingDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<HolidaySettingData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = HolidaySettingSerializer, name = HOLIDAY_SETTING_NAME)
+    ): DataStore<HolidaySettingData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = HolidaySettingSerializer, name = HOLIDAY_SETTING_NAME)
 
     @Provides
     @SingleIn(AppScope::class)
     @GeminiSettingDataStore
     internal fun providesGeminiSettingDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<GeminiSettingData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = GeminiSettingSerializer, name = GEMINI_SETTING_NAME)
+    ): DataStore<GeminiSettingData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = GeminiSettingSerializer, name = GEMINI_SETTING_NAME)
 
     @Provides
     @SingleIn(AppScope::class)
     @FileDownloadSettingDataStore
     internal fun providesFileDownloadSettingDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<FileDownloadSettingData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = FileDownloadSettingSerializer, name = FILE_DOWNLOAD_SETTING_NAME)
+    ): DataStore<FileDownloadSettingData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = FileDownloadSettingSerializer, name = FILE_DOWNLOAD_SETTING_NAME)
 
     @Provides
     @SingleIn(AppScope::class)
     @SyncTimeDataStore
     internal fun providesSyncTimeDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<SyncTimeData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = SyncTimeSerializer, name = SYNC_TIME_NAME)
+    ): DataStore<SyncTimeData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = SyncTimeSerializer, name = SYNC_TIME_NAME)
 
     @Provides
     @SingleIn(AppScope::class)
     @WebLoginDataStore
     internal fun providesWebLoginDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<WebLoginData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = WebLoginSerializer, name = WEB_LOGIN_NAME)
+    ): DataStore<WebLoginData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = WebLoginSerializer, name = WEB_LOGIN_NAME)
 
     @Provides
     @SingleIn(AppScope::class)
     @LoginProviderDataStore
     internal fun providesLoginProviderDataStore(
-        storageFactory: SettingStorageFactory,
+        pathResolver: SettingPathResolver,
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
-    ): DataStore<LoginProviderData> = createSettingDataStore(storageFactory = storageFactory, dispatcher = dispatcher, serializer = LoginProviderSerializer, name = LOGIN_PROVIDER_NAME)
+    ): DataStore<LoginProviderData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = LoginProviderSerializer, name = LOGIN_PROVIDER_NAME)
 }
 
 private fun <T> createSettingDataStore(
-    storageFactory: SettingStorageFactory,
+    pathResolver: SettingPathResolver,
     dispatcher: CoroutineDispatcher,
     serializer: SettingSerializer<T>,
     name: String,
 ): DataStore<T> =
     DataStore
         .Builder(
-            storage = storageFactory.create(serializer = serializer, name = name),
+            storage =
+                OkioStorage(
+                    fileSystem = FileSystem.SYSTEM,
+                    serializer = serializer,
+                    producePath = { pathResolver.resolve(name).toPath() },
+                ),
             context = dispatcher + SupervisorJob(),
         ).setCorruptionHandler(ReplaceFileCorruptionHandler { serializer.defaultValue })
         .build()

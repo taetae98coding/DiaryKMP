@@ -36,7 +36,7 @@ class DownloadFileUseCaseTest :
                 Then("TC-fa368167-d81a-4307-a63d-7e49c56ec884 고른 폴더가 있으면 그 폴더에, 없으면 기본 위치에 저장하도록 맡기고 저장한 이름을 돌려준다") {
                     listOf(null, Arb.fileDownloadDirectory().next()).forEach { directory ->
                         val file = Arb.diaryFile().next().copy(name = "report.pdf")
-                        val savedName = FileDownloadResult.Saved(name = Arb.string().next())
+                        val savedName = FileDownloadResult(name = Arb.string().next())
                         val fileRepository = mockk<FileDetailRepository>()
                         val nameCandidate = slot<(Int) -> String>()
                         coEvery { fileRepository.download(id = file.id, directory = directory, nameCandidate = capture(nameCandidate)) } returns savedName
@@ -57,7 +57,7 @@ class DownloadFileUseCaseTest :
                     val settingRepository = mockk<FileDownloadSettingRepository>()
                     every { settingRepository.get() } answers { flowOf(FileDownloadSetting(directory = settingList.removeFirst())) }
                     val fileRepository = mockk<FileDetailRepository>()
-                    coEvery { fileRepository.download(id = any(), directory = any(), nameCandidate = any()) } returns FileDownloadResult.HandedToBrowser
+                    coEvery { fileRepository.download(id = any(), directory = any(), nameCandidate = any()) } returns FileDownloadResult(name = Arb.string().next())
                     val useCase = DownloadFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository, fileDownloadSettingRepository = settingRepository)
                     val file = Arb.diaryFile().next()
 

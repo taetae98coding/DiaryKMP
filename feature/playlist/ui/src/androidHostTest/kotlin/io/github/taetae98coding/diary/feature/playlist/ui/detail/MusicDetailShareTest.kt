@@ -66,14 +66,6 @@ class MusicDetailShareTest {
     }
 
     @Test
-    fun `TC-b4753de1-0490-4984-b02d-9bf17ab9f25e 글을 공유할 수 없는 환경에서는 공유를 제공하지 않는다`() {
-        setMusicDetailScreen(uiState = contentUiState(), sharer = testContentSharer(isTextSupported = false))
-
-        composeRule.nodeCount(DEFAULT_SHARE_DESCRIPTION) shouldBe 0
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertExists()
-    }
-
-    @Test
     fun `TC-581e2ac7-4d9d-479a-9a3a-2fe33be22194 반영하지 않은 입력으로 곡 줄과 링크 줄을 보낸다`() {
         val sharer = testContentSharer()
         val viewModel = setMusicDetailScreen(uiState = contentUiState(), sharer = sharer)

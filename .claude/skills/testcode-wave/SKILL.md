@@ -70,7 +70,7 @@ mock 라이브러리는 MockK를 쓴다. 외부 경계와 협력 객체는 MockK
 
 테스트 데이터는 Kotest property의 `Arb`로 항상 임의 생성하고, 검증은 생성된 인스턴스의 필드 값을 참조한다. 값 하나는 `Arb.memo().next()`처럼 꺼내고, 특정 필드만 정해야 하면 `Arb.memo().next().copy(isFinished = false)`처럼 만들어진 인스턴스를 `copy`로 바꾼다.
 
-생성 규칙은 리플렉션 없이 생성자를 직접 호출하는 `Arb.Companion` 확장 함수로 둔다. 이후 `commonTest`로 옮길 테스트가 iOS와 wasmJs에서도 같은 규칙을 쓰게 하기 위해서다. Kotest의 `Arb.bind<T>()`처럼 리플렉션으로 생성자를 채우는 API는 JVM에서만 동작하므로 쓰지 않는다. 예외로 화면 키 클래스처럼 대상 클래스를 런타임에야 알 수 있는 JVM 테스트만 `Arb.bind(arbs, kClass)`를 쓴다.
+생성 규칙은 리플렉션 없이 생성자를 직접 호출하는 `Arb.Companion` 확장 함수로 둔다. 이후 `commonTest`로 옮길 테스트가 iOS에서도 같은 규칙을 쓰게 하기 위해서다. Kotest의 `Arb.bind<T>()`처럼 리플렉션으로 생성자를 채우는 API는 JVM에서만 동작하므로 쓰지 않는다. 예외로 화면 키 클래스처럼 대상 클래스를 런타임에야 알 수 있는 JVM 테스트만 `Arb.bind(arbs, kClass)`를 쓴다.
 
 생성 규칙은 다음 세 모듈이 소유하고 테스트 파일에서 같은 타입의 규칙을 다시 만들지 않는다. 파일마다 규칙을 두면 같은 타입을 새 테스트가 다시 만들지 못하는 함정이 반복된다.
 

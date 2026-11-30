@@ -27,7 +27,6 @@ internal fun PlaceDetailTopBar(
     modifier: Modifier = Modifier,
     uiStateProvider: () -> PlaceDetailUiState = { PlaceDetailUiState.Loading },
     mapProviderProvider: () -> DiaryMapProvider = { DiaryMapProvider.NAVER },
-    isShareSupported: Boolean = false,
 ) {
     val uiState = uiStateProvider()
     val navigateUpContentDescription = stringResource(Res.string.place_navigate_up_button_content_description)
@@ -50,9 +49,7 @@ internal fun PlaceDetailTopBar(
         },
         actions = {
             if (uiState is PlaceDetailUiState.Content) {
-                if (isShareSupported) {
-                    ShareAction(onClick = { onEvent(PlaceDetailScaffoldEvent.ClickShare) })
-                }
+                ShareAction(onClick = { onEvent(PlaceDetailScaffoldEvent.ClickShare) })
                 IconAction(
                     icon = DiaryIcons.OpenInNew,
                     contentDescription = openExternalMapContentDescription,
@@ -95,7 +92,6 @@ private fun PlaceDetailTopBarPreview() {
                     detail = PREVIEW_PLACE_DETAIL,
                 )
             },
-            isShareSupported = true,
         )
     }
 }

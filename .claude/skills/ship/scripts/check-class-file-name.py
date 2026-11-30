@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 LIMIT = 255
-SKIPPED_DIRS = {".git", ".gradle", ".idea", "node_modules", "kotlin-js-store", "iosApp"}
+SKIPPED_DIRS = {".git", ".gradle", ".idea", "node_modules", "iosApp"}
 
 root = Path(__file__).resolve().parents[4]
 

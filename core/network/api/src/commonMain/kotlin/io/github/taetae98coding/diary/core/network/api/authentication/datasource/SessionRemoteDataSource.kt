@@ -7,7 +7,7 @@ public interface SessionRemoteDataSource {
         code: String,
         clientId: String,
         redirectUri: String,
-        codeVerifier: String? = null,
+        codeVerifier: String,
     ): SessionRemoteEntity
 
     public suspend fun createWithGoogle(

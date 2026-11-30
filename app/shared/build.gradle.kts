@@ -331,16 +331,6 @@ buildkonfig {
                 const = true,
             )
         }
-
-        create("wasmJs") {
-            buildConfigField(
-                type = FieldSpec.Type.STRING,
-                name = "GOOGLE_CREDENTIALS_CLIENT_ID",
-                value = localProperties.getProperty("dev.wasm.googleCredentialsClientId"),
-                nullable = false,
-                const = true,
-            )
-        }
     }
 
     targetConfigs("real") {
@@ -373,16 +363,6 @@ buildkonfig {
                 type = FieldSpec.Type.STRING,
                 name = "GOOGLE_CREDENTIALS_CLIENT_ID",
                 value = localProperties.getProperty("real.jvm.googleCredentialsClientId"),
-                nullable = false,
-                const = true,
-            )
-        }
-
-        create("wasmJs") {
-            buildConfigField(
-                type = FieldSpec.Type.STRING,
-                name = "GOOGLE_CREDENTIALS_CLIENT_ID",
-                value = localProperties.getProperty("real.wasm.googleCredentialsClientId"),
                 nullable = false,
                 const = true,
             )

@@ -24,8 +24,6 @@ internal class FileDownloadSettingRepositoryImpl(
             .getDirectory()
             .map { directory -> FileDownloadSetting(directory = directory?.toDomain()) }
 
-    override fun isDirectorySelectable(): Boolean = fileDownloadLocalDataSource.isDirectorySelectable
-
     // 시스템이 앱에 허락하는 폴더 수에는 한도가 있어, 새 폴더로 바꾸면 앞서 고른 폴더의 허락은 돌려준다.
     override suspend fun setDirectory(uri: String) {
         val previous = fileDownloadSettingLocalDataSource.getDirectory().first()

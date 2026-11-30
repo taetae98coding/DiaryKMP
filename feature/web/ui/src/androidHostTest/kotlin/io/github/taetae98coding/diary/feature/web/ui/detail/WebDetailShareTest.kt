@@ -73,15 +73,6 @@ class WebDetailShareTest {
     }
 
     @Test
-    fun `TC-72c60f2e-37d1-494a-a211-31e671039f4d 공유를 제공하지 않으면 공유 버튼이 없다`() {
-        setWebDetailScreen(contentSharer = webDetailContentSharer(isTextSupported = false))
-
-        composeRule.onNodeWithContentDescription(DEFAULT_SHARE_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_DESCRIPTION).assertExists()
-    }
-
-    @Test
     fun `TC-c8819c7a-b231-4887-af93-2401f98ff217 공유 시트를 열지 못하면 화면을 유지하고 알린다`() {
         val detail = testWebDetail()
 

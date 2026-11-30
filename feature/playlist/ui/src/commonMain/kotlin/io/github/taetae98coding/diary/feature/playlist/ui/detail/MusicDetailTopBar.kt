@@ -23,7 +23,6 @@ internal fun MusicDetailTopBar(
     modifier: Modifier = Modifier,
     uiStateProvider: () -> MusicDetailUiState = { MusicDetailUiState.Loading },
     componentVisibleProvider: () -> MusicDetailScaffoldComponentVisible = { MusicDetailScaffoldComponentVisible() },
-    isShareSupported: Boolean = false,
 ) {
     val uiState = uiStateProvider()
     val navigateUpContentDescription = stringResource(Res.string.playlist_navigate_up_button_content_description)
@@ -47,9 +46,7 @@ internal fun MusicDetailTopBar(
         },
         actions = {
             if (uiState is MusicDetailUiState.Content) {
-                if (isShareSupported) {
-                    ShareAction(onClick = { onEvent(MusicDetailScaffoldEvent.ClickShare) })
-                }
+                ShareAction(onClick = { onEvent(MusicDetailScaffoldEvent.ClickShare) })
                 IconAction(
                     icon = DiaryIcons.OpenInNew,
                     contentDescription = openInNewContentDescription,
@@ -74,7 +71,6 @@ private fun MusicDetailTopBarPreview() {
         MusicDetailTopBar(
             onEvent = {},
             uiStateProvider = { MusicDetailUiState.Content(id = Uuid.NIL, detail = previewMusic(title = "곡 제목", artist = "가수").detail) },
-            isShareSupported = true,
         )
     }
 }

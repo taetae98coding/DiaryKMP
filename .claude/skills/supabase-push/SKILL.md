@@ -56,17 +56,17 @@ helper는 다음을 보장한다.
 
 Google provider client ID 목록은 중복을 제거해 다음 순서로 구성한다.
 
-1. `<flavor>.wasm.googleCredentialsClientId` 웹 client ID
+1. `<flavor>.android.googleCredentialsServerClientId` 웹 client ID
 2. 선택한 xcconfig의 `GID_CLIENT_ID` iOS client ID
 3. `<flavor>.jvm.googleCredentialsClientId` JVM client ID
 
-웹 client ID가 `<flavor>.android.googleCredentialsServerClientId` 및 xcconfig의 `GID_SERVER_CLIENT_ID`와 모두 같은지 검증한다. `GID_REVERSED_CLIENT_ID`는 URL scheme 값이므로 목록에 넣지 않는다.
+웹 client ID가 xcconfig의 `GID_SERVER_CLIENT_ID`와 같은지 검증한다. `GID_REVERSED_CLIENT_ID`는 URL scheme 값이므로 목록에 넣지 않는다.
 
-`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET`에는 첫 번째 웹 client ID에 대응하는 `<flavor>.wasm.googleSecret`만 사용한다. 다른 flavor의 secret이나 기존 process environment 값으로 대체하지 않는다. 키가 없거나 비어 있으면 필요한 키 이름만 알리고 push를 중단한다.
+`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET`에는 첫 번째 웹 client ID에 대응하는 `<flavor>.android.googleCredentialsServerClientSecret`만 사용한다. 다른 flavor의 secret이나 기존 process environment 값으로 대체하지 않는다. 키가 없거나 비어 있으면 필요한 키 이름만 알리고 push를 중단한다.
 
 Apple provider 값은 `local.properties`에서만 읽는다.
 
-- `SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID`: `<flavor>.apple.clientIds`의 콤마 구분 목록 뒤에 `<flavor>.apple.webClientId`를 이어 붙이고 중복을 제거해 사용한다. 네이티브 Sign in with Apple은 `id_token`의 `aud`가 앱 bundle id이므로 해당 flavor의 bundle id를 포함하고, Android·JVM·WASM의 웹 Sign in with Apple은 `aud`가 Services ID이므로 `webClientId`를 포함한다. 각 항목은 reverse-DNS 형식이어야 한다.
+- `SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID`: `<flavor>.apple.clientIds`의 콤마 구분 목록 뒤에 `<flavor>.apple.webClientId`를 이어 붙이고 중복을 제거해 사용한다. 네이티브 Sign in with Apple은 `id_token`의 `aud`가 앱 bundle id이므로 해당 flavor의 bundle id를 포함하고, Android·JVM의 웹 Sign in with Apple은 `aud`가 Services ID이므로 `webClientId`를 포함한다. 각 항목은 reverse-DNS 형식이어야 한다.
 
 키가 없거나 비어 있으면 필요한 키 이름만 알리고 push를 중단한다.
 

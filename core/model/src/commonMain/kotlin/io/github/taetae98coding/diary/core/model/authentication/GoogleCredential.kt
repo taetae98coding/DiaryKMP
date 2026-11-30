@@ -10,6 +10,6 @@ public sealed interface GoogleCredential {
         val code: String,
         val clientId: String,
         val redirectUri: String,
-        val codeVerifier: String? = null,
+        val codeVerifier: String,
     ) : GoogleCredential
 }

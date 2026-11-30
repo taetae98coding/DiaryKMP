@@ -4,7 +4,7 @@
 
 ## 적응형 내비게이션
 
-이 절은 Android, 데스크톱, 웹의 형태를 정한다. iOS는 `iOS 내비게이션`을 따른다.
+이 절은 Android와 데스크톱의 형태를 정한다. iOS는 `iOS 내비게이션`을 따른다.
 
 ```mermaid
 flowchart TD

@@ -21,7 +21,6 @@ import kotlin.uuid.Uuid
 internal fun WebDetailTopBar(
     onEvent: (WebDetailScaffoldEvent) -> Unit,
     modifier: Modifier = Modifier,
-    isShareVisible: Boolean = false,
     uiStateProvider: () -> WebDetailUiState = { WebDetailUiState.Loading },
 ) {
     val uiState = uiStateProvider()
@@ -44,9 +43,7 @@ internal fun WebDetailTopBar(
         },
         actions = {
             if (uiState is WebDetailUiState.Content) {
-                if (isShareVisible) {
-                    ShareAction(onClick = { onEvent(WebDetailScaffoldEvent.ClickShare) })
-                }
+                ShareAction(onClick = { onEvent(WebDetailScaffoldEvent.ClickShare) })
                 IconAction(
                     icon = DiaryIcons.OpenInNew,
                     contentDescription = openInNewContentDescription,
@@ -69,7 +66,6 @@ private fun WebDetailTopBarPreview() {
     DiaryTheme {
         WebDetailTopBar(
             onEvent = {},
-            isShareVisible = true,
             uiStateProvider = { WebDetailUiState.Content(id = Uuid.NIL, detail = previewWebDetail()) },
         )
     }

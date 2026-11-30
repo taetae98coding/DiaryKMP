@@ -111,18 +111,6 @@ class SettingHomeScaffoldTest {
     }
 
     @Test
-    fun `TC-b229f1d1-84b1-4b8c-9994-3e063807175a 파일과 MCP 항목을 제공하지 않는 환경에서는 그 항목을 표시하지 않는다`() {
-        setSettingHomeScaffold(
-            uiState = SettingHomeUiState.Content(itemList = settingHomeItemList - SettingHomeItem.FILE - SettingHomeItem.MCP),
-        )
-
-        composeRule.onNodeWithText(DEFAULT_FILE_ITEM_LABEL).assertDoesNotExist()
-        composeRule.onNodeWithText(DEFAULT_MCP_ITEM_LABEL).assertDoesNotExist()
-        displayedItemLabels() shouldBe
-            listOf(DEFAULT_HOLIDAY_ITEM_LABEL, DEFAULT_MAP_ITEM_LABEL, DEFAULT_GEMINI_ITEM_LABEL)
-    }
-
-    @Test
     fun `TC-1d05e6d2-8452-43cb-b3a4-2eb757fbb510 제공하는 항목을 확인하기 전에는 항목과 진행 표시를 두지 않는다`() {
         setSettingHomeScaffold(uiState = SettingHomeUiState.Loading)
 

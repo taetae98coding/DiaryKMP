@@ -24,55 +24,52 @@ import kotlinx.coroutines.flow.flowOf
 
 class SessionRepositoryImplTest :
     FunSpec({
-        listOf("데스크톱", "그 외 인가 코드 제공 플랫폼").forEach { platform ->
-            test("TC-e15946a0-04bc-498d-a34f-30ef35e7f825 $platform authorization code 매핑") {
-                val credential =
-                    Arb.googleCredentialAuthorizationCode().next().copy(codeVerifier = if (platform == "데스크톱") Arb.string().next() else null)
-                val response = Arb.sessionRemoteEntity().next()
-                val remoteDataSource = mockk<SessionRemoteDataSource>()
-                val supabaseAuth = mockk<SupabaseAuth>()
-                coEvery {
-                    remoteDataSource.createWithGoogle(
-                        code = credential.code,
-                        clientId = credential.clientId,
-                        redirectUri = credential.redirectUri,
-                        codeVerifier = credential.codeVerifier,
-                    )
-                } returns response
-                coEvery {
-                    supabaseAuth.importAuthToken(
-                        accessToken = response.accessToken,
-                        refreshToken = response.refreshToken,
-                    )
-                } returns Unit
-                val repository =
-                    SessionRepositoryImpl(
-                        sessionRemoteDataSource = remoteDataSource,
-                        supabaseAuth = supabaseAuth,
-                    )
+        test("TC-e15946a0-04bc-498d-a34f-30ef35e7f825 authorization code 매핑") {
+            val credential = Arb.googleCredentialAuthorizationCode().next()
+            val response = Arb.sessionRemoteEntity().next()
+            val remoteDataSource = mockk<SessionRemoteDataSource>()
+            val supabaseAuth = mockk<SupabaseAuth>()
+            coEvery {
+                remoteDataSource.createWithGoogle(
+                    code = credential.code,
+                    clientId = credential.clientId,
+                    redirectUri = credential.redirectUri,
+                    codeVerifier = credential.codeVerifier,
+                )
+            } returns response
+            coEvery {
+                supabaseAuth.importAuthToken(
+                    accessToken = response.accessToken,
+                    refreshToken = response.refreshToken,
+                )
+            } returns Unit
+            val repository =
+                SessionRepositoryImpl(
+                    sessionRemoteDataSource = remoteDataSource,
+                    supabaseAuth = supabaseAuth,
+                )
 
-                repository.create(credential = credential)
+            repository.create(credential = credential)
 
-                coVerify(exactly = 1) {
-                    remoteDataSource.createWithGoogle(
-                        code = credential.code,
-                        clientId = credential.clientId,
-                        redirectUri = credential.redirectUri,
-                        codeVerifier = credential.codeVerifier,
-                    )
-                }
-                coVerify(exactly = 0) {
-                    remoteDataSource.createWithGoogle(
-                        idToken = any(),
-                        nonce = any(),
-                    )
-                }
-                coVerify(exactly = 1) {
-                    supabaseAuth.importAuthToken(
-                        accessToken = response.accessToken,
-                        refreshToken = response.refreshToken,
-                    )
-                }
+            coVerify(exactly = 1) {
+                remoteDataSource.createWithGoogle(
+                    code = credential.code,
+                    clientId = credential.clientId,
+                    redirectUri = credential.redirectUri,
+                    codeVerifier = credential.codeVerifier,
+                )
+            }
+            coVerify(exactly = 0) {
+                remoteDataSource.createWithGoogle(
+                    idToken = any(),
+                    nonce = any(),
+                )
+            }
+            coVerify(exactly = 1) {
+                supabaseAuth.importAuthToken(
+                    accessToken = response.accessToken,
+                    refreshToken = response.refreshToken,
+                )
             }
         }
 

@@ -59,7 +59,7 @@ class LoopbackRedirectReceiverTest :
                 credential.code shouldBe code
                 credential.clientId shouldBe clientId
                 credential.redirectUri shouldBe receiver.redirectUri
-                s256CodeChallenge(credential.codeVerifier.orEmpty()) shouldBe codeChallenge
+                s256CodeChallenge(credential.codeVerifier) shouldBe codeChallenge
             }
         }
 

@@ -32,8 +32,6 @@ internal class AndroidFileDownloadLocalDataSource(
     @FileDispatcher
     private val dispatcher: CoroutineDispatcher,
 ) : FileDownloadLocalDataSource {
-    override val isDirectorySelectable: Boolean = true
-
     private val contentResolver: ContentResolver
         get() = context.contentResolver
 
@@ -49,7 +47,7 @@ internal class AndroidFileDownloadLocalDataSource(
                 val outputStream = contentResolver.openOutputStream(document.uri) ?: throw FileDownloadDirectoryUnavailableException(message = "Document cannot be opened. uri=${document.uri}")
 
                 outputStream.asSink().use { sink -> write(sink) }
-                FileDownloadResult.Saved(name = document.complete())
+                FileDownloadResult(name = document.complete())
             } catch (throwable: Throwable) {
                 document.discard()
                 throw throwable

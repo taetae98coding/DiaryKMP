@@ -39,7 +39,7 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 
 ## 의존성 baseline
 
-`dependencyGuard`가 `:app:android`와 `:app:wasm`의 runtime classpath를 그 모듈의 `dependencies/*.txt` baseline과 비교한다. `:app:jvm`은 `compose.desktop.currentOs`가 빌드하는 OS의 네이티브 런타임을 골라 baseline이 OS마다 달라지므로 검사하지 않는다. 의존성이나 버전을 의도적으로 바꿨으면 `./gradlew dependencyGuardBaseline`으로 baseline을 갱신하고, 바뀐 전이 의존성이 의도한 것인지 diff로 확인한 뒤 같은 커밋에 포함한다.
+`dependencyGuard`가 `:app:android`의 runtime classpath를 그 모듈의 `dependencies/*.txt` baseline과 비교한다. `:app:jvm`은 `compose.desktop.currentOs`가 빌드하는 OS의 네이티브 런타임을 골라 baseline이 OS마다 달라지므로 검사하지 않는다. 의존성이나 버전을 의도적으로 바꿨으면 `./gradlew dependencyGuardBaseline`으로 baseline을 갱신하고, 바뀐 전이 의존성이 의도한 것인지 diff로 확인한 뒤 같은 커밋에 포함한다.
 
 ## Version Catalog 형식
 
@@ -77,7 +77,7 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 ```toml
 [versions]
 kotlin = "2.4.21" # https://github.com/JetBrains/kotlin/releases
-kotlinxBrowser = "0.5.0" # https://github.com/Kotlin/kotlinx-browser
+kotlinxCoroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
 jetbrainsCompose = "1.12.2" # https://github.com/JetBrains/compose-multiplatform/releases
 jetbrainsComposeMaterial3 = "1.12.0-alpha03"
 jetbrainsNavigation3 = "1.2.0-rc01"
@@ -87,7 +87,7 @@ androidxNavigation3 = "1.2.0" # https://developer.android.com/jetpack/androidx/r
 spotless = "8.11.0" # https://github.com/diffplug/spotless/releases
 
 [libraries]
-kotlinx-browser = { group = "org.jetbrains.kotlinx", name = "kotlinx-browser", version.ref = "kotlinxBrowser" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 jetbrains-compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "jetbrainsCompose" }
 jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "jetbrainsNavigation3" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivity" }
