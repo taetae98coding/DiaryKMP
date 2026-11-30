@@ -11,9 +11,10 @@ class QrScanReaderTest :
         test("TC-39760b0f-24f6-411f-b977-dcb1265c1a75 QR을 읽으면 읽은 값을 한 번 넘긴다") {
             val value = Arb.qrDetail().next().value
             val readList = mutableListOf<String>()
-            val reader = QrScanReader(onRead = { read -> readList += read })
+            val reader = QrScanReader()
+            val onRead: (String) -> Unit = { read -> readList += read }
 
-            reader.read(value = value)
+            reader.read(value = value, onRead = onRead)
 
             readList shouldBe listOf(value)
         }
@@ -22,10 +23,11 @@ class QrScanReaderTest :
             listOf("", "1".repeat(MAX_NUMERIC_LENGTH + 1)).forEach { rejectedValue ->
                 val value = Arb.qrDetail().next().value
                 val readList = mutableListOf<String>()
-                val reader = QrScanReader(onRead = { read -> readList += read })
+                val reader = QrScanReader()
+                val onRead: (String) -> Unit = { read -> readList += read }
 
-                reader.read(value = rejectedValue)
-                reader.read(value = value)
+                reader.read(value = rejectedValue, onRead = onRead)
+                reader.read(value = value, onRead = onRead)
 
                 readList shouldBe listOf(value)
             }
@@ -35,10 +37,11 @@ class QrScanReaderTest :
             val firstValue = Arb.qrDetail().next().value
             val secondValue = Arb.qrDetail().next().value
             val readList = mutableListOf<String>()
-            val reader = QrScanReader(onRead = { read -> readList += read })
+            val reader = QrScanReader()
+            val onRead: (String) -> Unit = { read -> readList += read }
 
-            reader.read(value = firstValue)
-            reader.read(value = secondValue)
+            reader.read(value = firstValue, onRead = onRead)
+            reader.read(value = secondValue, onRead = onRead)
 
             readList shouldBe listOf(firstValue)
         }
@@ -46,9 +49,10 @@ class QrScanReaderTest :
         test("같은 QR을 여러 번 읽어도 한 번만 넘긴다") {
             val value = Arb.qrDetail().next().value
             val readList = mutableListOf<String>()
-            val reader = QrScanReader(onRead = { read -> readList += read })
+            val reader = QrScanReader()
+            val onRead: (String) -> Unit = { read -> readList += read }
 
-            repeat(3) { reader.read(value = value) }
+            repeat(3) { reader.read(value = value, onRead = onRead) }
 
             readList shouldBe listOf(value)
         }

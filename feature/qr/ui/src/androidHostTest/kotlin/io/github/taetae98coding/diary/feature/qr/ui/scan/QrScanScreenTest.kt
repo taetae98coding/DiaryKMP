@@ -7,18 +7,25 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
+import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
+import io.github.taetae98coding.diary.core.testing.qr.qrDetail
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.next
 import io.mockk.every
 import io.mockk.just
+import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.spyk
 import io.mockk.verify
@@ -133,6 +140,32 @@ class QrScanScreenTest {
         composeRule.waitForIdle()
 
         verify(exactly = 0) { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) }
+    }
+
+    @Test
+    fun `TC-3a0e5054-119a-4651-9923-d44c8fede819 QR을 읽은 뒤 재생성되어도 다시 넘기지 않는다`() {
+        val value = Arb.qrDetail().next().value
+        val readList = mutableListOf<String>()
+        val previewContent = TestQrScanCameraPreviewContent(control = mockk(relaxed = true), isCameraVisible = false)
+        val restorationTester = StateRestorationTester(composeRule)
+        val store = ManagedRetainedValuesStore()
+        restorationTester.setContent {
+            LocalRetainedValuesStoreProvider(store = store) {
+                DiaryTheme {
+                    QrScanScreen(
+                        navigateUp = {},
+                        navigateUpWithValue = { read -> readList += read },
+                        cameraPreviewContent = previewContent,
+                    )
+                }
+            }
+        }
+        composeRule.runOnIdle { previewContent.detect(value = value) }
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle { previewContent.detect(value = value) }
+
+        composeRule.runOnIdle { readList shouldBe listOf(value) }
     }
 
     private fun setQrScanScreen(
