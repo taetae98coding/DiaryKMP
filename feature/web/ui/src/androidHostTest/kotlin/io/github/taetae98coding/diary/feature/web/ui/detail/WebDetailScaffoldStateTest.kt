@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
+import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.feature.web.ui.detail.tab.WebDetailTab
 import io.github.taetae98coding.diary.feature.web.ui.detail.viewmode.WebDetailViewMode
 import io.kotest.matchers.shouldBe
@@ -26,7 +27,7 @@ class WebDetailScaffoldStateTest {
 
     @Test
     fun `웹 페이지 탭으로 시작하고 선택할 때마다 그 탭으로 바뀐다`() {
-        val state = WebDetailScaffoldState(initialTab = WebDetailTab.PAGE, initialViewMode = WebDetailViewMode.URL)
+        val state = WebDetailScaffoldState(viewModeSheetState = DialogState(), initialTab = WebDetailTab.PAGE, initialViewMode = WebDetailViewMode.URL)
 
         state.tab shouldBe WebDetailTab.PAGE
 
@@ -39,7 +40,7 @@ class WebDetailScaffoldStateTest {
 
     @Test
     fun `넓은 창의 시작 쪽 탭은 메모 탭을 골랐을 때만 메모이고 그 밖에는 수정 폼이다`() {
-        val state = WebDetailScaffoldState(initialTab = WebDetailTab.PAGE, initialViewMode = WebDetailViewMode.URL)
+        val state = WebDetailScaffoldState(viewModeSheetState = DialogState(), initialTab = WebDetailTab.PAGE, initialViewMode = WebDetailViewMode.URL)
 
         state.startTab shouldBe WebDetailTab.FORM
 
@@ -68,7 +69,7 @@ class WebDetailScaffoldStateTest {
 
     @Test
     fun `TC-e50787f9-3ba7-4055-8cf3-22f651033cf0 URL 방식으로 시작하고 선택할 때마다 그 방식으로 바뀐다`() {
-        val state = WebDetailScaffoldState(initialTab = WebDetailTab.PAGE, initialViewMode = WebDetailViewMode.URL)
+        val state = WebDetailScaffoldState(viewModeSheetState = DialogState(), initialTab = WebDetailTab.PAGE, initialViewMode = WebDetailViewMode.URL)
 
         state.viewMode shouldBe WebDetailViewMode.URL
 

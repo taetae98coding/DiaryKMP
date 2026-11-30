@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -459,6 +460,30 @@ class WebDetailScaffoldTest {
         composeRule.onAllNodesWithText(DEFAULT_URL_VIEW_MODE_LABEL).onLast().assertIsSelected()
         composeRule.onNodeWithText(DEFAULT_RESPONSE_VIEW_MODE_LABEL).assertIsNotSelected()
         composeRule.onNodeWithText(DEFAULT_URL_VIEW_MODE_DESCRIPTION).assertExists()
+    }
+
+    @Test
+    fun `TC-d9bd3fc6-d11d-427c-a871-b1e76ed7bc5c 선택 목록을 연 채 재생성되어도 열린 상태로 남는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        val uiState = testContentUiState()
+        restorationTester.setContent {
+            WebDetailScaffoldUnderTest(
+                uiState = uiState,
+                pageUiState = WebDetailPageUiState.Loading,
+                detail = uiState.detail,
+                initialTab = WebDetailTab.PAGE,
+                initialViewMode = WebDetailViewMode.URL,
+                onEvent = {},
+            )
+        }
+        composeRule.openViewModeSheet()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(DEFAULT_VIEW_MODE_TITLE).assertExists()
+        composeRule.onAllNodesWithText(DEFAULT_URL_VIEW_MODE_LABEL).onLast().assertIsSelected()
+        composeRule.onNodeWithText(DEFAULT_RESPONSE_VIEW_MODE_LABEL).assertIsNotSelected()
     }
 
     @Test

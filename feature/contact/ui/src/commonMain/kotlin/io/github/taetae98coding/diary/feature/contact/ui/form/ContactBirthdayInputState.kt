@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
+import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthday
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthdayCalendar
 import kotlinx.datetime.LocalDate
@@ -20,6 +21,7 @@ import kotlinx.datetime.LocalDate
 @Stable
 internal class ContactBirthdayInputState(
     birthday: ContactBirthday?,
+    val pickerDialogState: DialogState,
     val birthYearState: TextFieldState =
         TextFieldState(
             initialText =
@@ -30,8 +32,6 @@ internal class ContactBirthdayInputState(
                     .orEmpty(),
         ),
 ) {
-    val pickerDialogState: DialogState = DialogState()
-
     var birthday: ContactBirthday? by mutableStateOf(birthday)
         private set
 
@@ -57,8 +57,10 @@ internal class ContactBirthdayInputState(
         private const val DATE_KEY = "date"
         private const val CALENDAR_KEY = "calendar"
 
-        // 태어난 연도 입력은 자기 상태를 따로 저장하므로, 복원할 때 이미 복원된 그 상태를 다시 연결한다.
-        fun saver(birthYearState: TextFieldState): Saver<ContactBirthdayInputState, Any> =
+        fun saver(
+            birthYearState: TextFieldState,
+            pickerDialogState: DialogState,
+        ): Saver<ContactBirthdayInputState, Any> =
             mapSaver(
                 save = { state ->
                     mapOf(
@@ -80,6 +82,7 @@ internal class ContactBirthdayInputState(
                                     calendar = ContactBirthdayCalendar.valueOf(calendarName),
                                 )
                             },
+                        pickerDialogState = pickerDialogState,
                         birthYearState = birthYearState,
                     )
                 },
@@ -93,9 +96,14 @@ internal fun rememberContactBirthdayInputState(
     initialBirthYear: Int? = initialBirthday?.date?.year,
 ): ContactBirthdayInputState {
     val birthYearState = rememberTextFieldState(initialText = initialBirthYear?.toString().orEmpty())
+    val pickerDialogState = rememberDialogState()
 
-    return rememberSaveable(birthYearState, saver = ContactBirthdayInputState.saver(birthYearState = birthYearState)) {
-        ContactBirthdayInputState(birthday = initialBirthday, birthYearState = birthYearState)
+    return rememberSaveable(
+        birthYearState,
+        pickerDialogState,
+        saver = ContactBirthdayInputState.saver(birthYearState = birthYearState, pickerDialogState = pickerDialogState),
+    ) {
+        ContactBirthdayInputState(birthday = initialBirthday, pickerDialogState = pickerDialogState, birthYearState = birthYearState)
     }
 }
 

@@ -297,7 +297,7 @@ class WebDetailMemoTabTest {
         val windowInfo = mockk<WindowInfo>()
         every { windowInfo.containerSize } answers { containerSize.value }
         every { windowInfo.isWindowFocused } returns true
-        val scaffoldState = WebDetailScaffoldState(initialTab = WebDetailTab.MEMO, initialViewMode = WebDetailViewMode.URL)
+        val scaffoldState = WebDetailScaffoldState(viewModeSheetState = DialogState(), initialTab = WebDetailTab.MEMO, initialViewMode = WebDetailViewMode.URL)
         composeRule.setContent {
             CompositionLocalProvider(LocalWindowInfo provides windowInfo) {
                 DiaryTheme {
