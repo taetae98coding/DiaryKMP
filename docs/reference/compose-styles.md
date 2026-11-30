@@ -1,6 +1,6 @@
 # Compose Styles API 조사
 
-이 문서는 저장소가 쓰는 Compose Multiplatform foundation에 들어 있는 Styles API(`androidx.compose.foundation.style`)로 무엇을 할 수 있고 무엇이 아직 되지 않는지를 배포된 소스로 확인해 남긴다. 어디에 Style을 쓰고 어디에 Modifier를 남기는지의 판단 기준은 [Compose UI 규칙](../../DIARY_AGENTS/rules/compose.md)의 `시각 속성은 Style, 동작과 배치는 Modifier`가 소유하고, 이 문서는 그 판단의 근거가 되는 API 사실만 담는다.
+이 문서는 저장소가 쓰는 Compose Multiplatform foundation에 들어 있는 Styles API(`androidx.compose.foundation.style`)로 무엇을 할 수 있고 무엇이 아직 되지 않는지를 배포된 소스로 확인해 남긴다. 어디에 Style을 쓰고 어디에 Modifier를 남기는지의 판단 기준은 [Compose UI 규칙](../../.claude/rules/compose.md)의 `시각 속성은 Style, 동작과 배치는 Modifier`가 소유하고, 이 문서는 그 판단의 근거가 되는 API 사실만 담는다.
 
 ## 조사 기준
 
@@ -66,7 +66,7 @@ Styles API는 `@ExperimentalFoundationStyleApi`가 붙은 실험적 API다. 별�
 
 `Modifier.styleable`로 옮긴 곳과 이유다. 컴포넌트에 `style: Style` 파라미터는 아직 열지 않았다. 두 번째 호출자가 다른 모양을 요구할 때 연다.
 
-여러 화면이 함께 쓰는 묶음은 [공통 스타일](../design/styles.md)이 이름을 붙이고, `compose:theme`의 `DiaryStyles`가 같은 이름의 `Style` 값으로 든다. 대응 규칙은 [Compose UI 규칙](../../DIARY_AGENTS/rules/compose.md)이 소유한다.
+여러 화면이 함께 쓰는 묶음은 [공통 스타일](../design/styles.md)이 이름을 붙이고, `compose:theme`의 `DiaryStyles`가 같은 이름의 `Style` 값으로 든다. 대응 규칙은 [Compose UI 규칙](../../.claude/rules/compose.md)이 소유한다.
 
 | 공통 스타일 | 코드 | 쓰는 곳 |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ Styles API는 `@ExperimentalFoundationStyleApi`가 붙은 실험적 API다. 별�
 
 크기 속성의 intrinsic 미보고는 이 버전 구현의 공백이지 Styles API가 의도한 경계가 아니다. 공식 가이드는 Style의 목적에 `individual item sizing`을 넣고 있고, `StyleOuterNode`가 `SizeNode`처럼 intrinsic을 재정의하면 해결되는 문제다.
 
-Styles API 버전을 올릴 때 `Modifier.styleable { size(...) }`를 준 노드를 `Modifier.width(IntrinsicSize.Max)`로 감싸 폭이 그대로 보고되는지 확인한다. 보고되면 Modifier로 남긴 크기를 다시 Style로 옮기고, `이 버전에서 되지 않는 것`의 해당 줄과 [Compose UI 규칙](../../DIARY_AGENTS/rules/compose.md)의 `Modifier로 남긴다` 표를 함께 지운다.
+Styles API 버전을 올릴 때 `Modifier.styleable { size(...) }`를 준 노드를 `Modifier.width(IntrinsicSize.Max)`로 감싸 폭이 그대로 보고되는지 확인한다. 보고되면 Modifier로 남긴 크기를 다시 Style로 옮기고, `이 버전에서 되지 않는 것`의 해당 줄과 [Compose UI 규칙](../../.claude/rules/compose.md)의 `Modifier로 남긴다` 표를 함께 지운다.
 
 ## 참고
 

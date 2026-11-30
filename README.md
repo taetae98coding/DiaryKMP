@@ -17,7 +17,7 @@ See the [website](https://taetae98coding.github.io/DiaryKMP/) for an overview. T
 
 ## Development
 
-Some files needed to build and run the app, such as `local.properties`, signing keys and Firebase configuration, are not tracked by Git and must be placed locally. See [local-only files](DIARY_AGENTS/local-files.md) (Korean) for the list. The development workflow and code rules are in [DIARY_AGENTS.md](DIARY_AGENTS.md) (Korean).
+Some files needed to build and run the app, such as `local.properties`, signing keys and Firebase configuration, are not tracked by Git and must be placed locally. See [local-only files](.claude/references/local-files.md) (Korean) for the list. The development workflow and code rules are in [CLAUDE.md](CLAUDE.md) (Korean).
 
 ## Support
 

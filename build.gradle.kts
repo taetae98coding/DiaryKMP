@@ -23,7 +23,7 @@ spotless {
     kotlin {
         target("**/*.kt")
         // 외부에서 가져온 참고 코드는 원본 그대로 두어 다음 버전으로 갱신할 때 차이가 생기지 않게 한다.
-        targetExclude("**/build/**", "DIARY_AGENTS/android-skills/**")
+        targetExclude("**/build/**", ".claude/vendor/android-skills/**")
         ktlint()
         trimTrailingWhitespace()
     }

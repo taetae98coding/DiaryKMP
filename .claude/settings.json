@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "enabledPlugins": {
     "figma@claude-plugins-official": false
   },
@@ -11,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/DIARY_AGENTS/scripts/copy-local-files.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/copy-local-files.sh"
           }
         ]
       }
@@ -22,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/DIARY_AGENTS/scripts/pre-tool-guard.py"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-tool-guard.py"
           }
         ]
       }
