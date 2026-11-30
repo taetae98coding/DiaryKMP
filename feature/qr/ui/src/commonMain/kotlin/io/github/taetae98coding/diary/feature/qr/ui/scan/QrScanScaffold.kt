@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.feature.qr.ui.scan
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -20,6 +21,7 @@ internal fun QrScanScaffold(
     onEvent: (QrScanScaffoldEvent) -> Unit,
     cameraPreviewContent: QrScanCameraPreviewContent,
     modifier: Modifier = Modifier,
+    cameraAdjustState: QrScanCameraAdjustState = rememberQrScanCameraAdjustState(),
 ) {
     Scaffold(
         modifier = modifier,
@@ -31,13 +33,23 @@ internal fun QrScanScaffold(
             )
         },
     ) { paddingValues ->
-        cameraPreviewContent.Content(
-            onDetect = { value -> onEvent(QrScanScaffoldEvent.DetectQr(value = value)) },
+        Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(top = paddingValues.calculateTopPadding()),
-        )
+        ) {
+            cameraPreviewContent.Content(
+                onDetect = { value -> onEvent(QrScanScaffoldEvent.DetectQr(value = value)) },
+                adjustState = cameraAdjustState,
+                modifier = Modifier.fillMaxSize(),
+            )
+            QrScanCameraAdjustOverlay(
+                state = cameraAdjustState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding()),
+            )
+        }
     }
 }
 
@@ -56,6 +68,7 @@ private object PreviewQrScanCameraPreviewContent : QrScanCameraPreviewContent {
     @Composable
     override fun Content(
         onDetect: (String) -> Unit,
+        adjustState: QrScanCameraAdjustState,
         modifier: Modifier,
     ) {
         Box(modifier = modifier.background(color = QrScanCameraPreviewDefaults.EmptyColor))
