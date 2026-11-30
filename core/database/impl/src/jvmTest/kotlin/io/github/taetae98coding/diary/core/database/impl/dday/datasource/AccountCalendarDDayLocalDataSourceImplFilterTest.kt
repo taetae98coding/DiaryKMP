@@ -28,7 +28,9 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -234,14 +236,18 @@ class AccountCalendarDDayLocalDataSourceImplFilterTest :
                 insertDDay(accountId, ddayByTitle.getValue(EXAM))
                 selectFilterTag(accountId, work.id)
 
-                ddayFlow(accountId = accountId).test {
-                    awaitItem().map { calendarDDay -> calendarDDay.title }.toSet() shouldBe setOf(PROJECT)
+                // Room은 구독 전에 끝난 쓰기의 변경 알림이 늦게 도착하면 같은 결과를 한 번 더 방출하므로, 값이 달라진 방출만 본다.
+                ddayFlow(accountId = accountId)
+                    .map { calendarDDayList -> calendarDDayList.map { calendarDDay -> calendarDDay.title }.toSet() }
+                    .distinctUntilChanged()
+                    .test {
+                        awaitItem() shouldBe setOf(PROJECT)
 
-                    updateDDayLink(accountId = accountId, ddayId = ddayByTitle.getValue(changedTitle).id, tagId = work.id, isDeleted = isDeleted)
+                        updateDDayLink(accountId = accountId, ddayId = ddayByTitle.getValue(changedTitle).id, tagId = work.id, isDeleted = isDeleted)
 
-                    awaitItem().map { calendarDDay -> calendarDDay.title }.toSet() shouldBe expectedTitleSet
-                    cancelAndIgnoreRemainingEvents()
-                }
+                        awaitItem() shouldBe expectedTitleSet
+                        cancelAndIgnoreRemainingEvents()
+                    }
             }
         }
     }) {
