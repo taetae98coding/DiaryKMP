@@ -116,7 +116,7 @@ ViewModel의 `Flow<XxxEffect>`를 받는 방향은 `UI Effect 수집`을 따른�
 
 **컴포넌트는 자기 자신을 그릴지를 파라미터로 받지 않는다.** `isVisible`, `isVisibleProvider`를 받아 본문을 비우거나 `DiaryScaleVisibility`로 자신을 감추지 않고, 호출부가 `if`나 `DiaryScaleVisibility`로 컴포넌트를 감싼다. 컴포넌트가 받으면 호출부에서 그려지는지가 보이지 않는다.
 
-**호출부 본문에서 표시 여부를 읽으면 `state 읽기 지연`을 어기게 될 때는 `XxxHost` 컴포저블로 감싼다.** Host는 표시 여부를 state 홀더나 provider로 받아 자기 본문에서 읽고, 보일 때만 컴포넌트를 호출한다(`DiaryListSortBottomSheetHost`, `DiaryDatePickerDialogHost`). Scaffold의 `floatingActionButton`이나 상단 바의 `actions`처럼 따로 다시 구성되는 슬롯 람다 안에서는 Host 없이 그 람다 안에서 읽어도 된다.
+**호출부 본문에서 표시 여부를 읽으면 `state 읽기 지연`을 어기게 될 때는 `XxxHost` 컴포저블로 감싼다.** Host는 표시 여부를 state 홀더나 provider로 받아 자기 본문에서 읽고, 보일 때만 컴포넌트를 호출한다(`DiaryListSortBottomSheetHost`, `DiaryDatePickerDialogHost`). Scaffold의 `floatingActionButton`이나 상단 바의 `actions`처럼 따로 다시 구성되는 슬롯 람다 안에서는 Host 없이 그 람다 안에서 읽어도 된다. 다이얼로그와 Bottom Sheet를 Host 대신 화면 키로 둘지는 [navigation.md](navigation.md)의 `다이얼로그와 Bottom Sheet를 화면 키로 둘지`가 정한다.
 
 **컴포넌트의 일부만 감춰야 하면 컴포넌트에 부분 표시 플래그를 더하지 않고, Host가 감추지 않는 부분만 따로 그린다.** `DiaryListSortBarHost`는 정렬 컨트롤을 감출 때 끝 쪽 컨트롤만 `DiaryListSortBarTrailing`으로 그린다.
 
@@ -309,6 +309,7 @@ Robolectric 테스트에서는 `ViewCompat.dispatchApplyWindowInsets`를 `LocalV
 | 구성 변경과 백스택에 머무는 동안만. 프로세스가 정리되면 버린다 | `retain` | 진입할 때 한 번만 하는 요청을 이미 했는지(`RequestFocusEffect`, `RequestPermissionEffect`), 프로세스가 정리되면 닫혀야 하는 다이얼로그(`ChecklistDetailFormState`의 `resetDialogState`) |
 | composition에 있는 동안만 | `remember` | `SnackbarHostState` |
 
+- 홀더가 다른 saveable 홀더(`DialogState`, `TextFieldState`)를 품으면 그 홀더는 `rememberDialogState()`처럼 따로 저장하고, 상위 홀더의 Saver는 그 홀더를 인자로 받아 복원할 때 이미 복원된 인스턴스를 다시 연결한다(`TagDetailScopeState.saver(sheetState)`). 상위 홀더 안에서 `DialogState()`를 직접 만들면 Saver가 그 값을 저장하지 않아 회전하면 다이얼로그가 닫힌다.
 - `retain`한 값은 `AppNavigation`의 `RetainedValuesStoreNavEntryDecorator`가 entry마다 따로 보관하고, entry가 백스택에서 빠지면 버린다.
 - `retain`에는 수명을 따로 가진 ViewModel이나, 구성 변경으로 다시 만들어지는 `Context`·`Lifecycle`을 참조하는 객체를 두지 않는다. 다시 만들어진 뒤에도 이전 것을 붙잡는다.
 

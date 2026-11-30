@@ -58,7 +58,7 @@ PreToolUse hook이 검증과 전체 테스트의 통과 기록과 맞지 않는 
 | `@Inject`·`@SingleIn`·`@Contributes*`·`@BindingContainer`·`@DependencyGraph`, 그래프 accessor 조회, `AppDependencies` | [di.md](.claude/rules/di.md) |
 | Composable, UI Event·Effect, 레이아웃 | [compose.md](.claude/rules/compose.md) |
 | ViewModel | [viewmodel.md](.claude/rules/viewmodel.md) |
-| `NavKey`, 딥링크 매처·`AppDeepLink` | [navigation.md](.claude/rules/navigation.md) |
+| `NavKey`, 딥링크 매처·`AppDeepLink`, 다이얼로그·Bottom Sheet를 화면 키로 둘지 | [navigation.md](.claude/rules/navigation.md) |
 | `:domain:*`의 UseCase와 Repository 인터페이스 | [domain.md](.claude/rules/domain.md) |
 | `:core:*`, `:data:*`, `:work:*`의 DataSource·Repository 구현·매퍼 | [data.md](.claude/rules/data.md) |
 | Room Entity, DAO, `@Query` | [room.md](.claude/rules/room.md) |

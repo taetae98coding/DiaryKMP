@@ -40,6 +40,16 @@ paths:
 - 보내는 화면은 화면 키의 `requestKey`가 `null`이 아닐 때만 `resultEventBus.sendResult(resultKey = ..., result = ...)`로 보낸다. 결과를 기다리는 화면 없이 열린 경우다.
 - 받는 쪽은 `XxxResultEffect` 컴포저블에서 `ResultEffect<T>(resultKey = ...)`로 받아 콜백으로 넘긴다(`MemoContactAddedResultEffect`). `ResultEventBus`는 `resultEventBus: ResultEventBus = LocalResultEventBus.current` 파라미터로 받는다.
 
+## 다이얼로그와 Bottom Sheet를 화면 키로 둘지
+
+**다이얼로그나 Bottom Sheet는 다음을 모두 만족할 때만 화면 키로 두고, `compose:core`의 `BottomSheetSceneStrategy.bottomSheet()`나 Navigation 3의 `DialogSceneStrategy.dialog()` metadata로 entry에 올린다.** 하나라도 어긋나면 [compose.md](compose.md)의 `XxxDialogHost`와 `rememberDialogState()`(프로세스가 정리되면 닫혀야 하면 `retain { DialogState() }`)로 호출 화면 안에 둔다. 기준 구현은 필터 시트(`CalendarHomeFilterNavKey`, `MemoHomeFilterNavKey` 등)다.
+
+- **자기 ViewModel을 entry에서 얻는다.** entry마다 `ViewModelStore`가 따로 생기므로, 호출 화면의 ViewModel을 함께 써야 하는 다이얼로그(추가 화면의 태그·웹·연락처 선택 목록)는 같은 인스턴스를 얻을 길이 없다. 부모 entry의 owner를 넘기는 것은 [compose.md](compose.md)의 ViewModel 범위를 깨므로 하지 않는다.
+- **결과를 UseCase로 저장하거나 `화면 간 결과 전달`로 돌려준다.** 결과가 호출 화면의 지역 state(폼 입력, 표시 방식, 날짜 고르기)로 들어가면 Host로 둔다.
+- **프로세스가 정리된 뒤 백스택과 함께 다시 열려도 스펙과 맞는다.** 백스택은 `rememberSerializable`로 저장되므로 화면 키로 둔 다이얼로그는 되살아날 때 다시 열린다. 스펙이 되살릴 때 닫으라고 정한 다이얼로그(체크리스트 리셋 확인, Gemini 모델 선택)는 Host로 둔다.
+
+화면 키로 둔 다이얼로그는 `isOverlay = true`를 override해 내비게이션 바 표시가 아래 화면을 따르게 한다.
+
 ## 화면을 여는 콜백의 중복 이동
 
 **사용자 조작으로 불리고 백스택에 화면 키를 더하기만 하는 `navigateToXxx` 콜백은 entry에서 `dropUnlessResumed { }`로 감싸 Screen에 넘긴다.** `NavBackStack.add`는 같은 키도 그대로 쌓고, `NavDisplay`는 전환이 끝나기 전까지 entry의 `LocalLifecycleOwner`를 `STARTED`로 묶어 두므로, 감싼 콜백은 연타나 전환 중 클릭을 버린다. 인자를 받는 콜백은 `compose:core`의 `dropUnlessResumedWithArg { id -> }`를 쓴다. Screen과 Scaffold는 감싸지 않는다.
