@@ -19,7 +19,11 @@ naming:
       - '**/src/androidHostTest/**'
 
 style:
+  AvoidDollarLiteralInterpolation:
+    active: true
   ClassOrdering:
+    active: true
+  CollapseAnnotationUseSiteTargets:
     active: true
   CollapsibleIfStatements:
     active: true
@@ -29,9 +33,15 @@ style:
     active: true
   DoubleNegativeLambda:
     active: true
+  ForbiddenSuperclass:
+    active: true
   MandatoryBracesLoops:
     active: true
   RangeUntilInsteadOfRangeTo:
+    active: true
+  UnnecessaryChainedSafeCall:
+    active: true
+  UnnecessaryCompanionObjectAccess:
     active: true
 #  detekt Gradle 플러그인은 explicitApi를 main 소스셋 태스크에만 전달하므로, main과 test를 함께 분석하는
 #  집계 태스크 detekt는 explicit API 모드를 알지 못하고 public 선언을 전부 오탐합니다.
@@ -99,6 +109,8 @@ coroutines:
     active: true
   GlobalCoroutineUsage:
     active: true
+  MissingStackTraceRecoverable:
+    active: true
   SuspendFunInFinallySection:
     active: true
   SuspendFunSwallowedCancellation:
@@ -119,6 +131,8 @@ performance:
   UnnecessaryInitOnArray:
     active: true
   UnnecessaryPartOfBinaryExpression:
+    active: true
+  UnnecessarySubjectlessWhen:
     active: true
   UnnecessaryTypeCasting:
     active: true
@@ -154,7 +168,11 @@ potential-bugs:
     active: true
   Deprecation:
     active: true
+  EqualsWithHashCodeUseSameFields:
+    active: true
   ExitOutsideMain:
+    active: true
+  IgnoredJavaDefaultMethod:
     active: true
   ImplicitUnitReturnType:
     active: true
