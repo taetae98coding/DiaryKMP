@@ -252,7 +252,7 @@ class QrNavDisplayTest {
         composeRule.isTabSelected(INFO_TAB_INDEX) shouldBe true
         composeRule.titleInputText() shouldBe qr.detail.title
         composeRule.qrCodeValue() shouldBe qr.detail.value
-        composeRule.onNodeWithContentDescription(DEFAULT_UNDO_DESCRIPTION).assertIsNotEnabled()
+        composeRule.onMoreMenuItem(DEFAULT_UNDO_DESCRIPTION).assertIsNotEnabled()
         detailViewModelList.forEach { viewModel -> verify(exactly = 0) { viewModel.update(detail = any()) } }
     }
 
@@ -311,7 +311,7 @@ class QrNavDisplayTest {
         composeRule.onNode(qrCard(qr)).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(QrNavDisplayMoreNavKey, QrHomeNavKey)

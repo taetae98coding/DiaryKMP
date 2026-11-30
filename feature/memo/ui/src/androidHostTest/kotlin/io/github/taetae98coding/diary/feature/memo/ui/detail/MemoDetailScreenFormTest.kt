@@ -33,6 +33,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiStep
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiUiState
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.screenTestGeminiViewModel
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlacePickerMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceViewModel
@@ -144,7 +145,7 @@ class MemoDetailScreenFormTest {
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(suffix)
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         // 복사 요청은 상세 대상만 가리키고, 저장된 내용은 복사하는 쪽이 원본에서 읽는다.

@@ -5,6 +5,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import io.github.taetae98coding.diary.compose.core.Res
 import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBar
 import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBarActionScope
+import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBarMenuItem
 import io.github.taetae98coding.diary.compose.core.share_button_content_description
 import io.github.taetae98coding.diary.compose.icon.DiaryIcons
 import io.github.taetae98coding.diary.compose.icon.Share
@@ -25,6 +26,18 @@ public fun DiaryTopBarActionScope.ShareAction(
         isEnabled = isEnabled,
     )
 }
+
+@Composable
+public fun shareMenuItem(
+    onClick: () -> Unit,
+    isEnabled: Boolean = true,
+): DiaryTopBarMenuItem =
+    DiaryTopBarMenuItem(
+        icon = DiaryIcons.Share,
+        text = stringResource(Res.string.share_button_content_description),
+        onClick = onClick,
+        isEnabled = isEnabled,
+    )
 
 @ComponentPreview
 @Composable

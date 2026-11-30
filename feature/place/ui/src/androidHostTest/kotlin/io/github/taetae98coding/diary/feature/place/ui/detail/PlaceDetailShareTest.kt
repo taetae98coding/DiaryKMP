@@ -19,6 +19,7 @@ import io.github.taetae98coding.diary.compose.place.toDiaryMapCoordinate
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.place.PlaceDetail
 import io.github.taetae98coding.diary.feature.place.ui.TEST_TAG_ADD_REQUEST_KEY
+import io.github.taetae98coding.diary.feature.place.ui.onMoreButton
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -160,7 +161,7 @@ class PlaceDetailShareTest {
         composeRule.input(LONGITUDE_INDEX).assert(hasText(CHANGED_LONGITUDE))
         composeRule.onNodeWithText(CHANGED_COLOR_HEX).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assert(hasClickAction())
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
         composeRule.runOnIdle { verify(exactly = 0) { viewModel.update(any()) } }
     }
 
@@ -184,7 +185,7 @@ class PlaceDetailShareTest {
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertIsDisplayed()
         composeRule.input(TITLE_INDEX).assert(hasText(CHANGED_TITLE))
         composeRule.input(LATITUDE_INDEX).assert(hasText(SAVED_LATITUDE_TEXT))
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
     }
 
     @Test
@@ -200,7 +201,7 @@ class PlaceDetailShareTest {
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
         composeRule.input(TITLE_INDEX).assert(hasText(CHANGED_TITLE))
         composeRule.input(LATITUDE_INDEX).assert(hasText(SAVED_LATITUDE_TEXT))
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
     }
 
     @Test
@@ -309,7 +310,7 @@ class PlaceDetailShareTest {
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_COORDINATE_INVALID_MESSAGE).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
     }
 
     private fun setScreen(

@@ -8,10 +8,15 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -20,8 +25,12 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
+import io.github.taetae98coding.diary.feature.memo.ui.DEFAULT_MORE_BUTTON_DESCRIPTION
+import io.github.taetae98coding.diary.feature.memo.ui.KOREAN_MORE_BUTTON_DESCRIPTION
 import io.github.taetae98coding.diary.feature.memo.ui.form.rememberMemoDetailFormState
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiUiState
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreButton
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.memo.ui.place.DEFAULT_MAP_DESCRIPTION
 import io.github.taetae98coding.diary.feature.memo.ui.tag.tagPagingDataOf
 import io.kotest.matchers.shouldBe
@@ -48,7 +57,7 @@ class MemoDetailScaffoldTest {
         composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertDoesNotExist()
+        composeRule.onMoreButton().assertDoesNotExist()
     }
 
     @Test
@@ -60,21 +69,22 @@ class MemoDetailScaffoldTest {
         )
 
         composeRule.onNodeWithText(MEMO_TITLE).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_GEMINI_BUTTON_DESCRIPTION).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(DEFAULT_RESTART_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertDoesNotExist()
+        composeRule.onMoreButton().assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_GEMINI_BUTTON_DESCRIPTION).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_COPY_BUTTON_DESCRIPTION).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
 
         uiState = memoDetailUiState(detail = memoDetail(MEMO_TITLE))
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(MEMO_TITLE).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_GEMINI_BUTTON_DESCRIPTION).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertExists()
+        composeRule.onMoreMenuItem(DEFAULT_GEMINI_BUTTON_DESCRIPTION).assertExists()
+        composeRule.onNode(hasText(DEFAULT_COPY_BUTTON_DESCRIPTION) and hasClickAction()).assertExists()
+        composeRule.onNode(hasText(DEFAULT_DELETE_BUTTON_DESCRIPTION) and hasClickAction()).assertExists()
     }
 
     @Test
@@ -213,18 +223,18 @@ class MemoDetailScaffoldActionTest {
     }
 
     @Test
-    fun `기본 환경 삭제 버튼 이름은 Delete memo이다`() {
+    fun `기본 환경 삭제 항목 이름은 Delete memo이다`() {
         setMemoDetailScaffold(uiStateProvider = { memoDetailUiState(detail = memoDetail(MEMO_TITLE), isFinished = false) })
 
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertExists()
     }
 
     @Test
     @Config(qualifiers = "ko")
-    fun `한국어 삭제 버튼 이름은 메모 삭제이다`() {
+    fun `한국어 삭제 항목 이름은 메모 삭제이다`() {
         setMemoDetailScaffold(uiStateProvider = { memoDetailUiState(detail = memoDetail(MEMO_TITLE), isFinished = false) })
 
-        composeRule.onNodeWithContentDescription(KOREAN_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(text = KOREAN_DELETE_BUTTON_DESCRIPTION, moreButtonDescription = KOREAN_MORE_BUTTON_DESCRIPTION).assertExists()
     }
 
     private fun setMemoDetailScaffold(uiStateProvider: () -> MemoDetailUiState = { memoDetailUiState() }) {
@@ -268,7 +278,7 @@ class MemoDetailScaffoldInProgressTest {
 
         composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsEnabled()
     }
 
     @Test
@@ -277,16 +287,20 @@ class MemoDetailScaffoldInProgressTest {
 
         composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_RESTART_BUTTON_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsEnabled()
     }
 
     @Test
-    fun `TC-4b34f908-5548-4b6d-a9db-d7369f056c99 삭제를 처리하는 동안 삭제 버튼이 진행 표시로 바뀐다`() {
+    fun `TC-4b34f908-5548-4b6d-a9db-d7369f056c99 삭제를 처리하는 동안 더보기 버튼이 진행 표시로 바뀐다`() {
         setMemoDetailScaffold(uiStateProvider = { memoDetailUiState(detail = memoDetail(MEMO_TITLE), isDeleteInProgress = true) })
 
-        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertExists()
+        composeRule
+            .onNode(
+                hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate) and hasAnyAncestor(hasContentDescription(DEFAULT_MORE_BUTTON_DESCRIPTION)),
+                useUnmergedTree = true,
+            ).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertIsOff()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsNotEnabled()
     }
 
     private fun setMemoDetailScaffold(uiStateProvider: () -> MemoDetailUiState = { memoDetailUiState() }) {

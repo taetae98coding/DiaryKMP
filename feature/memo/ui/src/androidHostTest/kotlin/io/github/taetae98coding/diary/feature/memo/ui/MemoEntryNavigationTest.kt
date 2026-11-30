@@ -188,7 +188,7 @@ class MemoEntryNavigationTest {
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
         composeRule.waitForIdle()
 
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(MemoHomeNavKey, MemoDetailNavKey(id = copiedId))
@@ -215,7 +215,7 @@ class MemoEntryNavigationTest {
         composeRule.onNode(actionButton(DEFAULT_RESTART_BUTTON_DESCRIPTION)).assertExists()
         composeRule.onNode(actionButton(DEFAULT_FINISH_BUTTON_DESCRIPTION)).assertDoesNotExist()
 
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(actionButton(DEFAULT_RESTART_BUTTON_DESCRIPTION)).assertDoesNotExist()
@@ -317,7 +317,7 @@ class MemoEntryNavigationTest {
             val detailKey = MemoDetailNavKey(id = Arb.kotlinUuid().next())
             showDetail(entryKey = entryKey, detailKey = detailKey)
 
-            composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+            composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
             composeRule.waitForIdle()
 
             assertEntryShown(entryKey = entryKey, leftDetailId = detailKey.id)
@@ -354,7 +354,7 @@ class MemoEntryNavigationTest {
         composeRule.waitForIdle()
         composeRule.onAllNodesWithText(detailContentOf(detailKey.id).title).onFirst().assertExists()
 
-        composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(MemoHomeNavKey)
@@ -443,7 +443,11 @@ class MemoEntryNavigationTest {
             val storedDescription = if (memoKey is MemoDetailNavKey) detailContentOf(memoKey.id).description else ""
             writtenTextList[DESCRIPTION_INPUT_INDEX] shouldBe storedDescription + EDIT_SUFFIX
 
-            composeRule.onNode(actionButton(DEFAULT_GEMINI_BUTTON_DESCRIPTION)).performClick()
+            if (memoKey is MemoDetailNavKey) {
+                composeRule.onMoreMenuItem(DEFAULT_GEMINI_BUTTON_DESCRIPTION).performClick()
+            } else {
+                composeRule.onNode(actionButton(DEFAULT_GEMINI_BUTTON_DESCRIPTION)).performClick()
+            }
             composeRule.waitForIdle()
 
             backStack.toList() shouldBe listOf(MemoHomeNavKey, memoKey, SettingGeminiNavKey)
@@ -494,7 +498,7 @@ class MemoEntryNavigationTest {
     }
 
     private fun deleteOnDetail() {
-        composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
     }
 

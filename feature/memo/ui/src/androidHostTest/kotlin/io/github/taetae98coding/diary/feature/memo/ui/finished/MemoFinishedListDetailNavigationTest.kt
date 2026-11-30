@@ -59,6 +59,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiUiState
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.home.memoPagingDataOf
 import io.github.taetae98coding.diary.feature.memo.ui.memoEntry
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.memo.ui.place.MemoPlaceMapUiState
 import io.github.taetae98coding.diary.feature.memo.ui.place.MemoPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.MemoPlacePickerMapUiState
@@ -133,7 +134,7 @@ class MemoFinishedListDetailNavigationTest {
         val copiedId = Arb.kotlinUuid().next()
         setMemoNavDisplay(memoList = memoList, copiedId = copiedId)
         selectMemo(memoList[0])
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
         backStack.last() shouldBe MemoDetailNavKey(id = copiedId)
 
@@ -149,7 +150,7 @@ class MemoFinishedListDetailNavigationTest {
         setMemoNavDisplay(memoList = memoList, copiedId = copiedId)
         selectMemo(memoList[0])
 
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         // 원본 메모의 상세로 돌아가는 기록을 남기지 않는다.
@@ -199,7 +200,7 @@ class MemoFinishedListDetailNavigationTest {
     }
 
     private fun deleteOnDetail() {
-        composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
     }
 

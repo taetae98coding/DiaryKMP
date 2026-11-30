@@ -11,8 +11,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -42,6 +40,9 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreButton
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
+import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
@@ -103,7 +104,7 @@ class QrDetailShareTest {
         composeRule.setContent { ScreenContent(viewModel = fake.viewModel) }
         composeRule.waitForIdle()
 
-        composeRule.onNode(shareButton()).assertDoesNotExist()
+        composeRule.onMoreButton().assertDoesNotExist()
     }
 
     @Test
@@ -115,6 +116,8 @@ class QrDetailShareTest {
         val sharerFactory = sharerFactoryOf(sharer = sharer)
 
         setScreen(detail = QrDetail(title = COMPANY, description = "", value = EXAMPLE_URL), sharerFactory = sharerFactory)
+
+        composeRule.openMoreMenu()
 
         composeRule.actionNameList() shouldNotContain SHARE
         composeRule.actionNameList() shouldContainAll listOf(OPEN_URL, UNDO, SCAN, DELETE)
@@ -140,7 +143,7 @@ class QrDetailShareTest {
                 composeRule.onQrTextInput().performTextReplacement(WIFI_VALUE)
                 composeRule.waitForIdle()
 
-                composeRule.onNode(shareButton()).performClick()
+                composeRule.onMoreMenuItem(SHARE).performClick()
                 composeRule.waitForIdle()
 
                 val send = nextSendIntent()
@@ -167,7 +170,7 @@ class QrDetailShareTest {
         composeRule.onTitleInput().performTextReplacement(EDITED_TITLE)
         composeRule.waitForIdle()
 
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
 
         shadowOf(application).nextStartedActivity.shouldBeNull()
@@ -185,7 +188,7 @@ class QrDetailShareTest {
         setScreen(detail = QrDetail(title = COMPANY, description = "", value = HELLO))
         editToUrl()
 
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(SHARE_FAILED).assertExists()
@@ -198,7 +201,7 @@ class QrDetailShareTest {
         val fake = setScreen(detail = QrDetail(title = COMPANY, description = "", value = HELLO))
         editToUrl()
 
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
 
         nextSendIntent()
@@ -219,7 +222,7 @@ class QrDetailShareTest {
             composeRule.runOnIdle { fake.uiState.value = inProgress(fake.uiState.value as QrDetailUiState.Content) }
             composeRule.waitForIdle()
 
-            composeRule.onNode(shareButton()).performClick()
+            composeRule.onMoreMenuItem(SHARE).performClick()
             composeRule.waitForIdle()
 
             nextSendIntent().type shouldBe PNG_MIME_TYPE
@@ -233,7 +236,7 @@ class QrDetailShareTest {
         val fake = FakeViewModel(detail = QrDetail(title = COMPANY, description = "", value = EXAMPLE_URL))
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent { ScreenContent(viewModel = fake.viewModel) }
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText(SHARE_FAILED).assertExists()
 
@@ -255,7 +258,7 @@ class QrDetailShareTest {
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent { ScreenContent(viewModel = fake.viewModel, sharerFactory = sharerFactory) }
         composeRule.waitForIdle()
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
         coVerify(exactly = 1) { sharer.share(content = any()) }
 
@@ -263,7 +266,7 @@ class QrDetailShareTest {
         composeRule.waitForIdle()
 
         coVerify(exactly = 1) { sharer.share(content = any()) }
-        composeRule.onNode(shareButton()).assertIsEnabled()
+        composeRule.onMoreMenuItem(SHARE).assertIsEnabled()
     }
 
     private fun editToUrl() {
@@ -279,7 +282,7 @@ class QrDetailShareTest {
     }
 
     private fun assertUndoReturnsToHello() {
-        composeRule.onNode(hasClickAction() and hasContentDescription(UNDO)).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.selectedFormat() shouldBe TEXT_FORMAT
@@ -294,8 +297,6 @@ class QrDetailShareTest {
     }
 
     private fun SemanticsNodeInteractionsProvider.selectedFormat(): String = onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)).editableText()
-
-    private fun shareButton(): SemanticsMatcher = hasClickAction() and hasContentDescription(SHARE)
 
     private fun setScreen(
         detail: QrDetail,

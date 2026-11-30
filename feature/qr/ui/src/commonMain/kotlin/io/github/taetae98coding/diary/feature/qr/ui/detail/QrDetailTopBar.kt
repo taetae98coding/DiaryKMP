@@ -5,7 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBar
-import io.github.taetae98coding.diary.compose.core.share.ShareAction
+import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBarMenuItem
+import io.github.taetae98coding.diary.compose.core.share.shareMenuItem
 import io.github.taetae98coding.diary.compose.icon.Delete
 import io.github.taetae98coding.diary.compose.icon.DiaryIcons
 import io.github.taetae98coding.diary.compose.icon.QrCodeScanner
@@ -39,9 +40,7 @@ internal fun QrDetailTopBar(
     val uiState = uiStateProvider()
     val componentVisible = componentVisibleProvider()
     val navigateUpContentDescription = stringResource(Res.string.qr_navigate_up_button_content_description)
-    val undoContentDescription = stringResource(Res.string.qr_undo_button_content_description)
     val scanContentDescription = stringResource(Res.string.qr_scan_button_content_description)
-    val deleteContentDescription = stringResource(Res.string.qr_detail_delete_button_content_description)
     val action = actionProvider()
     val actionContentDescription = action?.let { stringResource(it.contentDescription) }
 
@@ -62,9 +61,11 @@ internal fun QrDetailTopBar(
         },
         actions = {
             if (uiState is QrDetailUiState.Content) {
-                if (componentVisible.isShareButtonVisible) {
-                    ShareAction(onClick = { onEvent(QrDetailScaffoldEvent.ClickShare) })
-                }
+                IconAction(
+                    icon = DiaryIcons.QrCodeScanner,
+                    contentDescription = scanContentDescription,
+                    onClick = { onEvent(QrDetailScaffoldEvent.ClickScan) },
+                )
                 if (action != null && actionContentDescription != null) {
                     IconAction(
                         icon = action.topBarIcon,
@@ -72,26 +73,53 @@ internal fun QrDetailTopBar(
                         onClick = { onEvent(QrDetailScaffoldEvent.ClickAction(action = action)) },
                     )
                 }
-                IconAction(
-                    icon = DiaryIcons.Undo,
-                    contentDescription = undoContentDescription,
-                    onClick = { onEvent(QrDetailScaffoldEvent.ClickUndo) },
-                    isEnabled = state.contentState.canUndo,
-                )
-                IconAction(
-                    icon = DiaryIcons.QrCodeScanner,
-                    contentDescription = scanContentDescription,
-                    onClick = { onEvent(QrDetailScaffoldEvent.ClickScan) },
-                )
-                IconAction(
-                    icon = DiaryIcons.Delete,
-                    contentDescription = deleteContentDescription,
-                    onClick = { onEvent(QrDetailScaffoldEvent.ClickDelete) },
-                    isInProgress = uiState.isDeleteInProgress,
+                MoreAction(
+                    items =
+                        qrDetailMenuItemList(
+                            content = uiState,
+                            isShareVisible = componentVisible.isShareButtonVisible,
+                            canUndo = state.contentState.canUndo,
+                            onEvent = onEvent,
+                        ),
                 )
             }
         },
     )
+}
+
+@Composable
+private fun qrDetailMenuItemList(
+    content: QrDetailUiState.Content,
+    isShareVisible: Boolean,
+    canUndo: Boolean,
+    onEvent: (QrDetailScaffoldEvent) -> Unit,
+): List<DiaryTopBarMenuItem> {
+    val shareMenuItem = shareMenuItem(onClick = { onEvent(QrDetailScaffoldEvent.ClickShare) })
+    val undoContentDescription = stringResource(Res.string.qr_undo_button_content_description)
+    val deleteContentDescription = stringResource(Res.string.qr_detail_delete_button_content_description)
+
+    return buildList {
+        if (isShareVisible) {
+            add(shareMenuItem)
+        }
+        add(
+            DiaryTopBarMenuItem(
+                icon = DiaryIcons.Undo,
+                text = undoContentDescription,
+                onClick = { onEvent(QrDetailScaffoldEvent.ClickUndo) },
+                isEnabled = canUndo,
+            ),
+        )
+        add(
+            DiaryTopBarMenuItem(
+                icon = DiaryIcons.Delete,
+                text = deleteContentDescription,
+                onClick = { onEvent(QrDetailScaffoldEvent.ClickDelete) },
+                isInProgress = content.isDeleteInProgress,
+                isDestructive = true,
+            ),
+        )
+    }
 }
 
 private class QrActionPreviewParameter : PreviewParameterProvider<QrAction> {

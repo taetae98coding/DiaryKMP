@@ -31,6 +31,20 @@ public class UiKitTopBarButton internal constructor(
     public val isHighlighted: Boolean,
     public val isToggle: Boolean,
     public val isVisible: Boolean,
+    public val menuItems: List<UiKitTopBarMenuItem>,
+    private val onClick: () -> Unit,
+) {
+    public fun click() {
+        onClick()
+    }
+}
+
+public class UiKitTopBarMenuItem internal constructor(
+    public val id: String,
+    public val text: String,
+    public val image: UIImage?,
+    public val isEnabled: Boolean,
+    public val isDestructive: Boolean,
     private val onClick: () -> Unit,
 ) {
     public fun click() {

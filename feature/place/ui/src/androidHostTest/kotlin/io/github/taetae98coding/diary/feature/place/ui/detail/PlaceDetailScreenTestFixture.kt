@@ -63,7 +63,7 @@ internal const val KOREAN_DETAIL_TAB_DESCRIPTION = "장소 디테일"
 internal const val KOREAN_MEMO_TAB_DESCRIPTION = "메모"
 internal const val DEFAULT_MEMO_ADD_DESCRIPTION = "Add memo"
 internal const val KOREAN_MEMO_ADD_DESCRIPTION = "메모 추가"
-internal const val DEFAULT_SEARCH_BUTTON_DESCRIPTION = "Search place"
+internal const val DEFAULT_SEARCH_MENU_ITEM_TEXT = "Search place"
 internal val FIRST_PLACE_ID: Uuid = Uuid.parse("00000000-0000-0000-0000-000000000001")
 
 private const val EFFECT_BUFFER_CAPACITY = 8
@@ -114,7 +114,7 @@ internal fun preparePlaceDetailTabViewModels(
 }
 
 internal const val DEFAULT_UPDATE_BUTTON_DESCRIPTION = "Update place"
-internal const val DEFAULT_DELETE_BUTTON_DESCRIPTION = "Delete place"
+internal const val DEFAULT_DELETE_MENU_ITEM_TEXT = "Delete place"
 internal const val DEFAULT_OPEN_NAVER_MAP_BUTTON_DESCRIPTION = "Open in Naver Map"
 internal const val DEFAULT_OPEN_GOOGLE_MAP_BUTTON_DESCRIPTION = "Open in Google Maps"
 internal const val DEFAULT_MAP_DESCRIPTION = "Place location map"

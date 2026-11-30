@@ -43,4 +43,12 @@ internal sealed interface DiaryTopBarAction {
         override val contentDescription: String,
         val onClick: () -> Unit,
     ) : DiaryTopBarAction
+
+    @Immutable
+    data class More(
+        override val contentDescription: String,
+        val items: List<DiaryTopBarMenuItem>,
+    ) : DiaryTopBarAction {
+        val isInProgress: Boolean get() = items.any { item -> item.isInProgress }
+    }
 }

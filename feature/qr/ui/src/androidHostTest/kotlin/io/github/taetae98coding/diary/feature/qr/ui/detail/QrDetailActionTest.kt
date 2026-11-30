@@ -38,6 +38,8 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
+import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
@@ -118,6 +120,7 @@ class QrDetailActionTest {
                 fake.reload(detail = Arb.qrDetail(value = value).next())
 
                 composeRule.actionButtonNameList() shouldBe emptyList()
+                composeRule.openMoreMenu()
                 composeRule.actionNameList() shouldContainAll listOf(UNDO, SCAN, DELETE)
             }
         }
@@ -179,7 +182,7 @@ class QrDetailActionTest {
         composeRule.selectedFormat() shouldBe URL_LABEL
         composeRule.onQrFieldInput(URL_LABEL).editableText() shouldBe EXAMPLE_URL
 
-        composeRule.onNode(hasClickAction() and hasContentDescription(UNDO)).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.selectedFormat() shouldBe TEXT_FORMAT
@@ -214,7 +217,7 @@ class QrDetailActionTest {
         composeRule.actionNameList() shouldContainAll listOf(UPDATE)
         verify(exactly = 0) { fake.viewModel.update(detail = any()) }
 
-        composeRule.onNode(hasClickAction() and hasContentDescription(UNDO)).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.selectedFormat() shouldBe TEXT_FORMAT

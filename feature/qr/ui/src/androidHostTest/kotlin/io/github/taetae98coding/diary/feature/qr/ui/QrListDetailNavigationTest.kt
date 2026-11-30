@@ -234,7 +234,7 @@ class QrListDetailNavigationTest {
         setQrNavDisplay(qrList = listOf(qr))
         selectQr(qr)
 
-        composeRule.onNode(detailDeleteButton()).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(QrListDetailMoreNavKey, QrHomeNavKey)
@@ -404,7 +404,7 @@ class QrListDetailNavigationTest {
 
         backStack.toList() shouldBe listOf(QrListDetailMoreNavKey, QrHomeNavKey, QrDetailNavKey(id = qr.id), QrScanNavKey)
         composeRule.onNode(card(qr)).assertDoesNotExist()
-        composeRule.onNode(detailDeleteButton()).assertDoesNotExist()
+        composeRule.onNode(moreButton()).assertDoesNotExist()
 
         composeRule.onNodeWithContentDescription(DEFAULT_NAVIGATE_UP_DESCRIPTION).performClick()
         composeRule.waitForIdle()
@@ -454,7 +454,7 @@ class QrListDetailNavigationTest {
 
         verify(exactly = 1) { homeViewModelList.last().delete(id = qr.id) }
         backStack.toList() shouldBe listOf(QrListDetailMoreNavKey, QrHomeNavKey, QrDetailNavKey(id = qr.id))
-        composeRule.onNode(detailDeleteButton()).assertExists()
+        composeRule.onNode(moreButton()).assertExists()
     }
 
     @Test
@@ -715,11 +715,11 @@ class QrListDetailNavigationTest {
 
     private fun assertAddOnDetailPane() {
         composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertExists()
-        composeRule.onNode(detailDeleteButton()).assertDoesNotExist()
+        composeRule.onNode(moreButton()).assertDoesNotExist()
     }
 
     private fun assertDetailOnDetailPane() {
-        composeRule.onNode(detailDeleteButton()).assertExists()
+        composeRule.onNode(moreButton()).assertExists()
         composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertDoesNotExist()
     }
 
@@ -966,8 +966,6 @@ class QrListDetailNavigationTest {
         fun undoButton(): SemanticsMatcher = hasContentDescription(DEFAULT_UNDO_DESCRIPTION) and hasClickAction()
 
         fun card(qr: Qr): SemanticsMatcher = hasTestTag(QR_CARD_TEST_TAG) and hasText(qr.detail.title)
-
-        fun detailDeleteButton(): SemanticsMatcher = hasContentDescription(DEFAULT_DELETE_DESCRIPTION) and hasClickAction()
     }
 }
 

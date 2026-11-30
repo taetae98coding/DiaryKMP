@@ -164,38 +164,83 @@ private struct DiaryTopBarButtonView: View {
     let highlightColor: Color
 
     var body: some View {
-        Button {
-            button.click()
-        } label: {
-            ZStack {
-                if button.isInProgress {
-                    ProgressView()
-                        .transition(.opacity)
-                } else if let image = button.image {
-                    Image(uiImage: image)
-                        .renderingMode(.template)
-                        .foregroundStyle(button.isHighlighted ? highlightColor : Color.primary)
-                        .id(ObjectIdentifier(image))
-                        .transition(.opacity)
-                } else if let text = button.text {
-                    Text(text)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.primary)
-                }
+        let menuItems = button.menuItems
+
+        if menuItems.isEmpty {
+            Button {
+                button.click()
+            } label: {
+                label
             }
-            .frame(width: DiaryTopBarMetrics.buttonSize, height: DiaryTopBarMetrics.buttonSize)
-            .contentShape(.rect)
-            .animation(.default, value: button.isInProgress)
-            .animation(.default, value: button.image.map(ObjectIdentifier.init))
+            .buttonStyle(.plain)
+            .modifier(DiaryTopBarButtonAccessibility(button: button))
+        } else {
+            Menu {
+                ForEach(Array(menuItems.enumerated()), id: \.element.id) { index, item in
+                    if item.isDestructive, index > 0, !menuItems[index - 1].isDestructive {
+                        Divider()
+                    }
+                    Button(role: item.isDestructive ? .destructive : nil) {
+                        item.click()
+                    } label: {
+                        if let image = item.image {
+                            Label {
+                                Text(item.text)
+                            } icon: {
+                                Image(uiImage: image).renderingMode(.template)
+                            }
+                        } else {
+                            Text(item.text)
+                        }
+                    }
+                    .disabled(!item.isEnabled)
+                }
+            } label: {
+                label
+            }
+            .menuStyle(.button)
+            .menuOrder(.fixed)
+            .buttonStyle(.plain)
+            .modifier(DiaryTopBarButtonAccessibility(button: button))
         }
-        .buttonStyle(.plain)
-        .disabled(!button.isEnabled)
-        .opacity(button.isEnabled ? 1 : 0.4)
-        .accessibilityLabel(button.contentDescription)
-        .accessibilityValue(button.stateDescription ?? "")
-        .accessibilityAddTraits(button.isToggle ? .isToggle : [])
-        .accessibilityAddTraits(button.isToggle && button.isHighlighted ? .isSelected : [])
-        .help(button.contentDescription)
+    }
+
+    private var label: some View {
+        ZStack {
+            if button.isInProgress {
+                ProgressView()
+                    .transition(.opacity)
+            } else if let image = button.image {
+                Image(uiImage: image)
+                    .renderingMode(.template)
+                    .foregroundStyle(button.isHighlighted ? highlightColor : Color.primary)
+                    .id(ObjectIdentifier(image))
+                    .transition(.opacity)
+            } else if let text = button.text {
+                Text(text)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.primary)
+            }
+        }
+        .frame(width: DiaryTopBarMetrics.buttonSize, height: DiaryTopBarMetrics.buttonSize)
+        .contentShape(.rect)
+        .animation(.default, value: button.isInProgress)
+        .animation(.default, value: button.image.map(ObjectIdentifier.init))
+    }
+}
+
+private struct DiaryTopBarButtonAccessibility: ViewModifier {
+    let button: DiaryTopBarButton
+
+    func body(content: Content) -> some View {
+        content
+            .disabled(!button.isEnabled)
+            .opacity(button.isEnabled ? 1 : 0.4)
+            .accessibilityLabel(button.contentDescription)
+            .accessibilityValue(button.stateDescription ?? "")
+            .accessibilityAddTraits(button.isToggle ? .isToggle : [])
+            .accessibilityAddTraits(button.isToggle && button.isHighlighted ? .isSelected : [])
+            .help(button.contentDescription)
     }
 }
 

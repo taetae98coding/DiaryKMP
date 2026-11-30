@@ -28,6 +28,7 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+    <string name="top_bar_more_button_content_description">More options</string>
     <string name="clear_text_field_button_content_description">Clear text</string>
     <string name="date_picker_dialog_cancel">Cancel</string>
     <string name="date_picker_dialog_confirm">OK</string>

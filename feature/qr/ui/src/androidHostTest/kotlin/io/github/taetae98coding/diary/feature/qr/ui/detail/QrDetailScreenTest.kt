@@ -52,6 +52,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
+import io.github.taetae98coding.diary.feature.qr.ui.KOREAN_MORE_BUTTON_DESCRIPTION
 import io.github.taetae98coding.diary.feature.qr.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.qr.ui.add.INFO_TAB_INDEX
 import io.github.taetae98coding.diary.feature.qr.ui.add.QR_TAB_INDEX
@@ -69,6 +70,8 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.moreMenuItemNameList
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannedResult
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
@@ -132,7 +135,7 @@ class QrDetailScreenTest {
             composeRule.titleInputText() shouldBe detail.title
             composeRule.descriptionInputText() shouldBe detail.description
             composeRule.qrCodeValue() shouldBe detail.value
-            composeRule.onNodeWithContentDescription(UNDO).assertIsNotEnabled()
+            composeRule.onMoreMenuItem(UNDO).assertIsNotEnabled()
             composeRule.selectTab(QR_TAB_INDEX)
             composeRule.waitForIdle()
             composeRule.selectedFormat() shouldBe fillCase.format
@@ -169,7 +172,8 @@ class QrDetailScreenTest {
 
         composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(2)
         // 태그 입력의 추가 칩은 내용 설명 대신 글자로 이름을 드러내므로 이름 없는 버튼 하나로 센다.
-        composeRule.buttonNameList() shouldContainExactlyInAnyOrder listOf(NAVIGATE_UP, SHARE, UNDO, SCAN, DELETE, UPDATE, INFO_TAB, QR_TAB, "") + INFO_INPUT_CONTROL_LIST
+        composeRule.buttonNameList() shouldContainExactlyInAnyOrder listOf(NAVIGATE_UP, SCAN, KOREAN_MORE_BUTTON_DESCRIPTION, UPDATE, INFO_TAB, QR_TAB, "") + INFO_INPUT_CONTROL_LIST
+        composeRule.moreMenuItemNameList() shouldBe listOf(SHARE, UNDO, DELETE)
         composeRule.onNodeWithText(TAG_INPUT_LABEL).assertExists()
         composeRule.selectTab(QR_TAB_INDEX)
         composeRule.waitForIdle()
@@ -227,7 +231,7 @@ class QrDetailScreenTest {
         composeRule.onNode(screenTitle(editedTitle), useUnmergedTree = true).assertExists()
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).editableText() shouldBe "home"
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
         composeRule.qrTextInputText() shouldBe HELLO
     }
@@ -242,9 +246,9 @@ class QrDetailScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onAllNodes(progressIndicator(), useUnmergedTree = true).assertCountEquals(1)
-        composeRule.onNodeWithContentDescription(DELETE).performClick()
+        composeRule.onMoreMenuItem(DELETE).performClick()
         composeRule.onNodeWithContentDescription(SCAN).assertIsEnabled()
-        composeRule.onNodeWithContentDescription(UNDO).assertIsEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsEnabled()
         composeRule.selectTab(QR_TAB_INDEX)
         composeRule.waitForIdle()
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
@@ -383,7 +387,7 @@ class QrDetailScreenTest {
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
         composeRule.selectedFormat() shouldBe URL_LABEL
         composeRule.qrCodeValue() shouldBe EXAMPLE_URL
-        composeRule.onNodeWithContentDescription(UNDO).assertIsEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsEnabled()
         composeRule.onNode(updateButton()).assertExists()
         verify(exactly = 0) { fake.viewModel.update(detail = any()) }
     }
@@ -397,7 +401,7 @@ class QrDetailScreenTest {
         composeRule.waitForIdle()
         composeRule.onNode(updateButton()).assertExists()
 
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
@@ -420,7 +424,7 @@ class QrDetailScreenTest {
             composeRule.selectTab(tab)
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithContentDescription(DELETE).performClick()
+            composeRule.onMoreMenuItem(DELETE).performClick()
             composeRule.waitForIdle()
 
             composeRule.onAllNodes(isDialog()).assertCountEquals(0)
@@ -534,7 +538,7 @@ class QrDetailScreenTest {
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).editableText() shouldBe "home"
         composeRule.onNode(updateButton()).assertExists()
         composeRule.titleInputText() shouldBe editedTitle
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
         composeRule.selectedFormat() shouldBe TEXT_FORMAT
         composeRule.qrTextInputText() shouldBe HELLO
@@ -560,13 +564,13 @@ class QrDetailScreenTest {
         composeRule.waitForIdle()
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
         composeRule.qrCodeValue() shouldBe EXAMPLE_URL
-        composeRule.onNodeWithContentDescription(UNDO).assertIsEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsEnabled()
 
         composeRule.runOnIdle { launchCount += 1 }
         composeRule.waitForIdle()
 
         composeRule.isTabSelected(INFO_TAB_INDEX) shouldBe true
-        composeRule.onNodeWithContentDescription(UNDO).assertIsNotEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsNotEnabled()
         composeRule.qrCodeValue() shouldBe HELLO
         composeRule.titleInputText() shouldBe stored.title
     }
@@ -747,7 +751,7 @@ class QrDetailScreenTest {
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).editableText() shouldBe "home"
         composeRule.onNode(updateButton()).assertExists()
         composeRule.titleInputText() shouldBe editedTitle
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
         composeRule.qrTextInputText() shouldBe HELLO
     }

@@ -15,6 +15,7 @@ import io.github.taetae98coding.diary.compose.place.toDiaryMapCoordinate
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.place.PlaceDetail
+import io.github.taetae98coding.diary.feature.place.ui.onMoreButton
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -106,7 +107,7 @@ class PlaceDetailOpenExternalMapTest {
         composeRule.input(LATITUDE_INDEX).assert(hasText(CHANGED_LATITUDE))
         composeRule.input(LONGITUDE_INDEX).assert(hasText(CHANGED_LONGITUDE))
         composeRule.onNodeWithText(CHANGED_COLOR_HEX).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
         composeRule.runOnIdle {
             verify(exactly = 0) { viewModel.update(any()) }
         }
@@ -129,7 +130,7 @@ class PlaceDetailOpenExternalMapTest {
         composeRule.waitForIdle()
 
         composeRule.input(LATITUDE_INDEX).assert(hasText(SAVED_LATITUDE_TEXT))
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
         composeRule
             .onAllNodes(hasText(DEFAULT_COORDINATE_INVALID_MESSAGE))
             .fetchSemanticsNodes()
@@ -154,7 +155,7 @@ class PlaceDetailOpenExternalMapTest {
         composeRule.onNodeWithContentDescription(DEFAULT_OPEN_NAVER_MAP_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
         composeRule
             .onAllNodes(hasText(DEFAULT_COORDINATE_INVALID_MESSAGE))
             .fetchSemanticsNodes()

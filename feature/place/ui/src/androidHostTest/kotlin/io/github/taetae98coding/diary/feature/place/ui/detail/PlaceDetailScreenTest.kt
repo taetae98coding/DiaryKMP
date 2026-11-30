@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.core.model.location.Coordinate
+import io.github.taetae98coding.diary.feature.place.ui.DEFAULT_MORE_BUTTON_DESCRIPTION
+import io.github.taetae98coding.diary.feature.place.ui.onMoreMenuItem
 import io.kotest.matchers.shouldBe
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +48,7 @@ class PlaceDetailScreenTest {
             .fetchSemanticsNodes()
             .size shouldBe 0
         composeRule
-            .onAllNodes(hasContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION))
+            .onAllNodes(hasContentDescription(DEFAULT_MORE_BUTTON_DESCRIPTION))
             .fetchSemanticsNodes()
             .size shouldBe 0
         composeRule
@@ -74,7 +76,7 @@ class PlaceDetailScreenTest {
             .onAllNodes(hasText(detail.title))
             .fetchSemanticsNodes()
             .size shouldBe TITLE_DISPLAY_COUNT
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_MENU_ITEM_TEXT).assert(hasClickAction())
     }
 
     @Test
@@ -224,7 +226,7 @@ class PlaceDetailScreenTest {
             .onAllNodes(hasSetTextAction())
             .fetchSemanticsNodes()
             .size shouldBe INPUT_COUNT
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_MENU_ITEM_TEXT).assert(hasClickAction())
     }
 
     @Test

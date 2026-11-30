@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.core.model.location.Coordinate
+import io.github.taetae98coding.diary.feature.place.ui.onMoreMenuItem
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.verify
@@ -156,7 +157,7 @@ class PlaceDetailScreenUpdateTest {
 
         composeRule.setPlaceDetailScreen(viewModel = viewModel)
 
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_MENU_ITEM_TEXT).performClick()
         composeRule.waitForIdle()
 
         verify(exactly = 1) { viewModel.delete() }

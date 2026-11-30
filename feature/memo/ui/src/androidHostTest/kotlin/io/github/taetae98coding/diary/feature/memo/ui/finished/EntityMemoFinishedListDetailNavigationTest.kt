@@ -66,6 +66,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiUiState
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.home.memoPagingDataOf
 import io.github.taetae98coding.diary.feature.memo.ui.memoEntry
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.memo.ui.place.MemoPlaceMapUiState
 import io.github.taetae98coding.diary.feature.memo.ui.place.MemoPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.MemoPlacePickerMapUiState
@@ -159,7 +160,7 @@ class EntityMemoFinishedListDetailNavigationTest {
         val copiedId = Arb.kotlinUuid().next()
         val backStack = setNavDisplay(listBackStack = listBackStack, memoList = memoList, copiedId = copiedId)
         selectMemo(memoList[0])
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
         backStack.last() shouldBe MemoDetailNavKey(id = copiedId)
 
@@ -216,7 +217,7 @@ class EntityMemoFinishedListDetailNavigationTest {
         val copiedId = Arb.kotlinUuid().next()
         val backStack = setNavDisplay(listBackStack = listBackStack, memoList = memoList, copiedId = copiedId)
         selectMemo(memoList[0])
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
         backStack.last() shouldBe MemoDetailNavKey(id = copiedId)
 
@@ -269,7 +270,7 @@ class EntityMemoFinishedListDetailNavigationTest {
     }
 
     private fun deleteOnDetail() {
-        composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
     }
 
