@@ -214,6 +214,10 @@ export const ddayPushRequestSchemaV2 = z.object({
 const routineAmountSchema = z.number().int().min(1).max(9999999);
 
 const MAX_ROUTINE_UNIT_LENGTH = 10;
+// 앱이 단위를 다듬는 Kotlin trim()의 공백(Char.isWhitespace)과 앱의 isRoutineUnitLineBreak가 보는 줄바꿈이다.
+// JavaScript의 trim()과 \s는 U+FEFF를 공백으로 보고 U+001C~U+001F를 보지 않아 앱과 다르므로 쓰지 않는다.
+const ROUTINE_UNIT_EDGE_WHITESPACE = /^[\u0009-\u000D\u001C-\u0020\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]|[\u0009-\u000D\u001C-\u0020\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]$/;
+const ROUTINE_UNIT_LINE_BREAK = /[\u000A-\u000D\u0085\u2028\u2029]/;
 
 export const routinePushRequestSchema = z.object({
   routineList: z.array(
@@ -235,9 +239,18 @@ export const routinePushRequestSchema = z.object({
           "FREQ=WEEKLY;WKST=SU",
           "FREQ=MONTHLY",
         ]),
-        unit: z.string().refine((unit) => [...unit].length <= MAX_ROUTINE_UNIT_LENGTH, {
-          message: `unit must be at most ${MAX_ROUTINE_UNIT_LENGTH} characters.`,
-        }),
+        unit: z
+          .string()
+          .refine(
+            (unit) =>
+              [...unit].length <= MAX_ROUTINE_UNIT_LENGTH &&
+              !ROUTINE_UNIT_EDGE_WHITESPACE.test(unit) &&
+              !ROUTINE_UNIT_LINE_BREAK.test(unit),
+            {
+              message:
+                `unit must be at most ${MAX_ROUTINE_UNIT_LENGTH} characters without leading or trailing whitespace or line breaks.`,
+            },
+          ),
         goalAmount: routineAmountSchema.nullable(),
         amountPerRecord: routineAmountSchema,
       }),
