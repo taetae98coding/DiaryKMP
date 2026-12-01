@@ -173,6 +173,7 @@ kotlin {
 
         jvmMain {
             dependencies {
+                implementation(projects.library.usernotifications)
                 runtimeOnly(libs.kotlinx.coroutines.swing)
             }
         }

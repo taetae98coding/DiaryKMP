@@ -1,6 +1,8 @@
 package io.github.taetae98coding.diary.core.permission
 
 import io.github.taetae98coding.diary.library.avfoundation.AVAuthorizationStatus
+import io.github.taetae98coding.diary.library.usernotifications.UNAuthorizationOption
+import io.github.taetae98coding.diary.library.usernotifications.UNAuthorizationStatus
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -11,11 +13,46 @@ import kotlinx.coroutines.flow.first
 
 class JvmPermissionPlatformTest :
     FunSpec({
-        test("TC-c4341376-36ba-41fd-b1f6-10b5cb6737e0 알림 권한 요청을 제공하지 않는 환경에서는 요청 없이 거부로 처리한다") {
-            val cameraAuthorization = cameraAuthorization(status = AVAuthorizationStatus.NOT_DETERMINED, response = true)
+        test("TC-3dcea49f-ff31-4da7-84d2-c26171534d05 데스크톱 앱에서도 macOS 알림 허용 요청을 시작한다") {
+            listOf(
+                NotificationRequestCase(status = UNAuthorizationStatus.AUTHORIZED, response = null, expectedRequestCount = 0, expectedResult = PermissionResult.ALREADY_GRANTED),
+                NotificationRequestCase(status = UNAuthorizationStatus.NOT_DETERMINED, response = true, expectedRequestCount = 1, expectedResult = PermissionResult.GRANTED),
+                NotificationRequestCase(status = UNAuthorizationStatus.NOT_DETERMINED, response = false, expectedRequestCount = 1, expectedResult = PermissionResult.DENIED),
+                NotificationRequestCase(status = UNAuthorizationStatus.DENIED, response = null, expectedRequestCount = 0, expectedResult = PermissionResult.DENIED),
+            ).forEach { case ->
+                val notificationAuthorization = notificationAuthorization(status = case.status, response = case.response)
 
-            permissionManager(cameraAuthorization = cameraAuthorization).request(Permission.NOTIFICATION) shouldBe PermissionResult.DENIED
-            coVerify(exactly = 0) { cameraAuthorization.requestAccess() }
+                permissionManager(notificationAuthorization = notificationAuthorization).request(Permission.NOTIFICATION) shouldBe case.expectedResult
+                coVerify(exactly = case.expectedRequestCount) { notificationAuthorization.requestAuthorization(any()) }
+            }
+        }
+
+        test("TC-6703da4f-4a5b-46a5-bc63-d134b904063d 데스크톱 앱은 알림을 화면에 표시하는 권한만 요청한다") {
+            val notificationAuthorization = notificationAuthorization(status = UNAuthorizationStatus.NOT_DETERMINED, response = true)
+
+            permissionManager(notificationAuthorization = notificationAuthorization).request(Permission.NOTIFICATION)
+
+            coVerify(exactly = 1) { notificationAuthorization.requestAuthorization(setOf(UNAuthorizationOption.ALERT)) }
+        }
+
+        test("알림 허용 요청에 응답하면 허용 여부가 응답대로 바뀐다") {
+            listOf(true to true, false to false).forEach { (response, expectedIsGranted) ->
+                val permissionManager = permissionManager(notificationAuthorization = notificationAuthorization(status = UNAuthorizationStatus.NOT_DETERMINED, response = response))
+
+                permissionManager.request(Permission.NOTIFICATION)
+
+                permissionManager.isGranted(Permission.NOTIFICATION).first() shouldBe expectedIsGranted
+            }
+        }
+
+        test("알림 권한은 시스템이 허용됨으로 알려 줄 때만 허용 여부가 허용됨이다") {
+            UNAuthorizationStatus.entries.forEach { status ->
+                val permissionManager = permissionManager(notificationAuthorization = notificationAuthorization(status = status, response = null))
+
+                permissionManager.refresh(Permission.NOTIFICATION)
+
+                permissionManager.isGranted(Permission.NOTIFICATION).first() shouldBe (status == UNAuthorizationStatus.AUTHORIZED)
+            }
         }
 
         test("TC-8c352399-09e7-4690-85a7-12041bd72814 위치 권한 요청을 제공하지 않는 환경에서는 요청 없이 거부로 처리한다") {
@@ -69,10 +106,8 @@ class JvmPermissionPlatformTest :
         test("TC-74b3cead-8fb5-459a-925d-3cdfaa5c0ef1 권한 개념이 없는 환경에서는 허용 여부가 허용되지 않음이다") {
             val permissionManager = permissionManager(cameraAuthorization = cameraAuthorization(status = AVAuthorizationStatus.AUTHORIZED, response = null))
 
-            listOf(Permission.NOTIFICATION, Permission.LOCATION).forEach { permission ->
-                permissionManager.refresh(permission)
-                permissionManager.isGranted(permission).first() shouldBe false
-            }
+            permissionManager.refresh(Permission.LOCATION)
+            permissionManager.isGranted(Permission.LOCATION).first() shouldBe false
         }
 
         test("요청이 거부로 끝나도 허용 여부는 허용되지 않음으로 남는다") {
@@ -91,7 +126,33 @@ private data class CameraRequestCase(
     val expectedResult: PermissionResult,
 )
 
-private fun permissionManager(cameraAuthorization: JvmCameraAuthorization): PermissionManager = PermissionManager(platform = JvmPermissionPlatform(cameraAuthorization = cameraAuthorization))
+private data class NotificationRequestCase(
+    val status: UNAuthorizationStatus,
+    val response: Boolean?,
+    val expectedRequestCount: Int,
+    val expectedResult: PermissionResult,
+)
+
+private fun permissionManager(
+    cameraAuthorization: JvmCameraAuthorization = cameraAuthorization(status = AVAuthorizationStatus.NOT_DETERMINED, response = null),
+    notificationAuthorization: JvmNotificationAuthorization = notificationAuthorization(status = UNAuthorizationStatus.NOT_DETERMINED, response = null),
+): PermissionManager = PermissionManager(platform = JvmPermissionPlatform(cameraAuthorization = cameraAuthorization, notificationAuthorization = notificationAuthorization))
+
+private fun notificationAuthorization(
+    status: UNAuthorizationStatus,
+    response: Boolean?,
+): JvmNotificationAuthorization {
+    var currentStatus = status
+    val notificationAuthorization = mockk<JvmNotificationAuthorization>()
+    coEvery { notificationAuthorization.status() } answers { currentStatus }
+    coEvery { notificationAuthorization.requestAuthorization(any()) } answers {
+        val isGranted = checkNotNull(response)
+        currentStatus = if (isGranted) UNAuthorizationStatus.AUTHORIZED else UNAuthorizationStatus.DENIED
+        isGranted
+    }
+
+    return notificationAuthorization
+}
 
 private fun cameraAuthorization(
     status: AVAuthorizationStatus,

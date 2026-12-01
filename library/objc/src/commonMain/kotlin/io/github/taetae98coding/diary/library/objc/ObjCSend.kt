@@ -13,6 +13,17 @@ private val msgSendIdIdReturnId =
     ObjCRuntime.msgSendHandle(
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
     )
+private val msgSendIdIdIdReturnId =
+    ObjCRuntime.msgSendHandle(
+        FunctionDescriptor.of(
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+        ),
+    )
 private val msgSendDoubleReturnId =
     ObjCRuntime.msgSendHandle(FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_DOUBLE))
 private val msgSendReturnDouble =
@@ -45,6 +56,13 @@ public fun MemorySegment.send(
     first: MemorySegment,
     second: MemorySegment,
 ): MemorySegment = msgSendIdIdReturnId.invoke(this, selector, first, second) as MemorySegment
+
+public fun MemorySegment.send(
+    selector: MemorySegment,
+    first: MemorySegment,
+    second: MemorySegment,
+    third: MemorySegment,
+): MemorySegment = msgSendIdIdIdReturnId.invoke(this, selector, first, second, third) as MemorySegment
 
 public fun MemorySegment.send(
     selector: MemorySegment,

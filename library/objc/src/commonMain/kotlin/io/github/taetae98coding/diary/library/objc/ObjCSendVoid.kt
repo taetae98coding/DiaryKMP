@@ -16,6 +16,8 @@ private val msgSendIdIdIdReturnVoid =
     ObjCRuntime.msgSendHandle(
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
     )
+private val msgSendLongIdReturnVoid =
+    ObjCRuntime.msgSendHandle(FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS))
 private val msgSendRectReturnVoid =
     ObjCRuntime.msgSendHandle(FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ObjCRuntime.cgRectLayout))
 
@@ -45,6 +47,14 @@ public fun MemorySegment.sendVoid(
     third: MemorySegment,
 ) {
     msgSendIdIdIdReturnVoid.invoke(this, selector, first, second, third)
+}
+
+public fun MemorySegment.sendVoidLong(
+    selector: MemorySegment,
+    first: Long,
+    second: MemorySegment,
+) {
+    msgSendLongIdReturnVoid.invoke(this, selector, first, second)
 }
 
 public fun MemorySegment.sendVoid(

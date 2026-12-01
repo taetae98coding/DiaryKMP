@@ -28,6 +28,12 @@ kotlin {
             }
         }
 
+        jvmMain {
+            dependencies {
+                implementation(projects.library.usernotifications)
+            }
+        }
+
         androidMain {
             dependencies {
                 implementation(libs.androidx.work.runtime)

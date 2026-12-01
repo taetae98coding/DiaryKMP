@@ -38,6 +38,25 @@ class ObjCBlockTest :
             }
         }
 
+        // 정수 블록을 만드는 수단이 없어, 정수 1을 BOOL 레지스터의 참으로 받는 BOOL 블록으로 호출을 확인한다.
+        test("받은 블록을 정수 하나와 함께 호출할 수 있다") {
+            val receivedList = mutableListOf<Boolean>()
+            val block = ObjCBlock.createBoolean { received -> receivedList += received }
+
+            ObjCBlockCall.callLong(block = block, value = 1L)
+
+            receivedList shouldBe listOf(true)
+        }
+
+        test("받은 인자 없는 블록을 호출할 수 있다") {
+            var invokeCount = 0
+            val block = ObjCBlock.create { invokeCount += 1 }
+
+            ObjCBlockCall.callVoid(block = block)
+
+            invokeCount shouldBe 1
+        }
+
         test("블록은 전역 블록 클래스를 isa로 가진다") {
             val block = ObjCBlock.create {}
 
