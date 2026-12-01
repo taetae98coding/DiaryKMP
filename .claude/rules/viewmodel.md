@@ -123,8 +123,10 @@ ViewModel의 `init` 블록에서 UseCase 호출이나 Flow collect 같은 작업
 
 ## 프로세스 종료 뒤에도 남는 상태
 
-**프로세스 종료 뒤에도 남아야 하는 ViewModel 소유 상태만 `SavedStateHandle`에 두고, `getMutableStateFlow(key, 초기값)`으로 얻은 Flow 하나를 읽고 쓴다.** `savedStateHandle[key]`와 `MutableStateFlow`를 따로 두고 함께 쓰면 한쪽만 바꾼 자리에서 화면과 복원 값이 어긋난다. UiState는 그 Flow를 `map`·`stateIn`으로 바꿔 노출하고 초기값에 Flow의 현재 값을 넣는다(`MoreHomeSignOutViewModel`). 진행 중 여부처럼 되살릴 때 초기값으로 돌아가야 하는 상태는 넣지 않는다.
+**[화면 상태 유지 스펙](../../docs/spec/client/screen-state-retention.md)의 `사용자 입력과 선택`·`열린 다이얼로그와 선택 목록` 가운데 ViewModel이 소유한 작은 값은 `SavedStateHandle`에 두고, `복잡한 작업 상태`와 나머지 분류는 ViewModel 메모리에 둔다. 불러온 내용은 넣지 않고 다시 불러올 id만 넣는다. 분류별 저장 수단은 [compose.md](compose.md)의 `state 수명` 표가 정한다.** 각 상태는 `getMutableStateFlow(key, 초기값)`으로 얻은 Flow 하나로 읽고 쓴다. `savedStateHandle[key]`와 `MutableStateFlow`를 따로 두고 함께 쓰면 한쪽만 바꾼 자리에서 화면과 복원 값이 어긋난다. UiState는 그 Flow를 `map`·`stateIn`으로 바꿔 노출하고 초기값에 Flow의 현재 값을 넣는다(`MoreHomeSignOutViewModel`). 진행 중 여부처럼 되살릴 때 초기값으로 돌아가야 하는 상태는 넣지 않는다.
 
 **저장하는 값이 화면에 보이는 값과 달라야 할 때만 `savedStateHandle[key]`에 직접 쓴다.** `ProfileDeleteViewModel`은 Apple 재인증 중 다이얼로그를 화면에는 열어 두고 복원 값은 닫힘으로 둔다. `getMutableStateFlow`의 Flow는 `savedStateHandle[key]`에 쓴 값도 그대로 따라가므로 두 값을 다르게 둘 수 없다.
+
+Android 밖의 `SavedStateHandle`은 원시 타입, `String`과 그 `List`만 받으므로 enum은 상수 이름으로, `Uuid`는 문자열로 바꿔 저장하고, 읽을 때 모르는 이름은 초기값으로 되돌린다(`ChecklistDetailItemViewModel`).
 
 화면 인자는 `SavedStateHandle`에서 읽지 않고 `@InjectedParam`으로 받는다.

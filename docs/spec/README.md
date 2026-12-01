@@ -34,6 +34,12 @@
 
 같은 결과를 사용자가 인식하는 말로 바꿔 쓴다. 예: 캐시 → 기기에 저장해 둔 자료, FCM 토큰 → 푸시 알림 수신 정보, UseCase 실패 → 기능 실패. 어떤 외부 서비스를 쓰는지가 제품 결정이면 서비스 이름(Google, Apple, Chrome, Gemini, YouTube, 네이버 지도, Supabase, Firebase Crashlytics, Google Analytics, Google Play Integrity 등)은 쓸 수 있지만, 그 서비스의 SDK 용어는 쓰지 않는다. 원격 분석 도구나 서비스 화면에 그대로 보이는 이벤트·화면·값 이름, 사용자가 직접 설치하거나 입력하는 도구와 주소 형식, 참고 링크의 원문 제목은 그대로 쓸 수 있다.
 
+## 플랫폼
+
+Android, iOS, 데스크톱 앱은 같은 스펙을 따른다. 스펙은 플랫폼마다 다른 행위나 결과를 정하지 않으며, 플랫폼 이름은 그 플랫폼에 기능을 제공할 수단이 없을 때(카메라, 다른 앱으로 공유, 같은 기기의 AI 도구 연결처럼 기기나 운영체제가 제공하지 않는 것), 플랫폼이 제공하는 표시 요소나 외부 서비스 인증처럼 플랫폼 밖에서 정해진 차이를 적을 때, 기기를 쓰는 방식이 달라 제품이 일부러 다르게 정한 차이를 적을 때만 쓴다. 마지막 경우에는 그 스펙에 차이를 둔 근거를 적는다. 이때도 그 차이 밖의 행위와 결과는 다른 플랫폼과 같게 적는다. 표현이 플랫폼마다 달라도 되는 범위는 [플랫폼별 컴포넌트 표현 범위](../design/platform-presentation.md)가 정한다.
+
+화면이 다시 만들어지거나 앱이 정리되었다가 되살아날 때 남는 상태는 모든 화면이 [화면 상태 유지 스펙](./client/screen-state-retention.md)을 따른다.
+
 ## 영역 구분
 
 한 스펙 문서는 다음 영역으로 나뉘며, 실질적인 내용이 있는 영역만 작성한다.
@@ -229,6 +235,7 @@
 | 페이지 조회 목록의 자리 표시 | [client](./client/paged-list-placeholder.md) | — | — | [페이지 조회 목록의 자리 표시 디자인](../design/paged-list-placeholder.md) |
 | 푸시 알림 수신 등록 | [client](./client/fcm-token.md) | [common](./common/fcm-token.md) | [server](./server/fcm-token.md) | — |
 | 프로필 이미지 변경 | [client](./client/profile-image.md) | [common](./common/profile-image.md) | [server](./server/profile-image.md) | — |
+| 화면 상태 유지 공통 | [client](./client/screen-state-retention.md) | — | — | — |
 | 항목 공유 공통 | [client](./client/entity-share.md) | — | — | [항목 공유 공통 디자인](../design/entity-share.md) |
 | 항목 목록 화면 공통 | [client](./client/entity-home.md) | — | — | [항목 목록 화면 공통 디자인](../design/entity-home.md) |
 | 항목 상세 메모 탭 공통 | [client](./client/entity-detail-memo.md) | — | — | [항목 상세 메모 탭 공통 디자인](../design/entity-detail-memo.md) |

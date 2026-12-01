@@ -42,11 +42,11 @@ paths:
 
 ## 다이얼로그와 Bottom Sheet를 화면 키로 둘지
 
-**다이얼로그나 Bottom Sheet는 다음을 모두 만족할 때만 화면 키로 두고, `compose:core`의 `BottomSheetSceneStrategy.bottomSheet()`나 Navigation 3의 `DialogSceneStrategy.dialog()` metadata로 entry에 올린다.** 하나라도 어긋나면 [compose.md](compose.md)의 `XxxDialogHost`와 `rememberDialogState()`(프로세스가 정리되면 닫혀야 하면 `retain { DialogState() }`)로 호출 화면 안에 둔다. 기준 구현은 필터 시트(`CalendarHomeFilterNavKey`, `MemoHomeFilterNavKey` 등)다.
+**다이얼로그나 Bottom Sheet는 다음을 모두 만족할 때만 화면 키로 두고, `compose:core`의 `BottomSheetSceneStrategy.bottomSheet()`나 Navigation 3의 `DialogSceneStrategy.dialog()` metadata로 entry에 올린다.** 하나라도 어긋나면 [compose.md](compose.md)의 `XxxDialogHost`와 `rememberDialogState()`로 호출 화면 안에 둔다. 기준 구현은 필터 시트(`CalendarHomeFilterNavKey`, `MemoHomeFilterNavKey` 등)다.
 
 - **자기 ViewModel을 entry에서 얻는다.** entry마다 `ViewModelStore`가 따로 생기므로, 호출 화면의 ViewModel을 함께 써야 하는 다이얼로그(추가 화면의 태그·웹·연락처 선택 목록)는 같은 인스턴스를 얻을 길이 없다. 부모 entry의 owner를 넘기는 것은 [compose.md](compose.md)의 ViewModel 범위를 깨므로 하지 않는다.
 - **결과를 UseCase로 저장하거나 `화면 간 결과 전달`로 돌려준다.** 결과가 호출 화면의 지역 state(폼 입력, 표시 방식, 날짜 고르기)로 들어가면 Host로 둔다.
-- **프로세스가 정리된 뒤 백스택과 함께 다시 열려도 스펙과 맞는다.** 백스택은 `rememberSerializable`로 저장되므로 화면 키로 둔 다이얼로그는 되살아날 때 다시 열린다. 스펙이 되살릴 때 닫으라고 정한 다이얼로그(체크리스트 리셋 확인, Gemini 모델 선택)는 Host로 둔다.
+- **진행 중인 처리에 묶이지 않는다.** 백스택은 `rememberSerializable`로 저장되므로 화면 키로 둔 다이얼로그는 종료 뒤 복원에서 다시 열린다. [화면 상태 유지 스펙](../../docs/spec/client/screen-state-retention.md)은 열린 다이얼로그를 되살리지만, 진행 중인 처리가 있어야만 의미가 있는 다이얼로그는 닫히므로 ViewModel의 진행 상태로 표시 여부를 정하는 Host로 둔다.
 
 화면 키로 둔 다이얼로그는 `isOverlay = true`를 override해 내비게이션 바 표시가 아래 화면을 따르게 한다.
 

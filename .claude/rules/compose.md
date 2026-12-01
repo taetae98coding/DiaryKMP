@@ -299,15 +299,31 @@ Robolectric 테스트에서는 `ViewCompat.dispatchApplyWindowInsets`를 `LocalV
 
 **`contentType`은 한 목록에 반복 항목과 종류가 다른 항목(`item` 머리글·빈 상태, 다른 `items` 블록)이 섞일 때만 주고, 그때는 그 목록의 모든 항목에 준다.** 한 번만 놓이는 `item`에는 key 상수를 그대로, 반복 항목에는 `XXX_CONTENT_TYPE` 상수를 넘기고 paging 항목은 `itemContentType { }`으로 감싼다(`ChecklistDetailContent`, `FileHomeList`). 한 종류뿐인 목록에는 주지 않는다. ([content type](https://developer.android.com/develop/ui/compose/lists#content-type))
 
-## state 수명은 `remember`·`rememberSaveable`·`retain`으로 고른다
+## state 수명은 `remember`·`retain`·`rememberSaveable`·ViewModel·`SavedStateHandle`로 고른다
 
-**컴포저블이 소유한 state는 어디까지 남아야 하는지로 API를 고른다.** ([state lifespans](https://developer.android.com/develop/ui/compose/state-lifespans))
+**화면 상태가 어느 경계까지 남는지는 [화면 상태 유지 스펙](../../docs/spec/client/screen-state-retention.md)의 분류가 정하고, 코드는 그 분류와 소유자로 저장 수단을 고른다.** 사용자에게 수명을 묻지 않는다. 기준은 공식 문서의 [state lifespans](https://developer.android.com/develop/ui/compose/state-lifespans), [SavedStateHandle](https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate#savedstate-stateflow), [Save UI state](https://developer.android.com/topic/libraries/architecture/saving-states)다.
 
-| 남아야 하는 범위 | API | 예 |
+| API | 재생성(구성 변경) | 종료 뒤 복원(프로세스 종료) | 담는 값 |
+| --- | --- | --- | --- |
+| `remember` | 버린다 | 버린다 | composition에 붙은 객체, 다시 만들어도 사용자가 잃는 것이 없는 값 |
+| `retain` | 같은 인스턴스를 남긴다 | 버린다 | 직렬화하지 않는 큰 객체·캐시·관리 객체. `Activity`·`Context`·`Lifecycle`·`View`·ViewModel을 참조하지 않는다 |
+| `rememberSaveable`·`rememberSerializable` | 같은 값으로 복원 | 복원 | 작은 값: 원시 타입, `String`, 그 `List`·`Set`·`Map`, 작은 `@Serializable` 타입 |
+| ViewModel 메모리 | 남긴다 | 버린다 | 화면 상태, 불러온 내용, 진행 중인 처리, 크거나 복잡한 작업 상태 |
+| `SavedStateHandle` | 남긴다 | 복원 | ViewModel이 소유한 작은 값. 불러온 내용은 넣지 않고 다시 불러올 id만 넣는다 |
+
+| 스펙 분류 | 컴포저블이 소유 | ViewModel이 소유 |
 | --- | --- | --- |
-| 프로세스가 정리된 뒤에도 | `rememberSaveable`. `@Serializable` 타입은 `rememberSerializable` | 사용자 입력과 선택, 다이얼로그 표시 여부(`rememberDialogState`), 백스택(`rememberScreenNavBackStack`) |
-| 구성 변경과 백스택에 머무는 동안만. 프로세스가 정리되면 버린다 | `retain` | 진입할 때 한 번만 하는 요청을 이미 했는지(`RequestFocusEffect`, `RequestPermissionEffect`), 프로세스가 정리되면 닫혀야 하는 다이얼로그(`ChecklistDetailFormState`의 `resetDialogState`) |
-| composition에 있는 동안만 | `remember` | `SnackbarHostState` |
+| 사용자 입력과 선택, 열린 다이얼로그와 선택 목록 | `rememberSaveable`. `@Serializable` 타입은 `rememberSerializable`(`rememberDialogState`, `rememberScreenNavBackStack`, `rememberLazyListState`) | `SavedStateHandle`([viewmodel.md](viewmodel.md)의 `프로세스 종료 뒤에도 남는 상태`) |
+| 복잡한 작업 상태 | `retain` | ViewModel 메모리 |
+| 불러온 내용, 진행 중인 처리 | 두지 않는다. ViewModel이 소유한다 | ViewModel 메모리(`stateIn`, `cachedIn`, `MutableStateFlow`) |
+| 한 번만 보이는 알림 | 두지 않는다 | Effect([viewmodel.md](viewmodel.md)의 `노출하는 Flow`). state로 두지 않는다 |
+| 진입할 때 한 번 하는 일 | `retain`(`RequestFocusEffect`, `RequestPermissionEffect`) | ViewModel 메모리 플래그 |
+| 조작 중인 손짓과 보기 조정, composition에 붙은 표시 객체 | `remember`(`SnackbarHostState`, `FocusRequester`) | 두지 않는다 |
+
+- **소유자는 그 상태를 쓰는 로직이 정한다.** 저장·검증·조회 조건처럼 UseCase 호출에 쓰는 값(비즈니스 로직)은 ViewModel이, 화면 표현에만 쓰는 값(UI 로직: 열린 다이얼로그, 탭, 스크롤, 지도 카메라)은 컴포저블이 소유한다. 같은 값을 양쪽에 두지 않는다.
+- **저장 상태에는 작은 값만 둔다.** 저장 상태는 구성 변경 때 메인 스레드에서 직렬화되므로 큰 값이나 직렬화가 오래 걸리는 구조는 프레임을 떨어뜨린다. 저장하려면 여러 홀더를 엮는 Saver나 중첩 구조가 필요한 상태, 불러온 내용에서 파생되는 상태, 쓸수록 커지는 상태는 스펙에 `복잡한 작업 상태`로 적고 ViewModel 메모리나 `retain`에 둔다. 스펙이 정하지 않았는데 저장이 복잡해지면 스펙부터 `복잡한 작업 상태`로 고친다.
+- **`retain`은 컴포저블이 소유한 UI 쪽 상태와 객체에만 쓴다.** 비즈니스 로직이 쓰는 상태와 화면 전체가 함께 쓰는 상태는 ViewModel에 둔다. ViewModel에 두지 않을 객체는 `retain`에도 두지 않는다. `remember`·`rememberSaveable`이 만든 값을 다시 `retain`하지 않는다.
+- 플랫폼마다 다른 저장 수단을 두지 않는다. 위 API는 Android·iOS·JVM의 `commonMain`에서 같은 모양으로 쓰고, 경계가 일어나지 않는 플랫폼에서는 아무 일도 하지 않을 뿐이다.
 
 - 홀더가 다른 saveable 홀더(`DialogState`, `TextFieldState`)를 품으면 그 홀더는 `rememberDialogState()`처럼 따로 저장하고, 상위 홀더의 Saver는 그 홀더를 인자로 받아 복원할 때 이미 복원된 인스턴스를 다시 연결한다(`TagDetailScopeState.saver(sheetState)`). 상위 홀더 안에서 `DialogState()`를 직접 만들면 Saver가 그 값을 저장하지 않아 회전하면 다이얼로그가 닫힌다.
 - `retain`한 값은 `AppNavigation`의 `RetainedValuesStoreNavEntryDecorator`가 entry마다 따로 보관하고, entry가 백스택에서 빠지면 버린다.

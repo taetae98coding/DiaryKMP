@@ -76,6 +76,7 @@ Metro 그래프 구성과, 코드가 그래프를 직접 꺼내 써도 되는 �
 - 런타임 인자가 없는 ViewModel은 `@Inject @ViewModelKey @ContributesIntoMap(AppScope::class)`로 기여한다.
 - 런타임 인자를 받는 ViewModel은 `@AssistedInject`로 두고, 안에 `@AssistedFactory @ManualViewModelAssistedFactoryKey @ContributesIntoMap(AppScope::class) fun interface Factory : ManualViewModelAssistedFactory`를 둔다. 팩토리 함수 파라미터 이름은 `@Assisted` 파라미터와 같게 한다.
 - `SavedStateHandle`을 받는 ViewModel은 `@ViewModelAssistedFactoryKey`의 `ViewModelAssistedFactory`로 `create(extras)`에서 `extras.createSavedStateHandle()`을 넘기고, 호출부는 `assistedMetroViewModel<VM>()`을 쓴다. `metroViewModel()`로 부르면 컴파일은 되지만 런타임에 실패한다.
+- `SavedStateHandle`과 화면 인자 같은 런타임 인자를 함께 받는 ViewModel은 화면 인자를 `SavedStateHandle`에서 읽지 않으므로 `ManualViewModelAssistedFactory`로 두고 `create`에 `savedStateHandle`을 `@Assisted` 파라미터로 함께 받는다. 호출부는 `assistedMetroViewModel<VM, VM.Factory> { extras -> create(..., savedStateHandle = extras.createSavedStateHandle()) }`로 넘긴다(`MemoAddWebViewModel`, `EntityAddTagViewModel`, `TagDetailMemoViewModel`). 이 호출부를 그리는 테스트는 `ViewModelStoreOwner(viewModelStore, savedStateRegistryOwner)`처럼 저장 상태를 갖는 owner를 둔다.
 - ViewModel 맵 조회는 런타임에 일어나므로 기여를 빠뜨리면 그 화면을 열 때 실패한다. `app:shared` 테스트가 앱 그래프의 entry로 화면을 연다.
 
 ## 테스트
