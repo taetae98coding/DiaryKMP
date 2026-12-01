@@ -51,6 +51,23 @@
           }
         }
       }
+    },
+    "The shared content is too long": {
+      "comment": "Title of the alert shown when the shared content exceeds the size limit",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shared content is too long"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유한 내용이 너무 깁니다"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

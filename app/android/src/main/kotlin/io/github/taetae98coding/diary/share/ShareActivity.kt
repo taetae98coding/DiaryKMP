@@ -56,7 +56,7 @@ internal class ShareActivity : ComponentActivity() {
                 file = file,
             )
 
-        return request.read(readFileText = { stream?.let { uri -> streamReader.readText(uri) }.orEmpty() })
+        return request.read(readFile = { consume -> stream?.let { uri -> streamReader.readText(uri = uri, consume = consume) }.orEmpty() })
     }
 
     private fun handle(result: ShareReadResult) {
