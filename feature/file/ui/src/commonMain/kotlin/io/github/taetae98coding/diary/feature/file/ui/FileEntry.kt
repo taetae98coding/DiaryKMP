@@ -71,7 +71,7 @@ internal fun fileHomeListPaneMetadata(filePickerFactory: FilePickerFactory): Map
             ListDetailPlaceholderStateProvider(listContentKey = FILE_HOME_CONTENT_KEY) {
                 FileAddDetailPlaceholder(
                     filePickerFactory = filePickerFactory,
-                    uploadViewModel = metroViewModel(),
+                    uploadViewModel = assistedMetroViewModel(),
                     accountViewModel = metroViewModel(),
                 )
             }
@@ -108,7 +108,7 @@ private fun EntryProviderScope<ScreenNavKey>.fileAddEntry(
         metadata = { key -> backStack.fileListDetailPaneMetadata(key) },
     ) {
         val isListPaneVisible = isPaneVisible(role = ListDetailPaneScaffoldRole.List)
-        val uploadViewModel = metroViewModel<FileAddViewModel>()
+        val uploadViewModel = assistedMetroViewModel<FileAddViewModel>()
 
         FileAddScreen(
             navigateUp = backStack::removeLastOrNull,

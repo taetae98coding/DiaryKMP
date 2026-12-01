@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.web.ui.detail.memo
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -23,14 +24,18 @@ import io.github.taetae98coding.diary.feature.core.list.ListItemActions
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
 import io.github.taetae98coding.diary.feature.core.memo.MemoListController
 import io.github.taetae98coding.diary.feature.core.memo.MemoListState
+import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 @AssistedInject
 internal class WebDetailMemoViewModel(
     @Assisted webId: Uuid,
+    @Assisted savedStateHandle: SavedStateHandle,
     pageWebMemoUseCase: PageWebMemoUseCase,
     finishMemoUseCase: FinishMemoUseCase,
     restartMemoUseCase: RestartMemoUseCase,
@@ -42,11 +47,15 @@ internal class WebDetailMemoViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(webId: Uuid): WebDetailMemoViewModel
+        fun create(
+            webId: Uuid,
+            savedStateHandle: SavedStateHandle,
+        ): WebDetailMemoViewModel
     }
 
     private val memoListState =
         MemoListState(
+            savedStateHandle = savedStateHandle,
             pageMemo = { sort -> pageWebMemoUseCase(parameter = PageWebMemoUseCase.Parameter(webId = webId, sort = sort)) },
         )
 
@@ -60,7 +69,12 @@ internal class WebDetailMemoViewModel(
             deletedEffect = MemoListEffect::Deleted,
         )
 
-    override val sortUiState: StateFlow<ListSortUiState> = memoListState.sortUiState
+    override val sortUiState: StateFlow<ListSortUiState> =
+        memoListState.sortUiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileUiSubscribed,
+            initialValue = memoListState.currentSortUiState,
+        )
     override val memoPagingData: Flow<PagingData<MemoListItem>> = memoListState.memoPagingData.cachedIn(viewModelScope)
     override val effect: Flow<MemoListEffect> = memoActions.effect
 

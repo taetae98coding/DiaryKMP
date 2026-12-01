@@ -10,16 +10,18 @@ import androidx.core.net.toUri
 public class AndroidAppleCredentialsManagerFactory(
     private val config: AppleCredentialsConfig,
 ) : AppleCredentialsManagerFactory {
+    // 화면이 다시 만들어지면 새로 등록한 런처가 결과를 받으므로, 진행 중이던 로그인이 그 결과를 받도록 수신자는 앱 범위 팩토리가 들고 있는다.
+    private val resultReceiver = AuthTabResultReceiver()
+
     @Composable
     override fun rememberAppleCredentialsManager(): AppleCredentialsManager {
         val context = LocalContext.current
-        val resultReceiver = remember { AuthTabResultReceiver() }
         val launcher =
             rememberLauncherForActivityResult(AuthTabIntent.AuthenticateUserResultContract()) { result ->
                 resultReceiver.deliver(resultCode = result.resultCode, resultUri = result.resultUri)
             }
 
-        return remember(context, config, resultReceiver, launcher) {
+        return remember(context, launcher) {
             AndroidAppleCredentialsManager(
                 requestFactory = AppleWebSignInRequestFactory(config = config),
                 redirectScheme = context.packageName,

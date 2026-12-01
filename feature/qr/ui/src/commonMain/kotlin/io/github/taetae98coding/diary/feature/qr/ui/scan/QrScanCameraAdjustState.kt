@@ -5,18 +5,15 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 @Stable
-internal class QrScanCameraAdjustState(
-    initialZoomRatio: Float,
-) {
-    var zoomRatio: Float by mutableFloatStateOf(initialZoomRatio)
+internal class QrScanCameraAdjustState {
+    var zoomRatio: Float by mutableFloatStateOf(MIN_ZOOM_RATIO)
         private set
 
     var isZooming: Boolean by mutableStateOf(false)
@@ -80,12 +77,6 @@ internal class QrScanCameraAdjustState(
     companion object {
         const val MIN_ZOOM_RATIO: Float = 1F
         val FocusHoldDuration: Duration = 5.seconds
-
-        val Saver: Saver<QrScanCameraAdjustState, Float> =
-            Saver(
-                save = { state -> state.zoomRatio },
-                restore = { zoomRatio -> QrScanCameraAdjustState(initialZoomRatio = zoomRatio) },
-            )
     }
 }
 
@@ -95,7 +86,4 @@ internal class QrScanFocusPoint(
 )
 
 @Composable
-internal fun rememberQrScanCameraAdjustState(): QrScanCameraAdjustState =
-    rememberSaveable(saver = QrScanCameraAdjustState.Saver) {
-        QrScanCameraAdjustState(initialZoomRatio = QrScanCameraAdjustState.MIN_ZOOM_RATIO)
-    }
+internal fun rememberQrScanCameraAdjustState(): QrScanCameraAdjustState = remember { QrScanCameraAdjustState() }

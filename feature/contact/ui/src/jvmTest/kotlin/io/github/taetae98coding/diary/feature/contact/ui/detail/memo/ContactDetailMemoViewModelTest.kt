@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.contact.ui.detail.memo
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -73,10 +74,12 @@ class ContactDetailMemoViewModelTest : FunSpec() {
 
                     viewModel.select(sort = sort)
                     val itemList = flowOf(viewModel.memoPagingData.first()).asSnapshot()
+                    viewModel.sortUiState.test {
+                        advanceUntilIdle()
+                        expectMostRecentItem() shouldBe ListSortUiState(sort = sort)
+                    }
                     viewModel.viewModelScope.cancel()
                     advanceUntilIdle()
-
-                    viewModel.sortUiState.value shouldBe ListSortUiState(sort = sort)
                     itemList.filterIsInstance<MemoListItem.Content>().map { it.memo } shouldBe listOf(memo)
                     verify(exactly = 1) { pageContactMemoUseCase(parameter = PageContactMemoUseCase.Parameter(contactId = contactId, sort = sort)) }
                 }
@@ -265,6 +268,7 @@ class ContactDetailMemoViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): ContactDetailMemoViewModel =
         ContactDetailMemoViewModel(
+            savedStateHandle = SavedStateHandle(),
             contactId = contactId,
             pageContactMemoUseCase = pageContactMemoUseCase,
             finishMemoUseCase = finishMemoUseCase,

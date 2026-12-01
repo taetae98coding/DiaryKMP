@@ -234,7 +234,7 @@ class MemoContactPickerDialogAddTest {
 
         composeRule.onAllNodes(isToggleable() and hasAnyAncestor(isDialog())).onFirst().assertIsOn()
         composeRule.onAllNodes(isToggleable() and hasAnyAncestor(isDialog())).onLast().assertIsOn()
-        viewModel.selectionUiState.value.contactIdSet shouldBe setOf(firstContact.contact.id, secondContact.contact.id)
+        viewModel.currentSelection().contactIdSet shouldBe setOf(firstContact.contact.id, secondContact.contact.id)
     }
 
     @Test

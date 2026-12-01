@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.place.ui.memo.finished
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -375,6 +376,7 @@ class PlaceMemoFinishedListViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): PlaceMemoFinishedListViewModel =
         PlaceMemoFinishedListViewModel(
+            savedStateHandle = SavedStateHandle(),
             placeId = placeId,
             pageFinishedPlaceMemoUseCase = pageUseCase,
             findPlaceUseCase = findUseCase,

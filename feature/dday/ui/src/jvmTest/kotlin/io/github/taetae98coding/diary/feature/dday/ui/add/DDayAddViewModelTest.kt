@@ -58,7 +58,7 @@ class DDayAddViewModelTest : FunSpec() {
             }
         }
 
-        test("TC-961d5298-db4b-4239-94ed-9c714f597575 고른 태그를 새 디데이와 함께 추가하도록 넘긴다") {
+        test("고른 태그를 새 디데이와 함께 추가하도록 넘긴다") {
             runTest(mainDispatcher) {
                 val parameter = parameter().copy(tagIdSet = setOf(Arb.kotlinUuid().next(), Arb.kotlinUuid().next()))
                 val useCase = mockk<AddDDayUseCase>()

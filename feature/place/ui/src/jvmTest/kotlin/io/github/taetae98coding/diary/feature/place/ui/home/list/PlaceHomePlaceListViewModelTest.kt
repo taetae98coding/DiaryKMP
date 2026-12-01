@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.place.ui.home.list
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
 import androidx.paging.testing.asSnapshot
@@ -406,7 +407,45 @@ class PlaceHomePlaceListViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
                 flowOf(viewModel.placePagingData.first()).asSnapshot() shouldBe recentlyUpdatedPlaceList
-                viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+                }
+            }
+        }
+
+        test("TC-f228a2a2-38b6-45a4-8bd5-68c5bf4f381e 시스템이 앱을 정리했다가 다시 만들어도 고른 정렬을 복원한다") {
+            runTest(mainDispatcher) {
+                val bounds = Arb.coordinateBounds().next()
+                val recentlyUpdatedPlaceList = placeList(PLACE_COUNT)
+                val getPlaceListUseCase = mockk<GetPlaceListUseCase>()
+                every {
+                    getPlaceListUseCase(parameter = GetPlaceListUseCase.Parameter(bounds = bounds, sort = ListSort.RECENTLY_UPDATED))
+                } returns flowOf(Result.success(recentlyUpdatedPlaceList))
+                val pagePlaceUseCase = mockk<PagePlaceUseCase>()
+                every {
+                    pagePlaceUseCase(parameter = PagePlaceUseCase.Parameter(query = "", sort = ListSort.RECENTLY_UPDATED))
+                } returns flowOf(Result.success(PagingData.from(recentlyUpdatedPlaceList)))
+                val savedStateHandle = SavedStateHandle()
+                viewModel(savedStateHandle = savedStateHandle).select(sort = ListSort.RECENTLY_UPDATED)
+
+                // 시스템이 앱을 정리하면 ViewModel은 사라지고 저장해 둔 상태만 새 ViewModel에 넘어온다.
+                val restored =
+                    viewModel(
+                        savedStateHandle = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) }),
+                        getPlaceListUseCase = getPlaceListUseCase,
+                        pagePlaceUseCase = pagePlaceUseCase,
+                    )
+
+                restored.sortUiState.value shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+                restored.placeListFlow().test {
+                    restored.updateVisibleBounds(bounds)
+                    expectMostRecentItem()
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe recentlyUpdatedPlaceList
+                    cancelAndIgnoreRemainingEvents()
+                }
+                flowOf(restored.placePagingData.first()).asSnapshot() shouldBe recentlyUpdatedPlaceList
             }
         }
 
@@ -482,6 +521,7 @@ class PlaceHomePlaceListViewModelTest : FunSpec() {
         }
 
         private fun viewModel(
+            savedStateHandle: SavedStateHandle = SavedStateHandle(),
             getPlaceListUseCase: GetPlaceListUseCase = getPlaceListUseCase(),
             placePagingFlow: Flow<Result<PagingData<Place>>> = emptyFlow(),
             pagePlaceUseCase: PagePlaceUseCase = pagePlaceUseCase(placePagingFlow),
@@ -489,6 +529,7 @@ class PlaceHomePlaceListViewModelTest : FunSpec() {
             restorePlaceUseCase: RestorePlaceUseCase = mockk(),
         ): PlaceHomePlaceListViewModel =
             PlaceHomePlaceListViewModel(
+                savedStateHandle = savedStateHandle,
                 getPlaceListUseCase = getPlaceListUseCase,
                 pagePlaceUseCase = pagePlaceUseCase,
                 deletePlaceUseCase = deletePlaceUseCase,

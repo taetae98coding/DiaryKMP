@@ -97,7 +97,7 @@ private val webDetailTabViewModelFactory =
         manualAssistedFactoryProviders =
             mapOf(
                 WebDetailMemoViewModel.Factory::class to {
-                    WebDetailMemoViewModel.Factory {
+                    WebDetailMemoViewModel.Factory { _, _ ->
                         mockk<WebDetailMemoViewModel>(relaxed = true)
                             .apply {
                                 every { memoPagingData } returns memoPagingDataFlow

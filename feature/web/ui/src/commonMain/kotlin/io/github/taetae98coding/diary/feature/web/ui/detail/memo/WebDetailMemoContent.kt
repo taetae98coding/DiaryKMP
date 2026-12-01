@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
@@ -32,7 +33,7 @@ internal fun WebDetailMemoContent(
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
         EntityDetailMemoConnector(
-            memoViewModel = assistedMetroViewModel<WebDetailMemoViewModel, WebDetailMemoViewModel.Factory> { create(webId = id) },
+            memoViewModel = assistedMetroViewModel<WebDetailMemoViewModel, WebDetailMemoViewModel.Factory> { extras -> create(webId = id, savedStateHandle = extras.createSavedStateHandle()) },
             syncViewModel = metroViewModel(),
             navigateToMemoDetail = navigateToMemoDetail,
             emptyTitle = stringResource(Res.string.web_detail_memo_empty_title),

@@ -5,6 +5,7 @@ package io.github.taetae98coding.diary.feature.place.ui
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -31,6 +32,7 @@ import io.github.taetae98coding.diary.feature.place.ui.add.PlaceAddScreen
 import io.github.taetae98coding.diary.feature.place.ui.detail.PlaceDetailScreen
 import io.github.taetae98coding.diary.feature.place.ui.detail.PlaceDetailViewModel
 import io.github.taetae98coding.diary.feature.place.ui.home.PlaceHomeScreen
+import io.github.taetae98coding.diary.feature.place.ui.home.list.PlaceHomePlaceListViewModel
 import io.github.taetae98coding.diary.feature.place.ui.memo.finished.PlaceMemoFinishedListViewModel
 import io.github.taetae98coding.diary.feature.place.ui.place_memo_finished_list_empty_title
 import io.github.taetae98coding.diary.feature.search.api.SearchHomeNavKey
@@ -65,7 +67,7 @@ private fun EntryProviderScope<ScreenNavKey>.placeHomeEntry(backStack: NavBackSt
             navigateToDetail = dropUnlessResumedWithArg { id -> backStack.add(PlaceDetailNavKey(id = id)) },
             navigateToSearch = dropUnlessResumed { backStack.add(SearchHomeNavKey(initialType = SearchHomeType.PLACE)) },
             mapViewModel = metroViewModel(),
-            placeListViewModel = metroViewModel(),
+            placeListViewModel = assistedMetroViewModel<PlaceHomePlaceListViewModel>(),
             syncViewModel = metroViewModel(),
         )
     }
@@ -108,7 +110,7 @@ private fun EntryProviderScope<ScreenNavKey>.placeAddEntry(backStack: NavBackSta
             initialCoordinate = key.toCoordinateOrNull(),
             addViewModel = metroViewModel(),
             searchViewModel = metroViewModel(),
-            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { create(initialTagId = key.initialTagId) },
+            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = key.initialTagId, savedStateHandle = extras.createSavedStateHandle()) },
         )
     }
 }
@@ -132,7 +134,7 @@ private fun EntryProviderScope<ScreenNavKey>.placeMemoFinishedListEntry(backStac
             navigateUp = backStack::navigateUpFromPlaceMemoFinishedList,
             navigateToMemoDetail = backStack::navigateToMemoDetail,
             emptyTitle = stringResource(Res.string.place_memo_finished_list_empty_title),
-            memoViewModel = assistedMetroViewModel<PlaceMemoFinishedListViewModel, PlaceMemoFinishedListViewModel.Factory> { create(placeId = key.placeId) },
+            memoViewModel = assistedMetroViewModel<PlaceMemoFinishedListViewModel, PlaceMemoFinishedListViewModel.Factory> { extras -> create(placeId = key.placeId, savedStateHandle = extras.createSavedStateHandle()) },
             syncViewModel = metroViewModel(),
         )
     }

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.tag.Tag
@@ -101,19 +102,13 @@ class ChecklistAddTagInputTest {
     }
 
     @Test
-    fun `TC-6da117b9-1166-49fc-8cbf-ad0deeae93a6 TagDetail 체크리스트 탭에서 진입했으면 복원 뒤 입력은 남고 태그는 그 탭의 태그만 선택된다`() {
-        assertMemoryRestore(
-            initialTag = Arb.tag(title = INITIAL_TAG_TITLE).next(),
-            expectedTitleListAfterRestore = listOf(INITIAL_TAG_TITLE),
-        )
+    fun `TC-de45b55f-01f5-4d78-9e0c-a14acc5abd19 TagDetail 체크리스트 탭에서 진입했으면 복원 뒤 입력과 그 탭의 태그, 더 고른 태그가 남는다`() {
+        assertMemoryRestore(initialTag = Arb.tag(title = INITIAL_TAG_TITLE).next())
     }
 
     @Test
-    fun `TC-6da117b9-1166-49fc-8cbf-ad0deeae93a6 그 밖의 경로로 진입했으면 복원 뒤 입력은 남고 선택된 태그가 없다`() {
-        assertMemoryRestore(
-            initialTag = null,
-            expectedTitleListAfterRestore = emptyList(),
-        )
+    fun `TC-de45b55f-01f5-4d78-9e0c-a14acc5abd19 ChecklistHome에서 진입했으면 복원 뒤 입력과 고른 태그가 남는다`() {
+        assertMemoryRestore(initialTag = null)
     }
 
     @Test
@@ -139,19 +134,18 @@ class ChecklistAddTagInputTest {
         tagAddCount shouldBe 1
     }
 
-    private fun assertMemoryRestore(
-        initialTag: Tag?,
-        expectedTitleListAfterRestore: List<String>,
-    ) {
+    private fun assertMemoryRestore(initialTag: Tag?) {
         val otherTag = Arb.tag(title = OTHER_TAG_TITLE).next()
         val allTagList = listOfNotNull(initialTag, otherTag)
         val tagViewModelList = mutableListOf<EntityAddTagViewModel>()
+        val savedStateHandleList = mutableListOf<SavedStateHandle>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
-            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로 복원할 때마다 진입 경로의 초기값으로 새로 만든다.
             val tagViewModel =
                 remember {
-                    tagViewModel(initialTagId = initialTag?.id, allTagList = allTagList).also(tagViewModelList::add)
+                    val savedStateHandle = savedStateHandleList.lastOrNull()?.restored() ?: SavedStateHandle()
+                    savedStateHandleList += savedStateHandle
+                    tagViewModel(initialTagId = initialTag?.id, allTagList = allTagList, savedStateHandle = savedStateHandle).also(tagViewModelList::add)
                 }
 
             ChecklistTagTestTheme {
@@ -185,12 +179,11 @@ class ChecklistAddTagInputTest {
         composeRule.titleInput().assert(hasText(TYPED_TITLE))
         composeRule.descriptionInput().assert(hasText(TYPED_DESCRIPTION))
         composeRule.onNodeWithText(ADDED_ITEM).assertExists()
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
-        expectedTitleListAfterRestore.forEach { title -> composeRule.onNodeWithText(title).assertExists() }
+        allTagList.forEach { tag -> composeRule.onNodeWithText(tag.detail.title).assertExists() }
         composeRule.runOnIdle {
             tagViewModelList
                 .last()
-                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id)
+                .selectionUiState.value.tagIdSet shouldBe allTagList.map(Tag::id).toSet()
         }
     }
 
@@ -239,6 +232,7 @@ class ChecklistAddTagInputTest {
     private fun tagViewModel(
         initialTagId: Uuid?,
         allTagList: List<Tag>,
+        savedStateHandle: SavedStateHandle,
     ): EntityAddTagViewModel {
         val pageTagUseCase = mockk<PageTagUseCase>()
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(allTagList)))
@@ -249,6 +243,7 @@ class ChecklistAddTagInputTest {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = savedStateHandle,
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -265,3 +260,5 @@ class ChecklistAddTagInputTest {
         const val OTHER_TAG_TITLE = "ChecklistAddRestoreOtherTag"
     }
 }
+
+private fun SavedStateHandle.restored(): SavedStateHandle = SavedStateHandle(keys().associateWith { key -> get<Any>(key) })

@@ -37,6 +37,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.onQrTextInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.onTitleInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
@@ -346,6 +347,7 @@ class QrDetailShareTest {
         val effect = Channel<QrDetailEffect>(capacity = Channel.BUFFERED)
         val viewModel: QrDetailViewModel =
             mockk<QrDetailViewModel>(relaxed = true).apply {
+                stubScanWaiting()
                 every { uiState } returns this@FakeViewModel.uiState
                 every { effect } returns this@FakeViewModel.effect.receiveAsFlow()
             }

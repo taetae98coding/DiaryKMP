@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.place.ui.detail.memo
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -82,10 +83,12 @@ class PlaceDetailMemoViewModelTest : FunSpec() {
 
                     viewModel.select(sort = sort)
                     val itemList = flowOf(viewModel.memoPagingData.first()).asSnapshot()
+                    viewModel.sortUiState.test {
+                        advanceUntilIdle()
+                        expectMostRecentItem() shouldBe ListSortUiState(sort = sort)
+                    }
                     viewModel.viewModelScope.cancel()
                     advanceUntilIdle()
-
-                    viewModel.sortUiState.value shouldBe ListSortUiState(sort = sort)
                     itemList.filterIsInstance<MemoListItem.Content>().map { it.memo } shouldBe listOf(memo)
                     verify(exactly = 1) { pagePlaceMemoUseCase(parameter = PagePlaceMemoUseCase.Parameter(placeId = placeId, sort = sort)) }
                 }
@@ -328,6 +331,7 @@ class PlaceDetailMemoViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): PlaceDetailMemoViewModel =
         PlaceDetailMemoViewModel(
+            savedStateHandle = SavedStateHandle(),
             placeId = placeId,
             pagePlaceMemoUseCase = pagePlaceMemoUseCase,
             finishMemoUseCase = finishMemoUseCase,

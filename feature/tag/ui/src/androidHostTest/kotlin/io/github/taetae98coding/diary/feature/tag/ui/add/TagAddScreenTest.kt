@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
@@ -181,16 +182,18 @@ class TagAddScreenTest {
     }
 
     @Test
-    fun `TC-23a41871-3bad-4475-9dfa-60d6e6f3fbf5 메모리 정리 뒤 복원하면 입력 내용은 복원하고 고른 연결은 복원하지 않는다`() {
+    fun `TC-d26f834f-e81a-4a0c-a23c-51a386bb0682 메모리 정리 뒤 복원하면 입력 내용과 고른 연결을 모두 복원한다`() {
         val restorationTester = StateRestorationTester(composeRule)
         val viewModel = screenTestViewModel()
         val linkedTag = testTag(title = Arb.alphanumericString(prefix = "LinkedTag").next())
         val typedTitle = Arb.alphanumericString(prefix = "TagTitle").next()
         val typedDescription = Arb.alphanumericString(prefix = "TagDescription").next()
+        val savedStateHandle = SavedStateHandle()
+        var nextLinkViewModel = realLinkViewModel(tagList = listOf(linkedTag), savedStateHandle = savedStateHandle)
         lateinit var linkViewModel: TagAddLinkViewModel
         restorationTester.setContent {
-            // 메모리 정리 뒤에는 고른 연결을 들고 있던 상태 보관자도 새로 만들어진다.
-            linkViewModel = remember { realLinkViewModel(tagList = listOf(linkedTag)) }
+            // 메모리 정리 뒤에는 ViewModel도 새로 만들어지므로, 복원으로 컴포지션을 다시 만들 때만 저장된 값으로 만든 새 ViewModel을 받게 한다.
+            linkViewModel = remember { nextLinkViewModel }
             TagAddScreenTestTheme {
                 TagAddScreen(
                     navigateToTagAdd = {},
@@ -215,6 +218,13 @@ class TagAddScreenTest {
         composeRule.titleInput().performTextInput(typedTitle)
         composeRule.descriptionInput().performTextInput(typedDescription)
         composeRule.onNodeWithText(linkedTag.detail.title).assertExists()
+        val linkViewModelBeforeRestore = linkViewModel
+        // 시스템이 앱을 정리하면 SavedStateHandle도 저장된 값만 남긴 새 인스턴스로 다시 만들어진다.
+        nextLinkViewModel =
+            realLinkViewModel(
+                tagList = listOf(linkedTag),
+                savedStateHandle = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) }),
+            )
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
@@ -223,10 +233,10 @@ class TagAddScreenTest {
         composeRule.emojiInput().assert(hasText(TYPED_EMOJI))
         composeRule.descriptionInput().assert(hasText(typedDescription))
         composeRule.onNodeWithText(BLUE_HEX, substring = true).assertExists()
-        composeRule.onNodeWithText(linkedTag.detail.title).assertDoesNotExist()
+        composeRule.onNodeWithText(linkedTag.detail.title).assertExists()
         composeRule.runOnIdle {
-            linkViewModel.selectionUiState.value.linkedTagIdSet
-                .shouldBeEmpty()
+            (linkViewModel === linkViewModelBeforeRestore) shouldBe false
+            linkViewModel.selectionUiState.value.linkedTagIdSet shouldBe setOf(linkedTag.id)
         }
     }
 
@@ -487,7 +497,10 @@ class TagAddScreenTest {
         composeRule.onNodeWithText(initialColorHex, substring = true).assertExists()
     }
 
-    private fun realLinkViewModel(tagList: List<Tag>): TagAddLinkViewModel {
+    private fun realLinkViewModel(
+        tagList: List<Tag>,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ): TagAddLinkViewModel {
         val pageTagUseCase = mockk<PageTagUseCase>()
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.empty()))
         val getSelectedTagUseCase = mockk<GetSelectedTagUseCase>()
@@ -495,7 +508,7 @@ class TagAddScreenTest {
             val tagIdSet = firstArg<Set<Uuid>>()
             flowOf(Result.success(tagList.filter { tag -> tag.id in tagIdSet }))
         }
-        return TagAddLinkViewModel(pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
+        return TagAddLinkViewModel(savedStateHandle = savedStateHandle, pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
     }
 
     private fun currentColorHex(): String =

@@ -148,7 +148,7 @@ class RoutineAddNavDisplayTest {
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { routineFormAddTagViewModel() } },
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> routineFormAddTagViewModel() } },
                 ),
         )
 

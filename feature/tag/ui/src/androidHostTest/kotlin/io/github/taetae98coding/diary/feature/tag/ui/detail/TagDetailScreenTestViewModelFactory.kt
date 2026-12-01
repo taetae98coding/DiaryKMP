@@ -168,7 +168,7 @@ private val tabManualAssistedFactoryProviders: Map<KClass<out ManualViewModelAss
             }
         },
         TagDetailMemoViewModel.Factory::class to {
-            TagDetailMemoViewModel.Factory { _ ->
+            TagDetailMemoViewModel.Factory { _, _ ->
                 mockk<TagDetailMemoViewModel>(relaxed = true)
                     .apply {
                         every { memoPagingData } returns memoPagingDataFlow
@@ -179,7 +179,7 @@ private val tabManualAssistedFactoryProviders: Map<KClass<out ManualViewModelAss
             }
         },
         TagDetailWebViewModel.Factory::class to {
-            TagDetailWebViewModel.Factory { _ ->
+            TagDetailWebViewModel.Factory { _, _ ->
                 mockk<TagDetailWebViewModel>(relaxed = true)
                     .apply {
                         every { webPagingData } returns webPagingDataFlow
@@ -190,7 +190,7 @@ private val tabManualAssistedFactoryProviders: Map<KClass<out ManualViewModelAss
             }
         },
         TagDetailPlaceViewModel.Factory::class to {
-            TagDetailPlaceViewModel.Factory { _ ->
+            TagDetailPlaceViewModel.Factory { _, _ ->
                 mockk<TagDetailPlaceViewModel>(relaxed = true)
                     .apply {
                         every { placePagingData } returns placePagingDataFlow
@@ -202,7 +202,7 @@ private val tabManualAssistedFactoryProviders: Map<KClass<out ManualViewModelAss
             }
         },
         TagDetailContactViewModel.Factory::class to {
-            TagDetailContactViewModel.Factory { _ ->
+            TagDetailContactViewModel.Factory { _, _ ->
                 mockk<TagDetailContactViewModel>(relaxed = true)
                     .apply {
                         every { contactPagingData } returns contactPagingDataFlow
@@ -223,7 +223,7 @@ private val tabManualAssistedFactoryProviders: Map<KClass<out ManualViewModelAss
             }
         },
         TagDetailMusicViewModel.Factory::class to {
-            TagDetailMusicViewModel.Factory { _ ->
+            TagDetailMusicViewModel.Factory { _, _ ->
                 mockk<TagDetailMusicViewModel>(relaxed = true)
                     .apply {
                         every { musicPagingData } returns musicPagingDataFlow

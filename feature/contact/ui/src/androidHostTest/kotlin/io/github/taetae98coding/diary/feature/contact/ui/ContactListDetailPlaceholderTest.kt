@@ -563,7 +563,7 @@ class ContactListDetailPlaceholderTest {
 
     @Test
     @Config(qualifiers = "w400dp-h800dp")
-    fun `TC-aa5ba16e-90da-45c6-aeea-05b10ad39ada 앱을 다시 실행해 진입하면 유무 필터가 처음 상태다`() {
+    fun `TC-c5e2937c-de36-4763-9735-1b86dcea96ce 앱을 다시 실행해 진입하면 유무 필터가 처음 상태다`() {
         setContactNavDisplay(contactList = listOf(listedContact()))
         selectBirthdayWithFilter()
 
@@ -605,7 +605,7 @@ class ContactListDetailPlaceholderTest {
 
     @Test
     @Config(qualifiers = "w400dp-h800dp")
-    fun `TC-aa5ba16e-90da-45c6-aeea-05b10ad39ada 더보기로 나갔다 다시 진입하면 유무 필터가 처음 상태로 돌아간다`() {
+    fun `TC-c5e2937c-de36-4763-9735-1b86dcea96ce 더보기로 나갔다 다시 진입하면 유무 필터가 처음 상태로 돌아간다`() {
         setContactNavDisplay(contactList = listOf(listedContact()))
         selectBirthdayWithFilter()
 
@@ -887,28 +887,33 @@ class ContactListDetailPlaceholderTest {
             viewModelProviders =
                 mapOf(
                     ContactAddViewModel::class to { contactAddViewModelFactory().also { viewModel -> viewModelList += viewModel } },
-                    ContactHomeViewModel::class to {
-                        val filterState = MutableStateFlow(ContactHomeFilterUiState())
-                        mockk<ContactHomeViewModel>(relaxed = true)
-                            .apply {
-                                every { contactPagingData } returns MutableStateFlow(contactPagingDataOf(homeContactList.map { contact -> contact.toListItem() }))
-                                every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.NAME))
-                                every { filterUiState } returns filterState
-                                every { setBirthdayExistence(existence = any()) } answers {
-                                    filterState.update { uiState -> uiState.copy(filter = uiState.filter.copy(birthday = firstArg())) }
-                                }
-                                every { effect } returns emptyFlow()
-                            }.also { viewModel -> homeViewModelList += viewModel }
-                    },
                     SyncRefreshViewModel::class to {
                         mockk<SyncRefreshViewModel>(relaxed = true).apply {
                             every { uiState } returns MutableStateFlow(SyncRefreshUiState())
                         }
                     },
                 ),
+            assistedFactoryProviders =
+                mapOf(
+                    ContactHomeViewModel::class to {
+                        ContactHomeViewModel.Factory {
+                            val filterState = MutableStateFlow(ContactHomeFilterUiState())
+                            mockk<ContactHomeViewModel>(relaxed = true)
+                                .apply {
+                                    every { contactPagingData } returns MutableStateFlow(contactPagingDataOf(homeContactList.map { contact -> contact.toListItem() }))
+                                    every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.NAME))
+                                    every { filterUiState } returns filterState
+                                    every { setBirthdayExistence(existence = any()) } answers {
+                                        filterState.update { uiState -> uiState.copy(filter = uiState.filter.copy(birthday = firstArg())) }
+                                    }
+                                    every { effect } returns emptyFlow()
+                                }.also { viewModel -> homeViewModelList += viewModel }
+                        }
+                    },
+                ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { addTagScreenTestViewModel() } },
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
                     EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
                     ContactDetailViewModel.Factory::class to {
                         ContactDetailViewModel.Factory { id ->
@@ -924,7 +929,7 @@ class ContactListDetailPlaceholderTest {
                         }
                     },
                     ContactDetailMemoViewModel.Factory::class to {
-                        ContactDetailMemoViewModel.Factory {
+                        ContactDetailMemoViewModel.Factory { _, _ ->
                             mockk<ContactDetailMemoViewModel>(relaxed = true).apply {
                                 every { memoPagingData } returns flowOf(PagingData.empty())
                                 every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.DEFAULT))

@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.dday.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -52,18 +53,19 @@ class DDayAddTargetTagStateTest : FunSpec() {
                     }
                     val viewModel =
                         DDayAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialPrimaryTagId = tag.id,
                             pageTagUseCase = mockk<PageTagUseCase>(relaxed = true),
                             getSelectedTagUseCase = getSelectedTagUseCase,
                         )
 
-                    viewModel.selectionUiState.value.tagIdSet shouldBe setOf(tag.id)
+                    viewModel.currentSelection().tagIdSet shouldBe setOf(tag.id)
                     viewModel.uiState.test {
                         advanceUntilIdle()
                         expectMostRecentItem().selectedTagList.shouldBeEmpty()
                         cancelAndIgnoreRemainingEvents()
                     }
-                    viewModel.selectionUiState.value.tagIdSet shouldBe setOf(tag.id)
+                    viewModel.currentSelection().tagIdSet shouldBe setOf(tag.id)
                 }
             }
         }

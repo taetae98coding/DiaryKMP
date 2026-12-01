@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
 import io.github.taetae98coding.diary.compose.core.pulltorefresh.PULL_TO_REFRESH_TEST_TAG
@@ -126,6 +127,7 @@ class PlaceHomeRefreshTest {
                 ),
             placeListViewModel =
                 PlaceHomePlaceListViewModel(
+                    savedStateHandle = SavedStateHandle(),
                     getPlaceListUseCase = getPlaceListUseCase,
                     pagePlaceUseCase = pagePlaceUseCase,
                     deletePlaceUseCase = mockk(),

@@ -22,9 +22,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
@@ -33,6 +34,7 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.PagingData
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlaceholderStateHolder
@@ -266,12 +268,9 @@ class WebListDetailNavigationTest {
 
     @Composable
     private fun WebListDetailTestHost(content: @Composable () -> Unit) {
+        val savedStateRegistryOwner = LocalSavedStateRegistryOwner.current
         val viewModelStoreOwner =
-            remember {
-                object : ViewModelStoreOwner {
-                    override val viewModelStore: ViewModelStore = ViewModelStore()
-                }
-            }
+            remember(savedStateRegistryOwner) { ViewModelStoreOwner(viewModelStore = ViewModelStore(), savedStateRegistryOwner = savedStateRegistryOwner) }
         val resultEventBus = remember { ResultEventBus() }
 
         CompositionLocalProvider(
@@ -323,7 +322,7 @@ class WebListDetailNavigationTest {
 
     private fun webManualAssistedFactoryProviders(): Map<KClass<out ManualViewModelAssistedFactory>, () -> ManualViewModelAssistedFactory> =
         mapOf(
-            EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { addTagViewModel() } },
+            EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagViewModel() } },
             WebDetailViewModel.Factory::class to {
                 WebDetailViewModel.Factory { id ->
                     memoScreenWebViewModel(uiState = MutableStateFlow(testContentUiState(detail = homeWebList.first { web -> web.id == id }.detail)))
@@ -331,7 +330,7 @@ class WebListDetailNavigationTest {
             },
             WebDetailPageViewModel.Factory::class to { WebDetailPageViewModel.Factory { memoScreenPageViewModel() } },
             WebMemoFinishedListViewModel.Factory::class to {
-                WebMemoFinishedListViewModel.Factory {
+                WebMemoFinishedListViewModel.Factory { _, _ ->
                     mockk<WebMemoFinishedListViewModel>(relaxed = true).apply {
                         every { uiState } returns MutableStateFlow(EntityMemoFinishedListUiState())
                         every { memoPagingData } returns flowOf(PagingData.empty())
@@ -342,7 +341,7 @@ class WebListDetailNavigationTest {
             },
             EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
             WebDetailMemoViewModel.Factory::class to {
-                WebDetailMemoViewModel.Factory {
+                WebDetailMemoViewModel.Factory { _, _ ->
                     mockk<WebDetailMemoViewModel>(relaxed = true).apply {
                         every { memoPagingData } returns flowOf(PagingData.empty())
                         every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.DEFAULT))
@@ -359,6 +358,7 @@ class WebListDetailNavigationTest {
         every { getSelectedTagUseCase(parameter = any()) } returns flowOf(Result.success(emptyList()))
 
         return EntityAddTagViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialTagId = null,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

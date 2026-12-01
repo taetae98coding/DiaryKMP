@@ -9,20 +9,18 @@ import io.github.taetae98coding.diary.compose.credential.apple.AppleCredentialsM
 import io.github.taetae98coding.diary.compose.credential.google.GoogleCredentialsException
 import io.github.taetae98coding.diary.compose.credential.google.GoogleCredentialsManager
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
-import io.github.taetae98coding.diary.core.model.authentication.GoogleCredential
 import io.github.taetae98coding.diary.core.testing.authentication.googleCredentialIdToken
+import io.github.taetae98coding.diary.domain.account.usecase.SignInWithAppleUseCase
+import io.github.taetae98coding.diary.domain.account.usecase.SignInWithGoogleUseCase
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 
 internal const val DEFAULT_GOOGLE_BUTTON_DESCRIPTION: String = "Sign in with Google"
 internal const val DEFAULT_APPLE_BUTTON_DESCRIPTION: String = "Sign in with Apple"
@@ -36,10 +34,26 @@ internal fun screenTestViewModel(
     effect: Flow<LoginHomeEffect> = emptyFlow(),
     uiState: MutableStateFlow<LoginHomeUiState> = MutableStateFlow(LoginHomeUiState()),
 ): LoginHomeViewModel {
-    val viewModel = mockk<LoginHomeViewModel>()
+    val viewModel = mockk<LoginHomeViewModel>(relaxUnitFun = true)
     every { viewModel.uiState } returns uiState
     every { viewModel.effect } returns effect
     return viewModel
+}
+
+// 플랫폼 로그인 흐름은 ViewModel이 진행하므로, 흐름을 확인하는 화면 테스트는 UseCase만 바꿔 끼운 실제 ViewModel을 쓴다.
+internal class LoginHomeTestFixture(
+    googleResult: suspend () -> Result<Unit> = { Result.success(Unit) },
+    appleResult: suspend () -> Result<Unit> = { Result.success(Unit) },
+) {
+    val googleUseCase: SignInWithGoogleUseCase = mockk()
+    val appleUseCase: SignInWithAppleUseCase = mockk()
+
+    init {
+        coEvery { googleUseCase(parameter = any()) } coAnswers { googleResult() }
+        coEvery { appleUseCase(parameter = any()) } coAnswers { appleResult() }
+    }
+
+    val viewModel: LoginHomeViewModel = LoginHomeViewModel(signInWithGoogleUseCase = googleUseCase, signInWithAppleUseCase = appleUseCase)
 }
 
 internal fun mockGoogleCredentialsManager(): GoogleCredentialsManager = mockk()
@@ -68,10 +82,10 @@ internal fun ComposeContentTestRule.assertGoogleCredentialFailureMessage(
     buttonDescription: String,
     expectedMessage: String,
 ) {
-    val viewModel = screenTestViewModel()
+    val fixture = LoginHomeTestFixture()
     val googleCredentialsManager = mockGoogleCredentialsManager()
     coEvery { googleCredentialsManager.signIn() } throws GoogleCredentialsException()
-    setLoginHomeScreen(viewModel = viewModel, googleCredentialsManager = googleCredentialsManager)
+    setLoginHomeScreen(viewModel = fixture.viewModel, googleCredentialsManager = googleCredentialsManager)
 
     onNodeWithContentDescription(buttonDescription).performClick()
     waitForIdle()
@@ -85,10 +99,10 @@ internal fun ComposeContentTestRule.assertAppleCredentialFailureMessage(
     buttonDescription: String,
     expectedMessage: String,
 ) {
-    val viewModel = screenTestViewModel()
+    val fixture = LoginHomeTestFixture()
     val appleCredentialsManager = mockAppleCredentialsManager()
     coEvery { appleCredentialsManager.signIn() } throws AppleCredentialsException()
-    setLoginHomeScreen(viewModel = viewModel, appleCredentialsManager = appleCredentialsManager)
+    setLoginHomeScreen(viewModel = fixture.viewModel, appleCredentialsManager = appleCredentialsManager)
 
     onNodeWithContentDescription(buttonDescription).performClick()
     waitForIdle()
@@ -103,19 +117,15 @@ internal fun ComposeContentTestRule.assertAppSignInFailureMessage(
     expectedMessage: String,
 ) {
     val credential = Arb.googleCredentialIdToken().next()
-    val effect = Channel<LoginHomeEffect>(capacity = Channel.BUFFERED)
-    val viewModel = screenTestViewModel(effect = effect.receiveAsFlow())
+    val fixture = LoginHomeTestFixture(googleResult = { Result.failure(IllegalStateException("sign in")) })
     val googleCredentialsManager = mockGoogleCredentialsManager()
     coEvery { googleCredentialsManager.signIn() } returns credential
-    every { viewModel.signInWithGoogle(credential) } answers {
-        effect.trySend(LoginHomeEffect.SignInFailed).getOrThrow()
-    }
-    setLoginHomeScreen(viewModel = viewModel, googleCredentialsManager = googleCredentialsManager)
+    setLoginHomeScreen(viewModel = fixture.viewModel, googleCredentialsManager = googleCredentialsManager)
 
     onNodeWithContentDescription(buttonDescription).performClick()
     waitForIdle()
 
-    verify(exactly = 1) { viewModel.signInWithGoogle(credential) }
+    coVerify(exactly = 1) { fixture.googleUseCase(parameter = credential) }
     onNodeWithText(expectedMessage).assertExists()
     onNodeWithContentDescription(buttonDescription).assertExists()
 }
@@ -125,13 +135,13 @@ internal fun ComposeContentTestRule.assertNoAppSignInRequest(
     googleFailure: Throwable = GoogleCredentialsException(),
     appleFailure: Throwable = AppleCredentialsException(),
 ) {
-    val viewModel = screenTestViewModel()
+    val fixture = LoginHomeTestFixture()
     val googleCredentialsManager = mockGoogleCredentialsManager()
     val appleCredentialsManager = mockAppleCredentialsManager()
     coEvery { googleCredentialsManager.signIn() } throws googleFailure
     coEvery { appleCredentialsManager.signIn() } throws appleFailure
     setLoginHomeScreen(
-        viewModel = viewModel,
+        viewModel = fixture.viewModel,
         googleCredentialsManager = googleCredentialsManager,
         appleCredentialsManager = appleCredentialsManager,
     )
@@ -139,6 +149,6 @@ internal fun ComposeContentTestRule.assertNoAppSignInRequest(
     onNodeWithContentDescription(buttonDescription).performClick()
     waitForIdle()
 
-    verify(exactly = 0) { viewModel.signInWithGoogle(any()) }
-    verify(exactly = 0) { viewModel.signInWithApple(any()) }
+    coVerify(exactly = 0) { fixture.googleUseCase(parameter = any()) }
+    coVerify(exactly = 0) { fixture.appleUseCase(parameter = any()) }
 }

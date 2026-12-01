@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.dday.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -28,6 +29,7 @@ import kotlin.uuid.Uuid
 
 @AssistedInject
 internal class DDayAddTagViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     @Assisted initialPrimaryTagId: Uuid?,
     pageTagUseCase: PageTagUseCase,
     getSelectedTagUseCase: GetSelectedTagUseCase,
@@ -37,18 +39,20 @@ internal class DDayAddTagViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialPrimaryTagId: Uuid?): DDayAddTagViewModel
+        fun create(
+            savedStateHandle: SavedStateHandle,
+            initialPrimaryTagId: Uuid?,
+        ): DDayAddTagViewModel
     }
 
     private val selectionState =
         PrimaryTagSelectionState(
+            savedStateHandle = savedStateHandle,
             initialPrimaryTagId = initialPrimaryTagId,
             getSelectedTag = { tagIdSet -> getSelectedTagUseCase(parameter = tagIdSet) },
         )
 
     private val pagingState = TagPickerPagingState(pageTag = { query -> pageTagUseCase(parameter = query) })
-
-    val selectionUiState: StateFlow<PrimaryTagSelectionUiState> = selectionState.selectionUiState
 
     val tagPagingData: Flow<PagingData<Tag>> = pagingState.tagPagingData.cachedIn(viewModelScope)
 
@@ -60,6 +64,8 @@ internal class DDayAddTagViewModel(
             started = SharingStarted.WhileUiSubscribed,
             initialValue = PrimaryTagInputUiState(),
         )
+
+    fun currentSelection(): PrimaryTagSelectionUiState = selectionState.selection
 
     override fun updateQuery(query: String) {
         pagingState.updateQuery(query = query)

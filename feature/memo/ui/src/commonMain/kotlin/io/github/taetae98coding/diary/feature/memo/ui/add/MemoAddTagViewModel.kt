@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -28,6 +29,7 @@ import kotlin.uuid.Uuid
 
 @AssistedInject
 internal class MemoAddTagViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     @Assisted initialPrimaryTagId: Uuid?,
     pageTagUseCase: PageTagUseCase,
     getSelectedTagUseCase: GetSelectedTagUseCase,
@@ -37,19 +39,21 @@ internal class MemoAddTagViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialPrimaryTagId: Uuid?): MemoAddTagViewModel
+        fun create(
+            savedStateHandle: SavedStateHandle,
+            initialPrimaryTagId: Uuid?,
+        ): MemoAddTagViewModel
     }
 
     private val selectionState =
         PrimaryTagSelectionState(
+            savedStateHandle = savedStateHandle,
             initialPrimaryTagId = initialPrimaryTagId,
             getSelectedTag = { tagIdSet -> getSelectedTagUseCase(parameter = tagIdSet) },
         )
 
     private val selectablePaging =
         MemoSelectablePaging { query -> pageTagUseCase(parameter = query) }
-
-    val selectionUiState: StateFlow<PrimaryTagSelectionUiState> = selectionState.selectionUiState
 
     val tagPagingData: Flow<PagingData<Tag>> = selectablePaging.pagingData.cachedIn(viewModelScope)
 
@@ -61,6 +65,8 @@ internal class MemoAddTagViewModel(
             started = SharingStarted.WhileUiSubscribed,
             initialValue = PrimaryTagInputUiState(),
         )
+
+    fun currentSelection(): PrimaryTagSelectionUiState = selectionState.selection
 
     override fun updateQuery(query: String) {
         selectablePaging.updateQuery(query)

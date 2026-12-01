@@ -1,14 +1,20 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.memo.list.MemoListEffect
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.core.model.list.ListSort
@@ -35,10 +41,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 internal class MemoHomeViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     getMemoFilterUseCase: GetMemoFilterUseCase,
     getMemoFilterTagIdUseCase: GetMemoFilterTagIdUseCase,
     getMemoExistenceFilterUseCase: GetMemoExistenceFilterUseCase,
@@ -48,7 +53,16 @@ internal class MemoHomeViewModel(
     deleteMemoUseCase: DeleteMemoUseCase,
     restoreMemoUseCase: RestoreMemoUseCase,
 ) : ViewModel() {
-    private val memoListState = MemoListState(pageMemo = { sort -> pageMemoUseCase(parameter = sort) })
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(MemoHomeViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): MemoHomeViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): MemoHomeViewModel
+    }
+
+    private val memoListState = MemoListState(savedStateHandle = savedStateHandle, pageMemo = { sort -> pageMemoUseCase(parameter = sort) })
 
     private val memoActions =
         ListItemActions(
@@ -81,7 +95,12 @@ internal class MemoHomeViewModel(
             initialValue = MemoHomeScaffoldFilterUiState(isLoaded = false),
         )
 
-    val sortUiState: StateFlow<ListSortUiState> = memoListState.sortUiState
+    val sortUiState: StateFlow<ListSortUiState> =
+        memoListState.sortUiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileUiSubscribed,
+            initialValue = memoListState.currentSortUiState,
+        )
     val memoPagingData: Flow<PagingData<MemoListItem>> = memoListState.memoPagingData.cachedIn(viewModelScope)
     val effect: Flow<MemoListEffect> = memoActions.effect
 

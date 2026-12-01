@@ -30,9 +30,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -322,6 +324,7 @@ class MemoListDetailPlaceholderTest {
                 NavDisplay(
                     backStack = backStack,
                     sceneStrategies = listOf(rememberDiaryListDetailSceneStrategy()),
+                    entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
                     entryProvider =
                         entryProvider {
                             memoEntry(backStack = backStack, homeReselectEvent = emptyFlow(), contentSharerFactory = screenTestContentSharerFactory())
@@ -433,16 +436,21 @@ class MemoListDetailPlaceholderTest {
                     MemoAddViewModel::class to { screenTestRealViewModel(addMemoUseCase = addMemoUseCase).viewModel },
                     MemoPlaceMapViewModel::class to { relaxedPlaceMapViewModel() },
                     MemoPlacePickerMapViewModel::class to { relaxedPlacePickerMapViewModel() },
-                    MemoGeminiViewModel::class to { relaxedGeminiViewModel() },
                     MemoHomeViewModel::class to { memoHomeViewModel(storedMemoList = MutableStateFlow(emptyList())) },
                     SyncRefreshViewModel::class to { screenTestSyncViewModel() },
                 ),
+            assistedFactoryProviders =
+                mapOf(
+                    MemoGeminiViewModel::class to {
+                        MemoGeminiViewModel.Factory { relaxedGeminiViewModel() }
+                    },
+                ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    MemoAddTagViewModel.Factory::class to { MemoAddTagViewModel.Factory { realViewModels().tagViewModel.also { tagViewModelList += it } } },
-                    MemoAddWebViewModel.Factory::class to { MemoAddWebViewModel.Factory { realViewModels().webViewModel.also { webViewModelList += it } } },
-                    MemoAddContactViewModel.Factory::class to { MemoAddContactViewModel.Factory { realViewModels().contactViewModel.also { contactViewModelList += it } } },
-                    MemoAddPlaceViewModel.Factory::class to { MemoAddPlaceViewModel.Factory { realViewModels().placeViewModel.also { placeViewModelList += it } } },
+                    MemoAddTagViewModel.Factory::class to { MemoAddTagViewModel.Factory { _, _ -> realViewModels().tagViewModel.also { tagViewModelList += it } } },
+                    MemoAddWebViewModel.Factory::class to { MemoAddWebViewModel.Factory { _, _ -> realViewModels().webViewModel.also { webViewModelList += it } } },
+                    MemoAddContactViewModel.Factory::class to { MemoAddContactViewModel.Factory { _, _ -> realViewModels().contactViewModel.also { contactViewModelList += it } } },
+                    MemoAddPlaceViewModel.Factory::class to { MemoAddPlaceViewModel.Factory { _, _ -> realViewModels().placeViewModel.also { placeViewModelList += it } } },
                 ),
         )
 
@@ -457,6 +465,7 @@ class MemoListDetailPlaceholderTest {
         every { pageMemoUseCase(parameter = any()) } returns storedMemoList.map { memoList -> Result.success(PagingData.from(memoList)) }
 
         return MemoHomeViewModel(
+            savedStateHandle = SavedStateHandle(),
             getMemoFilterUseCase = getMemoFilterUseCase,
             getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
             getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.contact.ContactFilter
 import io.github.taetae98coding.diary.core.model.list.ListSort
@@ -48,7 +49,7 @@ class ContactHomeSortRestorationTest {
     }
 
     @Test
-    fun `TC-9467ac6f-bb4c-454c-ad8e-4fc10c76d361 시스템이 앱을 정리했다가 다시 만들면 정렬은 이름순으로 돌아가고 보던 목록 위치는 복원한다`() {
+    fun `TC-fcbd2e9d-128a-4043-a329-ea2a7f63f1c4 시스템이 앱을 정리했다가 다시 만들면 고른 정렬과 보던 목록 위치를 복원한다`() {
         val nameOrderList =
             List(RESTORATION_CONTACT_COUNT) { index ->
                 testContact(name = "연락처-${index.toString().padStart(length = 2, padChar = '0')}-${Arb.string().next()}")
@@ -62,7 +63,8 @@ class ContactHomeSortRestorationTest {
         val syncViewModel = mockk<SyncRefreshViewModel>()
         every { syncViewModel.uiState } returns MutableStateFlow(SyncRefreshUiState())
         justRun { syncViewModel.refresh() }
-        var viewModel = contactHomeViewModel(pageContactUseCase = pageContactUseCase)
+        val savedStateHandle = SavedStateHandle()
+        var viewModel = contactHomeViewModel(pageContactUseCase = pageContactUseCase, savedStateHandle = savedStateHandle)
         val restorationTester = StateRestorationTester(composeRule)
 
         restorationTester.setContent {
@@ -92,24 +94,32 @@ class ContactHomeSortRestorationTest {
         composeRule.refreshableList().performScrollToIndex(RESTORATION_SCROLL_INDEX)
         composeRule.onNodeWithText(recentOrderList[RESTORATION_SCROLL_INDEX].contact.detail.name).assertIsDisplayed()
 
-        // 시스템이 앱을 정리하면 화면 상태를 보관하던 객체도 사라지므로, 되살린 화면에는 새로 만든 객체를 준다.
-        viewModel = contactHomeViewModel(pageContactUseCase = pageContactUseCase)
+        // 시스템이 앱을 정리하면 ViewModel은 사라지고 저장해 둔 상태만 새 ViewModel에 넘어온다.
+        viewModel =
+            contactHomeViewModel(
+                pageContactUseCase = pageContactUseCase,
+                savedStateHandle = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) }),
+            )
         restorationTester.emulateSavedInstanceStateRestore()
-        waitUntilNameExists(nameOrderList[RESTORATION_SCROLL_INDEX].contact.detail.name)
+        waitUntilNameExists(recentOrderList[RESTORATION_SCROLL_INDEX].contact.detail.name)
 
-        viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.NAME)
-        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).assertDoesNotExist()
-        composeRule.onNodeWithText(nameOrderList[RESTORATION_SCROLL_INDEX].contact.detail.name).assertIsDisplayed()
+        viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).assertIsDisplayed()
+        composeRule.onNodeWithText(recentOrderList[RESTORATION_SCROLL_INDEX].contact.detail.name).assertIsDisplayed()
         composeRule
             .onNodeWithText(
-                nameOrderList
+                recentOrderList
                     .first()
                     .contact.detail.name,
             ).assertDoesNotExist()
     }
 
-    private fun contactHomeViewModel(pageContactUseCase: PageContactUseCase): ContactHomeViewModel =
+    private fun contactHomeViewModel(
+        pageContactUseCase: PageContactUseCase,
+        savedStateHandle: SavedStateHandle,
+    ): ContactHomeViewModel =
         ContactHomeViewModel(
+            savedStateHandle = savedStateHandle,
             pageContactUseCase = pageContactUseCase,
             deleteContactUseCase = mockk<DeleteContactUseCase>(),
             restoreContactUseCase = mockk<RestoreContactUseCase>(),

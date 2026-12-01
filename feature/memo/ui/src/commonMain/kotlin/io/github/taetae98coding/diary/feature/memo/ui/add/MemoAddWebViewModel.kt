@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -22,17 +23,16 @@ import io.github.taetae98coding.diary.feature.memo.ui.web.MemoWebInputUiState
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlin.uuid.Uuid
 
 @AssistedInject
 internal class MemoAddWebViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     @Assisted initialWebId: Uuid?,
     pageMemoSelectableWebUseCase: PageMemoSelectableWebUseCase,
     getSelectedWebUseCase: GetSelectedWebUseCase,
@@ -42,15 +42,17 @@ internal class MemoAddWebViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialWebId: Uuid?): MemoAddWebViewModel
+        fun create(
+            savedStateHandle: SavedStateHandle,
+            initialWebId: Uuid?,
+        ): MemoAddWebViewModel
     }
 
-    val selectionUiState: StateFlow<MemoAddWebSelectionUiState>
-        field = MutableStateFlow(MemoAddWebSelectionUiState(webIdSet = setOfNotNull(initialWebId)))
+    private val selectedWebIdSet = MemoAddSelectedIdSet(savedStateHandle = savedStateHandle, key = KEY_WEB_ID_LIST, initialId = initialWebId)
 
     val uiState: StateFlow<MemoWebInputUiState> =
-        selectionUiState
-            .flatMapLatest { value -> getSelectedWebUseCase(parameter = value.webIdSet) }
+        selectedWebIdSet.flow
+            .flatMapLatest { value -> getSelectedWebUseCase(parameter = value) }
             .map { result -> MemoWebInputUiState(selectedWebList = result.getOrNull().orEmpty()) }
             .stateIn(
                 scope = viewModelScope,
@@ -65,15 +67,21 @@ internal class MemoAddWebViewModel(
 
     val selectableWebPagingData: Flow<PagingData<Web>> = selectablePaging.selectablePagingData.cachedIn(viewModelScope)
 
+    fun currentSelection(): MemoAddWebSelectionUiState = MemoAddWebSelectionUiState(webIdSet = selectedWebIdSet.value)
+
     override fun updateQuery(query: String) {
         selectablePaging.updateQuery(query)
     }
 
     override fun selectWeb(webId: Uuid) {
-        selectionUiState.update { value -> value.copy(webIdSet = value.webIdSet + webId) }
+        selectedWebIdSet.add(id = webId)
     }
 
     override fun unselectWeb(webId: Uuid) {
-        selectionUiState.update { value -> value.copy(webIdSet = value.webIdSet - webId) }
+        selectedWebIdSet.remove(id = webId)
+    }
+
+    private companion object {
+        const val KEY_WEB_ID_LIST = "memoAdd.webIdList"
     }
 }

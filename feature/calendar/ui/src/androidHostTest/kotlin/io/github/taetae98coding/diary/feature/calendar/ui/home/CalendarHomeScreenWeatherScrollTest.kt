@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
+import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -167,7 +169,7 @@ class CalendarHomeScreenWeatherScrollTest {
     }
 
     @Test
-    fun `TC-cc603e36-eda4-4dc5-bc27-83a09cbf0463 다른 화면에서 돌아온 뒤 처음 도착한 날씨는 아이템 스크롤을 되돌린다`() {
+    fun `TC-cc603e36-eda4-4dc5-bc27-83a09cbf0463 다른 화면에서 돌아온 뒤 다시 도착한 날씨는 아이템 스크롤을 되돌리지 않는다`() {
         val weatherReportFlow = MutableStateFlow(CalendarWeatherReport())
         val memoList = memoList()
         val isShown = mutableStateOf(true)
@@ -188,8 +190,32 @@ class CalendarHomeScreenWeatherScrollTest {
         weatherReportFlow.value = weatherReport(temperature = UPDATED_TEMPERATURE)
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(UPDATED_TEMPERATURE_TEXT).assertIsDisplayed()
-        composeRule.onNodeWithText(memoTitle(index = 0)).assertIsDisplayed()
+        composeRule.onNodeWithText(UPDATED_TEMPERATURE_TEXT).isNotDisplayed() shouldBe true
+        composeRule.onNodeWithText(memoTitle(index = MEMO_COUNT - 1)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `TC-f2ca71dc-4a39-4107-bfcc-3ebce22a709f 화면이 재생성된 뒤 다시 도착한 날씨는 아이템 스크롤을 되돌리지 않는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        val store = ManagedRetainedValuesStore()
+        val weatherReportFlow = MutableStateFlow(CalendarWeatherReport())
+        val memoList = memoList()
+        val content = calendarHomeScreen(weatherReportFlow = weatherReportFlow, memoList = memoList)
+        restorationTester.setContent {
+            LocalRetainedValuesStoreProvider(store = store) { content() }
+        }
+        showWeatherThenClear(weatherReportFlow = weatherReportFlow)
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+        scrollMemoWeekToLastMemo(memoList = memoList)
+        composeRule.onNodeWithText(memoTitle(index = 0)).isNotDisplayed() shouldBe true
+
+        weatherReportFlow.value = weatherReport(temperature = UPDATED_TEMPERATURE)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(UPDATED_TEMPERATURE_TEXT).isNotDisplayed() shouldBe true
+        composeRule.onNodeWithText(memoTitle(index = MEMO_COUNT - 1)).assertIsDisplayed()
     }
 
     @Test
@@ -225,7 +251,7 @@ class CalendarHomeScreenWeatherScrollTest {
         composeRule.waitForIdle()
     }
 
-    /** 다른 화면으로 이동하면 캘린더 홈 화면이 구성에서 빠지고, 돌아오면 보던 달과 스크롤 상태 그대로 다시 구성된다. */
+    /** 다른 화면으로 이동하면 캘린더 홈 화면이 구성에서 빠지고, 돌아오면 보던 달과 스크롤 상태, retain한 값 그대로 다시 구성된다. */
     private fun setReturnableCalendarHomeScreen(
         weatherReportFlow: MutableStateFlow<CalendarWeatherReport>,
         memoList: List<CalendarMemo>,
@@ -237,6 +263,7 @@ class CalendarHomeScreenWeatherScrollTest {
         val holidayViewModel = holidayViewModel()
         val birthdayViewModel = birthdayViewModel()
         val syncViewModel = syncViewModel()
+        val store = ManagedRetainedValuesStore()
 
         composeRule.setContent {
             val state =
@@ -247,23 +274,25 @@ class CalendarHomeScreenWeatherScrollTest {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 DiaryTheme {
                     if (isShown.value) {
-                        CalendarHomeScreen(
-                            navigateToMemoDetail = {},
-                            navigateToMemoAdd = {},
-                            navigateToContactDetail = {},
-                            birthdayViewModel = birthdayViewModel,
-                            navigateToFilter = {},
-                            navigateToTimetable = {},
-                            state = state,
-                            holidayViewModel = holidayViewModel,
-                            memoViewModel = memoViewModel,
-                            filterViewModel = filterViewModel(),
-                            weatherViewModel = weatherViewModel,
-                            syncViewModel = syncViewModel,
-                            permissionManager = rememberPermissionManager(),
-                            navigateToDDayDetail = {},
-                            ddayViewModel = ddayViewModel(),
-                        )
+                        LocalRetainedValuesStoreProvider(store = store) {
+                            CalendarHomeScreen(
+                                navigateToMemoDetail = {},
+                                navigateToMemoAdd = {},
+                                navigateToContactDetail = {},
+                                birthdayViewModel = birthdayViewModel,
+                                navigateToFilter = {},
+                                navigateToTimetable = {},
+                                state = state,
+                                holidayViewModel = holidayViewModel,
+                                memoViewModel = memoViewModel,
+                                filterViewModel = filterViewModel(),
+                                weatherViewModel = weatherViewModel,
+                                syncViewModel = syncViewModel,
+                                permissionManager = rememberPermissionManager(),
+                                navigateToDDayDetail = {},
+                                ddayViewModel = ddayViewModel(),
+                            )
+                        }
                     }
                 }
             }

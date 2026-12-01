@@ -9,6 +9,7 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -42,6 +43,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.detail.MemoDetailScaffoldC
 import io.github.taetae98coding.diary.feature.memo.ui.detail.MemoDetailScreen
 import io.github.taetae98coding.diary.feature.memo.ui.detail.MemoDetailViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.finished.MemoFinishedListScreen
+import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.home.MemoHomeScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.memo.ui.home.MemoHomeScreen
 import io.github.taetae98coding.diary.feature.memo.ui.home.ScrollToFirstMemoOnReselectEffect
@@ -109,7 +111,7 @@ private fun EntryProviderScope<ScreenNavKey>.memoHomeEntry(
                 MemoHomeScaffoldComponentVisible(isAddButtonVisible = !isAddPaneVisible)
             },
             listState = listState,
-            memoViewModel = metroViewModel(),
+            memoViewModel = assistedMetroViewModel(),
             syncViewModel = metroViewModel(),
         )
     }
@@ -132,7 +134,7 @@ private fun EntryProviderScope<ScreenNavKey>.memoFinishedListEntry(backStack: Na
         MemoFinishedListScreen(
             navigateUp = backStack::navigateUpFromMemoFinishedList,
             navigateToDetail = backStack::navigateToMemoDetail,
-            memoViewModel = metroViewModel(),
+            memoViewModel = assistedMetroViewModel(),
             syncViewModel = metroViewModel(),
         )
     }
@@ -172,13 +174,13 @@ private fun EntryProviderScope<ScreenNavKey>.memoAddEntry(backStack: NavBackStac
             componentVisibleProvider = { MemoAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             isStandalone = !isListPaneVisible,
             addViewModel = metroViewModel(),
-            tagViewModel = assistedMetroViewModel<MemoAddTagViewModel, MemoAddTagViewModel.Factory> { create(initialPrimaryTagId = key.primaryTagId) },
-            webViewModel = assistedMetroViewModel<MemoAddWebViewModel, MemoAddWebViewModel.Factory> { create(initialWebId = key.initialWebId) },
-            contactViewModel = assistedMetroViewModel<MemoAddContactViewModel, MemoAddContactViewModel.Factory> { create(initialContactId = key.initialContactId) },
-            placeViewModel = assistedMetroViewModel<MemoAddPlaceViewModel, MemoAddPlaceViewModel.Factory> { create(initialPlaceId = key.initialPlaceId) },
+            tagViewModel = assistedMetroViewModel<MemoAddTagViewModel, MemoAddTagViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPrimaryTagId = key.primaryTagId) },
+            webViewModel = assistedMetroViewModel<MemoAddWebViewModel, MemoAddWebViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialWebId = key.initialWebId) },
+            contactViewModel = assistedMetroViewModel<MemoAddContactViewModel, MemoAddContactViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialContactId = key.initialContactId) },
+            placeViewModel = assistedMetroViewModel<MemoAddPlaceViewModel, MemoAddPlaceViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPlaceId = key.initialPlaceId) },
             placeMapViewModel = metroViewModel(),
             placePickerMapViewModel = metroViewModel(),
-            geminiViewModel = metroViewModel(),
+            geminiViewModel = assistedMetroViewModel<MemoGeminiViewModel>(),
         )
     }
 }
@@ -224,7 +226,7 @@ private fun EntryProviderScope<ScreenNavKey>.memoDetailEntry(
             placeViewModel = assistedMetroViewModel<MemoPlaceViewModel, MemoPlaceViewModel.Factory> { create(id = key.id) },
             placeMapViewModel = metroViewModel(),
             placePickerMapViewModel = metroViewModel(),
-            geminiViewModel = metroViewModel(),
+            geminiViewModel = assistedMetroViewModel<MemoGeminiViewModel>(),
             contentSharerFactory = contentSharerFactory,
         )
     }
@@ -291,12 +293,12 @@ private fun MemoAddDetailPlaceholder(backStack: NavBackStack<ScreenNavKey>) {
         componentVisibleProvider = { MemoAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
         isStandalone = false,
         addViewModel = metroViewModel(),
-        tagViewModel = assistedMetroViewModel<MemoAddTagViewModel, MemoAddTagViewModel.Factory> { create(initialPrimaryTagId = null) },
-        webViewModel = assistedMetroViewModel<MemoAddWebViewModel, MemoAddWebViewModel.Factory> { create(initialWebId = null) },
-        contactViewModel = assistedMetroViewModel<MemoAddContactViewModel, MemoAddContactViewModel.Factory> { create(initialContactId = null) },
-        placeViewModel = assistedMetroViewModel<MemoAddPlaceViewModel, MemoAddPlaceViewModel.Factory> { create(initialPlaceId = null) },
+        tagViewModel = assistedMetroViewModel<MemoAddTagViewModel, MemoAddTagViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPrimaryTagId = null) },
+        webViewModel = assistedMetroViewModel<MemoAddWebViewModel, MemoAddWebViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialWebId = null) },
+        contactViewModel = assistedMetroViewModel<MemoAddContactViewModel, MemoAddContactViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialContactId = null) },
+        placeViewModel = assistedMetroViewModel<MemoAddPlaceViewModel, MemoAddPlaceViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPlaceId = null) },
         placeMapViewModel = metroViewModel(),
         placePickerMapViewModel = metroViewModel(),
-        geminiViewModel = metroViewModel(),
+        geminiViewModel = assistedMetroViewModel<MemoGeminiViewModel>(),
     )
 }

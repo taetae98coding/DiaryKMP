@@ -1,13 +1,10 @@
 package io.github.taetae98coding.diary.compose.credential
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.remember
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
 
-@Stable
+// 새 흐름을 열면 진행 중이던 흐름을 취소해, 결과를 받는 흐름이 언제나 가장 최근에 연 하나가 되게 한다.
 public class PlatformSignInState {
     private var signInJob: Job? = null
 
@@ -27,6 +24,3 @@ public class PlatformSignInState {
         signInJob?.cancel()
     }
 }
-
-@Composable
-public fun rememberPlatformSignInState(): PlatformSignInState = remember { PlatformSignInState() }

@@ -147,6 +147,7 @@ internal fun screenTestViewModel(
     val viewModel = mockk<QrAddViewModel>(relaxed = true)
     every { viewModel.uiState } returns MutableStateFlow(uiState)
     every { viewModel.effect } returns effect
+    viewModel.stubScanWaiting()
     return viewModel
 }
 
@@ -155,4 +156,12 @@ internal fun effectViewModel(effect: QrAddEffect): QrAddViewModel {
     val viewModel = screenTestViewModel(effect = channel.receiveAsFlow())
     every { viewModel.add(detail = any(), tagIdSet = any()) } answers { channel.trySend(effect).getOrThrow() }
     return viewModel
+}
+
+// 대역 ViewModel이 권한 응답을 기다리는 중인지를 실제 ViewModel처럼 기억하게 한다.
+internal fun QrScanWaitingOwner.stubScanWaiting() {
+    val isWaiting = MutableStateFlow(false)
+    every { isScanWaiting } returns isWaiting
+    every { markScanWaiting() } answers { isWaiting.value = true }
+    every { clearScanWaiting() } answers { isWaiting.value = false }
 }

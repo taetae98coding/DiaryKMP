@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.domain.core.invoke
@@ -26,11 +27,15 @@ import kotlin.uuid.Uuid
 
 @Inject
 @ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 internal class QrAddViewModel(
     private val addQrUseCase: AddQrUseCase,
     getDefaultMapProviderUseCase: GetDefaultMapProviderUseCase,
-) : ViewModel() {
+) : ViewModel(),
+    QrScanWaitingOwner {
+    override val isScanWaiting: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+
     private val isInProgress = MutableStateFlow(false)
 
     val uiState: StateFlow<QrAddUiState> =
@@ -72,5 +77,13 @@ internal class QrAddViewModel(
                 isInProgress.value = false
             }
         }
+    }
+
+    override fun markScanWaiting() {
+        isScanWaiting.value = true
+    }
+
+    override fun clearScanWaiting() {
+        isScanWaiting.value = false
     }
 }

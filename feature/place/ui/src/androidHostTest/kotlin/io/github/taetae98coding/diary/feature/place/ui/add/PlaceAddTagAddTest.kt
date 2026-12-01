@@ -16,6 +16,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
@@ -304,7 +305,7 @@ class PlaceAddTagAddTest {
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(loadedTagPagingDataOf(emptyList())))
         val getSelectedTagUseCase = mockk<GetSelectedTagUseCase>()
         every { getSelectedTagUseCase(parameter = any()) } returns flowOf(Result.success(emptyList()))
-        val tagViewModel = EntityAddTagViewModel(initialTagId = null, pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
+        val tagViewModel = EntityAddTagViewModel(savedStateHandle = SavedStateHandle(), initialTagId = null, pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
         var tagAddCount = 0
         setPlaceAddScreen(tagViewModel = tagViewModel, navigateToTagAdd = { tagAddCount += 1 })
 

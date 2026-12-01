@@ -16,6 +16,7 @@ import io.github.taetae98coding.diary.domain.qr.usecase.DeleteQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.FindQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.UpdateQrUseCase
 import io.github.taetae98coding.diary.domain.setting.usecase.GetDefaultMapProviderUseCase
+import io.github.taetae98coding.diary.feature.qr.ui.add.QrScanWaitingOwner
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -35,13 +36,17 @@ internal class QrDetailViewModel(
     private val deleteQrUseCase: DeleteQrUseCase,
     findQrUseCase: FindQrUseCase,
     getDefaultMapProviderUseCase: GetDefaultMapProviderUseCase,
-) : ViewModel() {
+) : ViewModel(),
+    QrScanWaitingOwner {
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(id: Uuid): QrDetailViewModel
     }
+
+    override val isScanWaiting: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     private val isUpdateInProgress = MutableStateFlow(false)
     private val isDeleteInProgress = MutableStateFlow(false)
@@ -102,5 +107,13 @@ internal class QrDetailViewModel(
                 isDeleteInProgress.value = false
             }
         }
+    }
+
+    override fun markScanWaiting() {
+        isScanWaiting.value = true
+    }
+
+    override fun clearScanWaiting() {
+        isScanWaiting.value = false
     }
 }

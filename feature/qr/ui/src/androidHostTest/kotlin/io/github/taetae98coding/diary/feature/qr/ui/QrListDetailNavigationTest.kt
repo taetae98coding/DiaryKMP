@@ -87,6 +87,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.onTitleInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.QrDetailEffect
 import io.github.taetae98coding.diary.feature.qr.ui.detail.QrDetailUiState
@@ -890,6 +891,7 @@ class QrListDetailNavigationTest {
                     QrAddViewModel::class to {
                         val effectChannel = Channel<QrAddEffect>(capacity = Channel.BUFFERED)
                         mockk<QrAddViewModel>(relaxed = true).apply {
+                            stubScanWaiting()
                             every { uiState } returns MutableStateFlow(QrAddUiState())
                             every { effect } returns effectChannel.receiveAsFlow()
                             // 추가가 저장되면 목록이 다시 조회되는 것과 같게 추가한 QR을 목록 조회 결과에 더한다.
@@ -905,7 +907,7 @@ class QrListDetailNavigationTest {
                 mapOf(
                     // 태그 선택은 ViewModel이 들고 있으므로, 태그를 넘긴 테스트는 실제 ViewModel을 쓰고 만들어진 인스턴스를 모은다.
                     EntityAddTagViewModel.Factory::class to {
-                        EntityAddTagViewModel.Factory { initialTagId ->
+                        EntityAddTagViewModel.Factory { initialTagId, _ ->
                             if (tag == null) {
                                 addTagScreenTestViewModel()
                             } else {
@@ -919,6 +921,7 @@ class QrListDetailNavigationTest {
                             val qr = homeQrList.first { qr -> qr.id == id }
                             val effectChannel = Channel<QrDetailEffect>(capacity = Channel.BUFFERED)
                             mockk<QrDetailViewModel>(relaxed = true).apply {
+                                stubScanWaiting()
                                 every { uiState } returns MutableStateFlow(QrDetailUiState.Content(id = id, detail = qr.detail.copy(title = detailTitle(qr))))
                                 every { effect } returns effectChannel.receiveAsFlow()
                                 every { delete() } answers { effectChannel.trySend(QrDetailEffect.DeleteSucceeded).getOrThrow() }

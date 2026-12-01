@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.dday.DDay
@@ -55,6 +56,7 @@ class SearchHomeSortTest : FunSpec() {
                 val searchTagUseCase = searchTagUseCase(successPagingDataFlowOf(emptyList<Tag>()))
                 val memoViewModel =
                     SearchHomeMemoViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         searchMemoUseCase = searchMemoUseCase,
                         finishMemoUseCase = mockk(),
                         restartMemoUseCase = mockk(),
@@ -63,6 +65,7 @@ class SearchHomeSortTest : FunSpec() {
                     )
                 val tagViewModel =
                     SearchHomeTagViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         searchTagUseCase = searchTagUseCase,
                         finishTagUseCase = mockk(),
                         restartTagUseCase = mockk(),
@@ -92,11 +95,12 @@ class SearchHomeSortTest : FunSpec() {
                 val searchMemoUseCase = searchMemoUseCase(successPagingDataFlowOf(emptyList<Memo>()))
                 val ddayViewModel =
                     SearchHomeDDayViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         searchDDayUseCase = searchDDayUseCase,
                         deleteDDayUseCase = mockk(),
                         restoreDDayUseCase = mockk(),
                     )
-                val memoViewModel = SearchHomeMemoViewModel(searchMemoUseCase, mockk(), mockk(), mockk(), mockk())
+                val memoViewModel = SearchHomeMemoViewModel(savedStateHandle = SavedStateHandle(), searchMemoUseCase, mockk(), mockk(), mockk(), mockk())
 
                 ddayViewModel.pagingData.test {
                     memoViewModel.pagingData.test {
@@ -119,6 +123,7 @@ class SearchHomeSortTest : FunSpec() {
                 val searchMemoUseCase = searchMemoUseCase(successPagingDataFlowOf(emptyList<Memo>()))
                 val viewModel =
                     SearchHomeMemoViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         searchMemoUseCase = searchMemoUseCase,
                         finishMemoUseCase = mockk(),
                         restartMemoUseCase = mockk(),
@@ -145,44 +150,45 @@ class SearchHomeSortTest : FunSpec() {
             }
         }
 
-        test("TC-21971de1-16bd-49cc-aec1-7b35f40b8bb7 메모리 정리 뒤 새로 만든 유형 결과는 고른 정렬 대신 제목순으로 복원한 질의를 조회한다") {
+        test("TC-e735aeb6-7d91-4a34-b8e7-4c837f2eeb93 메모리 정리 뒤 새로 만든 유형 결과는 고른 정렬을 복원해 복원한 질의를 조회한다") {
             runTest(mainDispatcher) {
                 val searchMemoUseCase = searchMemoUseCase(successPagingDataFlowOf(emptyList<Memo>()))
                 val searchTagUseCase = searchTagUseCase(successPagingDataFlowOf(emptyList<Tag>()))
                 val searchPlaceUseCase = searchPlaceUseCase(successPagingDataFlowOf(emptyList<Place>()))
                 val searchWebUseCase = searchWebUseCase(successPagingDataFlowOf(emptyList<Web>()))
                 val searchDDayUseCase = searchDDayUseCase(successPagingDataFlowOf(emptyList<DDay>()))
-                val targetFactoryList: List<() -> SortTarget> =
+                val targetFactoryList: List<(SavedStateHandle) -> SortTarget> =
                     listOf(
-                        {
-                            SearchHomeMemoViewModel(searchMemoUseCase, mockk(), mockk(), mockk(), mockk()).let { viewModel ->
+                        { savedStateHandle ->
+                            SearchHomeMemoViewModel(savedStateHandle = savedStateHandle, searchMemoUseCase, mockk(), mockk(), mockk(), mockk()).let { viewModel ->
                                 SortTarget(viewModel.uiState, viewModel::select, viewModel::updateQuery, viewModel.pagingData)
                             }
                         },
-                        {
-                            SearchHomeTagViewModel(searchTagUseCase, mockk(), mockk(), mockk(), mockk()).let { viewModel ->
+                        { savedStateHandle ->
+                            SearchHomeTagViewModel(savedStateHandle = savedStateHandle, searchTagUseCase, mockk(), mockk(), mockk(), mockk()).let { viewModel ->
                                 SortTarget(viewModel.uiState, viewModel::select, viewModel::updateQuery, viewModel.pagingData)
                             }
                         },
-                        {
-                            SearchHomePlaceViewModel(searchPlaceUseCase, mockk(), mockk()).let { viewModel ->
+                        { savedStateHandle ->
+                            SearchHomePlaceViewModel(savedStateHandle = savedStateHandle, searchPlaceUseCase, mockk(), mockk()).let { viewModel ->
                                 SortTarget(viewModel.uiState, viewModel::select, viewModel::updateQuery, viewModel.pagingData)
                             }
                         },
-                        {
-                            SearchHomeWebViewModel(searchWebUseCase, mockk(), mockk()).let { viewModel ->
+                        { savedStateHandle ->
+                            SearchHomeWebViewModel(savedStateHandle = savedStateHandle, searchWebUseCase, mockk(), mockk()).let { viewModel ->
                                 SortTarget(viewModel.uiState, viewModel::select, viewModel::updateQuery, viewModel.pagingData)
                             }
                         },
-                        {
-                            SearchHomeDDayViewModel(searchDDayUseCase, mockk(), mockk()).let { viewModel ->
+                        { savedStateHandle ->
+                            SearchHomeDDayViewModel(savedStateHandle = savedStateHandle, searchDDayUseCase, mockk(), mockk()).let { viewModel ->
                                 SortTarget(viewModel.uiState, viewModel::select, viewModel::updateQuery, viewModel.pagingData)
                             }
                         },
                     )
 
                 targetFactoryList.forEach { createTarget ->
-                    val beforeRestore = createTarget()
+                    val savedStateHandle = SavedStateHandle()
+                    val beforeRestore = createTarget(savedStateHandle)
                     beforeRestore.updateQuery(QUERY)
                     beforeRestore.pagingData.test {
                         advanceUntilIdle()
@@ -192,21 +198,27 @@ class SearchHomeSortTest : FunSpec() {
                     }
                     currentUiState(beforeRestore.uiState).sort shouldBe ListSort.RECENTLY_UPDATED
 
-                    val restored = createTarget()
+                    // 시스템이 앱을 정리하면 SavedStateHandle도 저장된 값만 남긴 새 인스턴스로 다시 만들어진다.
+                    val restored = createTarget(SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) }))
                     restored.updateQuery(QUERY)
                     restored.pagingData.test {
                         advanceUntilIdle()
                         cancelAndIgnoreRemainingEvents()
                     }
 
-                    currentUiState(restored.uiState).sort shouldBe ListSort.TITLE
+                    currentUiState(restored.uiState).sort shouldBe ListSort.RECENTLY_UPDATED
                 }
 
-                verify(exactly = 2) { searchMemoUseCase(parameter = SearchMemoUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
-                verify(exactly = 2) { searchTagUseCase(parameter = SearchTagUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
-                verify(exactly = 2) { searchPlaceUseCase(parameter = SearchPlaceUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
-                verify(exactly = 2) { searchWebUseCase(parameter = SearchWebUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
-                verify(exactly = 2) { searchDDayUseCase(parameter = SearchDDayUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
+                verify(exactly = 1) { searchMemoUseCase(parameter = SearchMemoUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
+                verify(exactly = 2) { searchMemoUseCase(parameter = SearchMemoUseCase.Parameter(query = QUERY, sort = ListSort.RECENTLY_UPDATED)) }
+                verify(exactly = 1) { searchTagUseCase(parameter = SearchTagUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
+                verify(exactly = 2) { searchTagUseCase(parameter = SearchTagUseCase.Parameter(query = QUERY, sort = ListSort.RECENTLY_UPDATED)) }
+                verify(exactly = 1) { searchPlaceUseCase(parameter = SearchPlaceUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
+                verify(exactly = 2) { searchPlaceUseCase(parameter = SearchPlaceUseCase.Parameter(query = QUERY, sort = ListSort.RECENTLY_UPDATED)) }
+                verify(exactly = 1) { searchWebUseCase(parameter = SearchWebUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
+                verify(exactly = 2) { searchWebUseCase(parameter = SearchWebUseCase.Parameter(query = QUERY, sort = ListSort.RECENTLY_UPDATED)) }
+                verify(exactly = 1) { searchDDayUseCase(parameter = SearchDDayUseCase.Parameter(query = QUERY, sort = ListSort.TITLE)) }
+                verify(exactly = 2) { searchDDayUseCase(parameter = SearchDDayUseCase.Parameter(query = QUERY, sort = ListSort.RECENTLY_UPDATED)) }
             }
         }
     }

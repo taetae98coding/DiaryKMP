@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
@@ -34,7 +35,7 @@ internal fun TagDetailContactContent(
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.CONTACT, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val contactViewModel = assistedMetroViewModel<TagDetailContactViewModel, TagDetailContactViewModel.Factory> { create(tagId = id) }
+        val contactViewModel = assistedMetroViewModel<TagDetailContactViewModel, TagDetailContactViewModel.Factory> { extras -> create(tagId = id, savedStateHandle = extras.createSavedStateHandle()) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val contactPagingItems = contactViewModel.contactPagingData.collectAsLazyPagingItems()

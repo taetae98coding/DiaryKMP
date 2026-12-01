@@ -6,6 +6,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -72,7 +73,7 @@ private fun EntryProviderScope<ScreenNavKey>.webHomeEntry(backStack: NavBackStac
             navigateToAdd = dropUnlessResumed(block = backStack::navigateToWebAddFromHome),
             navigateToDetail = dropUnlessResumedWithArg { id -> backStack.add(WebDetailNavKey(id = id)) },
             componentVisibleProvider = { WebHomeScaffoldComponentVisible(isAddButtonVisible = !isDetailPaneVisible) },
-            webViewModel = metroViewModel(),
+            webViewModel = assistedMetroViewModel(),
             syncViewModel = metroViewModel(),
         )
     }
@@ -96,7 +97,7 @@ internal fun webHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>): Map
                     initialDetail = WebDetail.EMPTY,
                     componentVisibleProvider = { WebAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
                     addViewModel = metroViewModel(),
-                    tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { create(initialTagId = null) },
+                    tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = null, savedStateHandle = extras.createSavedStateHandle()) },
                 )
             }
         },
@@ -118,7 +119,7 @@ private fun EntryProviderScope<ScreenNavKey>.webAddEntry(backStack: NavBackStack
             initialDetail = key.initialDetail(),
             componentVisibleProvider = { WebAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             addViewModel = metroViewModel(),
-            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { create(initialTagId = key.initialTagId) },
+            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = key.initialTagId, savedStateHandle = extras.createSavedStateHandle()) },
         )
     }
 }
@@ -164,7 +165,7 @@ private fun EntryProviderScope<ScreenNavKey>.webMemoFinishedListEntry(backStack:
             navigateUp = backStack::navigateUpFromWebMemoFinishedList,
             navigateToMemoDetail = backStack::navigateToMemoDetail,
             emptyTitle = stringResource(Res.string.web_memo_finished_list_empty_title),
-            memoViewModel = assistedMetroViewModel<WebMemoFinishedListViewModel, WebMemoFinishedListViewModel.Factory> { create(webId = key.webId) },
+            memoViewModel = assistedMetroViewModel<WebMemoFinishedListViewModel, WebMemoFinishedListViewModel.Factory> { extras -> create(webId = key.webId, savedStateHandle = extras.createSavedStateHandle()) },
             syncViewModel = metroViewModel(),
         )
     }

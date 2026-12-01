@@ -317,7 +317,7 @@ class PlaylistHomeListRetentionTest {
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { addTagScreenTestViewModel() } },
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
                     EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
                     MusicDetailViewModel.Factory::class to {
                         MusicDetailViewModel.Factory { id ->

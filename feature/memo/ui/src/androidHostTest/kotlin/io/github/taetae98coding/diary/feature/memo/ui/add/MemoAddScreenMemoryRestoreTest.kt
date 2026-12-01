@@ -21,8 +21,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.core.input.DiaryDateTimeInputValue
 import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.github.taetae98coding.diary.feature.core.tag.PrimaryTagSelectionUiState
 import io.github.taetae98coding.diary.feature.memo.api.MemoAddNavKey
 import io.github.taetae98coding.diary.feature.memo.ui.TEST_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.memo.ui.contact.testContact
@@ -30,6 +32,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.screenTestGeminiVie
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlacePickerMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.testPlace
+import io.github.taetae98coding.diary.feature.memo.ui.restoredCopy
 import io.github.taetae98coding.diary.feature.memo.ui.tag.hasPrimaryTagState
 import io.github.taetae98coding.diary.feature.memo.ui.web.testWeb
 import io.kotest.matchers.shouldBe
@@ -56,13 +59,16 @@ class MemoAddScreenMemoryRestoreTest {
 
     private var launchCount by mutableIntStateOf(0)
 
+    // 복원된 화면이 새 상태 객체를 만들기 직전에 바꾸므로 snapshot state가 아닌 일반 변수로 둔다.
+    private var savedStateHandle = SavedStateHandle()
+
     @Test
-    fun `TC-a97443d4-bf42-4ed0-8f26-c6ae3eda0d8c 시스템이 앱을 정리한 뒤 화면을 복원하면 선택한 태그가 진입 경로의 초기 선택으로 돌아간다`() {
+    fun `TC-9db0aae0-58ad-4471-8109-4658008d6b1a TagDetail 메모 탭에서 진입해 바꾼 대표 태그는 시스템이 앱을 정리한 뒤 복원해도 그대로다`() {
         val targetTag = Arb.tag(title = TARGET_TAG_TITLE, isFinished = false).next()
         val otherTag = Arb.tag(title = OTHER_TAG_TITLE, isFinished = false).next()
         val viewModelsList =
-            setRestorableMemoAddScreen {
-                screenTestRealViewModel(initialPrimaryTagId = targetTag.id, tagList = listOf(targetTag, otherTag))
+            setRestorableMemoAddScreen { savedStateHandle ->
+                screenTestRealViewModel(initialPrimaryTagId = targetTag.id, tagList = listOf(targetTag, otherTag), savedStateHandle = savedStateHandle)
             }
         composeRule.runOnIdle { viewModelsList.last().tagViewModel.selectPrimaryTag(tagId = otherTag.id) }
         composeRule.waitForIdle()
@@ -71,50 +77,66 @@ class MemoAddScreenMemoryRestoreTest {
         restore(viewModelsList)
 
         composeRule.onNodeWithText(TARGET_TAG_TITLE).assertExists()
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
         composeRule.onAllNodes(hasPrimaryTagState()).assertCountEquals(1)
         viewModelsList
             .last()
-            .tagViewModel.selectionUiState.value.primaryTagId shouldBe targetTag.id
+            .tagViewModel
+            .currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(targetTag.id, otherTag.id), primaryTagId = otherTag.id)
     }
 
     @Test
-    fun `TC-a4cdefb7-ef84-44c5-bab8-f8828ce45883 시스템이 앱을 정리한 뒤 화면을 복원하면 선택한 장소가 유지되지 않는다`() {
+    fun `TC-9db0aae0-58ad-4471-8109-4658008d6b1a 고른 장소는 시스템이 앱을 정리한 뒤 복원해도 그대로다`() {
         val place = testPlace(title = PLACE_TITLE)
-        val viewModelsList = setRestorableMemoAddScreen { screenTestRealViewModel(placeList = listOf(place)) }
+        val viewModelsList = setRestorableMemoAddScreen { savedStateHandle -> screenTestRealViewModel(placeList = listOf(place), savedStateHandle = savedStateHandle) }
         composeRule.runOnIdle { viewModelsList.last().placeViewModel.selectPlace(placeId = place.id) }
         composeRule.waitForIdle()
         composeRule.onNodeWithText(PLACE_TITLE).assertExists()
 
         restore(viewModelsList)
 
-        composeRule.onNodeWithText(PLACE_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(PLACE_TITLE).assertExists()
+        viewModelsList
+            .last()
+            .placeViewModel
+            .currentSelection()
+            .placeIdSet shouldBe setOf(place.id)
     }
 
     @Test
-    fun `TC-81245be2-b619-4a1a-840a-f1be2758cbf3 시스템이 앱을 정리한 뒤 화면을 복원하면 선택한 웹 항목이 유지되지 않는다`() {
+    fun `TC-9db0aae0-58ad-4471-8109-4658008d6b1a 고른 웹 항목은 시스템이 앱을 정리한 뒤 복원해도 그대로다`() {
         val web = testWeb(title = WEB_TITLE)
-        val viewModelsList = setRestorableMemoAddScreen { screenTestRealViewModel(webList = listOf(web)) }
+        val viewModelsList = setRestorableMemoAddScreen { savedStateHandle -> screenTestRealViewModel(webList = listOf(web), savedStateHandle = savedStateHandle) }
         composeRule.runOnIdle { viewModelsList.last().webViewModel.selectWeb(webId = web.id) }
         composeRule.waitForIdle()
         composeRule.onNodeWithText(WEB_TITLE).assertExists()
 
         restore(viewModelsList)
 
-        composeRule.onNodeWithText(WEB_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(WEB_TITLE).assertExists()
+        viewModelsList
+            .last()
+            .webViewModel
+            .currentSelection()
+            .webIdSet shouldBe setOf(web.id)
     }
 
     @Test
-    fun `TC-2903649b-8a21-4f71-b1f3-5667f5786470 시스템이 앱을 정리한 뒤 화면을 복원하면 선택한 연락처가 유지되지 않는다`() {
+    fun `TC-9db0aae0-58ad-4471-8109-4658008d6b1a 고른 연락처는 시스템이 앱을 정리한 뒤 복원해도 그대로다`() {
         val contact = testContact(name = CONTACT_NAME)
-        val viewModelsList = setRestorableMemoAddScreen { screenTestRealViewModel(contactList = listOf(contact)) }
+        val viewModelsList = setRestorableMemoAddScreen { savedStateHandle -> screenTestRealViewModel(contactList = listOf(contact), savedStateHandle = savedStateHandle) }
         composeRule.runOnIdle { viewModelsList.last().contactViewModel.selectContact(contactId = contact.contact.id) }
         composeRule.waitForIdle()
         composeRule.onNodeWithText(CONTACT_NAME).assertExists()
 
         restore(viewModelsList)
 
-        composeRule.onNodeWithText(CONTACT_NAME).assertDoesNotExist()
+        composeRule.onNodeWithText(CONTACT_NAME).assertExists()
+        viewModelsList
+            .last()
+            .contactViewModel
+            .currentSelection()
+            .contactIdSet shouldBe setOf(contact.contact.id)
     }
 
     @Test
@@ -171,10 +193,14 @@ class MemoAddScreenMemoryRestoreTest {
         composeRule.onAllNodes(hasPrimaryTagState()).assertCountEquals(1)
         viewModelsList
             .last()
-            .tagViewModel.selectionUiState.value.tagIdSet shouldBe setOf(targetTag.id)
+            .tagViewModel
+            .currentSelection()
+            .tagIdSet shouldBe setOf(targetTag.id)
         viewModelsList
             .last()
-            .tagViewModel.selectionUiState.value.primaryTagId shouldBe targetTag.id
+            .tagViewModel
+            .currentSelection()
+            .primaryTagId shouldBe targetTag.id
     }
 
     @Test
@@ -196,7 +222,9 @@ class MemoAddScreenMemoryRestoreTest {
         composeRule.onNodeWithText(OTHER_CONTACT_NAME).assertDoesNotExist()
         viewModelsList
             .last()
-            .contactViewModel.selectionUiState.value.contactIdSet shouldBe setOf(targetContact.contact.id)
+            .contactViewModel
+            .currentSelection()
+            .contactIdSet shouldBe setOf(targetContact.contact.id)
     }
 
     @Test
@@ -218,7 +246,9 @@ class MemoAddScreenMemoryRestoreTest {
         composeRule.onNodeWithText(OTHER_PLACE_TITLE).assertDoesNotExist()
         viewModelsList
             .last()
-            .placeViewModel.selectionUiState.value.placeIdSet shouldBe setOf(targetPlace.id)
+            .placeViewModel
+            .currentSelection()
+            .placeIdSet shouldBe setOf(targetPlace.id)
     }
 
     @Test
@@ -240,7 +270,9 @@ class MemoAddScreenMemoryRestoreTest {
         composeRule.onNodeWithText(OTHER_WEB_TITLE).assertDoesNotExist()
         viewModelsList
             .last()
-            .webViewModel.selectionUiState.value.webIdSet shouldBe setOf(targetWeb.id)
+            .webViewModel
+            .currentSelection()
+            .webIdSet shouldBe setOf(targetWeb.id)
     }
 
     @Test
@@ -299,20 +331,20 @@ class MemoAddScreenMemoryRestoreTest {
         }
         composeRule.onAllNodes(hasPrimaryTagState()).assertCountEquals(0)
         val relaunchedViewModels = viewModelsList.last()
-        relaunchedViewModels.tagViewModel.selectionUiState.value.tagIdSet shouldBe emptySet()
-        relaunchedViewModels.tagViewModel.selectionUiState.value.primaryTagId shouldBe null
-        relaunchedViewModels.webViewModel.selectionUiState.value.webIdSet shouldBe emptySet()
-        relaunchedViewModels.contactViewModel.selectionUiState.value.contactIdSet shouldBe emptySet()
-        relaunchedViewModels.placeViewModel.selectionUiState.value.placeIdSet shouldBe emptySet()
+        relaunchedViewModels.tagViewModel.currentSelection().tagIdSet shouldBe emptySet()
+        relaunchedViewModels.tagViewModel.currentSelection().primaryTagId shouldBe null
+        relaunchedViewModels.webViewModel.currentSelection().webIdSet shouldBe emptySet()
+        relaunchedViewModels.contactViewModel.currentSelection().contactIdSet shouldBe emptySet()
+        relaunchedViewModels.placeViewModel.currentSelection().placeIdSet shouldBe emptySet()
     }
 
-    // 메모리 정리 뒤에는 선택을 들고 있던 상태 객체도 새로 만들어지므로, 복원할 때마다 같은 진입 경로의 새 인스턴스를 쓴다.
-    private fun setRestorableMemoAddScreen(createViewModels: () -> MemoAddScreenViewModels): List<MemoAddScreenViewModels> {
+    // 메모리 정리 뒤에는 선택을 들고 있던 상태 객체도 새로 만들어지고, 저장해 둔 값만 담은 SavedStateHandle을 받는다.
+    private fun setRestorableMemoAddScreen(createViewModels: (SavedStateHandle) -> MemoAddScreenViewModels): List<MemoAddScreenViewModels> {
         val viewModelsList = mutableListOf<MemoAddScreenViewModels>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTesterHolder = restorationTester
         restorationTester.setContent {
-            val viewModels = remember { createViewModels().also(viewModelsList::add) }
+            val viewModels = remember { createViewModels(savedStateHandle).also(viewModelsList::add) }
 
             MemoAddScreenTestTheme {
                 MemoryRestoreTestMemoAddScreen(viewModels = viewModels)
@@ -324,6 +356,7 @@ class MemoAddScreenMemoryRestoreTest {
     }
 
     private fun restore(viewModelsList: List<MemoAddScreenViewModels>) {
+        savedStateHandle = savedStateHandle.restoredCopy()
         restorationTesterHolder.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
         viewModelsList.size shouldBe 2

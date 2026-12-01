@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.web
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -66,7 +67,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 val itemList = List(2) { item() }
                 val pageTagWebUseCase = mockk<PageTagWebUseCase>()
                 every { pageTagWebUseCase(parameter = PageTagWebUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.success(PagingData.from(itemList)))
-                val viewModel = TagDetailWebViewModel(tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
 
                 viewModel.webPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe itemList
@@ -83,7 +84,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 val otherTagId = Arb.kotlinUuid().next()
                 val pageTagWebUseCase = mockk<PageTagWebUseCase>()
                 every { pageTagWebUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Web>())))
-                val viewModel = TagDetailWebViewModel(tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
 
                 viewModel.webPagingData.test {
                     flowOf(awaitItem()).asSnapshot().shouldBeEmpty()
@@ -105,7 +106,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                     flowOf(Result.success(PagingData.from(selfWebList)))
                 every { pageTagWebUseCase(parameter = PageTagWebUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD, sort = ListSort.TITLE)) } returns
                     flowOf(Result.success(PagingData.from(childWebList)))
-                val viewModel = TagDetailWebViewModel(tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
 
                 viewModel.webPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe selfWebList
@@ -125,7 +126,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 val throwable = IllegalStateException(Arb.string().next())
                 val pageTagWebUseCase = mockk<PageTagWebUseCase>()
                 every { pageTagWebUseCase(parameter = PageTagWebUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.failure(throwable))
-                val viewModel = TagDetailWebViewModel(tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
 
                 viewModel.webPagingData.test {
                     advanceUntilIdle()
@@ -146,7 +147,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 val pageTagWebUseCase = mockk<PageTagWebUseCase>()
                 every { pageTagWebUseCase(parameter = PageTagWebUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns
                     appendFailingPagingData(firstPage = webList).map { pagingData -> Result.success(pagingData) }
-                val viewModel = TagDetailWebViewModel(tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
 
                 val itemList =
                     flowOf(viewModel.webPagingData.first()).asSnapshot(onError = { ErrorRecovery.RETURN_CURRENT_SNAPSHOT }) {
@@ -164,7 +165,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 val pageTagWebUseCase = mockk<PageTagWebUseCase>()
                 val resultFlow = MutableStateFlow<Result<PagingData<Web>>>(Result.success(PagingData.from(webList)))
                 every { pageTagWebUseCase(parameter = PageTagWebUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns resultFlow
-                val viewModel = TagDetailWebViewModel(tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageTagWebUseCase = pageTagWebUseCase, deleteWebUseCase = mockk(), restoreWebUseCase = mockk())
 
                 viewModel.webPagingData.test {
                     advanceUntilIdle()
@@ -190,7 +191,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailWebViewModel(tagId = Arb.kotlinUuid().next(), pageTagWebUseCase = mockk(), deleteWebUseCase = deleteWebUseCase, restoreWebUseCase = mockk())
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageTagWebUseCase = mockk(), deleteWebUseCase = deleteWebUseCase, restoreWebUseCase = mockk())
 
                 viewModel.delete(id = webId)
                 viewModel.delete(id = webId)
@@ -211,7 +212,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailWebViewModel(tagId = Arb.kotlinUuid().next(), pageTagWebUseCase = mockk(), deleteWebUseCase = mockk(), restoreWebUseCase = restoreWebUseCase)
+                val viewModel = TagDetailWebViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageTagWebUseCase = mockk(), deleteWebUseCase = mockk(), restoreWebUseCase = restoreWebUseCase)
 
                 viewModel.restore(id = webId)
                 viewModel.restore(id = webId)
@@ -231,6 +232,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 coEvery { deleteWebUseCase(parameter = webId) } returns Result.success(1)
                 val viewModel =
                     TagDetailWebViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         tagId = tagId,
                         pageTagWebUseCase = mockk(),
                         deleteWebUseCase = deleteWebUseCase,
@@ -254,6 +256,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 coEvery { deleteWebUseCase(parameter = webId) } returns Result.failure(IllegalStateException(Arb.string().next()))
                 val viewModel =
                     TagDetailWebViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         tagId = Arb.kotlinUuid().next(),
                         pageTagWebUseCase = mockk(),
                         deleteWebUseCase = deleteWebUseCase,
@@ -276,6 +279,7 @@ class TagDetailWebViewModelTest : FunSpec() {
                 coEvery { restoreWebUseCase(parameter = webId) } returns Result.success(1)
                 val viewModel =
                     TagDetailWebViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         tagId = Arb.kotlinUuid().next(),
                         pageTagWebUseCase = mockk(),
                         deleteWebUseCase = mockk(),

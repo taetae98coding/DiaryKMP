@@ -10,6 +10,7 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -108,7 +109,7 @@ private fun EntryProviderScope<ScreenNavKey>.tagHomeEntry(
                 TagHomeScaffoldComponentVisible(isAddButtonVisible = !isAddPaneVisible)
             },
             gridState = gridState,
-            tagViewModel = metroViewModel(),
+            tagViewModel = assistedMetroViewModel(),
             syncViewModel = metroViewModel(),
         )
     }
@@ -138,7 +139,7 @@ private fun TagAddDetailPlaceholder(backStack: NavBackStack<ScreenNavKey>) {
         tagAddRequestKey = tagAddRequestKey,
         componentVisibleProvider = { TagAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
         addViewModel = metroViewModel(),
-        linkViewModel = metroViewModel(),
+        linkViewModel = assistedMetroViewModel(),
     )
 }
 
@@ -157,7 +158,7 @@ private fun EntryProviderScope<ScreenNavKey>.tagFinishedListEntry(backStack: Nav
         TagFinishedListScreen(
             navigateUp = backStack::navigateUpFromTagFinishedList,
             navigateToDetail = { id -> backStack.navigateToTagDetail(id) },
-            tagViewModel = metroViewModel(),
+            tagViewModel = assistedMetroViewModel(),
             syncViewModel = metroViewModel(),
         )
     }
@@ -178,7 +179,7 @@ private fun EntryProviderScope<ScreenNavKey>.tagAddEntry(backStack: NavBackStack
             tagAddRequestKey = tagAddRequestKey,
             componentVisibleProvider = { TagAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             addViewModel = metroViewModel(),
-            linkViewModel = metroViewModel(),
+            linkViewModel = assistedMetroViewModel(),
         )
     }
 }
@@ -233,7 +234,7 @@ private fun EntryProviderScope<ScreenNavKey>.tagMemoFinishedListEntry(backStack:
             navigateUp = backStack::navigateUpFromTagMemoFinishedList,
             navigateToMemoDetail = backStack::navigateToMemoDetail,
             emptyTitle = stringResource(Res.string.tag_memo_finished_list_empty_title),
-            memoViewModel = assistedMetroViewModel<TagMemoFinishedListViewModel, TagMemoFinishedListViewModel.Factory> { create(tagId = key.tagId) },
+            memoViewModel = assistedMetroViewModel<TagMemoFinishedListViewModel, TagMemoFinishedListViewModel.Factory> { extras -> create(tagId = key.tagId, savedStateHandle = extras.createSavedStateHandle()) },
             syncViewModel = metroViewModel(),
         )
     }

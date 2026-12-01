@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.core.model.contact.ContactListItem
 import io.github.taetae98coding.diary.domain.contact.usecase.GetSelectedContactUseCase
@@ -197,6 +198,7 @@ class MemoAddScreenContactTest {
                 screenTestRealViewModel().copy(
                     contactViewModel =
                         MemoAddContactViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialContactId = null,
                             pageMemoSelectableContactUseCase = pageMemoSelectableContactUseCase,
                             getSelectedContactUseCase = getSelectedContactUseCase,

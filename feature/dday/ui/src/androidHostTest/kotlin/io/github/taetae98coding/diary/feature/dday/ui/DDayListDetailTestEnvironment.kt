@@ -154,7 +154,7 @@ internal class DDayListDetailTestEnvironment(
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    DDayAddTagViewModel.Factory::class to { DDayAddTagViewModel.Factory { _ -> addTagViewModel().also(addTagViewModelList::add) } },
+                    DDayAddTagViewModel.Factory::class to { DDayAddTagViewModel.Factory { _, _ -> addTagViewModel().also(addTagViewModelList::add) } },
                     DDayDetailTagViewModel.Factory::class to { DDayDetailTagViewModel.Factory { _ -> detailTagViewModel() } },
                     DDayDetailViewModel.Factory::class to { DDayDetailViewModel.Factory { id -> detailViewModel(id = id).also(detailViewModelList::add) } },
                 ),
@@ -275,7 +275,7 @@ internal class DDayListDetailTestEnvironment(
 
         return mockk<DDayAddTagViewModel>(relaxed = true).apply {
             every { this@apply.uiState } returns uiState
-            every { this@apply.selectionUiState } returns selectionUiState
+            every { this@apply.currentSelection() } answers { selectionUiState.value }
             every { tagPagingData } returns MutableStateFlow(PagingData.from(tagList))
             every { selectableTagPagingData } returns MutableStateFlow(PagingData.from(tagList))
             every { selectTag(tagId = any()) } answers {

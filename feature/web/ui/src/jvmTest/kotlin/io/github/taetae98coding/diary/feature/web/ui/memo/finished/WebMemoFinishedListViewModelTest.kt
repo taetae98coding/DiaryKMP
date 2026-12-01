@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.web.ui.memo.finished
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -374,6 +375,7 @@ class WebMemoFinishedListViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): WebMemoFinishedListViewModel =
         WebMemoFinishedListViewModel(
+            savedStateHandle = SavedStateHandle(),
             webId = webId,
             pageFinishedWebMemoUseCase = pageUseCase,
             findWebUseCase = findUseCase,

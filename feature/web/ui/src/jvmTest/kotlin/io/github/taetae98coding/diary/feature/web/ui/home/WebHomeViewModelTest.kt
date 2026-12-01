@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.web.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
@@ -98,7 +99,10 @@ class WebHomeViewModelTest : FunSpec() {
             runTest(mainDispatcher) {
                 val viewModel = viewModel(pageWebUseCase = pageWebUseCase(webListFlow = flowOf(Result.success(emptyList()))))
 
-                viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.TITLE)
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.TITLE)
+                }
             }
         }
 
@@ -118,7 +122,10 @@ class WebHomeViewModelTest : FunSpec() {
                     viewModel.select(sort = ListSort.RECENTLY_UPDATED)
 
                     flowOf(awaitItem()).asSnapshot() shouldBe recentlyUpdatedWebList
-                    viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+                    viewModel.sortUiState.test {
+                        advanceUntilIdle()
+                        expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+                    }
                     cancelAndIgnoreRemainingEvents()
                 }
             }
@@ -139,7 +146,10 @@ class WebHomeViewModelTest : FunSpec() {
                     expectNoEvents()
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.TITLE)
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.TITLE)
+                }
                 coVerify(exactly = 1) { pageWebUseCase(parameter = ListSort.TITLE) }
             }
         }
@@ -265,6 +275,7 @@ class WebHomeViewModelTest : FunSpec() {
             restoreWebUseCase: RestoreWebUseCase = mockk(),
         ): WebHomeViewModel =
             WebHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageWebUseCase = pageWebUseCase,
                 deleteWebUseCase = deleteWebUseCase,
                 restoreWebUseCase = restoreWebUseCase,

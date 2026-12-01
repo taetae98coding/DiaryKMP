@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.gemini
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.gemini.GeminiSetting
@@ -15,6 +16,7 @@ import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.memo.usecase.FetchMemoDraftUseCase
 import io.github.taetae98coding.diary.domain.setting.exception.GeminiApiKeyInvalidException
 import io.github.taetae98coding.diary.domain.setting.exception.GeminiRequestException
+import io.github.taetae98coding.diary.feature.memo.ui.restoredCopy
 import io.github.taetae98coding.diary.library.coroutines.flow.UI_STOP_TIMEOUT_MILLIS
 import io.github.taetae98coding.diary.library.fixture.nonBlankString
 import io.kotest.core.spec.style.FunSpec
@@ -601,8 +603,8 @@ class MemoGeminiViewModelTest : FunSpec() {
             }
         }
 
-        // 화면을 떠나 전환 이력에서 사라지거나, 앱을 종료하거나, 시스템이 앱을 종료하면 도우미 상태를 들고 있던 객체가 모두 사라진다.
-        test("TC-183e93b6-9153-48ad-b109-91ac15144cef 생성 중에 화면을 떠나거나 앱이 종료되면 진행 중이던 생성이 멈춘다") {
+        // 화면을 떠나 전환 이력에서 사라지거나 앱을 다시 실행하면 도우미 상태를 들고 있던 객체가 모두 사라진다.
+        test("TC-183e93b6-9153-48ad-b109-91ac15144cef 생성 중에 화면을 떠나거나 앱을 다시 실행하면 진행 중이던 생성이 멈춘다") {
             runTest(mainDispatcher) {
                 var isCancelled = false
                 val viewModel =
@@ -629,6 +631,81 @@ class MemoGeminiViewModelTest : FunSpec() {
                 advanceUntilIdle()
 
                 isCancelled.shouldBeTrue()
+            }
+        }
+
+        // 시스템이 앱을 정리하면 도우미 상태 객체는 사라지고, 되살아난 객체는 저장해 둔 값만 받아 새로 만들어진다.
+        test("TC-815224fc-adf7-48c1-9b76-baca7c725b3f 시스템이 앱을 정리했다가 되살리면 프롬프트 단계로 열리고 다시 요청하지 않는다") {
+            listOf<suspend (MemoGeminiViewModel) -> Unit>(
+                { viewModel -> viewModel.open() },
+                { viewModel ->
+                    viewModel.open()
+                    viewModel.generate(parameter = parameter)
+                },
+            ).forEach { reach ->
+                runTest(mainDispatcher) {
+                    val savedStateHandle = SavedStateHandle()
+                    val completion = CompletableDeferred<Result<MemoDraft>>()
+                    var requestCount = 0
+                    val fetchMemoDraftUseCase =
+                        mockk<FetchMemoDraftUseCase> {
+                            coEvery { this@mockk(any()) } coAnswers {
+                                requestCount += 1
+                                completion.await()
+                            }
+                        }
+                    val viewModel = createViewModel(savedStateHandle = savedStateHandle, fetchMemoDraftUseCase = fetchMemoDraftUseCase)
+                    advanceUntilIdle()
+                    reach(viewModel)
+                    advanceUntilIdle()
+                    val requestCountBeforeRestore = requestCount
+
+                    val restoredViewModel = createViewModel(savedStateHandle = savedStateHandle.restoredCopy(), fetchMemoDraftUseCase = fetchMemoDraftUseCase)
+                    advanceUntilIdle()
+
+                    val uiState = restoredViewModel.uiState.value
+                    uiState.step shouldBe MemoGeminiStep.PROMPT
+                    uiState.draft shouldBe MemoDraft.EMPTY
+                    uiState.failure shouldBe null
+                    requestCount shouldBe requestCountBeforeRestore
+                }
+            }
+        }
+
+        test("TC-815224fc-adf7-48c1-9b76-baca7c725b3f 결과를 확인하던 중 시스템이 앱을 정리했다가 되살리면 받아 둔 결과 없이 프롬프트 단계로 열린다") {
+            runTest(mainDispatcher) {
+                val savedStateHandle = SavedStateHandle()
+                val fetchMemoDraftUseCase = createFetchUseCase()
+                val viewModel = createViewModel(savedStateHandle = savedStateHandle, fetchMemoDraftUseCase = fetchMemoDraftUseCase)
+                advanceUntilIdle()
+                viewModel.open()
+                viewModel.generate(parameter = parameter)
+                advanceUntilIdle()
+                viewModel.uiState.value.step shouldBe MemoGeminiStep.RESULT
+
+                val restoredViewModel = createViewModel(savedStateHandle = savedStateHandle.restoredCopy(), fetchMemoDraftUseCase = fetchMemoDraftUseCase)
+                advanceUntilIdle()
+
+                val uiState = restoredViewModel.uiState.value
+                uiState.step shouldBe MemoGeminiStep.PROMPT
+                uiState.draft shouldBe MemoDraft.EMPTY
+                coVerify(exactly = 1) { fetchMemoDraftUseCase(any()) }
+            }
+        }
+
+        test("TC-815224fc-adf7-48c1-9b76-baca7c725b3f 닫힌 도우미는 시스템이 앱을 정리했다가 되살려도 닫혀 있다") {
+            runTest(mainDispatcher) {
+                val savedStateHandle = SavedStateHandle()
+                val viewModel = createViewModel(savedStateHandle = savedStateHandle)
+                advanceUntilIdle()
+                viewModel.open()
+                viewModel.close()
+                advanceUntilIdle()
+
+                val restoredViewModel = createViewModel(savedStateHandle = savedStateHandle.restoredCopy())
+                advanceUntilIdle()
+
+                restoredViewModel.uiState.value.step shouldBe MemoGeminiStep.CLOSED
             }
         }
 
@@ -732,6 +809,7 @@ class MemoGeminiViewModelTest : FunSpec() {
     // 다른 앱에 다녀오는 동안 화면이 구독을 멈추는 경계를 재현하려고 구독을 시작하지 않은 채로 만든다.
     private fun createUnsubscribedViewModel(fetchMemoDraftUseCase: FetchMemoDraftUseCase): MemoGeminiViewModel =
         MemoGeminiViewModel(
+            savedStateHandle = SavedStateHandle(),
             getGeminiSettingUseCase =
                 mockk {
                     every { this@mockk() } returns flowOf(Result.success(completeSetting))
@@ -749,6 +827,7 @@ class MemoGeminiViewModelTest : FunSpec() {
 
     // 화면이 늘 상태를 구독하므로, 테스트도 같은 조건에서 관찰하도록 구독을 먼저 시작한다.
     private fun TestScope.createViewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
         setting: GeminiSetting = completeSetting,
         settingResult: Result<GeminiSetting> = Result.success(setting),
         settingFlow: Flow<Result<GeminiSetting>> = flowOf(settingResult),
@@ -760,6 +839,7 @@ class MemoGeminiViewModelTest : FunSpec() {
     ): MemoGeminiViewModel {
         val viewModel =
             MemoGeminiViewModel(
+                savedStateHandle = savedStateHandle,
                 getGeminiSettingUseCase =
                     mockk {
                         every { this@mockk() } returns settingFlow

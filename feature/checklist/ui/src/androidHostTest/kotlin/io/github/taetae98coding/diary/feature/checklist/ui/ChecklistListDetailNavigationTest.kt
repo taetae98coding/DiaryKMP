@@ -852,7 +852,7 @@ class ChecklistListDetailNavigationTest {
 
     private fun checklistManualAssistedFactoryProviders(): Map<KClass<out ManualViewModelAssistedFactory>, () -> ManualViewModelAssistedFactory> =
         mapOf(
-            EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { addTagScreenTestViewModel() } },
+            EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
             EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
             ChecklistDetailViewModel.Factory::class to {
                 ChecklistDetailViewModel.Factory { id ->
@@ -866,7 +866,7 @@ class ChecklistListDetailNavigationTest {
                 }
             },
             ChecklistDetailItemViewModel.Factory::class to {
-                ChecklistDetailItemViewModel.Factory { id ->
+                ChecklistDetailItemViewModel.Factory { id, _ ->
                     mockk<ChecklistDetailItemViewModel>(relaxed = true).apply {
                         every { uiState } returns
                             MutableStateFlow(

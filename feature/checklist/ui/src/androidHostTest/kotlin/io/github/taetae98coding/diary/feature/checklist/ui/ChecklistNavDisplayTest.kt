@@ -376,7 +376,7 @@ class ChecklistNavDisplayTest {
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { addTagScreenTestViewModel() } },
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
                     EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
                     ChecklistDetailViewModel.Factory::class to {
                         ChecklistDetailViewModel.Factory { id ->
@@ -391,7 +391,7 @@ class ChecklistNavDisplayTest {
                         }
                     },
                     ChecklistDetailItemViewModel.Factory::class to {
-                        ChecklistDetailItemViewModel.Factory {
+                        ChecklistDetailItemViewModel.Factory { _, _ ->
                             val itemUiState =
                                 MutableStateFlow(
                                     ChecklistDetailItemUiState(

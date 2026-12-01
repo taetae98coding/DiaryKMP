@@ -227,7 +227,7 @@ class PlaylistListDetailPlaceholderTest {
             manualAssistedFactoryProviders =
                 mapOf(
                     EntityAddTagViewModel.Factory::class to {
-                        EntityAddTagViewModel.Factory { initialTagId ->
+                        EntityAddTagViewModel.Factory { initialTagId, _ ->
                             addTagViewModel(initialTagId = initialTagId, allTagList = listOf(tag)).also { viewModel -> tagViewModelList += viewModel }
                         }
                     },

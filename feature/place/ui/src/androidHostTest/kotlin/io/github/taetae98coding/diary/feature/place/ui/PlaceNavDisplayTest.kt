@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
@@ -24,6 +25,7 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.PagingData
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlaceholderStateHolder
@@ -170,12 +172,10 @@ class PlaceNavDisplayTest {
 
     private fun setPlaceNavDisplay() {
         composeRule.setContent {
+            // 화면 ViewModel이 SavedStateHandle을 받으므로 운영의 entry처럼 저장 상태를 갖는 owner를 둔다.
+            val savedStateRegistryOwner = LocalSavedStateRegistryOwner.current
             val viewModelStoreOwner =
-                remember {
-                    object : ViewModelStoreOwner {
-                        override val viewModelStore: ViewModelStore = ViewModelStore()
-                    }
-                }
+                remember(savedStateRegistryOwner) { ViewModelStoreOwner(viewModelStore = ViewModelStore(), savedStateRegistryOwner = savedStateRegistryOwner) }
             val resultEventBus = remember { ResultEventBus() }
 
             CompositionLocalProvider(
@@ -229,7 +229,7 @@ class PlaceNavDisplayTest {
                     },
                     EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
                     PlaceDetailMemoViewModel.Factory::class to {
-                        PlaceDetailMemoViewModel.Factory { placeId ->
+                        PlaceDetailMemoViewModel.Factory { placeId, _ ->
                             val placeMemo = if (placeId == FIRST_PLACE_ID) memo else otherPlaceMemo
 
                             mockk<PlaceDetailMemoViewModel>(relaxed = true).apply {
@@ -240,7 +240,7 @@ class PlaceNavDisplayTest {
                         }
                     },
                     PlaceMemoFinishedListViewModel.Factory::class to {
-                        PlaceMemoFinishedListViewModel.Factory { _ ->
+                        PlaceMemoFinishedListViewModel.Factory { _, _ ->
                             mockk<PlaceMemoFinishedListViewModel>(relaxed = true).apply {
                                 every { uiState } returns MutableStateFlow(EntityMemoFinishedListUiState())
                                 every { memoPagingData } returns flowOf(PagingData.empty())

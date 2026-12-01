@@ -1,13 +1,19 @@
 package io.github.taetae98coding.diary.feature.search.ui.home.dday
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.dday.DDayListEffect
 import io.github.taetae98coding.diary.core.model.dday.DDay
 import io.github.taetae98coding.diary.core.model.list.ListSort
@@ -26,16 +32,25 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 internal class SearchHomeDDayViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     searchDDayUseCase: SearchDDayUseCase,
     private val deleteDDayUseCase: DeleteDDayUseCase,
     private val restoreDDayUseCase: RestoreDDayUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(SearchHomeDDayViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): SearchHomeDDayViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): SearchHomeDDayViewModel
+    }
+
     private val resultState =
         SearchHomeResultState(
+            savedStateHandle = savedStateHandle,
             search = { query, sort -> searchDDayUseCase(parameter = SearchDDayUseCase.Parameter(query = query, sort = sort)) },
         )
 
@@ -43,7 +58,7 @@ internal class SearchHomeDDayViewModel(
         resultState.uiState.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileUiSubscribed,
-            initialValue = SearchHomeResultUiState(),
+            initialValue = resultState.currentUiState,
         )
     val pagingData: Flow<PagingData<DDay>> = resultState.pagingData.cachedIn(viewModelScope)
 

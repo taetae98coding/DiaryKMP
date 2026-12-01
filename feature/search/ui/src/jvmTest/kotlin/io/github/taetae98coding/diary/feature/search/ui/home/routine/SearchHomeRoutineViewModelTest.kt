@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.routine
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
 import androidx.paging.testing.asSnapshot
@@ -160,7 +161,7 @@ class SearchHomeRoutineViewModelTest : FunSpec() {
         test("오늘이 정해지기 전에는 루틴 결과를 조회하지 않는다") {
             runTest(mainDispatcher) {
                 val useCase = searchRoutineUseCase(successPagingDataFlowOf(listOf(searchRoutine())))
-                val viewModel = SearchHomeRoutineViewModel(searchRoutineUseCase = useCase, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
+                val viewModel = SearchHomeRoutineViewModel(savedStateHandle = SavedStateHandle(), searchRoutineUseCase = useCase, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
 
                 viewModel.pagingData.test {
                     flowOf(awaitItem()).asSnapshot().shouldBeEmpty()
@@ -187,7 +188,7 @@ class SearchHomeRoutineViewModelTest : FunSpec() {
                         every { this@apply(SearchRoutineUseCase.Parameter(query = QUERY, today = today)) } returns successPagingDataFlowOf(todayList)
                         every { this@apply(SearchRoutineUseCase.Parameter(query = QUERY, today = nextDay)) } returns successPagingDataFlowOf(nextDayList)
                     }
-                val viewModel = SearchHomeRoutineViewModel(searchRoutineUseCase = useCase, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
+                val viewModel = SearchHomeRoutineViewModel(savedStateHandle = SavedStateHandle(), searchRoutineUseCase = useCase, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
                 viewModel.updateToday(today = today)
 
                 viewModel.pagingData.test {
@@ -210,7 +211,7 @@ class SearchHomeRoutineViewModelTest : FunSpec() {
             runTest(mainDispatcher) {
                 val today = Arb.kotlinxLocalDate().next()
                 val useCase = searchRoutineUseCase(successPagingDataFlowOf(listOf(searchRoutine())))
-                val viewModel = SearchHomeRoutineViewModel(searchRoutineUseCase = useCase, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
+                val viewModel = SearchHomeRoutineViewModel(savedStateHandle = SavedStateHandle(), searchRoutineUseCase = useCase, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
                 viewModel.updateToday(today = today)
 
                 viewModel.pagingData.test {
@@ -231,6 +232,7 @@ class SearchHomeRoutineViewModelTest : FunSpec() {
 
         private fun viewModel(searchRoutineUseCase: SearchRoutineUseCase): SearchHomeRoutineViewModel =
             SearchHomeRoutineViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchRoutineUseCase = searchRoutineUseCase,
                 finishRoutineUseCase = mockk(),
                 restartRoutineUseCase = mockk(),

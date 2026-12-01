@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
@@ -34,7 +35,7 @@ internal fun TagDetailMusicContent(
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.MUSIC, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val musicViewModel = assistedMetroViewModel<TagDetailMusicViewModel, TagDetailMusicViewModel.Factory> { create(tagId = id) }
+        val musicViewModel = assistedMetroViewModel<TagDetailMusicViewModel, TagDetailMusicViewModel.Factory> { extras -> create(tagId = id, savedStateHandle = extras.createSavedStateHandle()) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val musicPagingItems = musicViewModel.musicPagingData.collectAsLazyPagingItems()

@@ -290,7 +290,7 @@ internal class RoutineListDetailTestEnvironment(
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { addTagViewModel().also(addTagViewModelList::add) } },
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagViewModel().also(addTagViewModelList::add) } },
                     RoutineDetailViewModel.Factory::class to { RoutineDetailViewModel.Factory { id -> detailViewModel(id = id).also(detailViewModelList::add) } },
                     RoutineDetailRecordViewModel.Factory::class to { RoutineDetailRecordViewModel.Factory { routineId -> recordViewModel(routineId = routineId) } },
                     EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagViewModel() } },

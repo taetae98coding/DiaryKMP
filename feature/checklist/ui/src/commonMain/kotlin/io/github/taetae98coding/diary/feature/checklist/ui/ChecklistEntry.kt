@@ -6,6 +6,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -75,7 +76,7 @@ internal fun checklistHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>
                     tagAddRequestKey = tagAddRequestKey,
                     componentVisibleProvider = { ChecklistAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
                     addViewModel = metroViewModel(),
-                    tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { create(initialTagId = null) },
+                    tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = null, savedStateHandle = extras.createSavedStateHandle()) },
                 )
             }
         },
@@ -95,7 +96,7 @@ private fun EntryProviderScope<ScreenNavKey>.checklistAddEntry(backStack: NavBac
             tagAddRequestKey = tagAddRequestKey,
             componentVisibleProvider = { ChecklistAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             addViewModel = metroViewModel(),
-            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { create(initialTagId = key.initialTagId) },
+            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = key.initialTagId, savedStateHandle = extras.createSavedStateHandle()) },
         )
     }
 }
@@ -114,7 +115,7 @@ private fun EntryProviderScope<ScreenNavKey>.checklistDetailEntry(backStack: Nav
             tagAddRequestKey = tagAddRequestKey,
             componentVisibleProvider = { ChecklistDetailScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             checklistViewModel = assistedMetroViewModel<ChecklistDetailViewModel, ChecklistDetailViewModel.Factory> { create(id = key.id) },
-            itemViewModel = assistedMetroViewModel<ChecklistDetailItemViewModel, ChecklistDetailItemViewModel.Factory> { create(checklistId = key.id) },
+            itemViewModel = assistedMetroViewModel<ChecklistDetailItemViewModel, ChecklistDetailItemViewModel.Factory> { extras -> create(checklistId = key.id, savedStateHandle = extras.createSavedStateHandle()) },
             tagViewModel = assistedMetroViewModel<EntityDetailTagViewModel, EntityDetailTagViewModel.Factory> { create(kind = EntityTagKind.CHECKLIST, entityId = key.id) },
         )
     }

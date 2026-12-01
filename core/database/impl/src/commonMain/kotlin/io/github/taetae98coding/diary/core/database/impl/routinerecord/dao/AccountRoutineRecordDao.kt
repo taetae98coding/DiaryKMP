@@ -22,10 +22,8 @@ internal interface AccountRoutineRecordDao : RoomDao<AccountRoutineRecordLocalEn
         INNER JOIN account_routine_record
             ON account_routine_record.routine_record_id = routine_record.id
                 AND account_routine_record.account_id = :accountId
-        INNER JOIN routine
-            ON routine.id = routine_record.routine_id AND routine.is_deleted = 0
         INNER JOIN account_routine
-            ON account_routine.routine_id = routine.id AND account_routine.account_id = :accountId
+            ON account_routine.routine_id = routine_record.routine_id AND account_routine.account_id = :accountId
         WHERE routine_record.routine_id = :routineId
             AND routine_record.is_deleted = 0
         ORDER BY routine_record.date DESC, routine_record.created_at DESC, routine_record.id ASC

@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -242,7 +243,7 @@ class WebListDetailPlaceholderTest {
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { realTagViewModel().also { viewModel -> tagViewModelList += viewModel } } },
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> realTagViewModel().also { viewModel -> tagViewModelList += viewModel } } },
                 ),
         )
 
@@ -257,6 +258,7 @@ class WebListDetailPlaceholderTest {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialTagId = null,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

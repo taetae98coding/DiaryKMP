@@ -1,11 +1,17 @@
 package io.github.taetae98coding.diary.feature.memo.ui.gemini
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.core.model.gemini.GeminiSetting
 import io.github.taetae98coding.diary.core.model.memo.MemoDraft
 import io.github.taetae98coding.diary.core.model.memo.MemoDraftProgress
@@ -28,13 +34,22 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 internal class MemoGeminiViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     getGeminiSettingUseCase: GetGeminiSettingUseCase,
     private val fetchMemoDraftUseCase: FetchMemoDraftUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(MemoGeminiViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): MemoGeminiViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): MemoGeminiViewModel
+    }
+
+    private val isOpen = savedStateHandle.getMutableStateFlow(key = KEY_IS_OPEN, initialValue = false)
     private val assistantState = MutableStateFlow(MemoGeminiAssistantState())
     private var generateJob: Job? = null
 
@@ -51,10 +66,10 @@ internal class MemoGeminiViewModel(
     val effect: Flow<MemoGeminiEffect> = _effect.receiveAsFlow()
 
     val uiState: StateFlow<MemoGeminiUiState> =
-        combine(setting, assistantState) { setting, assistant ->
+        combine(setting, isOpen, assistantState) { setting, isOpen, assistant ->
             MemoGeminiUiState(
                 isButtonVisible = setting != null,
-                step = assistant.step,
+                step = if (isOpen) assistant.step else MemoGeminiStep.CLOSED,
                 draft = assistant.draft,
                 appliedFieldSet = assistant.appliedFieldSet,
                 progress = assistant.progress,
@@ -64,7 +79,7 @@ internal class MemoGeminiViewModel(
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileUiSubscribed,
-            initialValue = MemoGeminiUiState(),
+            initialValue = MemoGeminiUiState(step = if (isOpen.value) MemoGeminiStep.PROMPT else MemoGeminiStep.CLOSED),
         )
 
     fun open() {
@@ -75,11 +90,13 @@ internal class MemoGeminiViewModel(
             return
         }
 
-        assistantState.value = MemoGeminiAssistantState(step = MemoGeminiStep.PROMPT)
+        assistantState.value = MemoGeminiAssistantState()
+        isOpen.value = true
     }
 
     fun close() {
         generateJob?.cancel()
+        isOpen.value = false
         assistantState.value = MemoGeminiAssistantState()
     }
 
@@ -144,11 +161,15 @@ internal class MemoGeminiViewModel(
         }
 
     private data class MemoGeminiAssistantState(
-        val step: MemoGeminiStep = MemoGeminiStep.CLOSED,
+        val step: MemoGeminiStep = MemoGeminiStep.PROMPT,
         val draft: MemoDraft = MemoDraft.EMPTY,
         val appliedFieldSet: Set<MemoGeminiField> = emptySet(),
         val progress: MemoDraftProgress = MemoDraftProgress.EMPTY,
         val failure: MemoGeminiFailure? = null,
         val failureDescription: String = "",
     )
+
+    private companion object {
+        const val KEY_IS_OPEN = "memoGemini.isOpen"
+    }
 }

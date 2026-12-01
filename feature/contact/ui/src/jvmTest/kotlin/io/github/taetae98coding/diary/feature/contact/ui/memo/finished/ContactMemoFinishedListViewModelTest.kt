@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.contact.ui.memo.finished
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -375,6 +376,7 @@ class ContactMemoFinishedListViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): ContactMemoFinishedListViewModel =
         ContactMemoFinishedListViewModel(
+            savedStateHandle = SavedStateHandle(),
             contactId = contactId,
             pageFinishedContactMemoUseCase = pageUseCase,
             findContactUseCase = findUseCase,

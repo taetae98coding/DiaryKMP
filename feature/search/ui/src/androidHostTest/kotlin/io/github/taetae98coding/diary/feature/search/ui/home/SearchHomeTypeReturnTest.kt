@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -178,12 +179,12 @@ class SearchHomeTypeReturnTest {
         return TestViewModelFactory(
             viewModelProviders =
                 mapOf(
-                    SearchHomeMemoViewModel::class to { SearchHomeMemoViewModel(searchMemoUseCase, mockk(), mockk(), mockk(), mockk()) },
-                    SearchHomeTagViewModel::class to { SearchHomeTagViewModel(searchTagUseCase, mockk(), mockk(), mockk(), mockk()) },
-                    SearchHomePlaceViewModel::class to { SearchHomePlaceViewModel(searchPlaceUseCase, mockk(), mockk()) },
-                    SearchHomeWebViewModel::class to { SearchHomeWebViewModel(emptySearchWebUseCase(), mockk(), mockk()) },
-                    SearchHomeDDayViewModel::class to { SearchHomeDDayViewModel(emptySearchDDayUseCase(), mockk(), mockk()) },
-                    SearchHomeRoutineViewModel::class to { SearchHomeRoutineViewModel(emptySearchRoutineUseCase(), mockk(), mockk(), mockk(), mockk()) },
+                    SearchHomeMemoViewModel::class to { SearchHomeMemoViewModel(savedStateHandle = SavedStateHandle(), searchMemoUseCase, mockk(), mockk(), mockk(), mockk()) },
+                    SearchHomeTagViewModel::class to { SearchHomeTagViewModel(savedStateHandle = SavedStateHandle(), searchTagUseCase, mockk(), mockk(), mockk(), mockk()) },
+                    SearchHomePlaceViewModel::class to { SearchHomePlaceViewModel(savedStateHandle = SavedStateHandle(), searchPlaceUseCase, mockk(), mockk()) },
+                    SearchHomeWebViewModel::class to { SearchHomeWebViewModel(savedStateHandle = SavedStateHandle(), emptySearchWebUseCase(), mockk(), mockk()) },
+                    SearchHomeDDayViewModel::class to { SearchHomeDDayViewModel(savedStateHandle = SavedStateHandle(), emptySearchDDayUseCase(), mockk(), mockk()) },
+                    SearchHomeRoutineViewModel::class to { SearchHomeRoutineViewModel(savedStateHandle = SavedStateHandle(), emptySearchRoutineUseCase(), mockk(), mockk(), mockk(), mockk()) },
                 ),
         )
     }

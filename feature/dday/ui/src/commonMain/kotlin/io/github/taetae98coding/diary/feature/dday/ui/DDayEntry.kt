@@ -7,6 +7,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -81,7 +82,7 @@ internal fun dDayHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>): Ma
                     tagAddRequestKey = tagAddRequestKey,
                     componentVisibleProvider = { DDayAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
                     addViewModel = metroViewModel(),
-                    tagViewModel = assistedMetroViewModel<DDayAddTagViewModel, DDayAddTagViewModel.Factory> { create(initialPrimaryTagId = null) },
+                    tagViewModel = assistedMetroViewModel<DDayAddTagViewModel, DDayAddTagViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPrimaryTagId = null) },
                 )
             }
         },
@@ -111,7 +112,7 @@ private fun EntryProviderScope<ScreenNavKey>.dDayAddEntry(backStack: NavBackStac
             tagAddRequestKey = tagAddRequestKey,
             componentVisibleProvider = { DDayAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             addViewModel = metroViewModel(),
-            tagViewModel = assistedMetroViewModel<DDayAddTagViewModel, DDayAddTagViewModel.Factory> { create(initialPrimaryTagId = key.initialTagId) },
+            tagViewModel = assistedMetroViewModel<DDayAddTagViewModel, DDayAddTagViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPrimaryTagId = key.initialTagId) },
         )
     }
 }

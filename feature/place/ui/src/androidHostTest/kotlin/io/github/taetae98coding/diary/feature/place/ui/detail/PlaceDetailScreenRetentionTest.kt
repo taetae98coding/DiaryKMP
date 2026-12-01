@@ -73,6 +73,53 @@ class PlaceDetailScreenRetentionTest {
     }
 
     @Test
+    fun `TC-14a92aa9-0e1c-4e81-89fd-49892bf1c156 종료 뒤 복원해 다시 불러와도 수정 중인 내용을 덮어쓰지 않는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        val stored = content(id = FIRST_PLACE_ID, detail = placeDetail())
+        val restoredUiState = MutableStateFlow<PlaceDetailUiState>(PlaceDetailUiState.Loading)
+        var viewModel = screenTestViewModel(uiState = MutableStateFlow(stored))
+        restorationTester.setContent {
+            PlaceDetailScreenTestTheme {
+                PlaceDetailScreen(
+                    navigateToTagAdd = {},
+                    navigateToMemoAdd = {},
+                    navigateToMemoDetail = {},
+                    navigateToMemoFinishedList = {},
+                    id = FIRST_PLACE_ID,
+                    tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
+                    detailViewModel = viewModel,
+                    searchViewModel = searchScreenTestViewModel(),
+                    navigateUp = {},
+                    navigateToTagDetail = {},
+                    tagViewModel = detailTagScreenTestViewModel(),
+                    contentSharerFactory = contentSharerFactoryOf(),
+                )
+            }
+        }
+
+        composeRule.input(TITLE_INDEX).performTextReplacement(CHANGED_TITLE)
+        composeRule.input(DESCRIPTION_INDEX).performTextReplacement(CHANGED_DESCRIPTION)
+        composeRule.input(ADDRESS_INDEX).performTextReplacement(CHANGED_ADDRESS)
+        composeRule.input(LATITUDE_INDEX).performTextReplacement(CHANGED_LATITUDE)
+        composeRule.input(LONGITUDE_INDEX).performTextReplacement(CHANGED_LONGITUDE)
+        composeRule.changeColor()
+
+        // 시스템이 앱을 정리하면 ViewModel은 사라지므로, 되살린 화면은 새 ViewModel로 저장된 내용을 다시 불러온다.
+        viewModel = screenTestViewModel(uiState = restoredUiState)
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+        composeRule.runOnIdle { restoredUiState.value = stored }
+        composeRule.waitForIdle()
+
+        composeRule.input(TITLE_INDEX).assert(hasText(CHANGED_TITLE))
+        composeRule.input(DESCRIPTION_INDEX).assert(hasText(CHANGED_DESCRIPTION))
+        composeRule.input(ADDRESS_INDEX).assert(hasText(CHANGED_ADDRESS))
+        composeRule.input(LATITUDE_INDEX).assert(hasText(CHANGED_LATITUDE))
+        composeRule.input(LONGITUDE_INDEX).assert(hasText(CHANGED_LONGITUDE))
+        composeRule.onNodeWithText(CHANGED_COLOR_HEX).assertExists()
+    }
+
+    @Test
     fun `TC-8794d7a7-69aa-46d6-b57d-ef630b51aef6 화면을 떠난 뒤 다시 들어오면 저장된 내용으로 시작한다`() {
         val detail = placeDetail()
         val uiState = MutableStateFlow(content(detail = detail))

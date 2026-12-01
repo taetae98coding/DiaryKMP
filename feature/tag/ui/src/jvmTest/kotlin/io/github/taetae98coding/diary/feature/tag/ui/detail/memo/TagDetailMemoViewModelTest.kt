@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.memo
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -352,6 +353,7 @@ class TagDetailMemoViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): TagDetailMemoViewModel =
         TagDetailMemoViewModel(
+            savedStateHandle = SavedStateHandle(),
             tagId = tagId,
             pageTagMemoUseCase = pageTagMemoUseCase,
             finishMemoUseCase = finishMemoUseCase,

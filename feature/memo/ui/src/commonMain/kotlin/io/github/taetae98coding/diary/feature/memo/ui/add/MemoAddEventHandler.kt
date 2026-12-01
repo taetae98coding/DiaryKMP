@@ -20,10 +20,10 @@ internal fun handleMemoAddEvent(
         is MemoAddScaffoldEvent.ClickAdd ->
             addViewModel.add(
                 detail = scaffoldState.detail,
-                tagSelection = tagViewModel.selectionUiState.value,
-                webIdSet = webViewModel.selectionUiState.value.webIdSet,
-                contactIdSet = contactViewModel.selectionUiState.value.contactIdSet,
-                placeIdSet = placeViewModel.selectionUiState.value.placeIdSet,
+                tagSelection = tagViewModel.currentSelection(),
+                webIdSet = webViewModel.currentSelection().webIdSet,
+                contactIdSet = contactViewModel.currentSelection().contactIdSet,
+                placeIdSet = placeViewModel.currentSelection().placeIdSet,
             )
 
         is MemoAddScaffoldEvent.ClickGemini -> geminiViewModel.open()

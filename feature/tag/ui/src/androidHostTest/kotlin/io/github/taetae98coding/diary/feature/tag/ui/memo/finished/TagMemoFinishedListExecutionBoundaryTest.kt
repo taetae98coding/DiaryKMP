@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -183,6 +184,7 @@ class TagMemoFinishedListExecutionBoundaryTest {
                                     memoViewModel =
                                         viewModel {
                                             TagMemoFinishedListViewModel(
+                                                savedStateHandle = SavedStateHandle(),
                                                 tagId = key.tagId,
                                                 pageFinishedTagMemoUseCase = pageFinishedTagMemoUseCase,
                                                 findTagUseCase = findTagUseCase,

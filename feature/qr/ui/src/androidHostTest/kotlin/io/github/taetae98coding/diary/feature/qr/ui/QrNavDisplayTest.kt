@@ -25,7 +25,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
@@ -33,6 +33,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.ui.NavDisplay
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import io.github.taetae98coding.diary.compose.qr.QR_CARD_TEST_TAG
@@ -64,6 +65,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.qrCodeValue
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.QrDetailEffect
 import io.github.taetae98coding.diary.feature.qr.ui.detail.QrDetailUiState
@@ -423,12 +425,9 @@ class QrNavDisplayTest {
 
     @Composable
     private fun QrNavDisplayTestHost(content: @Composable () -> Unit) {
+        val savedStateRegistryOwner = LocalSavedStateRegistryOwner.current
         val viewModelStoreOwner =
-            remember {
-                object : ViewModelStoreOwner {
-                    override val viewModelStore: ViewModelStore = ViewModelStore()
-                }
-            }
+            remember(savedStateRegistryOwner) { ViewModelStoreOwner(viewModelStore = ViewModelStore(), savedStateRegistryOwner = savedStateRegistryOwner) }
 
         CompositionLocalProvider(
             LocalViewModelStoreOwner provides viewModelStoreOwner,
@@ -458,6 +457,7 @@ class QrNavDisplayTest {
                     QrAddViewModel::class to {
                         mockk<QrAddViewModel>(relaxed = true)
                             .apply {
+                                stubScanWaiting()
                                 every { uiState } returns MutableStateFlow(QrAddUiState())
                                 every { effect } returns emptyFlow()
                             }.also(addViewModelList::add)
@@ -465,13 +465,14 @@ class QrNavDisplayTest {
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _ -> addTagScreenTestViewModel() } },
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
                     EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
                     QrDetailViewModel.Factory::class to {
                         QrDetailViewModel.Factory { id ->
                             val qr = homeQrList.first { qr -> qr.id == id }
                             mockk<QrDetailViewModel>(relaxed = true)
                                 .apply {
+                                    stubScanWaiting()
                                     val effectChannel = Channel<QrDetailEffect>(capacity = Channel.BUFFERED)
                                     every { uiState } returns MutableStateFlow(QrDetailUiState.Content(id = qr.id, detail = qr.detail))
                                     every { effect } returns effectChannel.receiveAsFlow()

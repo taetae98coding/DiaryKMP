@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.compose.map.DiaryMapBounds
 import io.github.taetae98coding.diary.compose.map.DiaryMapContentOverrideScope
@@ -751,6 +752,7 @@ class MemoAddScreenPlaceMapTest {
         }
 
         return MemoAddPlaceViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialPlaceId = initialPlaceId,
             pagePlaceUseCase = pagePlaceUseCase,
             getSelectedPlaceUseCase = getSelectedPlaceUseCase,

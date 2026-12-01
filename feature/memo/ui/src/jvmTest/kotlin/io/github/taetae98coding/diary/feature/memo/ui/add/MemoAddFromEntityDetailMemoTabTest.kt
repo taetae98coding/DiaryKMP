@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.core.model.contact.Contact
 import io.github.taetae98coding.diary.core.model.contact.ContactListItem
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
@@ -118,7 +119,7 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
                 advanceUntilIdle()
 
                 memoAdd.assertOnlyTargetSelected(key = key)
-                memoAdd.place.selectionUiState.value.placeIdSet shouldBe setOf(target.id)
+                memoAdd.place.currentSelection().placeIdSet shouldBe setOf(target.id)
             }
         }
 
@@ -132,7 +133,6 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
                     val memoAdd = MemoAddSelection(key = MemoAddNavKey(initialPlaceId = placeA.id), placeList = listOf(placeA, placeB))
                     (finalSelection - placeA.id).forEach { id -> memoAdd.place.selectPlace(placeId = id) }
                     if (placeA.id !in finalSelection) memoAdd.place.unselectPlace(placeId = placeA.id)
-
                     memoAdd.save()
                     advanceUntilIdle()
 
@@ -191,7 +191,7 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
                 advanceUntilIdle()
 
                 memoAdd.assertOnlyTargetSelected(key = key)
-                memoAdd.web.selectionUiState.value.webIdSet shouldBe setOf(target.id)
+                memoAdd.web.currentSelection().webIdSet shouldBe setOf(target.id)
             }
         }
 
@@ -205,7 +205,6 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
                     val memoAdd = MemoAddSelection(key = MemoAddNavKey(initialWebId = webA.id), webList = listOf(webA, webB))
                     (finalSelection - webA.id).forEach { id -> memoAdd.web.selectWeb(webId = id) }
                     if (webA.id !in finalSelection) memoAdd.web.unselectWeb(webId = webA.id)
-
                     memoAdd.save()
                     advanceUntilIdle()
 
@@ -263,7 +262,7 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
                 advanceUntilIdle()
 
                 memoAdd.assertOnlyTargetSelected(key = key)
-                memoAdd.contact.selectionUiState.value.contactIdSet shouldBe setOf(target.contact.id)
+                memoAdd.contact.currentSelection().contactIdSet shouldBe setOf(target.contact.id)
             }
         }
 
@@ -277,7 +276,6 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
                     val memoAdd = MemoAddSelection(key = MemoAddNavKey(initialContactId = contactA.contact.id), contactList = listOf(contactA, contactB))
                     (finalSelection - contactA.contact.id).forEach { id -> memoAdd.contact.selectContact(contactId = id) }
                     if (contactA.contact.id !in finalSelection) memoAdd.contact.unselectContact(contactId = contactA.contact.id)
-
                     memoAdd.save()
                     advanceUntilIdle()
 
@@ -305,6 +303,7 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
 
         val tag: MemoAddTagViewModel =
             MemoAddTagViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialPrimaryTagId = key.primaryTagId,
                 pageTagUseCase = mockk<PageTagUseCase>().apply { every { this@apply(parameter = any()) } returns emptyFlow() },
                 getSelectedTagUseCase =
@@ -315,6 +314,7 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
 
         val place: MemoAddPlaceViewModel =
             MemoAddPlaceViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialPlaceId = key.initialPlaceId,
                 pagePlaceUseCase = mockk<PagePlaceUseCase>().apply { every { this@apply(parameter = any()) } returns emptyFlow() },
                 getSelectedPlaceUseCase =
@@ -328,6 +328,7 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
 
         val web: MemoAddWebViewModel =
             MemoAddWebViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialWebId = key.initialWebId,
                 pageMemoSelectableWebUseCase = mockk<PageMemoSelectableWebUseCase>().apply { every { this@apply(parameter = any()) } returns emptyFlow() },
                 getSelectedWebUseCase =
@@ -341,6 +342,7 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
 
         val contact: MemoAddContactViewModel =
             MemoAddContactViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialContactId = key.initialContactId,
                 pageMemoSelectableContactUseCase = mockk<PageMemoSelectableContactUseCase>().apply { every { this@apply(parameter = any()) } returns emptyFlow() },
                 getSelectedContactUseCase =
@@ -364,10 +366,10 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
         fun save() {
             add.add(
                 detail = Arb.memoDetail().next().copy(title = "title-${Arb.string().next()}"),
-                tagSelection = tag.selectionUiState.value,
-                webIdSet = web.selectionUiState.value.webIdSet,
-                contactIdSet = contact.selectionUiState.value.contactIdSet,
-                placeIdSet = place.selectionUiState.value.placeIdSet,
+                tagSelection = tag.currentSelection(),
+                webIdSet = web.currentSelection().webIdSet,
+                contactIdSet = contact.currentSelection().contactIdSet,
+                placeIdSet = place.currentSelection().placeIdSet,
             )
         }
 
@@ -376,10 +378,12 @@ class MemoAddFromEntityDetailMemoTabTest : FunSpec() {
                 .shouldBeEmpty()
             tag.uiState.value.primaryTagId
                 .shouldBeNull()
-            tag.selectionUiState.value.tagIdSet
+            tag
+                .currentSelection()
+                .tagIdSet
                 .shouldBeEmpty()
             key.initialDateRange.shouldBeNull()
-            listOf(place.selectionUiState.value.placeIdSet, web.selectionUiState.value.webIdSet, contact.selectionUiState.value.contactIdSet).sumOf { idSet -> idSet.size } shouldBe 1
+            listOf(place.currentSelection().placeIdSet, web.currentSelection().webIdSet, contact.currentSelection().contactIdSet).sumOf { idSet -> idSet.size } shouldBe 1
         }
     }
 }

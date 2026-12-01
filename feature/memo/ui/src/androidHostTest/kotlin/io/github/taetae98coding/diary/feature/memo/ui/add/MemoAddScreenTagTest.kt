@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.memo.usecase.AddMemoUseCase
@@ -392,6 +393,7 @@ class MemoAddScreenTagPickerOpenTest {
                 screenTestRealViewModel().copy(
                     tagViewModel =
                         MemoAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialPrimaryTagId = null,
                             pageTagUseCase = pageTagUseCase,
                             getSelectedTagUseCase = getSelectedTagUseCase,

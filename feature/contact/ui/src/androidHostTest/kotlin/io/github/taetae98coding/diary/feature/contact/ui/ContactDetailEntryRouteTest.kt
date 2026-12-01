@@ -141,7 +141,7 @@ class ContactDetailEntryRouteTest {
                         }
                     },
                     ContactDetailMemoViewModel.Factory::class to {
-                        ContactDetailMemoViewModel.Factory { memoContactId ->
+                        ContactDetailMemoViewModel.Factory { memoContactId, _ ->
                             memoContactIdList += memoContactId
                             mockk<ContactDetailMemoViewModel>(relaxed = true).apply {
                                 every { memoPagingData } returns

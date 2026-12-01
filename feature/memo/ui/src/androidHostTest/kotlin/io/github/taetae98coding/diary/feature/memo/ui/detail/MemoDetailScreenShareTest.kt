@@ -384,7 +384,7 @@ class MemoDetailScreenShareTest {
     }
 
     @Test
-    fun `TC-a9bbd712-38cb-44fc-bb45-9c2f14a4ec05 형식을 고르는 동안 재생성되어도 선택지가 남는다`() {
+    fun `TC-a9bbd712-38cb-44fc-bb45-9c2f14a4ec05 형식을 고르는 동안 재생성되거나 앱이 정리되었다가 되살아나도 선택지가 남는다`() {
         val restorationTester = StateRestorationTester(composeRule)
         val viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME)
         val factory = screenTestContentSharerFactory(sharer = screenTestContentSharer())

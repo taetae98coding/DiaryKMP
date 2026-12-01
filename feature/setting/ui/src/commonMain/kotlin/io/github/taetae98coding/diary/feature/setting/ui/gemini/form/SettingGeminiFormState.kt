@@ -8,6 +8,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -23,10 +24,11 @@ internal class SettingGeminiFormState(
     val snackbarHostState: SnackbarHostState,
     val modelDialogState: DialogState,
     initialModel: String,
+    initialIsApiKeyVisible: Boolean = false,
 ) {
     var model: String by mutableStateOf(initialModel)
 
-    var isApiKeyVisible: Boolean by mutableStateOf(false)
+    var isApiKeyVisible: Boolean by mutableStateOf(initialIsApiKeyVisible)
 
     val apiKey: String
         get() = apiKeyState.text.toString()
@@ -46,17 +48,18 @@ internal class SettingGeminiFormState(
             systemPromptFocusRequester: FocusRequester,
             snackbarHostState: SnackbarHostState,
             modelDialogState: DialogState,
-        ): Saver<SettingGeminiFormState, String> =
+        ): Saver<SettingGeminiFormState, List<Any>> =
             Saver(
-                save = { state -> state.model },
-                restore = { model ->
+                save = { state -> listOf(state.model, state.isApiKeyVisible) },
+                restore = { saved ->
                     SettingGeminiFormState(
                         apiKeyState = apiKeyState,
                         systemPromptState = systemPromptState,
                         systemPromptFocusRequester = systemPromptFocusRequester,
                         snackbarHostState = snackbarHostState,
                         modelDialogState = modelDialogState,
-                        initialModel = model,
+                        initialModel = saved[0] as String,
+                        initialIsApiKeyVisible = saved[1] as Boolean,
                     )
                 },
             )
@@ -69,7 +72,7 @@ internal fun rememberSettingGeminiFormState(initialSetting: GeminiSetting = Gemi
     val systemPromptState = rememberTextFieldState(initialText = initialSetting.systemPrompt)
     val systemPromptFocusRequester = remember { FocusRequester() }
     val snackbarHostState = remember { SnackbarHostState() }
-    val modelDialogState = remember { DialogState() }
+    val modelDialogState = retain { DialogState() }
 
     return rememberSaveable(
         apiKeyState,

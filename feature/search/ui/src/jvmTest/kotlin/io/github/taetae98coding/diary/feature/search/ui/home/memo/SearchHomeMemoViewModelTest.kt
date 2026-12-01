@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.memo
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
 import androidx.paging.testing.asSnapshot
@@ -328,6 +329,7 @@ class SearchHomeMemoViewModelTest : FunSpec() {
 
         private fun viewModel(searchMemoUseCase: SearchMemoUseCase): SearchHomeMemoViewModel =
             SearchHomeMemoViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchMemoUseCase = searchMemoUseCase,
                 finishMemoUseCase = mockk(),
                 restartMemoUseCase = mockk(),

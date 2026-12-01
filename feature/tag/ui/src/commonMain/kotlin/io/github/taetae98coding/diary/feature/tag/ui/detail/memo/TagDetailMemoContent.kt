@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
@@ -37,7 +38,7 @@ internal fun TagDetailMemoContent(
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.MEMO, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val memoViewModel = assistedMetroViewModel<TagDetailMemoViewModel, TagDetailMemoViewModel.Factory> { create(tagId = id) }
+        val memoViewModel = assistedMetroViewModel<TagDetailMemoViewModel, TagDetailMemoViewModel.Factory> { extras -> create(tagId = id, savedStateHandle = extras.createSavedStateHandle()) }
         val scopeUiState by memoViewModel.scopeUiState.collectAsStateWithLifecycle()
 
         TagDetailScopeEffect(

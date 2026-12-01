@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -205,7 +206,7 @@ class MemoAddContactViewModelTest : FunSpec() {
                     expectMostRecentItem().selectedContactList.shouldBeEmpty()
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.selectionUiState.value shouldBe MemoAddContactSelectionUiState(contactIdSet = setOf(deletedTarget.contact.id))
+                viewModel.currentSelection() shouldBe MemoAddContactSelectionUiState(contactIdSet = setOf(deletedTarget.contact.id))
             }
         }
 
@@ -334,7 +335,7 @@ class MemoAddContactViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value.contactIdSet shouldBe setOf(remainingContact.contact.id, deletedContact.contact.id)
+                viewModel.currentSelection().contactIdSet shouldBe setOf(remainingContact.contact.id, deletedContact.contact.id)
             }
         }
 
@@ -354,7 +355,9 @@ class MemoAddContactViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value.contactIdSet
+                viewModel
+                    .currentSelection()
+                    .contactIdSet
                     .shouldBeEmpty()
             }
         }
@@ -435,6 +438,7 @@ class MemoAddContactViewModelTest : FunSpec() {
             }
 
             return MemoAddContactViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialContactId = initialContactId,
                 pageMemoSelectableContactUseCase = pageMemoSelectableContactUseCase,
                 getSelectedContactUseCase = getSelectedContactUseCase,

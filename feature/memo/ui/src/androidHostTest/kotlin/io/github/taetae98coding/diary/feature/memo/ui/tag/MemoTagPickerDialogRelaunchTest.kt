@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
@@ -104,6 +105,7 @@ class MemoTagPickerDialogRelaunchTest {
         every { getSelectedTagUseCase(parameter = any()) } returns flowOf(Result.success(emptyList()))
 
         return MemoAddTagViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialPrimaryTagId = null,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

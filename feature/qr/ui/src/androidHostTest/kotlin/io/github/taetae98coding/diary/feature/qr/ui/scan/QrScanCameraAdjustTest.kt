@@ -194,7 +194,7 @@ class QrScanCameraAdjustTest {
     }
 
     @Test
-    fun `TC-a0196a75-e1bc-4eb9-86f8-f7d31eda186a 앱이 백그라운드에 다녀와도 배율을 유지한다`() {
+    fun `TC-d1bf3cbd-5249-4e86-9a91-97b03b0a19eb 앱이 백그라운드에 다녀오면 배율은 유지하고 초점은 자동으로 맞춘다`() {
         val camera = TestCamera(maxZoomRatio = 4F)
         val previewContent = TestQrScanCameraPreviewContent(control = camera.control)
         setQrScanScreen(previewContent = previewContent)
@@ -213,7 +213,25 @@ class QrScanCameraAdjustTest {
     }
 
     @Test
-    fun `TC-a0196a75-e1bc-4eb9-86f8-f7d31eda186a 화면이 다시 만들어져도 배율을 유지한다`() {
+    fun `TC-82553a6d-5894-49d6-aa0e-25c102660043 백그라운드에 다녀온 뒤 유지한 배율이 범위를 벗어나면 범위 끝의 배율로 보여 준다`() {
+        val camera = TestCamera(maxZoomRatio = 4F)
+        val previewContent = TestQrScanCameraPreviewContent(control = camera.control)
+        setQrScanScreen(previewContent = previewContent)
+        pinch(fromDistance = 60F, toDistance = 180F, release = true)
+        camera.lastZoomRatio() shouldBe (3F plusOrMinus ZOOM_TOLERANCE)
+
+        composeRule.runOnIdle { previewContent.isCameraVisible = false }
+        composeRule.waitForIdle()
+        camera.zoomRatioList.clear()
+        camera.maxZoomRatio = 2F
+        composeRule.runOnIdle { previewContent.isCameraVisible = true }
+        composeRule.waitForIdle()
+
+        camera.zoomRatioList.single() shouldBe 2F
+    }
+
+    @Test
+    fun `TC-03de990b-54d2-4e65-9428-da5faf9723cc 화면이 다시 만들어지면 1배와 자동 초점으로 시작한다`() {
         val camera = TestCamera(maxZoomRatio = 4F)
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
@@ -232,13 +250,13 @@ class QrScanCameraAdjustTest {
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        camera.zoomRatioList.single() shouldBe (2F plusOrMinus ZOOM_TOLERANCE)
+        camera.zoomRatioList.single() shouldBe 1F
         camera.resetFocusCount shouldBe resetFocusBaseline + 1
         verify(exactly = 1) { camera.control.focus(any()) }
     }
 
     @Test
-    fun `TC-a0196a75-e1bc-4eb9-86f8-f7d31eda186a 시스템이 앱을 되살려도 배율을 유지한다`() {
+    fun `TC-03de990b-54d2-4e65-9428-da5faf9723cc 시스템이 앱을 되살리면 1배와 자동 초점으로 시작한다`() {
         val oldCamera = TestCamera(maxZoomRatio = 4F)
         val newCamera = TestCamera(maxZoomRatio = 4F)
         var camera = oldCamera
@@ -258,34 +276,9 @@ class QrScanCameraAdjustTest {
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        newCamera.zoomRatioList.single() shouldBe (2F plusOrMinus ZOOM_TOLERANCE)
+        newCamera.zoomRatioList.single() shouldBe 1F
         newCamera.resetFocusCount shouldBe 1
         verify(exactly = 0) { newCamera.control.focus(any()) }
-    }
-
-    @Test
-    fun `TC-1ee991b9-68a8-4043-926b-bb9af1d88112 유지한 배율이 범위를 벗어나면 범위 끝의 배율로 보여 준다`() {
-        val oldCamera = TestCamera(maxZoomRatio = 4F)
-        val newCamera = TestCamera(maxZoomRatio = 2F)
-        var camera = oldCamera
-        val restorationTester = StateRestorationTester(composeRule)
-        restorationTester.setContent {
-            DiaryTheme {
-                QrScanScreen(
-                    navigateUp = {},
-                    navigateUpWithValue = {},
-                    cameraPreviewContent = TestQrScanCameraPreviewContent(control = camera.control),
-                )
-            }
-        }
-        pinch(fromDistance = 60F, toDistance = 180F, release = true)
-        oldCamera.lastZoomRatio() shouldBe (3F plusOrMinus ZOOM_TOLERANCE)
-
-        camera = newCamera
-        restorationTester.emulateSavedInstanceStateRestore()
-        composeRule.waitForIdle()
-
-        newCamera.zoomRatioList.single() shouldBe 2F
     }
 
     @Test
@@ -386,13 +379,13 @@ private data class ZoomRangeCase(
 )
 
 private class TestCamera(
-    maxZoomRatio: Float,
+    var maxZoomRatio: Float,
 ) {
     val zoomRatioList = mutableListOf<Float>()
     val focusPointList = mutableListOf<Offset>()
     val control: QrScanCameraControl =
         mockk(relaxed = true) {
-            every { this@mockk.maxZoomRatio } returns maxZoomRatio
+            every { this@mockk.maxZoomRatio } answers { this@TestCamera.maxZoomRatio }
             every { setZoomRatio(capture(zoomRatioList)) } returns Unit
             every { focus(capture(focusPointList)) } returns Unit
             every { resetFocus() } answers { resetFocusCount += 1 }

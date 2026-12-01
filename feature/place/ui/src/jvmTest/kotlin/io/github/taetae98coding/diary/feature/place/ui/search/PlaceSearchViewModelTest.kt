@@ -311,6 +311,59 @@ class PlaceSearchViewModelTest : FunSpec() {
             }
         }
 
+        test("TC-a5797d28-315e-419e-ac64-a0f9378692e4 화면이 재생성되어 같은 검색을 다시 요청해도 받은 결과를 그대로 두고 다시 검색하지 않는다") {
+            runTest(mainDispatcher) {
+                val placeList = List(SEARCHED_PLACE_COUNT) { Arb.searchedPlace().next() }
+                val request = searchRequest()
+                val fetchSearchedPlaceUseCase = mockk<FetchSearchedPlaceUseCase>()
+                coEvery { fetchSearchedPlaceUseCase(request.toParameter()) } returns Result.success(placeList)
+                val viewModel = viewModel(fetchSearchedPlaceUseCase = fetchSearchedPlaceUseCase)
+
+                viewModel.uiState.test {
+                    awaitItem() shouldBe PlaceSearchUiState.Idle
+
+                    viewModel.search(request = request)
+                    advanceUntilIdle()
+                    awaitItem() shouldBe PlaceSearchUiState.Content(placeList = placeList)
+
+                    // 다시 만들어진 화면은 유지한 검색어로 같은 요청을 다시 보낸다.
+                    viewModel.search(request = request)
+                    advanceUntilIdle()
+                    expectNoEvents()
+                }
+
+                coVerify(exactly = 1) { fetchSearchedPlaceUseCase(any()) }
+            }
+        }
+
+        test("TC-2597ec81-d75c-4258-8866-aa1a00819277 Google로 검색하는 동안 화면 재생성으로 보이는 지도 영역이 바뀌면 다시 검색한다") {
+            runTest(mainDispatcher) {
+                val beforePlaceList = List(SEARCHED_PLACE_COUNT) { Arb.searchedPlace().next() }
+                val afterPlaceList = List(SEARCHED_PLACE_COUNT) { Arb.searchedPlace().next() }
+                val request = searchRequest(provider = MapProvider.GOOGLE, bounds = Arb.coordinateBounds().next())
+                val recreatedRequest = request.copy(bounds = Arb.coordinateBounds().next())
+                val fetchSearchedPlaceUseCase = mockk<FetchSearchedPlaceUseCase>()
+                coEvery { fetchSearchedPlaceUseCase(request.toParameter()) } returns Result.success(beforePlaceList)
+                coEvery { fetchSearchedPlaceUseCase(recreatedRequest.toParameter()) } returns Result.success(afterPlaceList)
+                val viewModel = viewModel(fetchSearchedPlaceUseCase = fetchSearchedPlaceUseCase)
+
+                viewModel.uiState.test {
+                    awaitItem() shouldBe PlaceSearchUiState.Idle
+
+                    viewModel.search(request = request)
+                    advanceUntilIdle()
+                    awaitItem() shouldBe PlaceSearchUiState.Content(placeList = beforePlaceList)
+
+                    // 다시 만들어진 화면은 같은 검색어에 바뀐 보이는 영역을 담아 요청한다.
+                    viewModel.search(request = recreatedRequest)
+                    advanceUntilIdle()
+                    awaitItem() shouldBe PlaceSearchUiState.Content(placeList = afterPlaceList)
+                }
+
+                coVerify(exactly = 1) { fetchSearchedPlaceUseCase(recreatedRequest.toParameter()) }
+            }
+        }
+
         test("같은 조건의 검색이 진행 중이면 다시 요청하지 않고 진행 중인 결과를 쓴다") {
             runTest(mainDispatcher) {
                 val placeList = List(SEARCHED_PLACE_COUNT) { Arb.searchedPlace().next() }
@@ -335,22 +388,6 @@ class PlaceSearchViewModelTest : FunSpec() {
                 }
 
                 coVerify(exactly = 1) { fetchSearchedPlaceUseCase(any()) }
-            }
-        }
-
-        test("검색이 끝난 뒤 같은 조건으로 다시 검색하면 다시 요청한다") {
-            runTest(mainDispatcher) {
-                val request = searchRequest()
-                val fetchSearchedPlaceUseCase = mockk<FetchSearchedPlaceUseCase>()
-                coEvery { fetchSearchedPlaceUseCase(request.toParameter()) } returns Result.success(emptyList())
-                val viewModel = viewModel(fetchSearchedPlaceUseCase = fetchSearchedPlaceUseCase)
-
-                viewModel.search(request = request)
-                advanceUntilIdle()
-                viewModel.search(request = request)
-                advanceUntilIdle()
-
-                coVerify(exactly = 2) { fetchSearchedPlaceUseCase(request.toParameter()) }
             }
         }
 

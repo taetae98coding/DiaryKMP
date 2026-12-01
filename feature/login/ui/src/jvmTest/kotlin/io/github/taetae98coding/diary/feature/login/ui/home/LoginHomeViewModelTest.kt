@@ -59,7 +59,7 @@ class LoginHomeViewModelTest : FunSpec() {
                 coEvery { googleUseCase(any()) } coAnswers { Result.success(completion.await()) }
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
-                viewModel.signInWithGoogle(credential)
+                viewModel.signInWithGoogle { credential }
                 runCurrent()
 
                 viewModel.uiState.value.isInProgress
@@ -82,7 +82,7 @@ class LoginHomeViewModelTest : FunSpec() {
                 coEvery { appleUseCase(any()) } coAnswers { Result.success(completion.await()) }
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
-                viewModel.signInWithApple(credential)
+                viewModel.signInWithApple { credential }
                 runCurrent()
 
                 viewModel.uiState.value.isInProgress
@@ -106,13 +106,13 @@ class LoginHomeViewModelTest : FunSpec() {
                 coEvery { googleUseCase(any()) } coAnswers { Result.success(completion.await()) }
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
-                viewModel.signInWithGoogle(firstCredential)
+                viewModel.signInWithGoogle { firstCredential }
                 runCurrent()
 
                 viewModel.uiState.value.isInProgress
                     .shouldBeTrue()
 
-                viewModel.signInWithGoogle(secondCredential)
+                viewModel.signInWithGoogle { secondCredential }
                 runCurrent()
 
                 coVerify(exactly = 1) { googleUseCase(firstCredential) }
@@ -133,13 +133,13 @@ class LoginHomeViewModelTest : FunSpec() {
                 coEvery { googleUseCase(any()) } coAnswers { Result.success(completion.await()) }
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
-                viewModel.signInWithGoogle(googleCredential)
+                viewModel.signInWithGoogle { googleCredential }
                 runCurrent()
 
                 viewModel.uiState.value.isInProgress
                     .shouldBeTrue()
 
-                viewModel.signInWithApple(appleCredential)
+                viewModel.signInWithApple { appleCredential }
                 runCurrent()
 
                 coVerify(exactly = 1) { googleUseCase(googleCredential) }
@@ -159,7 +159,7 @@ class LoginHomeViewModelTest : FunSpec() {
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
                 viewModel.effect.test {
-                    viewModel.signInWithGoogle(credential)
+                    viewModel.signInWithGoogle { credential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInSucceeded
@@ -177,7 +177,7 @@ class LoginHomeViewModelTest : FunSpec() {
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
                 viewModel.effect.test {
-                    viewModel.signInWithApple(credential)
+                    viewModel.signInWithApple { credential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInSucceeded
@@ -198,7 +198,7 @@ class LoginHomeViewModelTest : FunSpec() {
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
                 viewModel.effect.test {
-                    viewModel.signInWithGoogle(credential)
+                    viewModel.signInWithGoogle { credential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInFailed
@@ -219,7 +219,7 @@ class LoginHomeViewModelTest : FunSpec() {
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
                 viewModel.effect.test {
-                    viewModel.signInWithApple(credential)
+                    viewModel.signInWithApple { credential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInFailed
@@ -242,14 +242,14 @@ class LoginHomeViewModelTest : FunSpec() {
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
                 viewModel.effect.test {
-                    viewModel.signInWithGoogle(firstCredential)
+                    viewModel.signInWithGoogle { firstCredential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInFailed
                     viewModel.uiState.value.isInProgress
                         .shouldBeFalse()
 
-                    viewModel.signInWithGoogle(secondCredential)
+                    viewModel.signInWithGoogle { secondCredential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInSucceeded
@@ -274,14 +274,14 @@ class LoginHomeViewModelTest : FunSpec() {
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
                 viewModel.effect.test {
-                    viewModel.signInWithGoogle(googleCredential)
+                    viewModel.signInWithGoogle { googleCredential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInFailed
                     viewModel.uiState.value.isInProgress
                         .shouldBeFalse()
 
-                    viewModel.signInWithApple(appleCredential)
+                    viewModel.signInWithApple { appleCredential }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe LoginHomeEffect.SignInSucceeded
@@ -311,7 +311,7 @@ class LoginHomeViewModelTest : FunSpec() {
                         val appleUseCase = mockk<SignInWithAppleUseCase>()
                         arrange(googleUseCase, credential)
                         val previousViewModel = loginHomeViewModel(googleUseCase, appleUseCase)
-                        previousViewModel.signInWithGoogle(credential)
+                        previousViewModel.signInWithGoogle { credential }
                         runCurrent()
 
                         val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
@@ -347,7 +347,7 @@ class LoginHomeViewModelTest : FunSpec() {
                     )[LoginHomeViewModel::class]
 
                 viewModel.effect.test {
-                    viewModel.signInWithGoogle(credential)
+                    viewModel.signInWithGoogle { credential }
                     runCurrent()
 
                     store.clear()
@@ -369,13 +369,13 @@ class LoginHomeViewModelTest : FunSpec() {
                 coEvery { googleUseCase(secondCredential) } returns Result.success(Unit)
                 val viewModel = loginHomeViewModel(googleUseCase, appleUseCase)
 
-                viewModel.signInWithGoogle(firstCredential)
+                viewModel.signInWithGoogle { firstCredential }
                 advanceUntilIdle()
 
                 viewModel.uiState.value.isInProgress
                     .shouldBeFalse()
 
-                viewModel.signInWithGoogle(secondCredential)
+                viewModel.signInWithGoogle { secondCredential }
                 advanceUntilIdle()
 
                 coVerifyOrder {

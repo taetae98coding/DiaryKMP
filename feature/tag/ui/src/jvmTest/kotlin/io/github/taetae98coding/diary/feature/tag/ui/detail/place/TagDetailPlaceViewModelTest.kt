@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.place
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -70,6 +71,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
                 every { pageTagPlaceUseCase(parameter = PageTagPlaceUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.success(PagingData.from(itemList)))
                 val viewModel =
                     TagDetailPlaceViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         tagId = tagId,
                         getTagPlaceListUseCase = mockk(),
                         pageTagPlaceUseCase = pageTagPlaceUseCase,
@@ -94,6 +96,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
                 every { pageTagPlaceUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Place>())))
                 val viewModel =
                     TagDetailPlaceViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         tagId = tagId,
                         getTagPlaceListUseCase = mockk(),
                         pageTagPlaceUseCase = pageTagPlaceUseCase,
@@ -548,6 +551,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
             restorePlaceUseCase: RestorePlaceUseCase = mockk(),
         ): TagDetailPlaceViewModel =
             TagDetailPlaceViewModel(
+                savedStateHandle = SavedStateHandle(),
                 tagId = tagId,
                 getTagPlaceListUseCase = getTagPlaceListUseCase,
                 pageTagPlaceUseCase = pageTagPlaceUseCase,

@@ -82,7 +82,7 @@ class RoutineListDetailPlaceholderTest {
                     ),
                 manualAssistedFactoryProviders =
                     mapOf(
-                        EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { routineAddTagViewModel() } },
+                        EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> routineAddTagViewModel() } },
                     ),
             )
 

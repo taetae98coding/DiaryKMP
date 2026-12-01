@@ -90,7 +90,7 @@ internal fun DDayFormTestTheme(
 internal fun ddayFormAddTagViewModel(tagList: List<Tag> = emptyList()): DDayAddTagViewModel {
     val viewModel = mockk<DDayAddTagViewModel>(relaxed = true)
     every { viewModel.uiState } returns MutableStateFlow(PrimaryTagInputUiState(selectedTagList = tagList))
-    every { viewModel.selectionUiState } returns MutableStateFlow(PrimaryTagSelectionUiState(tagIdSet = tagList.map { tag -> tag.id }.toSet()))
+    every { viewModel.currentSelection() } returns PrimaryTagSelectionUiState(tagIdSet = tagList.map { tag -> tag.id }.toSet())
     every { viewModel.tagPagingData } returns MutableStateFlow(PagingData.from(tagList))
     every { viewModel.selectableTagPagingData } returns MutableStateFlow(PagingData.from(tagList))
     return viewModel

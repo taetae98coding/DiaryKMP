@@ -67,6 +67,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.qrCodeValue
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
@@ -685,13 +686,13 @@ class QrDetailScreenTest {
     }
 
     @Test
-    fun `TC-d5101d44-e1c3-4e0a-9e3b-1afa8d9190ab 권한 요청에 응답하기 전에 화면이 재생성되면 허용 응답을 반영하지 않는다`() {
-        assertResponseIgnoredAfterRestore(isGranted = true)
+    fun `TC-80e65f64-7c2a-4787-85a9-4455b469c611 권한 요청에 응답하기 전에 화면이 재생성되어도 허용 응답을 반영한다`() {
+        assertResponseAppliedAfterRecreation(isGranted = true)
     }
 
     @Test
-    fun `TC-d5101d44-e1c3-4e0a-9e3b-1afa8d9190ab 권한 요청에 응답하기 전에 화면이 재생성되면 거부 응답을 반영하지 않는다`() {
-        assertResponseIgnoredAfterRestore(isGranted = false)
+    fun `TC-80e65f64-7c2a-4787-85a9-4455b469c611 권한 요청에 응답하기 전에 화면이 재생성되어도 거부 응답을 반영한다`() {
+        assertResponseAppliedAfterRecreation(isGranted = false)
     }
 
     @Test
@@ -766,7 +767,7 @@ class QrDetailScreenTest {
                     .orEmpty()
             }
 
-    private fun assertResponseIgnoredAfterRestore(isGranted: Boolean) {
+    private fun assertResponseAppliedAfterRecreation(isGranted: Boolean) {
         val requestCode = slot<Int>()
         val registry = spyk<ActivityResultRegistry>()
         every { registry.onLaunch(capture(requestCode), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } just runs
@@ -785,12 +786,14 @@ class QrDetailScreenTest {
         }
         composeRule.waitForIdle()
 
-        navigateToScanCount shouldBe 0
-        composeRule.onNodeWithText(PERMISSION_DENIED).assertDoesNotExist()
-
-        composeRule.onNodeWithContentDescription(SCAN).performClick()
-        composeRule.waitForIdle()
-        if (isGranted) navigateToScanCount shouldBe 1 else verify(exactly = 2) { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) }
+        verify(exactly = 1) { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) }
+        if (isGranted) {
+            navigateToScanCount shouldBe 1
+            composeRule.onNodeWithText(PERMISSION_DENIED).assertDoesNotExist()
+        } else {
+            navigateToScanCount shouldBe 0
+            composeRule.onNodeWithText(PERMISSION_DENIED).assertExists()
+        }
     }
 
     private fun qrImageTop(): Float =
@@ -891,6 +894,7 @@ class QrDetailScreenTest {
             mockk<QrDetailViewModel>(relaxed = true).apply {
                 every { uiState } returns this@FakeViewModel.uiState
                 every { effect } returns this@FakeViewModel.effect.receiveAsFlow()
+                stubScanWaiting()
             }
 
         fun content(): QrDetailUiState.Content = uiState.value as QrDetailUiState.Content

@@ -6,6 +6,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -34,6 +35,7 @@ import io.github.taetae98coding.diary.feature.contact.ui.detail.ContactDetailScr
 import io.github.taetae98coding.diary.feature.contact.ui.detail.ContactDetailViewModel
 import io.github.taetae98coding.diary.feature.contact.ui.home.ContactHomeScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.contact.ui.home.ContactHomeScreen
+import io.github.taetae98coding.diary.feature.contact.ui.home.ContactHomeViewModel
 import io.github.taetae98coding.diary.feature.contact.ui.memo.finished.ContactMemoFinishedListViewModel
 import io.github.taetae98coding.diary.feature.core.memo.finished.EntityMemoFinishedListDetailPlaceholder
 import io.github.taetae98coding.diary.feature.core.memo.finished.EntityMemoFinishedListScreen
@@ -68,7 +70,7 @@ internal fun EntryProviderScope<ScreenNavKey>.contactHomeEntry(backStack: NavBac
             navigateToAdd = dropUnlessResumed(block = backStack::navigateToContactAddFromHome),
             navigateToDetail = { id -> backStack.navigateToContactDetail(id) },
             componentVisibleProvider = { ContactHomeScaffoldComponentVisible(isAddButtonVisible = !isDetailPaneVisible || !backStack.isContactAddOnDetailPane()) },
-            contactViewModel = metroViewModel(),
+            contactViewModel = assistedMetroViewModel<ContactHomeViewModel>(),
             syncViewModel = metroViewModel(),
         )
     }
@@ -92,7 +94,7 @@ internal fun contactHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>):
                     initialDetail = ContactDetail.EMPTY,
                     componentVisibleProvider = { ContactAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
                     addViewModel = metroViewModel(),
-                    tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { create(initialTagId = null) },
+                    tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = null, savedStateHandle = extras.createSavedStateHandle()) },
                 )
             }
         },
@@ -114,7 +116,7 @@ internal fun EntryProviderScope<ScreenNavKey>.contactAddEntry(backStack: NavBack
             initialDetail = key.initialDetail(),
             componentVisibleProvider = { ContactAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             addViewModel = metroViewModel(),
-            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { create(initialTagId = key.initialTagId) },
+            tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = key.initialTagId, savedStateHandle = extras.createSavedStateHandle()) },
         )
     }
 }
@@ -161,7 +163,7 @@ private fun EntryProviderScope<ScreenNavKey>.contactMemoFinishedListEntry(backSt
             navigateUp = backStack::navigateUpFromContactMemoFinishedList,
             navigateToMemoDetail = backStack::navigateToMemoDetail,
             emptyTitle = stringResource(Res.string.contact_memo_finished_list_empty_title),
-            memoViewModel = assistedMetroViewModel<ContactMemoFinishedListViewModel, ContactMemoFinishedListViewModel.Factory> { create(contactId = key.contactId) },
+            memoViewModel = assistedMetroViewModel<ContactMemoFinishedListViewModel, ContactMemoFinishedListViewModel.Factory> { extras -> create(contactId = key.contactId, savedStateHandle = extras.createSavedStateHandle()) },
             syncViewModel = metroViewModel(),
         )
     }

@@ -273,10 +273,15 @@ class MemoFinishedListDetailNavigationTest {
                     MemoPlacePickerMapViewModel::class to {
                         mockk<MemoPlacePickerMapViewModel>(relaxed = true) { every { uiState } returns MutableStateFlow(MemoPlacePickerMapUiState()) }
                     },
+                ),
+            assistedFactoryProviders =
+                mapOf(
                     MemoGeminiViewModel::class to {
-                        mockk<MemoGeminiViewModel>(relaxed = true) {
-                            every { uiState } returns MutableStateFlow(MemoGeminiUiState())
-                            every { effect } returns emptyFlow()
+                        MemoGeminiViewModel.Factory {
+                            mockk<MemoGeminiViewModel>(relaxed = true) {
+                                every { uiState } returns MutableStateFlow(MemoGeminiUiState())
+                                every { effect } returns emptyFlow()
+                            }
                         }
                     },
                 ),

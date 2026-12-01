@@ -2,17 +2,24 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.domain.tag.usecase.GetSelectedTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.PageTagUseCase
+import io.github.taetae98coding.diary.feature.core.saved.SavedUuidSet
 import io.github.taetae98coding.diary.feature.tag.ui.link.TagLinkInputUiState
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import io.github.taetae98coding.diary.library.coroutines.flow.debounceSearchQuery
@@ -25,18 +32,33 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlin.uuid.Uuid
 
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 internal class TagAddLinkViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     pageTagUseCase: PageTagUseCase,
     getSelectedTagUseCase: GetSelectedTagUseCase,
 ) : ViewModel() {
-    val selectionUiState: StateFlow<TagAddLinkSelectionUiState>
-        field = MutableStateFlow(TagAddLinkSelectionUiState())
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(TagAddLinkViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): TagAddLinkViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): TagAddLinkViewModel
+    }
+
+    private val linkedTagIdSavedSet = SavedUuidSet(savedStateHandle = savedStateHandle, key = KEY_LINKED_TAG_ID_SET)
+
+    val selectionUiState: StateFlow<TagAddLinkSelectionUiState> =
+        linkedTagIdSavedSet.flow
+            .map { value -> TagAddLinkSelectionUiState(linkedTagIdSet = value) }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileUiSubscribed,
+                initialValue = TagAddLinkSelectionUiState(linkedTagIdSet = linkedTagIdSavedSet.value),
+            )
 
     private val query = MutableStateFlow("")
 
@@ -54,8 +76,8 @@ internal class TagAddLinkViewModel(
             .cachedIn(viewModelScope)
 
     val uiState: StateFlow<TagLinkInputUiState> =
-        selectionUiState
-            .flatMapLatest { value -> getSelectedTagUseCase(parameter = value.linkedTagIdSet) }
+        linkedTagIdSavedSet.flow
+            .flatMapLatest { value -> getSelectedTagUseCase(parameter = value) }
             .map { result -> TagLinkInputUiState(linkedTagList = result.getOrNull().orEmpty()) }
             .stateIn(
                 scope = viewModelScope,
@@ -68,14 +90,18 @@ internal class TagAddLinkViewModel(
     }
 
     fun link(id: Uuid) {
-        selectionUiState.update { value -> value.copy(linkedTagIdSet = value.linkedTagIdSet + id) }
+        linkedTagIdSavedSet.update { value -> value + id }
     }
 
     fun unlink(id: Uuid) {
-        selectionUiState.update { value -> value.copy(linkedTagIdSet = value.linkedTagIdSet - id) }
+        linkedTagIdSavedSet.update { value -> value - id }
     }
 
     fun clear() {
-        selectionUiState.update { value -> value.copy(linkedTagIdSet = emptySet()) }
+        linkedTagIdSavedSet.update { emptySet() }
+    }
+
+    private companion object {
+        const val KEY_LINKED_TAG_ID_SET = "linkedTagIdSet"
     }
 }

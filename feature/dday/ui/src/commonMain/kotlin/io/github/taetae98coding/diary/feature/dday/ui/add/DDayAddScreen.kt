@@ -49,7 +49,7 @@ internal fun DDayAddScreen(
                 is DDayAddScaffoldEvent.ClickAdd -> {
                     addViewModel.add(
                         input = state.input,
-                        tagSelection = tagViewModel.selectionUiState.value,
+                        tagSelection = tagViewModel.currentSelection(),
                     )
                 }
             }

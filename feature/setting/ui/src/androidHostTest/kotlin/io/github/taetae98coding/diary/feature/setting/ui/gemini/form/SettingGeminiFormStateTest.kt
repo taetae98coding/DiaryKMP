@@ -46,7 +46,7 @@ class SettingGeminiFormStateTest {
     }
 
     @Test
-    fun `화면이 재생성되면 인증 정보를 다시 가린 상태로 되돌린다`() {
+    fun `TC-1aa3bc50-802d-4ef8-b2e2-9fe319706954 TC-d6faa5a0-f406-49e0-8734-9ae8568b5254 화면이 재생성되거나 앱이 되살아나도 인증 정보를 보이게 한 선택을 유지한다`() {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var state: SettingGeminiFormState
 
@@ -58,7 +58,7 @@ class SettingGeminiFormStateTest {
 
         restorationTester.emulateSavedInstanceStateRestore()
 
-        composeRule.runOnIdle { state.isApiKeyVisible shouldBe false }
+        composeRule.runOnIdle { state.isApiKeyVisible shouldBe true }
     }
 
     @Test

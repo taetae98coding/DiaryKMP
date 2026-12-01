@@ -27,6 +27,7 @@ internal fun TagAddScreen(
     val scaffoldState = rememberTagAddFormState()
     val uiState by addViewModel.uiState.collectAsStateWithLifecycle()
     val linkUiState by linkViewModel.uiState.collectAsStateWithLifecycle()
+    val linkSelectionUiState by linkViewModel.selectionUiState.collectAsStateWithLifecycle()
     val tagPagingItems = linkViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = linkViewModel.selectableTagPagingData.collectAsLazyPagingItems()
 
@@ -54,7 +55,7 @@ internal fun TagAddScreen(
                 is TagAddScaffoldEvent.ClickAdd ->
                     addViewModel.add(
                         detail = scaffoldState.detail,
-                        linkedTagIdSet = linkViewModel.selectionUiState.value.linkedTagIdSet,
+                        linkedTagIdSet = linkSelectionUiState.linkedTagIdSet,
                     )
 
                 is TagAddScaffoldEvent.ClickLink -> navigateToDetail(event.id)

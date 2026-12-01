@@ -15,18 +15,23 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.core.testing.tag.tagDetail
+import io.github.taetae98coding.diary.domain.core.invoke
+import io.github.taetae98coding.diary.domain.tag.usecase.GetTopLevelTagFilterUseCase
+import io.github.taetae98coding.diary.domain.tag.usecase.PageFilteredTagUseCase
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.list.tagPagingDataOf
@@ -42,6 +47,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -99,20 +105,27 @@ class TagHomeExecutionBoundaryTest {
     }
 
     @Test
-    fun `TC-9d94d7d7-d5df-495f-b1e7-ace60f802db1 시스템이 앱을 정리한 뒤 다시 만들면 필터 선택은 이어지고 정렬은 처음으로 돌아가며 보던 위치는 다시 보인다`() {
+    fun `TC-e529ef26-70d6-44c1-b03c-764878963d12 시스템이 앱을 정리한 뒤 다시 만들면 필터 선택은 이어지고 고른 정렬과 보던 위치가 복원된다`() {
         val tagList = tagList()
-        val filterUiState = TagHomeScaffoldFilterUiState(isLoaded = true, isApplied = true)
-        var nextViewModel = screenTestViewModel(tagList = tagList, sort = ListSort.RECENTLY_UPDATED, filterUiState = filterUiState)
+        val savedStateHandle = SavedStateHandle()
+        var nextViewModel = savedStateViewModel(tagList = tagList, savedStateHandle = savedStateHandle)
         val restorationTester = StateRestorationTester(composeRule)
-        // 시스템이 앱을 정리하면 정렬을 들고 있던 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 새 ViewModel을 받게 한다.
+        // 시스템이 앱을 정리하면 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 저장된 값으로 만든 새 ViewModel을 받게 한다.
         restorationTester.setContent {
             val viewModel = remember { nextViewModel }
             Home(viewModel = viewModel)
         }
-        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).assertExists()
+        composeRule.waitUntil(timeoutMillis = LIST_ITEM_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText(tagList.first().detail.title).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithContentDescription(DEFAULT_SORT_DESCRIPTION).performClick()
+        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).performClick()
+        composeRule.waitUntil(timeoutMillis = LIST_ITEM_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText(DEFAULT_SORT_SHEET_TITLE).fetchSemanticsNodes().isEmpty()
+        }
         scrollList()
-        // 필터 선택은 기기에 저장된 값으로 다시 조회되므로 새 ViewModel도 켜진 선택을 받는다.
-        nextViewModel = screenTestViewModel(tagList = tagList, filterUiState = filterUiState)
+        val restoredRequestedSortList = mutableListOf<ListSort>()
+        nextViewModel = savedStateViewModel(tagList = tagList, savedStateHandle = savedStateHandle.restored(), requestedSortList = restoredRequestedSortList)
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
@@ -120,9 +133,10 @@ class TagHomeExecutionBoundaryTest {
         composeRule
             .onNodeWithContentDescription(DEFAULT_FILTER_BUTTON_DESCRIPTION)
             .assert(hasStateDescription(DEFAULT_FILTER_APPLIED_STATE_DESCRIPTION))
-        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertExists()
-        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).assertExists()
+        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertDoesNotExist()
         assertScrolledPosition(tagList)
+        restoredRequestedSortList.distinct() shouldBe listOf(ListSort.RECENTLY_UPDATED)
     }
 
     @Test
@@ -263,6 +277,34 @@ class TagHomeExecutionBoundaryTest {
         return viewModel
     }
 
+    // 필터 선택은 기기에 저장된 값이라 새 ViewModel도 켜진 선택을 다시 조회한다.
+    private fun savedStateViewModel(
+        tagList: List<Tag>,
+        savedStateHandle: SavedStateHandle,
+        requestedSortList: MutableList<ListSort> = mutableListOf(),
+    ): TagHomeViewModel {
+        val getTopLevelTagFilterUseCase = mockk<GetTopLevelTagFilterUseCase>()
+        every { getTopLevelTagFilterUseCase() } returns flowOf(Result.success(true))
+        val pageFilteredTagUseCase = mockk<PageFilteredTagUseCase>()
+        every { pageFilteredTagUseCase(parameter = any()) } answers {
+            requestedSortList += firstArg<ListSort>()
+            flowOf(Result.success(tagPagingDataOf(tagList)))
+        }
+
+        return TagHomeViewModel(
+            savedStateHandle = savedStateHandle,
+            getTopLevelTagFilterUseCase = getTopLevelTagFilterUseCase,
+            pageFilteredTagUseCase = pageFilteredTagUseCase,
+            finishTagUseCase = mockk(relaxed = true),
+            restartTagUseCase = mockk(relaxed = true),
+            deleteTagUseCase = mockk(relaxed = true),
+            restoreTagUseCase = mockk(relaxed = true),
+        )
+    }
+
+    // 시스템이 앱을 정리하면 SavedStateHandle도 저장된 값만 남긴 새 인스턴스로 다시 만들어진다.
+    private fun SavedStateHandle.restored(): SavedStateHandle = SavedStateHandle(keys().associateWith { key -> get<Any?>(key) })
+
     private fun tagList(): List<Tag> {
         val titlePrefix = Arb.alphanumericString(prefix = "TagHomeTag").next()
 
@@ -287,5 +329,8 @@ class TagHomeExecutionBoundaryTest {
         private const val DEFAULT_FILTER_APPLIED_STATE_DESCRIPTION = "Filter applied"
         private const val DEFAULT_RECENTLY_UPDATED_SORT = "Recently updated"
         private const val DEFAULT_TITLE_SORT = "Title"
+        private const val DEFAULT_SORT_DESCRIPTION = "List sort"
+        private const val DEFAULT_SORT_SHEET_TITLE = "Sort"
+        private const val LIST_ITEM_TIMEOUT_MILLIS = 5_000L
     }
 }

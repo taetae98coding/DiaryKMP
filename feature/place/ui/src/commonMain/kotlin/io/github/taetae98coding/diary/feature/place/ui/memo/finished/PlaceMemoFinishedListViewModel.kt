@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.place.ui.memo.finished
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -37,6 +38,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class PlaceMemoFinishedListViewModel(
     @Assisted placeId: Uuid,
+    @Assisted savedStateHandle: SavedStateHandle,
     pageFinishedPlaceMemoUseCase: PageFinishedPlaceMemoUseCase,
     findPlaceUseCase: FindPlaceUseCase,
     finishMemoUseCase: FinishMemoUseCase,
@@ -49,11 +51,15 @@ internal class PlaceMemoFinishedListViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(placeId: Uuid): PlaceMemoFinishedListViewModel
+        fun create(
+            placeId: Uuid,
+            savedStateHandle: SavedStateHandle,
+        ): PlaceMemoFinishedListViewModel
     }
 
     private val memoListState =
         MemoListState(
+            savedStateHandle = savedStateHandle,
             pageMemo = { sort -> pageFinishedPlaceMemoUseCase(parameter = PageFinishedPlaceMemoUseCase.Parameter(placeId = placeId, sort = sort)) },
         )
 
@@ -80,7 +86,12 @@ internal class PlaceMemoFinishedListViewModel(
                 initialValue = EntityMemoFinishedListUiState(),
             )
 
-    override val sortUiState: StateFlow<ListSortUiState> = memoListState.sortUiState
+    override val sortUiState: StateFlow<ListSortUiState> =
+        memoListState.sortUiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileUiSubscribed,
+            initialValue = memoListState.currentSortUiState,
+        )
     override val memoPagingData: Flow<PagingData<MemoListItem>> = memoListState.memoPagingData.cachedIn(viewModelScope)
     override val effect: Flow<EntityMemoFinishedListEffect> = memoActions.effect
 

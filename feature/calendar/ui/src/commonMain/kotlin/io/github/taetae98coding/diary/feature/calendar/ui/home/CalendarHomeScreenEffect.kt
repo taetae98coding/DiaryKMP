@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.Lifecycle
@@ -55,7 +56,7 @@ internal fun ScrollItemToTopOnFirstWeatherEffect(
     weatherViewModel: CalendarHomeWeatherViewModel,
     state: CalendarHomeScaffoldState,
 ) {
-    var isHandled by remember { mutableStateOf(false) }
+    var isHandled by retain { mutableStateOf(false) }
     val firstWeatherFlow =
         remember(weatherViewModel) {
             flow {

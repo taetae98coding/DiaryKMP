@@ -10,10 +10,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.memo.Memo
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
+import io.github.taetae98coding.diary.feature.core.memo.MemoListState
 import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -78,12 +80,13 @@ class EntityMemoFinishedListRestorationTest {
     }
 
     @Test
-    fun `TC-ee4da67f-66c0-484c-ad0e-f7f24952c402 시스템이 앱을 정리한 뒤 다시 만들면 정렬은 처음으로 돌아가고 보던 위치는 다시 보인다`() {
+    fun `TC-b6eca493-a23a-43f8-8a87-00404d1b649a 시스템이 앱을 정리한 뒤 다시 만들면 고른 정렬과 보던 위치가 복원된다`() {
         val titlePrefix = Arb.alphanumericString(prefix = "FinishedMemo").next()
         val memoList = List(MEMO_COUNT) { index -> entityMemo(title = "${titlePrefix}Index$index") }
-        var nextViewModel = sortableViewModel(memoList = memoList)
+        val savedStateHandle = SavedStateHandle()
+        var nextViewModel = savedStateViewModel(memoList = memoList, savedStateHandle = savedStateHandle)
         val restorationTester = StateRestorationTester(composeRule)
-        // 시스템이 앱을 정리하면 정렬을 들고 있던 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 새 ViewModel을 받게 한다.
+        // 시스템이 앱을 정리하면 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 저장된 값으로 만든 새 ViewModel을 받게 한다.
         restorationTester.setContent {
             val viewModel = remember { nextViewModel }
             DiaryTheme {
@@ -106,29 +109,40 @@ class EntityMemoFinishedListRestorationTest {
         }
         composeRule.refreshableList().performScrollToIndex(SCROLL_INDEX)
         composeRule.onNodeWithText(memoList[SCROLL_INDEX].detail.title).assertIsDisplayed()
-        nextViewModel = sortableViewModel(memoList = memoList)
+        nextViewModel = savedStateViewModel(memoList = memoList, savedStateHandle = savedStateHandle.restored())
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(DEFAULT_DEFAULT_SORT).assertExists()
-        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertExists()
+        composeRule.onNodeWithText(DEFAULT_DEFAULT_SORT).assertDoesNotExist()
         composeRule.onNodeWithText(memoList[SCROLL_INDEX].detail.title).assertIsDisplayed()
         composeRule.onNodeWithText(memoList.first().detail.title).assertDoesNotExist()
     }
 
-    private fun sortableViewModel(memoList: List<Memo>): EntityMemoFinishedListController {
-        val sortFlow = MutableStateFlow(ListSortUiState())
+    // 정렬은 화면 ViewModel들이 함께 쓰는 MemoListState가 SavedStateHandle에 저장한다.
+    private fun savedStateViewModel(
+        memoList: List<Memo>,
+        savedStateHandle: SavedStateHandle,
+    ): EntityMemoFinishedListController {
+        val memoListState = MemoListState(savedStateHandle = savedStateHandle, pageMemo = { emptyFlow() })
+        val sortFlow = MutableStateFlow(memoListState.currentSortUiState)
         val viewModel = mockk<EntityMemoFinishedListController>(relaxed = true)
         every { viewModel.uiState } returns MutableStateFlow(EntityMemoFinishedListUiState())
         every { viewModel.sortUiState } returns sortFlow
-        every { viewModel.select(sort = any()) } answers { sortFlow.value = ListSortUiState(sort = firstArg()) }
+        every { viewModel.select(sort = any()) } answers {
+            memoListState.select(sort = firstArg())
+            sortFlow.value = memoListState.currentSortUiState
+        }
         every { viewModel.memoPagingData } returns
             MutableStateFlow(entityMemoPagingData(itemList = memoList.map { memo -> MemoListItem.Content(memo = memo) }))
         every { viewModel.effect } returns emptyFlow()
 
         return viewModel
     }
+
+    // 시스템이 앱을 정리하면 SavedStateHandle도 저장된 값만 남긴 새 인스턴스로 다시 만들어진다.
+    private fun SavedStateHandle.restored(): SavedStateHandle = SavedStateHandle(keys().associateWith { key -> get<Any?>(key) })
 
     private companion object {
         const val EMPTY_TITLE = "EntityEmptyTitle"

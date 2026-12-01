@@ -33,6 +33,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -528,7 +529,7 @@ class TagListDetailPlaceholderTest {
             MutableStateFlow(Result.success(tagList.filter { tag -> tag.id in idSet }))
         }
 
-        return TagAddLinkViewModel(pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
+        return TagAddLinkViewModel(savedStateHandle = SavedStateHandle(), pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
     }
 
     private fun ComposeContentTestRule.fillPlaceholder(input: PlaceholderInput) {

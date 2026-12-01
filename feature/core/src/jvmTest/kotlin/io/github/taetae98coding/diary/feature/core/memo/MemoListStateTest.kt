@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.core.memo
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
@@ -26,13 +27,14 @@ class MemoListStateTest : FunSpec() {
                 val requestedSortList = mutableListOf<ListSort>()
                 val state =
                     MemoListState(
+                        savedStateHandle = SavedStateHandle(),
                         pageMemo = { sort ->
                             requestedSortList += sort
                             flowOf(Result.success(PagingData.empty()))
                         },
                     )
 
-                state.sortUiState.value shouldBe ListSortUiState()
+                state.currentSortUiState shouldBe ListSortUiState()
                 state.memoPagingData.test {
                     awaitItem()
                     val nextSort = ListSort.entries.first { sort -> sort != ListSort.DEFAULT }
@@ -41,7 +43,7 @@ class MemoListStateTest : FunSpec() {
                     advanceUntilIdle()
                     awaitItem()
 
-                    state.sortUiState.value shouldBe ListSortUiState(sort = nextSort)
+                    state.currentSortUiState shouldBe ListSortUiState(sort = nextSort)
                     requestedSortList shouldBe listOf(ListSort.DEFAULT, nextSort)
                     cancelAndIgnoreRemainingEvents()
                 }
@@ -51,7 +53,7 @@ class MemoListStateTest : FunSpec() {
         test("조회한 메모를 목록 항목으로 바꿔 노출한다") {
             runTest {
                 val memo = Arb.memo().next()
-                val state = MemoListState(pageMemo = { flowOf(Result.success(PagingData.from(listOf(memo)))) })
+                val state = MemoListState(savedStateHandle = SavedStateHandle(), pageMemo = { flowOf(Result.success(PagingData.from(listOf(memo)))) })
 
                 flowOf(state.memoPagingData.first())
                     .asSnapshot()
@@ -63,7 +65,7 @@ class MemoListStateTest : FunSpec() {
         test("조회가 실패하면 빈 목록을 노출한다") {
             runTest {
                 val failure: Flow<Result<PagingData<Memo>>> = flowOf(Result.failure(IllegalStateException()))
-                val state = MemoListState(pageMemo = { failure })
+                val state = MemoListState(savedStateHandle = SavedStateHandle(), pageMemo = { failure })
 
                 flowOf(state.memoPagingData.first()).asSnapshot().shouldBeEmpty()
             }

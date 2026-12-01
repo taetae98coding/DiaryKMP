@@ -7,6 +7,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
+import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -592,23 +594,23 @@ class SettingGeminiScreenTest {
     }
 
     @Test
-    fun `TC-bdddedd2-c974-4c93-8fef-c8511fe74127 모델 선택을 연 채 재생성되면 닫힌 채로 돌아오고 다시 조회하지 않는다`() {
-        val modelViewModel = modelViewModel(SettingGeminiModelUiState(isLoaded = true, modelList = modelList()))
-
-        assertModelDialogClosedAfterRestore(modelViewModel = modelViewModel)
-    }
-
-    private fun assertModelDialogClosedAfterRestore(modelViewModel: SettingGeminiModelViewModel) {
+    fun `TC-bdddedd2-c974-4c93-8fef-c8511fe74127 모델 선택을 연 채 재생성되면 열린 채로 남고 다시 조회하지 않는다`() {
+        val modelList = modelList()
+        val modelViewModel = modelViewModel(SettingGeminiModelUiState(isLoaded = true, modelList = modelList))
         val settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = geminiSetting()))
         val restorationTester = StateRestorationTester(composeRule)
+        // 화면이 다시 만들어지는 동안에는 저장 상태와 retain 값이 함께 남는다.
+        val store = ManagedRetainedValuesStore()
         restorationTester.setContent {
-            DiaryTheme {
-                SettingGeminiScreen(
-                    navigateUp = {},
-                    componentVisibleProvider = { SettingGeminiScaffoldComponentVisible() },
-                    settingViewModel = settingViewModel,
-                    modelViewModel = modelViewModel,
-                )
+            LocalRetainedValuesStoreProvider(store = store) {
+                DiaryTheme {
+                    SettingGeminiScreen(
+                        navigateUp = {},
+                        componentVisibleProvider = { SettingGeminiScaffoldComponentVisible() },
+                        settingViewModel = settingViewModel,
+                        modelViewModel = modelViewModel,
+                    )
+                }
             }
         }
         composeRule.onNode(hasContentDescription(DEFAULT_MODEL_LABEL, substring = true)).performClick()
@@ -618,7 +620,8 @@ class SettingGeminiScreenTest {
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(DEFAULT_MODEL_PICKER_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_MODEL_PICKER_TITLE).assertExists()
+        composeRule.onNodeWithText(modelList.first().displayName).assertExists()
         verify(exactly = 1) { modelViewModel.fetch(any()) }
     }
 

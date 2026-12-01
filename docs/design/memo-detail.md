@@ -76,8 +76,6 @@ TagDetail 메모 탭, ContactDetail·PlaceDetail·WebDetail 메모 탭, SearchHo
 
 각 줄은 [공통 스타일](./styles.md)의 `Bottom Sheet 선택 줄`을 따르고, 줄 전체가 하나의 누를 수 있는 대상이다. 줄을 누르면 Bottom Sheet를 닫고 곧바로 그 형식의 공유 시트를 연다. 줄을 고르지 않고 Bottom Sheet를 닫으면 공유 시트를 열지 않는다.
 
-Bottom Sheet가 열려 있는 동안 화면이 회전하거나 재생성되어도 Bottom Sheet는 열린 채로 남는다.
-
 ### 보내는 글의 기간 줄
 
 글의 기간 줄은 [MemoHome 목록 화면 디자인](./memo-home.md)의 메모 카드가 보여 주는 기간 글과 같은 표기를 쓰며, 기기의 앱 언어를 따른다.

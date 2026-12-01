@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.finished
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -229,6 +230,7 @@ class TagFinishedListViewModelTest : FunSpec() {
             restoreTagUseCase: RestoreTagUseCase = mockk(),
         ): TagFinishedListViewModel =
             TagFinishedListViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageFinishedTagUseCase = pageFinishedTagUseCase,
                 finishTagUseCase = finishTagUseCase,
                 restartTagUseCase = restartTagUseCase,

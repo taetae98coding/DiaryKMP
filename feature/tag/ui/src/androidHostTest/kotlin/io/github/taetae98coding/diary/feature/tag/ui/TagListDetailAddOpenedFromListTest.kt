@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -68,6 +69,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.uuid.Uuid
 
 // 목록에서 연 태그 추가와 선택 전 태그 추가는 화면 항목마다 따로 입력 상태를 가져야 하므로, 앱처럼 항목별 ViewModel 저장소를 쓰는 NavDisplay 위에서 제품 TagAddScreen으로 검증한다.
 @RunWith(RobolectricTestRunner::class)
@@ -240,7 +242,7 @@ class TagListDetailAddOpenedFromListTest {
             MutableStateFlow(Result.success(tagList.filter { tag -> tag.id in idSet }))
         }
 
-        return TagAddLinkViewModel(pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
+        return TagAddLinkViewModel(savedStateHandle = SavedStateHandle(), pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
     }
 
     private data class AddInput(

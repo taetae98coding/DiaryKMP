@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
 import io.github.taetae98coding.diary.compose.map.LocalDiaryMapContentOverride
 import io.github.taetae98coding.diary.compose.map.provider.DiaryMapProvider
@@ -437,6 +438,7 @@ class PlaceHomeMapContentTest {
             }
 
             return PlaceHomePlaceListViewModel(
+                savedStateHandle = SavedStateHandle(),
                 getPlaceListUseCase = getPlaceListUseCase,
                 pagePlaceUseCase = pagePlaceUseCase,
                 deletePlaceUseCase = deletePlaceUseCase,

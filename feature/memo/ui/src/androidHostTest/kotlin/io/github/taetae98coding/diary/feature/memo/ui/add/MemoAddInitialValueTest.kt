@@ -18,9 +18,12 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.memo.usecase.AddMemoUseCase
+import io.github.taetae98coding.diary.feature.core.tag.PrimaryTagSelectionUiState
 import io.github.taetae98coding.diary.feature.memo.api.MemoAddNavKey
 import io.github.taetae98coding.diary.feature.memo.ui.TEST_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.memo.ui.contact.testContact
@@ -28,6 +31,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.screenTestGeminiVie
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlacePickerMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.testPlace
+import io.github.taetae98coding.diary.feature.memo.ui.restoredCopy
 import io.github.taetae98coding.diary.feature.memo.ui.tag.hasPrimaryTagState
 import io.github.taetae98coding.diary.feature.memo.ui.web.testWeb
 import io.kotest.matchers.shouldBe
@@ -109,11 +113,11 @@ class MemoAddInitialValueTest {
             composeRule.onNodeWithText(text).assertDoesNotExist()
         }
         composeRule.onAllNodes(hasPrimaryTagState()).assertCountEquals(0)
-        viewModels.tagViewModel.selectionUiState.value.tagIdSet shouldBe emptySet()
-        viewModels.tagViewModel.selectionUiState.value.primaryTagId shouldBe null
-        viewModels.webViewModel.selectionUiState.value.webIdSet shouldBe emptySet()
-        viewModels.contactViewModel.selectionUiState.value.contactIdSet shouldBe emptySet()
-        viewModels.placeViewModel.selectionUiState.value.placeIdSet shouldBe emptySet()
+        viewModels.tagViewModel.currentSelection().tagIdSet shouldBe emptySet()
+        viewModels.tagViewModel.currentSelection().primaryTagId shouldBe null
+        viewModels.webViewModel.currentSelection().webIdSet shouldBe emptySet()
+        viewModels.contactViewModel.currentSelection().contactIdSet shouldBe emptySet()
+        viewModels.placeViewModel.currentSelection().placeIdSet shouldBe emptySet()
     }
 
     @Test
@@ -146,11 +150,13 @@ class MemoAddInitialValueTest {
     }
 
     @Test
-    fun `TC-a97443d4-bf42-4ed0-8f26-c6ae3eda0d8c 공유로 진입한 화면을 복원하면 태그 선택 없이 시작한다`() {
+    fun `TC-9db0aae0-58ad-4471-8109-4658008d6b1a 공유로 진입한 화면에서 고른 태그와 대표 태그는 시스템이 앱을 정리한 뒤 복원해도 그대로다`() {
         val key = MemoAddNavKey(initialTitle = SHARED_TITLE, isStandalone = true)
         val primaryTag = Arb.tag(title = STORED_TAG_TITLE, isFinished = false).next()
         val otherTag = Arb.tag(title = OTHER_TAG_TITLE, isFinished = false).next()
         val viewModelsList = mutableListOf<MemoAddScreenViewModels>()
+        // 복원된 화면이 새 상태 객체를 만들기 직전에 바꾸므로 snapshot state가 아닌 일반 변수로 둔다.
+        var savedStateHandle = SavedStateHandle()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
             val viewModels =
@@ -161,6 +167,7 @@ class MemoAddInitialValueTest {
                         initialPlaceId = key.initialPlaceId,
                         initialWebId = key.initialWebId,
                         tagList = listOf(primaryTag, otherTag),
+                        savedStateHandle = savedStateHandle,
                     ).also(viewModelsList::add)
                 }
 
@@ -170,28 +177,42 @@ class MemoAddInitialValueTest {
             viewModelsList.last().tagViewModel.selectTag(tagId = otherTag.id)
             viewModelsList.last().tagViewModel.selectPrimaryTag(tagId = primaryTag.id)
         }
+        composeRule.waitForIdle()
+
+        savedStateHandle = savedStateHandle.restoredCopy()
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(STORED_TAG_TITLE).assertExists()
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
+        composeRule.titleInput().assert(hasText(SHARED_TITLE))
         composeRule.runOnIdle {
+            viewModelsList.size shouldBe 2
             viewModelsList
                 .last()
-                .tagViewModel.selectionUiState.value.tagIdSet shouldBe setOf(primaryTag.id, otherTag.id)
+                .tagViewModel
+                .currentSelection() shouldBe
+                PrimaryTagSelectionUiState(tagIdSet = setOf(otherTag.id, primaryTag.id), primaryTagId = primaryTag.id)
         }
+    }
+
+    @Test
+    fun `TC-8ce6fb28-2663-4767-b9f5-9945db57b722 공유로 채운 제목을 고친 뒤 화면이 다시 만들어지거나 되살아나도 고친 제목이 남는다`() {
+        val key = MemoAddNavKey(initialTitle = SHARED_TITLE, isStandalone = true)
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            val viewModels = remember { screenTestViewModel() }
+
+            InitialValueMemoAddScreen(key = key, viewModels = viewModels)
+        }
+        composeRule.waitForIdle()
+        composeRule.titleInput().performTextInput(TYPED_TITLE)
+        composeRule.titleInput().assert(hasText(SHARED_TITLE + TYPED_TITLE))
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(STORED_TAG_TITLE).assertDoesNotExist()
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
-        composeRule.titleInput().assert(hasText(SHARED_TITLE))
-        composeRule.runOnIdle {
-            val selection =
-                viewModelsList
-                    .last()
-                    .tagViewModel.selectionUiState.value
-
-            viewModelsList.size shouldBe 2
-            selection.tagIdSet shouldBe emptySet()
-            selection.primaryTagId shouldBe null
-        }
+        composeRule.titleInput().assert(hasText(SHARED_TITLE + TYPED_TITLE))
     }
 
     private fun setMemoAddScreen(

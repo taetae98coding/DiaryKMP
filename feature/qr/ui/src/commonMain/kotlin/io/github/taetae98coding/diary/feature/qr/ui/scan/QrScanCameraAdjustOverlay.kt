@@ -239,9 +239,10 @@ private fun QrScanCameraAdjustOverlayPreview() {
         QrScanCameraAdjustOverlay(
             state =
                 remember {
-                    QrScanCameraAdjustState(initialZoomRatio = 2F).apply {
+                    QrScanCameraAdjustState().apply {
                         attach(control = PreviewQrScanCameraControl)
                         startZoom()
+                        zoomBy(scale = 2F)
                         focus(point = Offset(x = 200F, y = 200F))
                     }
                 },

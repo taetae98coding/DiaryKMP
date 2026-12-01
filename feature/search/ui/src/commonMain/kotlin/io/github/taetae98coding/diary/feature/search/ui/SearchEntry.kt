@@ -2,7 +2,7 @@ package io.github.taetae98coding.diary.feature.search.ui
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
-import dev.zacsweers.metrox.viewmodel.metroViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import io.github.taetae98coding.diary.compose.core.lifecycle.dropUnlessResumedWithArg
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.dday.api.DDayDetailNavKey
@@ -29,12 +29,12 @@ private fun EntryProviderScope<ScreenNavKey>.searchHomeEntry(backStack: NavBackS
             navigateToDDayDetail = dropUnlessResumedWithArg { id -> backStack.add(DDayDetailNavKey(id = id)) },
             navigateToRoutineDetail = dropUnlessResumedWithArg { id -> backStack.add(RoutineDetailNavKey(id = id, isStandalone = true)) },
             initialType = key.initialType,
-            memoViewModel = metroViewModel(),
-            tagViewModel = metroViewModel(),
-            placeViewModel = metroViewModel(),
-            webViewModel = metroViewModel(),
-            ddayViewModel = metroViewModel(),
-            routineViewModel = metroViewModel(),
+            memoViewModel = assistedMetroViewModel(),
+            tagViewModel = assistedMetroViewModel(),
+            placeViewModel = assistedMetroViewModel(),
+            webViewModel = assistedMetroViewModel(),
+            ddayViewModel = assistedMetroViewModel(),
+            routineViewModel = assistedMetroViewModel(),
         )
     }
 }

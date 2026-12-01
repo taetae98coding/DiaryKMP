@@ -17,7 +17,7 @@ class QrScanCameraAdjustStateTest :
         test("앞서 붙인 카메라를 떼어도 지금 붙어 있는 카메라는 그대로 둔다") {
             val oldControl = cameraControl(maxZoomRatio = Arb.numericFloat(min = 1F, max = 10F).next())
             val newControl = cameraControl(maxZoomRatio = Arb.numericFloat(min = 1F, max = 10F).next())
-            val state = QrScanCameraAdjustState(initialZoomRatio = 1F)
+            val state = QrScanCameraAdjustState()
             state.attach(control = oldControl)
             state.attach(control = newControl)
 
@@ -28,7 +28,7 @@ class QrScanCameraAdjustStateTest :
 
         test("카메라를 떼면 확대 중 표시와 고른 곳을 지운다") {
             val control = cameraControl(maxZoomRatio = Arb.numericFloat(min = 1F, max = 10F).next())
-            val state = QrScanCameraAdjustState(initialZoomRatio = 1F)
+            val state = QrScanCameraAdjustState()
             state.attach(control = control)
             state.startZoom()
             state.focus(point = Offset(x = Arb.numericFloat().next(), y = Arb.numericFloat().next()))
@@ -40,7 +40,7 @@ class QrScanCameraAdjustStateTest :
         }
 
         test("카메라가 없으면 확대와 초점 맞추기를 받지 않는다") {
-            val state = QrScanCameraAdjustState(initialZoomRatio = 1F)
+            val state = QrScanCameraAdjustState()
 
             state.startZoom()
             state.zoomBy(scale = 2F)
@@ -51,15 +51,19 @@ class QrScanCameraAdjustStateTest :
             state.focusPoint.shouldBeNull()
         }
 
-        test("붙일 때 범위를 벗어난 배율은 범위 끝으로 맞추고 자동 초점을 요청한다") {
-            val control = cameraControl(maxZoomRatio = 2F)
-            val state = QrScanCameraAdjustState(initialZoomRatio = 3F)
+        test("카메라를 다시 붙이면 앞서 바꾼 배율을 범위 안으로 맞춰 요청하고 자동 초점을 요청한다") {
+            val oldControl = cameraControl(maxZoomRatio = 4F)
+            val newControl = cameraControl(maxZoomRatio = 2F)
+            val state = QrScanCameraAdjustState()
+            state.attach(control = oldControl)
+            state.zoomBy(scale = 3F)
+            state.detach(control = oldControl)
 
-            state.attach(control = control)
+            state.attach(control = newControl)
 
             state.zoomRatio shouldBe 2F
-            verify(exactly = 1) { control.setZoomRatio(2F) }
-            verify(exactly = 1) { control.resetFocus() }
+            verify(exactly = 1) { newControl.setZoomRatio(2F) }
+            verify(exactly = 1) { newControl.resetFocus() }
         }
 
         test("배율 글은 소수점 아래 한 자리까지 반올림해 적는다") {

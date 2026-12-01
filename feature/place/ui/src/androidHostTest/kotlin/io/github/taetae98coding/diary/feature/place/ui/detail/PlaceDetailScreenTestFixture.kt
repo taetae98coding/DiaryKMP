@@ -91,7 +91,7 @@ private val placeDetailTabViewModelFactory =
         manualAssistedFactoryProviders =
             mapOf(
                 PlaceDetailMemoViewModel.Factory::class to {
-                    PlaceDetailMemoViewModel.Factory { _ ->
+                    PlaceDetailMemoViewModel.Factory { _, _ ->
                         mockk<PlaceDetailMemoViewModel>(relaxed = true)
                             .apply {
                                 every { memoPagingData } returns memoPagingDataFlow

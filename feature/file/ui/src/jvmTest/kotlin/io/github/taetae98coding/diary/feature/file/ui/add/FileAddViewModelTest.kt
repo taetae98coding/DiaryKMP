@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.file.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.file.FileUploadEvent
 import io.github.taetae98coding.diary.core.model.file.FileUploadState
@@ -357,6 +358,7 @@ class FileAddViewModelTest : FunSpec() {
         requestUseCase: RequestFileUploadUseCase = mockk<RequestFileUploadUseCase>().also { useCase -> coEvery { useCase(parameter = any()) } returns Result.success(Unit) },
         stateFlow: MutableStateFlow<Result<FileUploadState>> = MutableStateFlow(Result.success(FileUploadState.Idle)),
         eventChannel: Channel<Result<FileUploadEvent>> = Channel(Channel.UNLIMITED),
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): FileAddViewModel {
         val getStateUseCase = mockk<GetFileUploadStateUseCase>()
         every { getStateUseCase() } returns stateFlow
@@ -364,6 +366,7 @@ class FileAddViewModelTest : FunSpec() {
         every { getEventUseCase() } returns eventChannel.receiveAsFlow()
 
         return FileAddViewModel(
+            savedStateHandle = savedStateHandle,
             readFileUploadSourceUseCase = readUseCase,
             requestFileUploadUseCase = requestUseCase,
             getFileUploadStateUseCase = getStateUseCase,

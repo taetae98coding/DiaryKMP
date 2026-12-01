@@ -1,11 +1,17 @@
 package io.github.taetae98coding.diary.feature.file.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.core.model.file.FileUploadEvent
 import io.github.taetae98coding.diary.core.model.file.FileUploadSource
 import io.github.taetae98coding.diary.core.model.file.FileUploadState
@@ -32,17 +38,25 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// 고른 파일은 화면이 다시 만들어져도 남아야 하지만, 앱이 다시 시작되면 다시 읽을 수 있다고 보장할 수 없어 ViewModel에만 둔다.
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 internal class FileAddViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     private val readFileUploadSourceUseCase: ReadFileUploadSourceUseCase,
     private val requestFileUploadUseCase: RequestFileUploadUseCase,
     getFileUploadStateUseCase: GetFileUploadStateUseCase,
     getFileUploadEventUseCase: GetFileUploadEventUseCase,
 ) : ViewModel() {
-    private val selectedFile = MutableStateFlow<FileUploadSource?>(null)
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(FileAddViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): FileAddViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): FileAddViewModel
+    }
+
+    private val savedSelectedFile = savedStateHandle.getMutableStateFlow(key = KEY_SELECTED_FILE, initialValue = emptyList<String>())
+    private val selectedFile = savedSelectedFile.map { value -> value.toFileUploadSource() }
     private val isRequesting = MutableStateFlow(false)
 
     val uiState: StateFlow<FileAddUiState> =
@@ -55,7 +69,7 @@ internal class FileAddViewModel(
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileUiSubscribed,
-            initialValue = FileAddUiState(),
+            initialValue = FileAddUiState(selectedFile = savedSelectedFile.value.toFileUploadSource()),
         )
 
     private val _effect = Channel<FileAddEffect>(Channel.BUFFERED)
@@ -74,7 +88,7 @@ internal class FileAddViewModel(
         viewModelScope.launch {
             try {
                 readFileUploadSourceUseCase(parameter = uri)
-                    .onSuccess { source -> selectedFile.value = source }
+                    .onSuccess { source -> savedSelectedFile.value = source.toSavedValue() }
                     .onFailure { throwable ->
                         _effect.send(if (throwable is FileTooLargeException) FileAddEffect.FileTooLarge else FileAddEffect.FileUnreadable)
                     }
@@ -96,12 +110,12 @@ internal class FileAddViewModel(
                 requestFileUploadUseCase(
                     parameter =
                         RequestFileUploadUseCase.Parameter(
-                            uri = selectedFile.value?.uri,
+                            uri = savedSelectedFile.value.toFileUploadSource()?.uri,
                             title = title,
                             description = description,
                         ),
                 ).onSuccess {
-                    selectedFile.value = null
+                    savedSelectedFile.value = emptyList()
                     _effect.send(FileAddEffect.UploadStarted)
                 }.onFailure { throwable -> _effect.send(throwable.toUploadFailureEffect()) }
             } finally {
@@ -111,7 +125,7 @@ internal class FileAddViewModel(
     }
 
     fun clearSelectedFile() {
-        selectedFile.value = null
+        savedSelectedFile.value = emptyList()
     }
 
     private fun Throwable.toUploadFailureEffect(): FileAddEffect =
@@ -128,3 +142,23 @@ internal class FileAddViewModel(
             is FileUploadEvent.Failed -> FileAddEffect.UploadFailed
         }
 }
+
+private const val KEY_SELECTED_FILE: String = "selectedFile"
+
+// SavedStateHandle은 플랫폼마다 담을 수 있는 타입이 정해져 있으므로 고른 파일을 글자 목록으로 바꿔 둔다. 빈 목록은 고른 파일이 없다는 뜻이다.
+private fun FileUploadSource.toSavedValue(): List<String> = listOf(uri.value, name, mimeType, size.toString())
+
+private fun List<String>.toFileUploadSource(): FileUploadSource? {
+    val (uri, name, mimeType, size) = takeIf { value -> value.size == SAVED_VALUE_SIZE } ?: return null
+
+    return size.toLongOrNull()?.let { savedSize ->
+        FileUploadSource(
+            uri = FileUri(value = uri),
+            name = name,
+            mimeType = mimeType,
+            size = savedSize,
+        )
+    }
+}
+
+private const val SAVED_VALUE_SIZE: Int = 4

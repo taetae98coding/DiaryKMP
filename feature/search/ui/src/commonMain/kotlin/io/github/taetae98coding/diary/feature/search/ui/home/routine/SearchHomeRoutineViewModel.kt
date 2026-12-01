@@ -2,14 +2,20 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.routine
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.routine.RoutineListEffect
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.domain.routine.usecase.DeleteRoutineUseCase
@@ -34,20 +40,29 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.uuid.Uuid
 
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 internal class SearchHomeRoutineViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     searchRoutineUseCase: SearchRoutineUseCase,
     private val finishRoutineUseCase: FinishRoutineUseCase,
     private val restartRoutineUseCase: RestartRoutineUseCase,
     private val deleteRoutineUseCase: DeleteRoutineUseCase,
     private val restoreRoutineUseCase: RestoreRoutineUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(SearchHomeRoutineViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): SearchHomeRoutineViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): SearchHomeRoutineViewModel
+    }
+
     private val today = MutableStateFlow<LocalDate?>(null)
 
     private val resultState =
         SearchHomeResultState<RoutineSummary>(
+            savedStateHandle = savedStateHandle,
             search = { query, _ ->
                 today.flatMapLatest { today ->
                     if (today == null) {
@@ -64,7 +79,7 @@ internal class SearchHomeRoutineViewModel(
         resultState.uiState.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileUiSubscribed,
-            initialValue = SearchHomeResultUiState(),
+            initialValue = resultState.currentUiState,
         )
     val pagingData: Flow<PagingData<RoutineSummary>> = resultState.pagingData.cachedIn(viewModelScope)
 

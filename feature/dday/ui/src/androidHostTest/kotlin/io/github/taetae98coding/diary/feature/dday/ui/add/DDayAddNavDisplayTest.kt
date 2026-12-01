@@ -187,7 +187,7 @@ class DDayAddNavDisplayTest {
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
-                    DDayAddTagViewModel.Factory::class to { DDayAddTagViewModel.Factory { _ -> ddayFormAddTagViewModel() } },
+                    DDayAddTagViewModel.Factory::class to { DDayAddTagViewModel.Factory { _, _ -> ddayFormAddTagViewModel() } },
                 ),
         )
 

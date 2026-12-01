@@ -18,7 +18,10 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.ROUTINE_FORM_DEFAU
 import io.github.taetae98coding.diary.feature.routine.ui.form.ROUTINE_FORM_DEFAULT_CYCLE_WEEKLY
 import io.github.taetae98coding.diary.feature.routine.ui.form.ROUTINE_FORM_UNIT_MILLILITER
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormAmountPerRecordInput
+import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormChangeColor
+import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormColor
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormDateButton
+import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormDisplayedColorHex
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormEditableText
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormGoalAmountInput
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormInputAmountPerRecord
@@ -31,6 +34,7 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormSelecte
 import io.github.taetae98coding.diary.feature.routine.ui.form.today
 import io.github.taetae98coding.diary.feature.routine.ui.routineAddTagViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.routineAddViewModel
+import io.github.taetae98coding.diary.library.compose.ui.color.toHexString
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -79,7 +83,7 @@ class RoutineAddScreenRestorationTest {
     }
 
     @Test
-    fun `TC-84d2562f-324f-4d75-ad50-6c3362f8c240 메모리 정리 뒤 복원해도 작성 중이던 제목과 설명을 모두 복원한다`() {
+    fun `TC-81605f38-fa7d-45b9-b699-1b5dd544ea62 메모리 정리 뒤 복원해도 작성 중이던 모든 입력을 복원한다`() {
         val title = typedTitle()
         val description = typedDescription()
         val restorationTester = StateRestorationTester(composeRule)
@@ -99,6 +103,14 @@ class RoutineAddScreenRestorationTest {
         }
         composeRule.titleInput().performTextInput(title)
         composeRule.descriptionInput().performTextInput(description)
+        val colorBefore = composeRule.routineFormDisplayedColorHex()
+        val color = generateSequence { routineFormColor().toHexString() }.first { hex -> hex != colorBefore }
+        composeRule.routineFormChangeColor(fromHex = colorBefore, toHex = color)
+        composeRule.routineFormPickDate(from = today(), to = FILLED_START_DATE)
+        composeRule.routineFormSelectCycle(ROUTINE_FORM_DEFAULT_CYCLE_WEEKLY)
+        composeRule.routineFormInputUnit(ROUTINE_FORM_UNIT_MILLILITER)
+        composeRule.routineFormInputGoalAmount("2000")
+        composeRule.routineFormInputAmountPerRecord("250")
         composeRule.waitForIdle()
 
         restorationTester.emulateSavedInstanceStateRestore()
@@ -106,6 +118,12 @@ class RoutineAddScreenRestorationTest {
 
         composeRule.titleInput().editableText() shouldBe title
         composeRule.descriptionInput().editableText() shouldBe description
+        composeRule.routineFormDisplayedColorHex() shouldBe color
+        composeRule.routineFormDateButton(FILLED_START_DATE).assertExists()
+        composeRule.routineFormSelectedCycle() shouldBe ROUTINE_FORM_DEFAULT_CYCLE_WEEKLY
+        composeRule.routineFormInputtedUnit() shouldBe ROUTINE_FORM_UNIT_MILLILITER
+        composeRule.routineFormGoalAmountInput().routineFormEditableText() shouldBe "2000"
+        composeRule.routineFormAmountPerRecordInput().routineFormEditableText() shouldBe "250"
     }
 
     @Test
@@ -166,6 +184,7 @@ class RoutineAddScreenRestorationTest {
     private companion object {
         private const val TITLE_INPUT_INDEX = 0
         private const val DESCRIPTION_INPUT_INDEX = 1
+        private val FILLED_START_DATE = LocalDate(2026, 3, 1)
     }
 }
 

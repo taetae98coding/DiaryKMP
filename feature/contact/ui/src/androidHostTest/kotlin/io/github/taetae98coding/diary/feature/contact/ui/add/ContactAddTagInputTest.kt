@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.contact.ContactDetail
@@ -135,19 +136,13 @@ class ContactAddTagInputTest {
     }
 
     @Test
-    fun `TC-d63f156f-e530-4cda-b97b-2e62b8332e3f TagDetail 연락처 탭에서 진입했으면 복원 뒤 입력은 남고 태그는 그 탭의 태그만 선택된다`() {
-        assertMemoryRestore(
-            initialTag = Arb.tag(title = INITIAL_TAG_TITLE).next(),
-            expectedTitleListAfterRestore = listOf(INITIAL_TAG_TITLE),
-        )
+    fun `TC-7f1ef25f-730b-4ad0-b2b9-e08b47988afc TagDetail 연락처 탭에서 진입했으면 복원 뒤 입력과 그 탭의 태그와 더 고른 태그가 남는다`() {
+        assertMemoryRestore(initialTag = Arb.tag(title = INITIAL_TAG_TITLE).next())
     }
 
     @Test
-    fun `TC-d63f156f-e530-4cda-b97b-2e62b8332e3f 그 밖의 경로로 진입했으면 복원 뒤 입력은 남고 선택된 태그가 없다`() {
-        assertMemoryRestore(
-            initialTag = null,
-            expectedTitleListAfterRestore = emptyList(),
-        )
+    fun `TC-7f1ef25f-730b-4ad0-b2b9-e08b47988afc 그 밖의 경로로 진입했으면 복원 뒤 입력과 고른 태그가 남는다`() {
+        assertMemoryRestore(initialTag = null)
     }
 
     @Test
@@ -189,19 +184,17 @@ class ContactAddTagInputTest {
         error("$title 이 $count 번 나타나지 않았다")
     }
 
-    private fun assertMemoryRestore(
-        initialTag: Tag?,
-        expectedTitleListAfterRestore: List<String>,
-    ) {
+    private fun assertMemoryRestore(initialTag: Tag?) {
         val otherTag = Arb.tag(title = OTHER_TAG_TITLE).next()
         val allTagList = listOfNotNull(initialTag, otherTag)
         val tagViewModelList = mutableListOf<EntityAddTagViewModel>()
+        val savedStateHandleList = mutableListOf<SavedStateHandle>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
-            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로 복원할 때마다 진입 경로의 초기값으로 새로 만든다.
+            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로, 앞선 객체의 저장 상태로 새로 만든다.
             val tagViewModel =
                 remember {
-                    tagViewModel(initialTagId = initialTag?.id, allTagList = allTagList).also(tagViewModelList::add)
+                    tagViewModel(initialTagId = initialTag?.id, allTagList = allTagList, savedStateHandle = restoredSavedStateHandle(savedStateHandleList)).also(tagViewModelList::add)
                 }
 
             ContactAddScreenTestTheme {
@@ -229,18 +222,27 @@ class ContactAddTagInputTest {
 
         tagViewModelList.size shouldBe 2
         composeRule.nameInput().assert(hasText(TYPED_NAME))
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
-        expectedTitleListAfterRestore.forEach { title -> composeRule.onNodeWithText(title).assertExists() }
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
+        initialTag?.let { tag -> composeRule.onNodeWithText(tag.detail.title).assertExists() }
         composeRule.runOnIdle {
             tagViewModelList
                 .last()
-                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id)
+                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id, otherTag.id)
         }
+    }
+
+    // 시스템이 저장해 둔 값으로 새 저장 상태를 만들어, 복원된 객체가 앞선 객체의 값을 이어받게 한다.
+    private fun restoredSavedStateHandle(savedStateHandleList: MutableList<SavedStateHandle>): SavedStateHandle {
+        val savedStateHandle = savedStateHandleList.lastOrNull()?.let { previous -> SavedStateHandle(initialState = previous.keys().associateWith { key -> previous.get<Any?>(key) }) } ?: SavedStateHandle()
+        savedStateHandleList += savedStateHandle
+
+        return savedStateHandle
     }
 
     private fun tagViewModel(
         initialTagId: Uuid?,
         allTagList: List<Tag>,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): EntityAddTagViewModel {
         val pageTagUseCase = mockk<PageTagUseCase>()
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(allTagList)))
@@ -251,6 +253,7 @@ class ContactAddTagInputTest {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = savedStateHandle,
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

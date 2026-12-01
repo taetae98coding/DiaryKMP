@@ -594,7 +594,7 @@ class PlaylistListDetailNavigationTest {
                 mapOf(
                     // 태그 선택은 ViewModel이 들고 있으므로, 태그를 넘긴 테스트는 실제 ViewModel을 쓰고 만들어진 인스턴스를 모은다.
                     EntityAddTagViewModel.Factory::class to {
-                        EntityAddTagViewModel.Factory { initialTagId ->
+                        EntityAddTagViewModel.Factory { initialTagId, _ ->
                             if (tag == null) {
                                 addTagScreenTestViewModel()
                             } else {

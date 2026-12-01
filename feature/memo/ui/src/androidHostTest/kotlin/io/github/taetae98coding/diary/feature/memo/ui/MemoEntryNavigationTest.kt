@@ -26,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -529,6 +530,16 @@ class MemoEntryNavigationTest {
 
     private fun detailContentOf(id: Uuid): DetailContent = detailContentMap.getOrPut(id) { detailContent(prefix = "Detail${detailContentMap.size}", color = ORIGINAL_COLOR, dateTime = null) }
 
+    private fun geminiViewModel(): MemoGeminiViewModel {
+        val geminiEffectChannel = Channel<MemoGeminiEffect>(capacity = Channel.BUFFERED)
+
+        return mockk<MemoGeminiViewModel>(relaxed = true) {
+            every { uiState } returns MutableStateFlow(MemoGeminiUiState(isButtonVisible = isGeminiSettingMissing))
+            every { effect } returns geminiEffectChannel.receiveAsFlow()
+            every { open() } answers { geminiEffectChannel.trySend(MemoGeminiEffect.SettingRequired).getOrThrow() }
+        }
+    }
+
     private fun viewModelFactory(): MetroViewModelFactory =
         TestViewModelFactory(
             viewModelProviders =
@@ -550,15 +561,10 @@ class MemoEntryNavigationTest {
                     MemoPlacePickerMapViewModel::class to {
                         mockk<MemoPlacePickerMapViewModel>(relaxed = true) { every { uiState } returns MutableStateFlow(MemoPlacePickerMapUiState()) }
                     },
-                    MemoGeminiViewModel::class to {
-                        val geminiEffectChannel = Channel<MemoGeminiEffect>(capacity = Channel.BUFFERED)
-
-                        mockk<MemoGeminiViewModel>(relaxed = true) {
-                            every { uiState } returns MutableStateFlow(MemoGeminiUiState(isButtonVisible = isGeminiSettingMissing))
-                            every { effect } returns geminiEffectChannel.receiveAsFlow()
-                            every { open() } answers { geminiEffectChannel.trySend(MemoGeminiEffect.SettingRequired).getOrThrow() }
-                        }
-                    },
+                ),
+            assistedFactoryProviders =
+                mapOf(
+                    MemoGeminiViewModel::class to { MemoGeminiViewModel.Factory { geminiViewModel() } },
                 ),
             manualAssistedFactoryProviders =
                 mapOf(
@@ -585,10 +591,10 @@ class MemoEntryNavigationTest {
                             )
                         }
                     },
-                    MemoAddTagViewModel.Factory::class to { MemoAddTagViewModel.Factory { screenTestRealViewModel().tagViewModel } },
-                    MemoAddWebViewModel.Factory::class to { MemoAddWebViewModel.Factory { screenTestRealViewModel(webList = addWebList).webViewModel } },
-                    MemoAddContactViewModel.Factory::class to { MemoAddContactViewModel.Factory { screenTestRealViewModel(contactList = addContactList).contactViewModel } },
-                    MemoAddPlaceViewModel.Factory::class to { MemoAddPlaceViewModel.Factory { screenTestRealViewModel().placeViewModel } },
+                    MemoAddTagViewModel.Factory::class to { MemoAddTagViewModel.Factory { _, _ -> screenTestRealViewModel().tagViewModel } },
+                    MemoAddWebViewModel.Factory::class to { MemoAddWebViewModel.Factory { _, _ -> screenTestRealViewModel(webList = addWebList).webViewModel } },
+                    MemoAddContactViewModel.Factory::class to { MemoAddContactViewModel.Factory { _, _ -> screenTestRealViewModel(contactList = addContactList).contactViewModel } },
+                    MemoAddPlaceViewModel.Factory::class to { MemoAddPlaceViewModel.Factory { _, _ -> screenTestRealViewModel().placeViewModel } },
                 ),
         )
 
@@ -654,6 +660,7 @@ class MemoEntryNavigationTest {
         every { pageMemoUseCase(parameter = any()) } returns storedHomeMemoList.map { memoList -> Result.success(PagingData.from(memoList)) }
 
         return MemoHomeViewModel(
+            savedStateHandle = SavedStateHandle(),
             getMemoFilterUseCase = getMemoFilterUseCase,
             getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
             getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,

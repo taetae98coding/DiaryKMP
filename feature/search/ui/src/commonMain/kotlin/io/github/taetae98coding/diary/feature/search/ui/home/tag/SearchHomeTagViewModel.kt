@@ -1,13 +1,19 @@
 package io.github.taetae98coding.diary.feature.search.ui.home.tag
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.tag.list.TagListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.tag.Tag
@@ -28,18 +34,27 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 internal class SearchHomeTagViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     searchTagUseCase: SearchTagUseCase,
     private val finishTagUseCase: FinishTagUseCase,
     private val restartTagUseCase: RestartTagUseCase,
     private val deleteTagUseCase: DeleteTagUseCase,
     private val restoreTagUseCase: RestoreTagUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(SearchHomeTagViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): SearchHomeTagViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): SearchHomeTagViewModel
+    }
+
     private val resultState =
         SearchHomeResultState(
+            savedStateHandle = savedStateHandle,
             search = { query, sort -> searchTagUseCase(parameter = SearchTagUseCase.Parameter(query = query, sort = sort)) },
         )
 
@@ -47,7 +62,7 @@ internal class SearchHomeTagViewModel(
         resultState.uiState.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileUiSubscribed,
-            initialValue = SearchHomeResultUiState(),
+            initialValue = resultState.currentUiState,
         )
     val pagingData: Flow<PagingData<Tag>> = resultState.pagingData.cachedIn(viewModelScope)
 

@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.contact
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -21,21 +22,26 @@ import io.github.taetae98coding.diary.domain.contact.usecase.DeleteContactUseCas
 import io.github.taetae98coding.diary.domain.contact.usecase.PageTagContactUseCase
 import io.github.taetae98coding.diary.domain.contact.usecase.RestoreContactUseCase
 import io.github.taetae98coding.diary.feature.core.list.ListItemDeleteActions
+import io.github.taetae98coding.diary.feature.core.list.ListSortState
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
+import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 @AssistedInject
 internal class TagDetailContactViewModel(
     @Assisted tagId: Uuid,
+    @Assisted savedStateHandle: SavedStateHandle,
     pageContactUseCase: PageTagContactUseCase,
     deleteContactUseCase: DeleteContactUseCase,
     restoreContactUseCase: RestoreContactUseCase,
@@ -44,17 +50,26 @@ internal class TagDetailContactViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(tagId: Uuid): TagDetailContactViewModel
+        fun create(
+            tagId: Uuid,
+            savedStateHandle: SavedStateHandle,
+        ): TagDetailContactViewModel
     }
 
-    val sortUiState: StateFlow<ListSortUiState>
-        field = MutableStateFlow(ListSortUiState(sort = ListSort.NAME))
+    private val sortState = ListSortState(savedStateHandle = savedStateHandle, initialSort = ListSort.NAME)
+
+    val sortUiState: StateFlow<ListSortUiState> =
+        sortState.uiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileUiSubscribed,
+            initialValue = sortState.currentUiState,
+        )
 
     val scopeUiState: StateFlow<TagDetailScopeUiState>
         field = MutableStateFlow(TagDetailScopeUiState())
 
     val contactPagingData: Flow<PagingData<ContactListItem>> =
-        combine(sortUiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
+        combine(sortState.uiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
             .flatMapLatest { (sortValue, scopeValue) ->
                 pageContactUseCase(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sortValue))
                     .map { result -> result.getOrElse { PagingData.empty() } }
@@ -70,7 +85,7 @@ internal class TagDetailContactViewModel(
     val effect: Flow<ContactListEffect> = contactActions.effect
 
     fun select(sort: ListSort) {
-        sortUiState.value = ListSortUiState(sort = sort)
+        sortState.select(sort = sort)
     }
 
     fun select(scope: TagScope) {

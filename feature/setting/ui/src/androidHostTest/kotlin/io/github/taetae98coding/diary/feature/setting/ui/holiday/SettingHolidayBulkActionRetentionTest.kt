@@ -52,7 +52,7 @@ class SettingHolidayBulkActionRetentionTest {
     }
 
     @Test
-    fun `TC-aff3cf1f-05fc-4f81-959e-229e22962593 화면이 재생성되면 펼쳐 둔 일괄 선택이 접힌다`() {
+    fun `TC-aff3cf1f-05fc-4f81-959e-229e22962593 화면이 재생성되거나 앱이 되살아나도 펼쳐 둔 일괄 선택이 남는다`() {
         val uiState = loadedUiState(holidaySettingList = listOf(holidaySetting(isHoliday = true, isVisible = true)))
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
@@ -70,10 +70,9 @@ class SettingHolidayBulkActionRetentionTest {
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_BULK_ACTION_DESCRIPTION).assertExists()
-        composeRule.onNodeWithText(DEFAULT_SELECT_ALL).assertDoesNotExist()
-        composeRule.onNodeWithText(DEFAULT_DESELECT_ALL).assertDoesNotExist()
-        composeRule.onNodeWithText(DEFAULT_SELECT_DAYS_OFF).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_SELECT_ALL).assertExists()
+        composeRule.onNodeWithText(DEFAULT_DESELECT_ALL).assertExists()
+        composeRule.onNodeWithText(DEFAULT_SELECT_DAYS_OFF).assertExists()
     }
 
     @Test

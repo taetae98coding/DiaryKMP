@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.feature.qr.ui.add
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -43,11 +44,12 @@ internal fun QrAddScreen(
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
     val state = rememberQrAddFormState(defaultProvider = uiState.defaultProvider)
-    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager)
+    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager, waitingOwner = addViewModel)
     val permissionDeniedMessage = stringResource(Res.string.qr_camera_permission_denied_message)
     val showPermissionDenied: () -> Unit = { coroutineScope.launch { state.snackbarHostState.showImmediate(message = permissionDeniedMessage) } }
 
     DiaryTitleInputFocusEffect(state = state.titleState)
+    LaunchedEffect(scanStarter) { scanStarter.resumeIfWaiting(onGranted = navigateToScan, onDenied = showPermissionDenied) }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::add,

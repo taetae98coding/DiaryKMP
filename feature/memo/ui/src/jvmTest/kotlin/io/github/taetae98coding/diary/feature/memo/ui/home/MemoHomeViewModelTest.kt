@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
 import androidx.paging.testing.asSnapshot
@@ -357,7 +358,10 @@ class MemoHomeViewModelTest : FunSpec() {
             runTest(mainDispatcher) {
                 val viewModel = viewModel()
 
-                viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.DEFAULT)
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.DEFAULT)
+                }
             }
         }
 
@@ -377,7 +381,10 @@ class MemoHomeViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.TITLE)
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.TITLE)
+                }
                 verify(exactly = 1) { pageMemoUseCase(parameter = ListSort.TITLE) }
             }
         }
@@ -467,6 +474,7 @@ class MemoHomeViewModelTest : FunSpec() {
             restoreMemoUseCase: RestoreMemoUseCase = mockk(),
         ): MemoHomeViewModel =
             MemoHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 getMemoFilterUseCase = getMemoFilterUseCase,
                 getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
                 getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,

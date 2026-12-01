@@ -12,12 +12,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlaceholderStateHolder
 import io.github.taetae98coding.diary.compose.core.scene.rememberDiaryListDetailSceneStrategy
@@ -126,17 +127,14 @@ class RoutineListDetailNavigationTest {
                     ),
                 manualAssistedFactoryProviders =
                     mapOf(
-                        EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { routineAddTagViewModel() } },
+                        EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> routineAddTagViewModel() } },
                     ),
             )
 
         composeRule.setContent {
+            val savedStateRegistryOwner = LocalSavedStateRegistryOwner.current
             val viewModelStoreOwner =
-                remember {
-                    object : ViewModelStoreOwner {
-                        override val viewModelStore: ViewModelStore = ViewModelStore()
-                    }
-                }
+                remember(savedStateRegistryOwner) { ViewModelStoreOwner(viewModelStore = ViewModelStore(), savedStateRegistryOwner = savedStateRegistryOwner) }
 
             CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner, LocalMetroViewModelFactory provides viewModelFactory) {
                 RoutineTestTheme {

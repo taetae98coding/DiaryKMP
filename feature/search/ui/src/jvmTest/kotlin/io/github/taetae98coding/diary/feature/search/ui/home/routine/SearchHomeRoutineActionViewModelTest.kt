@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.routine
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.compose.routine.RoutineListEffect
 import io.github.taetae98coding.diary.domain.routine.usecase.DeleteRoutineUseCase
@@ -164,6 +165,7 @@ class SearchHomeRoutineActionViewModelTest : FunSpec() {
 
         val viewModel: SearchHomeRoutineViewModel =
             SearchHomeRoutineViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchRoutineUseCase = mockk(),
                 finishRoutineUseCase = finishRoutineUseCase,
                 restartRoutineUseCase = restartRoutineUseCase,

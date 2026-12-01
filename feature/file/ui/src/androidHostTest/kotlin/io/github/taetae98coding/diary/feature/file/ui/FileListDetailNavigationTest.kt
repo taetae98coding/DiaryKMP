@@ -30,8 +30,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -921,9 +923,19 @@ class FileListDetailNavigationTest {
                             getFileUploadSucceededEventUseCase = getFileUploadSucceededEventUseCase,
                         )
                     },
-                    FileAddViewModel::class to { addMocks.viewModel().also { viewModel -> addViewModelList += viewModel } },
                     FileAddAccountViewModel::class to { FileAddAccountViewModel(getAccountUseCase = getAccountUseCase) },
                     FileDetailAccountViewModel::class to { FileDetailAccountViewModel(getAccountUseCase = getAccountUseCase) },
+                ),
+            assistedFactoryProviders =
+                mapOf(
+                    FileAddViewModel::class to {
+                        // 테스트의 ViewModel 소유자는 저장 상태를 주지 않으므로 빈 저장 상태로 만든다.
+                        object : FileAddViewModel.Factory {
+                            override fun create(extras: CreationExtras): FileAddViewModel = create(savedStateHandle = SavedStateHandle())
+
+                            override fun create(savedStateHandle: SavedStateHandle): FileAddViewModel = addMocks.viewModel(savedStateHandle = savedStateHandle).also { viewModel -> addViewModelList += viewModel }
+                        }
+                    },
                 ),
             manualAssistedFactoryProviders =
                 mapOf(

@@ -28,6 +28,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.onQrFieldInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.onTitleInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.clickEntityTagInput
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
@@ -273,6 +274,7 @@ class QrDetailTagInputTest {
 
         fun qrViewModel(uiState: QrDetailUiState): QrDetailViewModel =
             mockk<QrDetailViewModel>(relaxed = true).apply {
+                stubScanWaiting()
                 every { this@apply.uiState } returns MutableStateFlow(uiState)
                 every { effect } returns emptyFlow()
             }

@@ -102,7 +102,7 @@ private fun contactDetailTabViewModelFactory(): MetroViewModelFactory =
         manualAssistedFactoryProviders =
             mapOf(
                 ContactDetailMemoViewModel.Factory::class to {
-                    ContactDetailMemoViewModel.Factory {
+                    ContactDetailMemoViewModel.Factory { _, _ ->
                         mockk<ContactDetailMemoViewModel>(relaxed = true)
                             .apply {
                                 every { memoPagingData } returns memoPagingDataFlow

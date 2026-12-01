@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import androidx.paging.PagingData
@@ -137,7 +138,7 @@ class DDayAddTagInputTest {
         composeRule.waitForIdle()
 
         composeRule.onNode(ddayPrimaryTagChip()).assertDoesNotExist()
-        tagViewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id))
+        tagViewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id))
 
         // 행 순서는 태그 A, 태그 B이고 대표 지정 버튼은 대표가 아닌 행마다 있다.
         composeRule.onAllNodes(ddayPrimaryTagButton(DDAY_FORM_DEFAULT_PRIMARY_TAG_SET))[1].performClick()
@@ -145,7 +146,7 @@ class DDayAddTagInputTest {
 
         composeRule.onAllNodes(ddayPrimaryTagChip()).assertCountEquals(1)
         composeRule.onNode(ddayPrimaryTagChip()).assert(hasText(TAG_B_TITLE))
-        tagViewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id, tagB.id), primaryTagId = tagB.id)
+        tagViewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id, tagB.id), primaryTagId = tagB.id)
     }
 
     @Test
@@ -164,7 +165,7 @@ class DDayAddTagInputTest {
         verify(exactly = 1) { viewModel.add(input = any(), tagSelection = PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id), primaryTagId = tagA.id)) }
         composeRule.ddayTitleInput().ddayEditableText() shouldBe ""
         composeRule.onNode(ddayPrimaryTagChip()).assert(hasText(TAG_A_TITLE))
-        tagViewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id), primaryTagId = tagA.id)
+        tagViewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id), primaryTagId = tagA.id)
     }
 
     @Test
@@ -182,7 +183,7 @@ class DDayAddTagInputTest {
         composeRule.ddayRepeatList() shouldBe listOf("100" to DDAY_FORM_DEFAULT_UNIT_DAY, "1" to DDAY_FORM_DEFAULT_UNIT_YEAR)
         composeRule.onAllNodes(ddayPrimaryTagChip()).assertCountEquals(1)
         composeRule.onNode(ddayPrimaryTagChip()).assert(hasText(TAG_A_TITLE))
-        tagViewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id), primaryTagId = tagA.id)
+        tagViewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id), primaryTagId = tagA.id)
     }
 
     @Test
@@ -249,7 +250,7 @@ class DDayAddTagInputTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(TAG_A_TITLE).assertExists()
-        tagViewModel.selectionUiState.value.tagIdSet shouldBe setOf(tagA.id)
+        tagViewModel.currentSelection().tagIdSet shouldBe setOf(tagA.id)
     }
 
     @Test
@@ -368,101 +369,21 @@ class DDayAddTagInputTest {
         composeRule.onNodeWithText(TAG_B_TITLE).assertExists()
         composeRule.onAllNodes(ddayPrimaryTagChip()).assertCountEquals(1)
         composeRule.onNode(ddayPrimaryTagChip()).assert(hasText(TAG_B_TITLE))
-        tagViewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id, tagB.id), primaryTagId = tagB.id)
+        tagViewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(tagA.id, tagB.id), primaryTagId = tagB.id)
     }
 
     @Test
-    fun `TC-f4b6020d-ed74-430e-ae97-aa4cdd56ecd6 DDayHome에서 진입했으면 메모리 정리 뒤 대표 태그가 없다`() {
-        assertPrimaryTagMemoryRestore(isTagDetailEntry = false)
-    }
-
-    @Test
-    fun `TC-f4b6020d-ed74-430e-ae97-aa4cdd56ecd6 TagDetail 디데이 탭에서 진입했으면 메모리 정리 뒤 태그 A가 대표 태그다`() {
-        assertPrimaryTagMemoryRestore(isTagDetailEntry = true)
-    }
-
-    private fun assertPrimaryTagMemoryRestore(isTagDetailEntry: Boolean) {
-        val tagA = activeTag(Arb.tag(title = TAG_A_TITLE).next())
-        val tagB = activeTag(Arb.tag(title = TAG_B_TITLE).next())
-        val tagFlow = MutableStateFlow(listOf(tagA, tagB))
-        val initialTagId = if (isTagDetailEntry) tagA.id else null
-        val tagViewModelList = mutableListOf<DDayAddTagViewModel>()
-        val restorationTester = StateRestorationTester(composeRule)
-        val tagAddRequestKey = Arb.kotlinUuid().next()
-        restorationTester.setContent {
-            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로 복원할 때마다 진입 경로의 초기값으로 새로 만든다.
-            val tagViewModel = remember { tagViewModel(initialTagId = initialTagId, tagFlow = tagFlow).also(tagViewModelList::add) }
-
-            DDayFormTestTheme {
-                DDayAddScreen(
-                    navigateUp = {},
-                    navigateToTagAdd = {},
-                    navigateToTagDetail = {},
-                    tagAddRequestKey = tagAddRequestKey,
-                    componentVisibleProvider = { DDayAddScaffoldComponentVisible() },
-                    addViewModel = remember { relaxedViewModel() },
-                    tagViewModel = tagViewModel,
-                )
-            }
-        }
-        composeRule.waitForIdle()
-        composeRule.runOnIdle {
-            tagViewModelList.last().selectTag(tagId = tagB.id)
-            tagViewModelList.last().selectPrimaryTag(tagId = tagB.id)
-        }
-        composeRule.waitForIdle()
-        composeRule.onNode(ddayPrimaryTagChip()).assert(hasText(TAG_B_TITLE))
-
-        restorationTester.emulateSavedInstanceStateRestore()
-        composeRule.waitForIdle()
-
-        tagViewModelList.size shouldBe 2
-        if (isTagDetailEntry) {
-            composeRule.onAllNodes(ddayPrimaryTagChip()).assertCountEquals(1)
-            composeRule.onNode(ddayPrimaryTagChip()).assert(hasText(TAG_A_TITLE))
-        } else {
-            composeRule.onNode(ddayPrimaryTagChip()).assertDoesNotExist()
-        }
-        tagViewModelList
-            .last()
-            .selectionUiState.value.primaryTagId shouldBe initialTagId
-    }
-
-    @Test
-    fun `TC-3b3b5bc8-2f68-42f7-afe2-c0278ebf3c52 DDayHome에서 진입했으면 메모리 정리 뒤 작성 내용은 복원되고 고른 태그가 없다`() {
+    fun `TC-f2247baf-f560-4a94-9e44-5fe7b3f6ba81 DDayHome에서 진입했으면 메모리 정리 뒤 작성 내용과 고른 태그 B, 대표 태그 B가 복원된다`() {
         assertMemoryRestore(isTagDetailEntry = false)
     }
 
     @Test
-    fun `TC-3b3b5bc8-2f68-42f7-afe2-c0278ebf3c52 TagDetail 디데이 탭에서 진입했으면 메모리 정리 뒤 작성 내용은 복원되고 태그 A만 고른 상태다`() {
+    fun `TC-f2247baf-f560-4a94-9e44-5fe7b3f6ba81 TagDetail 디데이 탭에서 진입했으면 메모리 정리 뒤 작성 내용과 고른 태그 A·B, 대표 태그 B가 복원된다`() {
         assertMemoryRestore(isTagDetailEntry = true)
     }
 
-    private fun assertMemoryRestore(isTagDetailEntry: Boolean) {
-        val tagA = activeTag(Arb.tag(title = TAG_A_TITLE).next())
-        val tagB = activeTag(Arb.tag(title = TAG_B_TITLE).next())
-        val tagFlow = MutableStateFlow(listOf(tagA, tagB))
-        val initialTagId = if (isTagDetailEntry) tagA.id else null
-        val tagViewModelList = mutableListOf<DDayAddTagViewModel>()
-        val restorationTester = StateRestorationTester(composeRule)
-        val tagAddRequestKey = Arb.kotlinUuid().next()
-        restorationTester.setContent {
-            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로 복원할 때마다 진입 경로의 초기값으로 새로 만든다.
-            val tagViewModel = remember { tagViewModel(initialTagId = initialTagId, tagFlow = tagFlow).also(tagViewModelList::add) }
-
-            DDayFormTestTheme {
-                DDayAddScreen(
-                    navigateUp = {},
-                    navigateToTagAdd = {},
-                    navigateToTagDetail = {},
-                    tagAddRequestKey = tagAddRequestKey,
-                    componentVisibleProvider = { DDayAddScaffoldComponentVisible() },
-                    addViewModel = remember { relaxedViewModel() },
-                    tagViewModel = tagViewModel,
-                )
-            }
-        }
-        composeRule.waitForIdle()
+    // 작성 대상을 모두 채우고, 무작위로 제시된 컬러를 돌려준다.
+    private fun fillMemoryRestoreInput(): String {
         composeRule.ddayTitleInput().performTextInput(MARRIAGE)
         composeRule.ddayDescriptionInput().performTextInput(US)
         val color = composeRule.ddayDisplayedColorHex()
@@ -474,14 +395,11 @@ class DDayAddTagInputTest {
         composeRule.ddayTypePickerDate(FILLED_END_DATE)
         composeRule.ddayConfirmDatePicker()
         composeRule.ddaySelectOverflowPolicy(currentLabel = DDAY_FORM_DEFAULT_OVERFLOW_CLAMP, label = DDAY_FORM_DEFAULT_OVERFLOW_SKIP)
-        composeRule.runOnIdle { tagViewModelList.last().selectTag(tagId = tagB.id) }
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText(TAG_B_TITLE).assertExists()
 
-        restorationTester.emulateSavedInstanceStateRestore()
-        composeRule.waitForIdle()
+        return color
+    }
 
-        tagViewModelList.size shouldBe 2
+    private fun assertMemoryRestoreInput(color: String) {
         composeRule.ddayTitleInput().ddayEditableText() shouldBe MARRIAGE
         composeRule.ddayDescriptionInput().ddayEditableText() shouldBe US
         composeRule.ddayDisplayedColorHex() shouldBe color
@@ -490,15 +408,59 @@ class DDayAddTagInputTest {
         composeRule.ddayRepeatList() shouldBe listOf("1" to DDAY_FORM_DEFAULT_UNIT_YEAR, "100" to DDAY_FORM_DEFAULT_UNIT_DAY)
         composeRule.ddayDateButton(FILLED_END_DATE).assertExists()
         composeRule.ddayOverflowPolicyButton(DDAY_FORM_DEFAULT_OVERFLOW_SKIP).assertExists()
-        composeRule.onNodeWithText(TAG_B_TITLE).assertDoesNotExist()
+    }
+
+    private fun assertMemoryRestore(isTagDetailEntry: Boolean) {
+        val tagA = activeTag(Arb.tag(title = TAG_A_TITLE).next())
+        val tagB = activeTag(Arb.tag(title = TAG_B_TITLE).next())
+        val tagFlow = MutableStateFlow(listOf(tagA, tagB))
+        val initialTagId = if (isTagDetailEntry) tagA.id else null
+        val tagViewModelList = mutableListOf<DDayAddTagViewModel>()
+        // 복원된 화면이 새 상태 객체를 만들기 직전에 바꾸므로 snapshot state가 아닌 일반 변수로 둔다.
+        var savedStateHandle = SavedStateHandle()
+        val restorationTester = StateRestorationTester(composeRule)
+        val tagAddRequestKey = Arb.kotlinUuid().next()
+        restorationTester.setContent {
+            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체가 새로 만들어지고, 저장해 둔 값만 담은 SavedStateHandle을 받는다.
+            val tagViewModel = remember { tagViewModel(initialTagId = initialTagId, tagFlow = tagFlow, savedStateHandle = savedStateHandle).also(tagViewModelList::add) }
+
+            DDayFormTestTheme {
+                DDayAddScreen(
+                    navigateUp = {},
+                    navigateToTagAdd = {},
+                    navigateToTagDetail = {},
+                    tagAddRequestKey = tagAddRequestKey,
+                    componentVisibleProvider = { DDayAddScaffoldComponentVisible() },
+                    addViewModel = remember { relaxedViewModel() },
+                    tagViewModel = tagViewModel,
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        val color = fillMemoryRestoreInput()
+        composeRule.runOnIdle {
+            tagViewModelList.last().selectTag(tagId = tagB.id)
+            tagViewModelList.last().selectPrimaryTag(tagId = tagB.id)
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(TAG_B_TITLE).assertExists()
+
+        savedStateHandle = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) })
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        tagViewModelList.size shouldBe 2
+        assertMemoryRestoreInput(color = color)
+        composeRule.onNodeWithText(TAG_B_TITLE).assertExists()
         if (isTagDetailEntry) {
             composeRule.onNodeWithText(TAG_A_TITLE).assertExists()
         } else {
             composeRule.onNodeWithText(TAG_A_TITLE).assertDoesNotExist()
         }
-        tagViewModelList
-            .last()
-            .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTagId)
+        composeRule.onAllNodes(ddayPrimaryTagChip()).assertCountEquals(1)
+        composeRule.onNode(ddayPrimaryTagChip()).assert(hasText(TAG_B_TITLE))
+        tagViewModelList.last().currentSelection() shouldBe
+            PrimaryTagSelectionUiState(tagIdSet = setOfNotNull(initialTagId, tagB.id), primaryTagId = tagB.id)
     }
 
     @Test
@@ -621,6 +583,7 @@ class DDayAddTagInputTest {
     private fun tagViewModel(
         initialTagId: Uuid?,
         tagFlow: MutableStateFlow<List<Tag>>,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): DDayAddTagViewModel {
         val pageTagUseCase = mockk<PageTagUseCase>()
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(tagFlow.value)))
@@ -631,6 +594,7 @@ class DDayAddTagInputTest {
         }
 
         return DDayAddTagViewModel(
+            savedStateHandle = savedStateHandle,
             initialPrimaryTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

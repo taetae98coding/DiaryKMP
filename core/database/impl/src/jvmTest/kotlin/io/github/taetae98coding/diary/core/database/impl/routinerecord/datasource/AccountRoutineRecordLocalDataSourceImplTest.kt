@@ -113,13 +113,14 @@ class AccountRoutineRecordLocalDataSourceImplTest :
             pagedList(accountId = accountId, routineId = routine.id).shouldBeEmpty()
         }
 
-        test("삭제된 루틴의 기록 내역은 조회되지 않는다") {
+        test("TC-eb77d8e6-8759-4f91-b38b-a8af36bcd73c 대상 루틴이 삭제 상태가 되어도 그 루틴의 삭제되지 않은 기록을 노출한다") {
             val accountId = Arb.kotlinUuid().next()
             val routine = Arb.localRoutine(startDate = LocalDate(2026, 3, 1), isDeleted = true).next()
             database.insertRoutine(accountId, routine)
-            database.insertRoutineRecord(accountId = accountId, routineId = routine.id, date = LocalDate(2026, 3, 15), amount = 1)
+            val exposed = database.insertRoutineRecord(accountId = accountId, routineId = routine.id, date = LocalDate(2026, 3, 15), amount = 1)
+            database.insertRoutineRecord(accountId = accountId, routineId = routine.id, date = LocalDate(2026, 3, 16), amount = 1, isDeleted = true)
 
-            pagedList(accountId = accountId, routineId = routine.id).shouldBeEmpty()
+            pagedList(accountId = accountId, routineId = routine.id) shouldContainExactlyInAnyOrder listOf(exposed)
         }
 
         test("기록 내역을 페이지 단위로 조회한다") {

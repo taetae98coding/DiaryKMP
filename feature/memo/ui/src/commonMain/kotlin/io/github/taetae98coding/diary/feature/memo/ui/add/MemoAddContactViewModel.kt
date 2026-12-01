@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -22,17 +23,16 @@ import io.github.taetae98coding.diary.feature.memo.ui.picker.MemoSelectablePagin
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlin.uuid.Uuid
 
 @AssistedInject
 internal class MemoAddContactViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     @Assisted initialContactId: Uuid?,
     pageMemoSelectableContactUseCase: PageMemoSelectableContactUseCase,
     getSelectedContactUseCase: GetSelectedContactUseCase,
@@ -42,15 +42,17 @@ internal class MemoAddContactViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialContactId: Uuid?): MemoAddContactViewModel
+        fun create(
+            savedStateHandle: SavedStateHandle,
+            initialContactId: Uuid?,
+        ): MemoAddContactViewModel
     }
 
-    val selectionUiState: StateFlow<MemoAddContactSelectionUiState>
-        field = MutableStateFlow(MemoAddContactSelectionUiState(contactIdSet = setOfNotNull(initialContactId)))
+    private val selectedContactIdSet = MemoAddSelectedIdSet(savedStateHandle = savedStateHandle, key = KEY_CONTACT_ID_LIST, initialId = initialContactId)
 
     val uiState: StateFlow<MemoContactInputUiState> =
-        selectionUiState
-            .flatMapLatest { value -> getSelectedContactUseCase(parameter = value.contactIdSet) }
+        selectedContactIdSet.flow
+            .flatMapLatest { value -> getSelectedContactUseCase(parameter = value) }
             .map { result -> MemoContactInputUiState(selectedContactList = result.getOrNull().orEmpty()) }
             .stateIn(
                 scope = viewModelScope,
@@ -65,15 +67,21 @@ internal class MemoAddContactViewModel(
 
     val selectableContactPagingData: Flow<PagingData<ContactListItem>> = selectablePaging.selectablePagingData.cachedIn(viewModelScope)
 
+    fun currentSelection(): MemoAddContactSelectionUiState = MemoAddContactSelectionUiState(contactIdSet = selectedContactIdSet.value)
+
     override fun updateQuery(query: String) {
         selectablePaging.updateQuery(query)
     }
 
     override fun selectContact(contactId: Uuid) {
-        selectionUiState.update { value -> value.copy(contactIdSet = value.contactIdSet + contactId) }
+        selectedContactIdSet.add(id = contactId)
     }
 
     override fun unselectContact(contactId: Uuid) {
-        selectionUiState.update { value -> value.copy(contactIdSet = value.contactIdSet - contactId) }
+        selectedContactIdSet.remove(id = contactId)
+    }
+
+    private companion object {
+        const val KEY_CONTACT_ID_LIST = "memoAdd.contactIdList"
     }
 }

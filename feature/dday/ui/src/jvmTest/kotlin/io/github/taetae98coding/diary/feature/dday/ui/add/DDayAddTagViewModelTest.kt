@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.dday.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -53,9 +54,13 @@ class DDayAddTagViewModelTest : FunSpec() {
                 val tagList = List(2) { Arb.tag(isFinished = false, isDeleted = false).next() }
                 val viewModel = viewModel(initialTagId = null, allTagList = tagList)
 
-                viewModel.selectionUiState.value.tagIdSet
+                viewModel
+                    .currentSelection()
+                    .tagIdSet
                     .shouldBeEmpty()
-                viewModel.selectionUiState.value.primaryTagId
+                viewModel
+                    .currentSelection()
+                    .primaryTagId
                     .shouldBeNull()
                 viewModel.uiState.test {
                     advanceUntilIdle()
@@ -72,7 +77,7 @@ class DDayAddTagViewModelTest : FunSpec() {
                 val tag = Arb.tag(isFinished = false, isDeleted = false).next()
                 val viewModel = viewModel(initialTagId = tag.id, allTagList = listOf(tag, Arb.tag(isFinished = false, isDeleted = false).next()))
 
-                viewModel.selectionUiState.value.tagIdSet shouldBe setOf(tag.id)
+                viewModel.currentSelection().tagIdSet shouldBe setOf(tag.id)
                 viewModel.uiState.test {
                     advanceUntilIdle()
                     expectMostRecentItem().selectedTagList shouldBe listOf(tag)
@@ -86,7 +91,7 @@ class DDayAddTagViewModelTest : FunSpec() {
                 val tag = Arb.tag(isFinished = false, isDeleted = false).next()
                 val viewModel = viewModel(initialTagId = tag.id, allTagList = listOf(tag, Arb.tag(isFinished = false, isDeleted = false).next()))
 
-                viewModel.selectionUiState.value.primaryTagId shouldBe tag.id
+                viewModel.currentSelection().primaryTagId shouldBe tag.id
                 viewModel.uiState.test {
                     advanceUntilIdle()
                     val uiState = expectMostRecentItem()
@@ -122,7 +127,7 @@ class DDayAddTagViewModelTest : FunSpec() {
                     changedUiState.primaryTagId shouldBe otherTag.id
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(targetTag.id, otherTag.id), primaryTagId = otherTag.id)
+                viewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(targetTag.id, otherTag.id), primaryTagId = otherTag.id)
             }
         }
 
@@ -168,7 +173,7 @@ class DDayAddTagViewModelTest : FunSpec() {
                     expectMostRecentItem().selectedTagList shouldBe listOf(tagList.first())
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.selectionUiState.value.tagIdSet shouldBe setOf(tagList.first().id)
+                viewModel.currentSelection().tagIdSet shouldBe setOf(tagList.first().id)
             }
         }
 
@@ -182,6 +187,7 @@ class DDayAddTagViewModelTest : FunSpec() {
                     val storedTagList = MutableStateFlow(listOf(tag))
                     val tagViewModel =
                         DDayAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialPrimaryTagId = null,
                             pageTagUseCase = mockk<PageTagUseCase>(relaxed = true),
                             getSelectedTagUseCase = getSelectedTagUseCase(storedTagList = storedTagList),
@@ -201,7 +207,7 @@ class DDayAddTagViewModelTest : FunSpec() {
                         expectMostRecentItem().selectedTagList.shouldBeEmpty()
                         cancelAndIgnoreRemainingEvents()
                     }
-                    addViewModel.add(input = input, tagSelection = tagViewModel.selectionUiState.value)
+                    addViewModel.add(input = input, tagSelection = tagViewModel.currentSelection())
                     advanceUntilIdle()
 
                     coVerify(exactly = 1) {
@@ -217,6 +223,7 @@ class DDayAddTagViewModelTest : FunSpec() {
         allTagList: List<Tag>,
     ): DDayAddTagViewModel =
         DDayAddTagViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialPrimaryTagId = initialTagId,
             pageTagUseCase = mockk<PageTagUseCase>(relaxed = true),
             getSelectedTagUseCase = getSelectedTagUseCase(storedTagList = MutableStateFlow(allTagList)),

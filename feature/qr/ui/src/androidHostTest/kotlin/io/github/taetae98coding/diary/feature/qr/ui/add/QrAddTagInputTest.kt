@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.compose.permission.rememberPermissionManager
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
@@ -111,12 +112,12 @@ class QrAddTagInputTest {
     }
 
     @Test
-    fun `TC-33312428-abb8-4346-8440-8788ac4455fa TagDetail QR 탭에서 진입했으면 복원 뒤 입력은 남고 태그는 그 탭의 태그만 선택된다`() {
+    fun `TC-af3e7902-575b-493b-959d-e76dd90d1a34 TagDetail QR 탭에서 진입했으면 복원 뒤 입력과 그 탭의 태그와 더 고른 태그가 남는다`() {
         assertMemoryRestore(initialTag = Arb.tag(title = INITIAL_TAG_TITLE).next(), expectedTitleListAfterRestore = listOf(INITIAL_TAG_TITLE))
     }
 
     @Test
-    fun `TC-33312428-abb8-4346-8440-8788ac4455fa 그 밖의 경로로 진입했으면 복원 뒤 입력은 남고 선택된 태그가 없다`() {
+    fun `TC-af3e7902-575b-493b-959d-e76dd90d1a34 그 밖의 경로로 진입했으면 복원 뒤 입력과 더 고른 태그가 남는다`() {
         assertMemoryRestore(initialTag = null, expectedTitleListAfterRestore = emptyList())
     }
 
@@ -150,10 +151,11 @@ class QrAddTagInputTest {
         val otherTag = Arb.tag(title = OTHER_TAG_TITLE).next()
         val allTagList = listOfNotNull(initialTag, otherTag)
         val tagViewModelList = mutableListOf<EntityAddTagViewModel>()
+        val savedStateHandleList = mutableListOf<SavedStateHandle>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
-            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로 복원할 때마다 진입 경로의 초기값으로 새로 만든다.
-            val tagViewModel = remember { addTagViewModel(initialTagId = initialTag?.id, allTagList = allTagList).also(tagViewModelList::add) }
+            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로, 앞선 객체의 저장 상태로 새로 만든다.
+            val tagViewModel = remember { restoredTagViewModel(savedStateHandleList = savedStateHandleList) { savedStateHandle -> addTagViewModel(initialTagId = initialTag?.id, allTagList = allTagList, savedStateHandle = savedStateHandle) }.also(tagViewModelList::add) }
 
             QrAddScreenContent(addViewModel = remember { screenTestViewModel() }, tagViewModel = tagViewModel)
         }
@@ -168,12 +170,12 @@ class QrAddTagInputTest {
 
         tagViewModelList.size shouldBe 2
         composeRule.titleInputText() shouldBe TYPED_TITLE
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
         expectedTitleListAfterRestore.forEach { title -> composeRule.onNodeWithText(title).assertExists() }
         composeRule.runOnIdle {
             tagViewModelList
                 .last()
-                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id)
+                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id, otherTag.id)
         }
     }
 
@@ -230,4 +232,15 @@ class QrAddTagInputTest {
         const val INITIAL_TAG_TITLE = "QrAddRestoreInitialTag"
         const val OTHER_TAG_TITLE = "QrAddRestoreOtherTag"
     }
+}
+
+// 처음에는 빈 저장 상태로, 그 뒤에는 앞선 객체의 저장 상태를 되살린 값으로 만든다.
+private fun restoredTagViewModel(
+    savedStateHandleList: MutableList<SavedStateHandle>,
+    create: (SavedStateHandle) -> EntityAddTagViewModel,
+): EntityAddTagViewModel {
+    val savedStateHandle = savedStateHandleList.lastOrNull()?.let { previous -> SavedStateHandle(initialState = previous.keys().associateWith { key -> previous.get<Any?>(key) }) } ?: SavedStateHandle()
+    savedStateHandleList += savedStateHandle
+
+    return create(savedStateHandle)
 }

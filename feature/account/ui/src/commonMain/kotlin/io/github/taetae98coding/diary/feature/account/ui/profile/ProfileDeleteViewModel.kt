@@ -12,12 +12,17 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
+import io.github.taetae98coding.diary.compose.credential.PlatformSignInState
+import io.github.taetae98coding.diary.compose.credential.apple.AppleCredentialsException
+import io.github.taetae98coding.diary.compose.credential.apple.AppleCredentialsUserCancelException
+import io.github.taetae98coding.diary.compose.credential.apple.AppleSignInResult
 import io.github.taetae98coding.diary.core.model.authentication.AppleAuthorization
 import io.github.taetae98coding.diary.domain.account.usecase.CheckAppleReauthenticationRequiredUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.sync.usecase.DeleteAccountUseCase
 import io.github.taetae98coding.diary.logger.core.DiaryLogger
 import io.github.taetae98coding.diary.logger.crashlytics.api.logCrashlyticsFailure
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +57,9 @@ internal class ProfileDeleteViewModel(
 
     private var isDeleting = false
 
+    private val platformSignInState = PlatformSignInState()
+    private var appleAuthorizationJob: Job? = null
+
     fun showConfirm() {
         if (uiState.value.isInProgress) return
 
@@ -61,12 +69,14 @@ internal class ProfileDeleteViewModel(
     fun dismissConfirm() {
         if (uiState.value.isInProgress) return
 
+        appleAuthorizationJob?.cancel()
         updateConfirmVisible(isConfirmVisible = false)
     }
 
-    // Apple 재인증은 화면이 진행하고 그동안 다이얼로그를 진행 중으로 두지 않으므로, 판정이 끝나면 요청만 보내고 진행 중을 푼다.
+    // Apple 재인증 동안에는 다이얼로그를 진행 중으로 두지 않으므로, 판정이 끝나면 요청만 보내고 진행 중을 푼다.
     fun confirmDelete() {
         if (uiState.value.isInProgress) return
+        appleAuthorizationJob?.cancel()
         uiState.update { state -> state.copy(isInProgress = true) }
         saveConfirmVisible()
 
@@ -75,7 +85,7 @@ internal class ProfileDeleteViewModel(
                 checkAppleReauthenticationRequiredUseCase()
                     .onSuccess { isRequired ->
                         if (isRequired) {
-                            // Apple 로그인 흐름 중 앱이 다시 시작되면 흐름이 중단되므로, 복원할 때는 다이얼로그를 닫힌 상태로 둔다.
+                            // Apple 로그인 흐름 중 앱이 다시 시작되면 흐름이 중단되므로, 종료 뒤 복원할 때는 다이얼로그를 닫힌 상태로 둔다.
                             // 흐름이 끝나 다시 판단하거나 탈퇴를 요청하면 saveConfirmVisible이 열린 상태로 되돌린다.
                             savedStateHandle[KEY_IS_CONFIRM_VISIBLE] = false
                             _effect.send(ProfileDeleteEffect.RequestAppleAuthorization)
@@ -92,6 +102,33 @@ internal class ProfileDeleteViewModel(
                 endProgress()
             }
         }
+    }
+
+    // 요청을 받기 전에 다이얼로그가 닫혔으면 흐름을 열지 않는다. 새 흐름을 열거나 탈퇴를 다시 고르면 이전 흐름은 취소되어 결과를 반영하지 않는다.
+    fun authorizeApple(platformSignIn: suspend () -> AppleSignInResult) {
+        if (!uiState.value.isConfirmVisible) return
+
+        appleAuthorizationJob?.cancel()
+        appleAuthorizationJob =
+            viewModelScope.launch {
+                val authorization =
+                    try {
+                        platformSignInState.signIn(platformSignIn).authorization
+                    } catch (_: AppleCredentialsUserCancelException) {
+                        endAppleAuthorization()
+                        return@launch
+                    } catch (exception: AppleCredentialsException) {
+                        DiaryLogger.logCrashlyticsFailure(source = this@ProfileDeleteViewModel, throwable = exception)
+                        failAppleAuthorizationWithoutCode()
+                        return@launch
+                    }
+
+                if (authorization == null) {
+                    failAppleAuthorizationWithoutCode()
+                } else {
+                    delete(appleAuthorization = authorization)
+                }
+            }
     }
 
     fun delete(appleAuthorization: AppleAuthorization) {
@@ -116,11 +153,6 @@ internal class ProfileDeleteViewModel(
 
         endProgress()
         updateConfirmVisible(isConfirmVisible = false)
-    }
-
-    fun failAppleAuthorization(throwable: Throwable) {
-        DiaryLogger.logCrashlyticsFailure(source = this, throwable = throwable)
-        failAppleAuthorizationWithoutCode()
     }
 
     fun failAppleAuthorizationWithoutCode() {

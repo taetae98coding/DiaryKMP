@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.contact
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -66,7 +67,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val itemList = List(3) { item() }
                 val page = mockk<PageTagContactUseCase>()
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.NAME)) } returns flowOf(Result.success(PagingData.from(itemList)))
-                val viewModel = TagDetailContactViewModel(tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
 
                 viewModel.contactPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe itemList
@@ -83,7 +84,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val otherTagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagContactUseCase>()
                 every { page(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<ContactListItem>())))
-                val viewModel = TagDetailContactViewModel(tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
 
                 viewModel.contactPagingData.test {
                     flowOf(awaitItem()).asSnapshot().shouldBeEmpty()
@@ -103,7 +104,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val page = mockk<PageTagContactUseCase>()
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.NAME)) } returns flowOf(Result.success(PagingData.from(selfList)))
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD, sort = ListSort.NAME)) } returns flowOf(Result.success(PagingData.from(childList)))
-                val viewModel = TagDetailContactViewModel(tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
 
                 viewModel.contactPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
@@ -126,7 +127,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val page = mockk<PageTagContactUseCase>()
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.NAME)) } returns flowOf(Result.success(PagingData.from(defaultList)))
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.RECENTLY_UPDATED)) } returns flowOf(Result.success(PagingData.from(changedList)))
-                val viewModel = TagDetailContactViewModel(tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
 
                 viewModel.contactPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe defaultList
@@ -135,7 +136,10 @@ class TagDetailContactViewModelTest : FunSpec() {
                     flowOf(awaitItem()).asSnapshot() shouldBe changedList
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.sortUiState.value.sort shouldBe ListSort.RECENTLY_UPDATED
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem().sort shouldBe ListSort.RECENTLY_UPDATED
+                }
             }
         }
 
@@ -144,7 +148,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val tagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagContactUseCase>()
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.NAME)) } returns flowOf(Result.failure(IllegalStateException(Arb.string().next())))
-                val viewModel = TagDetailContactViewModel(tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
 
                 viewModel.contactPagingData.test {
                     advanceUntilIdle()
@@ -165,7 +169,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val page = mockk<PageTagContactUseCase>()
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.NAME)) } returns
                     appendFailingPagingData(firstPage = itemList).map { pagingData -> Result.success(pagingData) }
-                val viewModel = TagDetailContactViewModel(tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
 
                 val snapshot =
                     flowOf(viewModel.contactPagingData.first()).asSnapshot(onError = { ErrorRecovery.RETURN_CURRENT_SNAPSHOT }) {
@@ -183,7 +187,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val page = mockk<PageTagContactUseCase>()
                 val resultFlow = MutableStateFlow<Result<PagingData<ContactListItem>>>(Result.success(PagingData.from(itemList)))
                 every { page(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.NAME)) } returns resultFlow
-                val viewModel = TagDetailContactViewModel(tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageContactUseCase = page, deleteContactUseCase = mockk(), restoreContactUseCase = mockk())
 
                 viewModel.contactPagingData.test {
                     advanceUntilIdle()
@@ -209,7 +213,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailContactViewModel(tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = delete, restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = delete, restoreContactUseCase = mockk())
 
                 viewModel.delete(id = id)
                 viewModel.delete(id = id)
@@ -230,7 +234,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailContactViewModel(tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = mockk(), restoreContactUseCase = restore)
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = mockk(), restoreContactUseCase = restore)
 
                 viewModel.restore(id = id)
                 viewModel.restore(id = id)
@@ -247,7 +251,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteContactUseCase>()
                 coEvery { delete(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailContactViewModel(tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = delete, restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = delete, restoreContactUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -264,7 +268,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteContactUseCase>()
                 coEvery { delete(parameter = id) } returns Result.failure(IllegalStateException(Arb.string().next()))
-                val viewModel = TagDetailContactViewModel(tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = delete, restoreContactUseCase = mockk())
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = delete, restoreContactUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -280,7 +284,7 @@ class TagDetailContactViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val restore = mockk<RestoreContactUseCase>()
                 coEvery { restore(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailContactViewModel(tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = mockk(), restoreContactUseCase = restore)
+                val viewModel = TagDetailContactViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageContactUseCase = mockk(), deleteContactUseCase = mockk(), restoreContactUseCase = restore)
 
                 viewModel.restore(id = id)
                 advanceUntilIdle()
