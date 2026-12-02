@@ -29,7 +29,7 @@ internal class AndroidPhotoPickerFactory : PhotoPickerFactory {
                 onResult = picker::onPickResult,
             )
 
-        SideEffect {
+        SideEffect(picker, launcher) {
             picker.launcher = launcher
         }
 

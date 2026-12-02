@@ -193,7 +193,7 @@ private fun rememberShownMemoDetailContent(uiState: MemoDetailUiState): MemoDeta
     val content = uiState as? MemoDetailUiState.Content
     val lastContent = remember { mutableStateOf<MemoDetailUiState.Content?>(null) }
 
-    SideEffect {
+    SideEffect(content) {
         if (content != null) lastContent.value = content
     }
 

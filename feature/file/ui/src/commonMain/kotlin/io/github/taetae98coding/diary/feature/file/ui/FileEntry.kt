@@ -6,7 +6,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
@@ -88,7 +88,7 @@ private fun FileAddDetailPlaceholder(
     val accountUiState by accountViewModel.uiState.collectAsStateWithLifecycle()
 
     if (accountUiState.isGuest) {
-        LaunchedEffect(uploadViewModel) { uploadViewModel.clearSelectedFile() }
+        SideEffect(uploadViewModel) { uploadViewModel.clearSelectedFile() }
     } else {
         FileAddScreen(
             navigateUp = {},

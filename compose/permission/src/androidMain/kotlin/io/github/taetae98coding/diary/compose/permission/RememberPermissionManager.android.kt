@@ -29,7 +29,7 @@ public actual fun rememberPermissionManager(): PermissionManager {
             onResult = platform::onRequestResult,
         )
 
-    SideEffect {
+    SideEffect(platform, launcher) {
         platform.launcher = launcher
     }
 

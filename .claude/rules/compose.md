@@ -112,6 +112,14 @@ LaunchedEffect(state, pageViewModel) {
 
 ViewModel의 `Flow<XxxEffect>`를 받는 방향은 `UI Effect 수집`을 따른다.
 
+### 중단하지 않는 일회성 작업은 key 있는 `SideEffect`로 한다
+
+**본문이 중단하지 않고 취소하거나 정리할 것도 없는 작업은 `LaunchedEffect(key)`가 아니라 `SideEffect(key)`로 실행한다.** key 있는 `SideEffect`(Compose runtime 1.12부터, key 4개는 1.13부터)는 key가 새 값일 때만, composition을 적용한 직후 메인 스레드에서 바로 실행한다. 처음 composition될 때도 실행한다. `LaunchedEffect`는 같은 일에 코루틴을 만들고 디스패처를 거쳐 나중에 실행한다. 외부 객체에 값을 설정하거나(`GoogleMapMyLocationEffect`), ViewModel의 일반 함수를 한 번 부르거나(`RestoreWebLoginEffect`), composition이 만든 launcher를 보조 객체에 연결하는 일(`rememberPermissionManager`)이 그렇다. ([SideEffect KDoc](https://developer.android.com/reference/kotlin/androidx/compose/runtime/package-summary))
+
+- key 없는 `SideEffect`는 재구성될 때마다 실행하므로, 값이 바뀔 때만 반영하면 되는 설정에는 그 값을 key로 준다. 서로 다른 값에 따라 바뀌는 설정은 effect를 나눠 각자의 key를 준다(iOS `TopLevelTabBarEffect`).
+- `snapshotFlow`·`collect`·`delay`·`withFrameNanos`·`withResumed`처럼 중단하는 호출이 있거나, key가 바뀔 때 진행 중인 일을 취소해야 하면 `LaunchedEffect`를 쓴다. 정리가 필요하면 `DisposableEffect`를 쓴다.
+- 초점 요청은 `SideEffect`로 옮기지 않고 `RequestFocusEffect`를 쓴다. 적용 직후에는 대상 노드가 아직 창에 붙지 않았을 수 있고, `RequestFocusEffect`는 화면이 resumed가 될 때까지 기다린다.
+
 ## 표시 여부는 호출부가 정한다
 
 **컴포넌트는 자기 자신을 그릴지를 파라미터로 받지 않는다.** `isVisible`, `isVisibleProvider`를 받아 본문을 비우거나 `DiaryScaleVisibility`로 자신을 감추지 않고, 호출부가 `if`나 `DiaryScaleVisibility`로 컴포넌트를 감싼다. 컴포넌트가 받으면 호출부에서 그려지는지가 보이지 않는다.
