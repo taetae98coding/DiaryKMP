@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.compose.calendar.dayofmonth
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,7 +53,7 @@ internal fun CalendarDayOfMonth(
         }
     val isPrimaryDate by
         remember(date) {
-            derivedStateOf {
+            computedStateOf {
                 currentPrimaryDateProvider().any { primaryDate -> primaryDate == date }
             }
         }

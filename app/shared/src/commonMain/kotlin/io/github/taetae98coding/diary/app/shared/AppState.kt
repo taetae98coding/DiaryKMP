@@ -40,9 +40,8 @@ internal class AppState(
             .firstNotNullOfOrNull { key -> TopLevelNavigation.entries.firstOrNull { it.key == key } }
     }
 
-    val currentScreenNavKey: ScreenNavKey? by derivedStateOf {
-        backStack.lastOrNull()
-    }
+    val currentScreenNavKey: ScreenNavKey?
+        get() = backStack.lastOrNull()
 
     val isNavigationVisible: Boolean by derivedStateOf {
         isTopLevelVisible() || isTopLevelListVisible()

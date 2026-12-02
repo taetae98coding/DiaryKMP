@@ -12,7 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,7 +35,7 @@ public fun DiaryColorInput(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val dialogState = rememberDialogState()
-    val contentColor by remember(state) { derivedStateOf { state.color.contentColor() } }
+    val contentColor by remember(state) { computedStateOf { state.color.contentColor() } }
     val shape = MaterialTheme.shapes.medium
 
     Column(

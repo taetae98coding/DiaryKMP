@@ -5,7 +5,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -25,7 +25,7 @@ internal class SettingHolidayScaffoldState(
     val query: String
         get() = queryState.text.toString()
 
-    val isFiltering: Boolean by derivedStateOf { query.isNotBlank() }
+    val isFiltering: Boolean by computedStateOf { query.isNotBlank() }
 
     fun expandBulkAction() {
         isBulkActionExpanded = true

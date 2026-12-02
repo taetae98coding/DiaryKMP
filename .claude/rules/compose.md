@@ -331,10 +331,18 @@ Robolectric 테스트에서는 `ViewCompat.dispatchApplyWindowInsets`를 `LocalV
 
 ## 자주 바뀌는 state의 파생 값
 
-**자주 바뀌는 state(`TextFieldState.text`, 스크롤·드래그 오프셋, 애니메이션 진행값)를 드물게 바뀌는 값으로 줄여 composition에서 읽으면 `derivedStateOf`로 감싼다.**
+**자주 바뀌는 state(`TextFieldState.text`, 스크롤·드래그 오프셋, 애니메이션 진행값)를 드물게 바뀌는 값으로 줄여 composition에서 읽으면 `computedStateOf`로 감싸고, 계산에 캐시가 필요할 때만 `derivedStateOf`를 쓴다.** 둘 다 결과가 바뀔 때만 읽는 쪽을 무효화한다. `derivedStateOf`는 결과와 의존성 목록을 저장해 두고 입력이 바뀔 때만 다시 계산하는 대신 재계산마다 그 기록을 관리하는 비용을 치른다. `computedStateOf`는 아무것도 저장하지 않고 읽을 때마다 계산하며, 무효화를 판정할 때도 한 번 더 계산한다. ([Compose runtime 1.13.0 릴리스 노트](https://developer.android.com/jetpack/androidx/releases/compose-runtime), [best practices](https://developer.android.com/develop/ui/compose/performance/bestpractices))
 
-- **상태 홀더가 그 값을 소유하면 홀더 안에서 `by derivedStateOf`로 선언한다**(`PlaceSearchDialogState.hasQuery`). 따로 `remember`로 감싸지 않는다.
-- 홀더 밖에서 만드는 지역 파생 값은 `remember(...) { derivedStateOf { ... } }`로 감싼다.
+| 고르는 것 | 계산이 이럴 때 | 예 |
+| --- | --- | --- |
+| 일반 getter | 입력이 자주 바뀌지 않거나, 결과가 입력만큼 자주 바뀌어 걸러 낼 것이 없다 | `backStack.lastOrNull()`, `list.size` |
+| `computedStateOf` | 비교·`isNotEmpty`·작은 매핑처럼 값싸고, 읽는 state가 적고, 한 composition에서 몇 번만 읽힌다 | `text.isNotBlank()`, `checkedProgress > 0.5F`, `nowProvider()?.date == date` |
+| `derivedStateOf` | 결과 객체의 identity에 기대거나, 큰 객체를 할당하거나, 여러 state를 읽거나, 한 composition에서 여러 번 읽히거나, 알고리즘이 무겁다 | QR 인코딩, URL·정규식 파싱, 폼 전체를 data class로 만들어 저장값과 비교하는 `isChanged`, 목록을 `filter`·`map`한 뒤 찾는 계산 |
+
+- 읽히는 횟수의 경계는 한 composition에서 약 `10 / 계산이 읽는 state 수`번이다. 이보다 자주 읽히면 계산이 값싸도 `derivedStateOf`가 낫다. 목록 항목마다 같은 파생 값을 읽는 경우(`AppState.currentTopLevelNavigation`)가 그렇다.
+- **상태 홀더가 그 값을 소유하면 홀더 안에서 `by computedStateOf`(또는 `by derivedStateOf`)로 선언한다**(`PlaceSearchDialogState.hasQuery`). 홀더가 한 번만 만들어지므로 따로 `remember`로 감싸지 않는다.
+- 홀더 밖에서 만드는 지역 파생 값은 `remember(...) { computedStateOf { ... } }`로 감싼다. 두 함수 모두 `@StateFactoryMarker`라 `remember` 없이 만들면 lint가 막는다. `remember` key에는 람다가 캡처한 일반 값만 넣고, 람다 안에서 읽는 snapshot state 값은 넣지 않는다.
+- `computedStateOf`의 계산은 읽기 전용이다. state에 쓰면 `IllegalStateException`이 나고, `neverEqualPolicy`를 넘기면 무효화를 걸러 내지 못해 오류로 본다.
 
 ## 시각 속성은 Style, 동작과 배치는 Modifier
 

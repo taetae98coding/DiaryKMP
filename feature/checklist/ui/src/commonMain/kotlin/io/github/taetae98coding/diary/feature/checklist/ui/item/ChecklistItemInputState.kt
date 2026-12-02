@@ -5,7 +5,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
@@ -18,7 +18,7 @@ internal class ChecklistItemInputState(
     val content: String
         get() = textFieldState.text.toString()
 
-    val isAddable: Boolean by derivedStateOf { textFieldState.text.isNotBlank() }
+    val isAddable: Boolean by computedStateOf { textFieldState.text.isNotBlank() }
 
     fun clear() {
         textFieldState.clearText()

@@ -7,7 +7,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
@@ -25,9 +25,10 @@ internal class RoutineUnitInputState(
     val text: String
         get() = textFieldState.text.toString()
 
-    val unit: String by derivedStateOf { textFieldState.text.toString().trim() }
+    val unit: String
+        get() = textFieldState.text.toString().trim()
 
-    val hasText: Boolean by derivedStateOf { textFieldState.text.isNotEmpty() }
+    val hasText: Boolean by computedStateOf { textFieldState.text.isNotEmpty() }
 
     fun clear() {
         textFieldState.clearText()

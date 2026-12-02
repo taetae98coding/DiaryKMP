@@ -16,7 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -161,7 +161,7 @@ private fun NumberInput(
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
-    val hasNumber by remember(state) { derivedStateOf { state.numberState.text.isNotEmpty() } }
+    val hasNumber by remember(state) { computedStateOf { state.numberState.text.isNotEmpty() } }
     val numberContentDescription = stringResource(Res.string.dday_repeat_number_content_description, position.toString())
 
     OutlinedTextField(
