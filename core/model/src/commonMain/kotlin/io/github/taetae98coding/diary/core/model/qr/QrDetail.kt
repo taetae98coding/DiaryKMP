@@ -14,3 +14,10 @@ public data class QrDetail(
             )
     }
 }
+
+public fun QrDetail.trimmed(): QrDetail =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+        value = value.trim(),
+    )

@@ -444,3 +444,7 @@ Row(
 - 벡터는 처음 읽을 때 한 번만 만들도록 `by lazy`로 선언한다.
 - 화면과 컴포넌트는 `compose:icon`의 `XxxIcon` 컴포저블을 쓴다. `DiaryIcons`의 아이콘은 기본으로 `internal`로 두어 `compose:icon` 안에서만 쓰인다. 다른 모듈이 벡터 자체를 넘겨야 할 때만(예: iOS `UITab`이 `UIImage`를 요구하는 탭 아이콘, 상단 바 액션과 떠 있는 버튼 메뉴 항목처럼 iOS가 SwiftUI로 그리려고 `ImageVector`를 받는 컴포넌트에 화면이 넘기는 아이콘) 그 프로퍼티를 `public`으로 둔다. 아이콘 컴포저블은 쓰는 화면이나 컴포넌트가 생길 때 만들고, 벡터로만 넘겨지는 아이콘에는 두지 않는다. 컴포저블 이름은 화면이 부르는 뜻으로 짓고, 심벌과 뜻이 같으면 심벌 이름을 그대로 쓴다(`SearchIcon`), 다르면 뜻을 쓴다(`arrow_back`을 감싸는 `NavigateUpIcon`).
 - Google, Apple처럼 브랜드 가이드가 모양과 색을 정하는 로고는 Material Symbols가 아니므로 각 `XxxIcon` 파일 안에서 `ImageVector.Builder`로 직접 그린다.
+
+## 수정 가능 판단은 다듬은 값으로 비교한다
+
+상세·설정 화면이 입력이 저장된 값과 다른지 판단할 때는 입력과 저장된 값을 모두 `:core:model`의 `trimmed()`로 다듬어 비교한다(`state.detail.trimmed() != content.detail.trimmed()`). UseCase가 기록할 때 다듬으므로, 다듬지 않고 비교하면 앞뒤 공백만 더한 입력에 바뀌지 않는 수정 동작을 계속 제공한다. 입력 칸의 글자와 임시 저장한 입력은 다듬지 않고 사용자가 적은 그대로 둔다. 기록할 때의 다듬기는 [domain.md](domain.md)의 `사용자가 적은 글자의 다듬기`를 따른다.

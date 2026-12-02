@@ -4,6 +4,7 @@ import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.memo.Memo
 import io.github.taetae98coding.diary.core.model.memo.MemoDateTime
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
+import io.github.taetae98coding.diary.core.model.memo.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.memo.memoDateTimeAllDay
 import io.github.taetae98coding.diary.core.testing.memo.memoDateTimeDateTime
@@ -97,7 +98,7 @@ class AddMemoUseCaseTest :
 
             When("공백이 아닌 제목으로 메모를 추가한다") {
                 Then("TC-314023b2-9ae8-4398-8854-77af258e05b0 현재 계정과 연결된 메모로 초기 상태와 함께 저장한다") {
-                    val title = "title-${Arb.string().next()}"
+                    val title = "title-${Arb.string().next()}".trim()
 
                     val result = useCase(parameter = AddMemoUseCase.Parameter(detail = Arb.memoDetail().next().copy(title = title)))
 
@@ -114,7 +115,12 @@ class AddMemoUseCaseTest :
                 }
 
                 Then("TC-cbe68117-98f2-4558-8fa7-bb579bd5b8e8 입력한 설명과 컬러가 저장된 메모에 포함된다") {
-                    val detail = Arb.memoDetail().next().copy(title = "title-${Arb.string().next()}")
+                    val detail =
+                        Arb
+                            .memoDetail()
+                            .next()
+                            .copy(title = "title-${Arb.string().next()}")
+                            .trimmed()
 
                     val result = useCase(parameter = AddMemoUseCase.Parameter(detail = detail))
 
@@ -123,6 +129,13 @@ class AddMemoUseCaseTest :
                     val memo = memoSlot.captured
                     memo.detail.description shouldBe detail.description
                     memo.detail.color shouldBe detail.color
+                }
+
+                Then("TC-24396fcd-e15d-45e5-bdc9-cc2ca2bffbe3 제목과 설명은 앞뒤 공백을 지워 저장한다") {
+                    useCase(parameter = AddMemoUseCase.Parameter(detail = Arb.memoDetail().next().copy(title = " 회의 ", description = "  안건  "))).shouldBeSuccess()
+
+                    memoSlot.captured.detail.title shouldBe "회의"
+                    memoSlot.captured.detail.description shouldBe "안건"
                 }
 
                 Then("TC-894d4fd2-61ee-4e04-82a8-d78fe42d0194 선택한 기간이 종일 여부와 함께 저장된 메모에 포함된다") {

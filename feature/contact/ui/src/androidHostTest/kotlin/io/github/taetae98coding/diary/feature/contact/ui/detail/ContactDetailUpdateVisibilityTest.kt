@@ -97,6 +97,18 @@ class ContactDetailUpdateVisibilityTest {
     }
 
     @Test
+    fun `TC-0d602384-093c-45f3-9caa-d55ea2d58e76 고향 끝에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        val detail = testContactDetail(name = KIM, hometown = CHUNCHEON)
+        lateinit var state: ContactFormState
+        setScaffold(detail = detail) { value -> state = value }
+
+        composeRule.runOnIdle { state.hometownState.setTextAndPlaceCursorAtEnd("$CHUNCHEON ") }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-1cf00ee4-180f-418c-a666-63be8e5b38d6 즐겨찾기만 바꾸면 수정 동작을 제공하지 않는다`() {
         val detail = storedDetail()
         var uiState by mutableStateOf(ContactDetailUiState.Content(id = Arb.kotlinUuid().next(), detail = detail, isFavorite = false))
@@ -153,6 +165,8 @@ class ContactDetailUpdateVisibilityTest {
         private const val DEFAULT_UPDATE_BUTTON_DESCRIPTION = "Update contact"
         private const val OTHER_HEIGHT_TEXT = "180"
         private const val OTHER_FOOT_SIZE_TEXT = "260"
+        private const val KIM = "김철수"
+        private const val CHUNCHEON = "춘천"
 
         private fun storedDetail(): ContactDetail =
             testContactDetail(

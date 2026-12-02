@@ -142,7 +142,7 @@ class AccountQrRepositoryImplTest :
             repository.find(account = account, qrId = id).first().shouldBeNull()
         }
 
-        test("TC-92975a11-7beb-4f64-bd53-24a2718ccf23 수정 요청은 내용과 수정 시각을 현재 계정 기준의 로컬 모델로 반영한다") {
+        test("수정 요청은 내용과 수정 시각을 현재 계정 기준의 로컬 모델로 반영한다") {
             val account = Arb.accountUser().next()
             val id = Arb.kotlinUuid().next()
             val detail = Arb.qrDetail().next()

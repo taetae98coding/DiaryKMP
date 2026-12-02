@@ -40,7 +40,7 @@ class QrMapperTest :
                 )
         }
 
-        test("TC-aa007f02-aa4e-44be-92b8-1964418944c9 줄바꿈과 앞뒤 공백이 있는 QR 값은 로컬 모델을 거쳐도 바뀌지 않는다") {
+        test("줄바꿈과 앞뒤 공백이 있는 QR 값은 로컬 모델을 거쳐도 바뀌지 않는다") {
             val value = "  ${Arb.string().next()}\n${Arb.string().next()}  "
             val domain = Arb.qrDetail().next().copy(value = value)
 

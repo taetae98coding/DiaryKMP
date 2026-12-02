@@ -379,39 +379,44 @@ class DDayDetailScreenTest {
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 입력을 바꾸지 않으면 수정 동작이 없다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 입력을 바꾸지 않으면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {}
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 제목 뒤에 공백을 붙이면 수정 동작이 있다`() {
-        assertUpdateAction(isProvided = true) { composeRule.ddayTitleInput().performTextReplacement("$DDAY_DETAIL_MARRIAGE ") }
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 제목 뒤에 공백을 붙이면 수정 동작이 없다`() {
+        assertUpdateAction(isProvided = false) { composeRule.ddayTitleInput().performTextReplacement("$DDAY_DETAIL_MARRIAGE ") }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 설명에 줄바꿈을 붙이면 수정 동작이 있다`() {
-        assertUpdateAction(isProvided = true) { composeRule.ddayDescriptionInput().performTextReplacement("$DDAY_DETAIL_US\n") }
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 설명에 줄바꿈을 붙이면 수정 동작이 없다`() {
+        assertUpdateAction(isProvided = false) { composeRule.ddayDescriptionInput().performTextReplacement("$DDAY_DETAIL_US\n") }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 컬러를 바꾸면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 설명을 우 리로 바꾸면 수정 동작이 있다`() {
+        assertUpdateAction(isProvided = true) { composeRule.ddayDescriptionInput().performTextReplacement(SPACED_US) }
+    }
+
+    @Test
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 컬러를 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { detail ->
             composeRule.ddayDetailChangeColor(fromHex = detail.color.colorHex(), toHex = ddayDetailOtherColor(detail.color).colorHex())
         }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 기준일을 바꾸면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 기준일을 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.ddayPickDate(from = LocalDate(2025, 1, 15), to = LocalDate(2025, 1, 16)) }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 기준일을 1일로 세기를 끄면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 기준일을 1일로 세기를 끄면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.ddayToggleCountsBaseDay() }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 종료일을 고르면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 종료일을 고르면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) {
             composeRule.ddayOpenEndDatePickerNotSet()
             composeRule.ddayConfirmDatePicker()
@@ -419,24 +424,24 @@ class DDayDetailScreenTest {
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 달력에 없는 날짜 처리를 바꾸면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 달력에 없는 날짜 처리를 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) {
             composeRule.ddaySelectOverflowPolicy(currentLabel = DDAY_FORM_DEFAULT_OVERFLOW_CLAMP, label = DDAY_FORM_DEFAULT_OVERFLOW_SKIP)
         }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 1 년을 2 년으로 바꾸면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 1 년을 2 년으로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.ddayInputRepeatNumber(position = 2, number = "2") }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 1 년 간격을 삭제하면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 1 년 간격을 삭제하면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.ddayRemoveRepeat(position = 2) }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 제목을 바꿨다가 되돌리면 수정 동작이 없다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 제목을 바꿨다가 되돌리면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {
             composeRule.ddayTitleInput().performTextReplacement(DDAY_DETAIL_ANNIVERSARY)
             composeRule.waitForIdle()
@@ -446,7 +451,7 @@ class DDayDetailScreenTest {
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 간격 순서만 바꾸면 수정 동작이 없다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 간격 순서만 바꾸면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {
             composeRule.ddayRemoveRepeat(position = 1)
             composeRule.ddayAddRepeatOf(number = "100", unitLabel = DDAY_FORM_DEFAULT_UNIT_DAY)
@@ -455,7 +460,7 @@ class DDayDetailScreenTest {
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 1 년을 12 개월로 바꾸면 수정 동작이 없다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 1 년을 12 개월로 바꾸면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {
             composeRule.ddayInputRepeatNumber(position = 2, number = "12")
             composeRule.ddaySelectRepeatUnit(position = 2, unitLabel = DDAY_FORM_DEFAULT_UNIT_MONTH)
@@ -463,22 +468,22 @@ class DDayDetailScreenTest {
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 0100 일을 더하면 수정 동작이 없다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 0100 일을 더하면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) { composeRule.ddayAddRepeatOf(number = "0100", unitLabel = DDAY_FORM_DEFAULT_UNIT_DAY) }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 100 일을 한 번 더 더하면 수정 동작이 없다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 100 일을 한 번 더 더하면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) { composeRule.ddayAddRepeatOf(number = "100", unitLabel = DDAY_FORM_DEFAULT_UNIT_DAY) }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 숫자가 빈 간격을 더하면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 숫자가 빈 간격을 더하면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.ddayAddRepeat() }
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 0 일 간격을 더하면 수정 동작이 있다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 0 일 간격을 더하면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.ddayAddRepeatOf(number = "0", unitLabel = DDAY_FORM_DEFAULT_UNIT_DAY) }
     }
 
@@ -763,12 +768,12 @@ class DDayDetailScreenTest {
     }
 
     @Test
-    fun `TC-1bb084c7-047c-40cc-9d22-ca00c1e3843e 종료일을 고르면 입력한 그대로의 내용으로 수정을 요청한다`() {
+    fun `종료일을 고르면 입력한 그대로의 내용으로 수정을 요청한다`() {
         assertUpdateInput(isEndDateCleared = false)
     }
 
     @Test
-    fun `TC-1bb084c7-047c-40cc-9d22-ca00c1e3843e 종료일을 지우면 종료일 없이 수정을 요청한다`() {
+    fun `종료일을 지우면 종료일 없이 수정을 요청한다`() {
         assertUpdateInput(isEndDateCleared = true)
     }
 
@@ -1104,6 +1109,7 @@ class DDayDetailScreenTest {
         const val TWO = "둘"
         const val SPACED_TITLE = " 결혼 "
         const val MULTILINE_DESCRIPTION = "우리\n둘"
+        const val SPACED_US = "우 리"
         val RULE_BASE_DATE = LocalDate(2026, 1, 15)
         val RULE_END_DATE = LocalDate(2026, 6, 30)
 

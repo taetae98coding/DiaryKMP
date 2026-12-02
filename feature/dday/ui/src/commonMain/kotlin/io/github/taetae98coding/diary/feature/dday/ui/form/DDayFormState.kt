@@ -61,8 +61,8 @@ internal class DDayFormState(
         // 숫자가 빈 간격이 있으면 저장된 내용과 다른 것으로 보아 수정을 실행해 안내를 받을 수 있게 한다.
         val repeats = input.repeatList.toRepeatSetOrNull() ?: return true
 
-        return input.title != detail.title ||
-            input.description != detail.description ||
+        return input.title.trim() != detail.title.trim() ||
+            input.description.trim() != detail.description.trim() ||
             input.color != detail.color ||
             input.baseDate != detail.baseDate ||
             input.countsBaseDay != detail.countsBaseDay ||

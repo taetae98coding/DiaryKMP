@@ -135,6 +135,20 @@ class MemoDetailScreenFormTest {
     }
 
     @Test
+    fun `TC-2580ba77-d24a-47f6-9fe0-b891e4e6242c 제목 끝에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        val detail = MemoDetail.EMPTY.copy(title = MEETING, description = AGENDA)
+        val viewModel = screenTestViewModel(uiState = MutableStateFlow(memoDetailUiState(id = FIRST_MEMO_ID, detail = detail)))
+        composeRule.setContent { Detail(viewModel = viewModel) }
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("$MEETING ")
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assert(hasText("$MEETING "))
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-bd60cef5-db8c-45ef-832d-69584bb995b4 입력을 수정한 채 복사해도 수정 중이던 내용을 복사 요청에 싣지 않는다`() {
         val savedTitle = randomText(prefix = SAVED_PREFIX)
         val suffix = EDITED_PREFIX + Arb.int().next()
@@ -231,6 +245,8 @@ class MemoDetailScreenFormTest {
         private const val DRAFT_PREFIX = "draft-"
         private const val DESCRIPTION_PREFIX = "description-"
         private const val EDITED_PREFIX = "edited-"
+        private const val MEETING = "회의"
+        private const val AGENDA = "안건"
 
         private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
     }

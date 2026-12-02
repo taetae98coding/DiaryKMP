@@ -20,3 +20,10 @@ public data class PlaceDetail(
             )
     }
 }
+
+public fun PlaceDetail.trimmed(): PlaceDetail =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+        address = address.trim(),
+    )

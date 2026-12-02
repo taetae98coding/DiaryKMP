@@ -5,3 +5,10 @@ public data class DiaryFileDetail(
     val title: String,
     val description: String,
 )
+
+public fun DiaryFileDetail.trimmed(): DiaryFileDetail =
+    copy(
+        name = name.trim(),
+        title = title.trim(),
+        description = description.trim(),
+    )

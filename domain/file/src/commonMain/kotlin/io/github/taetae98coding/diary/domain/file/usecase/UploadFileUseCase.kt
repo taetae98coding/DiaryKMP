@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.file.usecase
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.file.FileUploadContent
 import io.github.taetae98coding.diary.core.model.file.FileUploadStep
+import io.github.taetae98coding.diary.core.model.file.trimmed
 import io.github.taetae98coding.diary.domain.core.FlowUseCase
 import io.github.taetae98coding.diary.domain.file.MAX_FILE_SIZE_BYTES
 import io.github.taetae98coding.diary.domain.file.exception.FileTooLargeException
@@ -41,11 +42,12 @@ public class UploadFileUseCase internal constructor(
             send(Result.success(FileUploadStep.Started(source = source)))
 
             // 보낸 양은 전송 수단이 코루틴 밖에서 알려 주므로 기다리지 않고 넣는다. 밀린 진행은 버려도 다음 진행이 대신한다.
+            val content = parameter.content.trimmed()
             val file =
                 fileRepository.create(
                     source = source,
-                    title = parameter.content.title,
-                    description = parameter.content.description,
+                    title = content.title,
+                    description = content.description,
                     accountId = parameter.accountId,
                 ) { sentBytes ->
                     trySend(Result.success(FileUploadStep.Sent(source = source, sentBytes = sentBytes)))

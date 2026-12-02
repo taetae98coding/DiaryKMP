@@ -116,7 +116,7 @@ class DDayDetailAccountDDayTransactionImplTest :
             find(accountId = accountId, ddayId = mine.id)?.detail?.repeats shouldBe mine.detail.repeats
         }
 
-        test("TC-1bb084c7-047c-40cc-9d22-ca00c1e3843e TC-36c2fd08-bb27-435f-92e0-cd08e282d8a3 TC-439ff23c-cd9a-42eb-9348-dcbfb47a7fc4 수정은 정보와 수정 시각만 바꾸고 업로드 대기로 기록한다") {
+        test("TC-36c2fd08-bb27-435f-92e0-cd08e282d8a3 TC-439ff23c-cd9a-42eb-9348-dcbfb47a7fc4 수정은 정보와 수정 시각만 바꾸고 업로드 대기로 기록한다") {
             val accountId = Arb.kotlinUuid().next()
             val tag = tag()
             insertTag(accountId, tag)

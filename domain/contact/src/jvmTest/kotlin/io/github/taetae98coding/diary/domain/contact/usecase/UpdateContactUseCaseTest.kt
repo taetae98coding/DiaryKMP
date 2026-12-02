@@ -130,7 +130,7 @@ class UpdateContactUseCaseTest :
                 }
 
                 Then("TC-94176a78-3cde-40e5-a765-31ebb560be13 입력한 고향을 그대로 반영한다") {
-                    val hometown = "hometown-${Arb.string().next()}"
+                    val hometown = "hometown-${Arb.string().next()}".trim()
 
                     useCase(
                         parameter = UpdateContactUseCase.Parameter(id = stored.id, detail = detail(hometown = hometown)),
@@ -140,7 +140,7 @@ class UpdateContactUseCaseTest :
                 }
 
                 Then("TC-94176a78-3cde-40e5-a765-31ebb560be13 입력한 알게 된 경로를 그대로 반영한다") {
-                    val howWeMet = "how-we-met-${Arb.string().next()}"
+                    val howWeMet = "how-we-met-${Arb.string().next()}".trim()
 
                     useCase(
                         parameter = UpdateContactUseCase.Parameter(id = stored.id, detail = detail(howWeMet = howWeMet)),
@@ -217,16 +217,36 @@ class UpdateContactUseCaseTest :
                 }
             }
 
+            When("설명, 고향, 알게 된 경로와 전화번호 앞뒤에 공백을 넣어 수정한다") {
+                Then("TC-39b4d7c7-f6cc-42bd-a32d-ccffcecf2c26 앞뒤 공백을 지운 값으로 반영한다") {
+                    val detail =
+                        detail(
+                            name = "김철수",
+                            description = "  메모 ",
+                            hometown = " 춘천 ",
+                            howWeMet = " 회사 ",
+                            phoneNumberList = listOf(ContactPhoneNumber(number = " 010-1234-5678 ")),
+                        )
+
+                    useCase(parameter = UpdateContactUseCase.Parameter(id = stored.id, detail = detail)).shouldBeSuccess(1)
+
+                    detailSlot.captured.description shouldBe "메모"
+                    detailSlot.captured.hometown shouldBe "춘천"
+                    detailSlot.captured.howWeMet shouldBe "회사"
+                    detailSlot.captured.phoneNumberList shouldBe listOf(ContactPhoneNumber(number = "010-1234-5678"))
+                }
+            }
+
             When("이름을 비운 채 수정한다") {
                 Then("TC-d0baff5e-e6ef-4b37-b9e5-128b36176f79 저장된 기존 이름을 사용하고 나머지는 입력한 대로 반영한다") {
                     listOf("", "   ").forEach { name ->
-                        val description = "description-${Arb.string().next()}"
-                        val hometown = "hometown-${Arb.string().next()}"
-                        val howWeMet = "how-we-met-${Arb.string().next()}"
+                        val description = "description-${Arb.string().next()}".trim()
+                        val hometown = "hometown-${Arb.string().next()}".trim()
+                        val howWeMet = "how-we-met-${Arb.string().next()}".trim()
                         val measured =
                             Arb
                                 .contact(
-                                    numberList = listOf("010-${Arb.string().next()}"),
+                                    numberList = listOf("010-${Arb.string().next()}".trim()),
                                     hasMeasure = true,
                                     isFavorite = false,
                                     isDeleted = false,
@@ -456,7 +476,7 @@ class UpdateContactUseCaseTest :
         private fun contact(): Contact =
             Contact(
                 id = Uuid.random(),
-                detail = detail(name = "stored-${Arb.string().next()}"),
+                detail = detail(name = "stored-${Arb.string().next()}".trim()),
                 isFavorite = false,
                 isDeleted = false,
                 updatedAt = Arb.secondPrecisionInstant().next(),
@@ -466,7 +486,7 @@ class UpdateContactUseCaseTest :
         @Suppress("LongParameterList")
         private fun detail(
             name: String = "name-${Arb.string().next()}-name",
-            description: String = "description-${Arb.string().next()}",
+            description: String = "description-${Arb.string().next()}".trim(),
             height: io.github.taetae98coding.diary.core.model.measure.Length? = null,
             footSize: io.github.taetae98coding.diary.core.model.measure.Length? = null,
             birthday: ContactBirthday? = null,

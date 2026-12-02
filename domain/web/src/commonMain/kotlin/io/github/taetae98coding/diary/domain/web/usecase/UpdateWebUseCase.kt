@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.web.usecase
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.web.WebDetail
+import io.github.taetae98coding.diary.core.model.web.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -25,7 +26,7 @@ public class UpdateWebUseCase internal constructor(
         if (parameter.detail.headerList.any { header -> header.name.isBlank() }) throw WebHeaderNameBlankException()
 
         val account = getAccountUseCase.requireAccount()
-        val detail = parameter.detail.withStoredValueForBlank(account = account, id = parameter.id)
+        val detail = parameter.detail.withStoredValueForBlank(account = account, id = parameter.id).trimmed()
 
         val updatedCount =
             accountWebRepository.updateDetail(

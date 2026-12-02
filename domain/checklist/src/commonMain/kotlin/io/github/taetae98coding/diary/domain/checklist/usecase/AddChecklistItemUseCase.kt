@@ -20,7 +20,8 @@ public class AddChecklistItemUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<AddChecklistItemUseCase.Parameter, Int>() {
     override suspend fun execute(parameter: Parameter): Int {
-        if (parameter.content.isBlank()) throw ChecklistItemContentBlankException()
+        val content = parameter.content.trim()
+        if (content.isEmpty()) throw ChecklistItemContentBlankException()
 
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()
@@ -32,7 +33,7 @@ public class AddChecklistItemUseCase internal constructor(
                     ChecklistItem(
                         id = Uuid.random(),
                         checklistId = parameter.checklistId,
-                        content = parameter.content,
+                        content = content,
                         isChecked = false,
                         isDeleted = false,
                         updatedAt = now,

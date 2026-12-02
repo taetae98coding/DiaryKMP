@@ -82,7 +82,7 @@ class AccountMusicTransactionImplTest :
                 )
         }
 
-        test("TC-2a643d2a-9044-4be0-b647-f5d008f01fee TC-f0597753-436f-4f25-907b-21e0dd93d4d2 TC-9e545317-6c86-45ac-9268-965e60c49464 제목, 가수, 링크와 미삭제 상태, 추가 시각을 그대로 저장하고 함께 조회한다") {
+        test("TC-2a643d2a-9044-4be0-b647-f5d008f01fee TC-9e545317-6c86-45ac-9268-965e60c49464 제목, 가수, 링크와 미삭제 상태, 추가 시각을 그대로 저장하고 함께 조회한다") {
             val accountId = Arb.kotlinUuid().next()
             val now = Arb.secondPrecisionInstant().next()
             val music =

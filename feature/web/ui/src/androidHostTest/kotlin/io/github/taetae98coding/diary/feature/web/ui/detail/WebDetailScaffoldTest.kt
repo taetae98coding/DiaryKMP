@@ -246,6 +246,17 @@ class WebDetailScaffoldTest {
     }
 
     @Test
+    fun `TC-f57af3f2-2744-456e-bf00-af94b256d4a8 URL 앞에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        val detail = testWebDetail()
+
+        setWebDetailScaffold(uiState = testContentUiState(detail = detail), detail = detail, initialTab = WebDetailTab.FORM)
+        composeRule.urlInput().performTextReplacement(" ${detail.url}")
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-ed5f7e67-ca83-4085-bcac-dfff466a11c3 수정을 선택하면 수정 행동을 한 번 전달한다`() {
         val detail = testWebDetail()
         val eventList = mutableListOf<WebDetailScaffoldEvent>()

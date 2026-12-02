@@ -36,7 +36,7 @@ class UpdatePlaceUseCaseTest :
     BehaviorSpec({
         Given("현재 계정과 저장된 장소가 준비되어 있다") {
             val account = Arb.accountUser().next()
-            val savedTitle = "saved-title-${Arb.string().next()}"
+            val savedTitle = "saved-title-${Arb.string().next()}".trim()
             val id = Uuid.random()
             val detailSlot = slot<PlaceDetail>()
             val updatedAtSlot = slot<Instant>()
@@ -78,6 +78,14 @@ class UpdatePlaceUseCaseTest :
 
                     detailSlot.captured shouldBe expected
                     updatedAtSlot.captured shouldBe now
+                }
+
+                Then("TC-7d97286e-db27-464b-a125-1e83b8f26d55 제목, 설명과 주소는 앞뒤 공백을 지워 저장한다") {
+                    useCase(parameter = UpdatePlaceUseCase.Parameter(id = id, detail = detail(title = " 카페 ", description = "  단골  ", address = " 서울 "))).shouldBeSuccess(1)
+
+                    detailSlot.captured.title shouldBe "카페"
+                    detailSlot.captured.description shouldBe "단골"
+                    detailSlot.captured.address shouldBe "서울"
                 }
 
                 Then("TC-e27a0440-cc0d-40ea-854f-993dd16342a4 설명과 주소가 비어 있으면 빈 설명과 빈 주소로 수정한다") {
@@ -328,11 +336,11 @@ class UpdatePlaceUseCaseTest :
         private fun requestSyncUseCase(): RequestSyncUseCase = mockk(relaxed = true)
 
         private fun detail(
-            title: String = "title-${Arb.string().next()}",
-            description: String = Arb.string().next(),
+            title: String = "title-${Arb.string().next()}".trim(),
+            description: String = Arb.string().next().trim(),
             color: Long = Arb.long().next(),
             coordinate: Coordinate = Coordinate(latitude = 37.5, longitude = 127.0),
-            address: String = "address-${Arb.string().next()}",
+            address: String = "address-${Arb.string().next()}".trim(),
         ): PlaceDetail =
             PlaceDetail(
                 title = title,

@@ -182,7 +182,7 @@ class QrDetailScreenTest {
     }
 
     @Test
-    fun `TC-1707fd4b-403e-4afa-88c2-d5a581961b6c 입력이 저장된 내용과 다를 때만 수정 동작을 제공한다`() {
+    fun `TC-706b2755-da8f-4b96-ad1c-ac2f7734701b 입력이 저장된 내용과 다를 때만 수정 동작을 제공한다`() {
         val storedTitle = Arb.nonBlankString().next()
         val storedDescription = Arb.nonBlankString().next()
         val detail = QrDetail(title = storedTitle, description = storedDescription, value = HELLO)
@@ -190,7 +190,8 @@ class QrDetailScreenTest {
             listOf(
                 {} to false,
                 { composeRule.onTitleInput().performTextReplacement("${storedTitle}2") } to true,
-                { composeRule.onDescriptionInput().performTextReplacement("$storedDescription ") } to true,
+                { composeRule.onDescriptionInput().performTextReplacement("$storedDescription ") } to false,
+                { composeRule.onQrTextInput().performTextReplacement(" $HELLO") } to false,
                 { composeRule.onQrTextInput().performTextReplacement("hello!") } to true,
                 {
                     composeRule.onTitleInput().performTextReplacement("${storedTitle}2")

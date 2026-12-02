@@ -330,6 +330,17 @@ class TagDetailScreenUpdateTest {
     }
 
     @Test
+    fun `TC-643e14f7-0fe3-4f86-b506-394b20785f21 제목 앞에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        setTagDetailScreen(storedLoadedViewModel())
+        composeRule.waitForIdle()
+
+        composeRule.titleInput().performTextReplacement(" $TAG_TITLE")
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-a472e4f6-4936-4858-b5f4-9e72540c8fd0 수정 저장에 실패하면 안내 없이 입력 내용을 유지하고 진행 상태를 해제해 다시 수정할 수 있다`() {
         val storedTag =
             Tag(

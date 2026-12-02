@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.qr.usecase
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.qr.Qr
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
+import io.github.taetae98coding.diary.core.model.qr.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.qr.qr
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
@@ -12,7 +13,6 @@ import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
 import io.github.taetae98coding.diary.domain.qr.repository.AccountQrRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
-import io.github.taetae98coding.diary.library.fixture.nonBlankString
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.result.shouldBeFailure
@@ -33,9 +33,9 @@ import kotlin.time.Instant
 
 class UpdateQrUseCaseTest :
     BehaviorSpec({
-        Given("현재 계정과 연결된 QR이 저장되어 있고 현재 시각이 고정되어 있다") {
+        Given("현재 계정과 연결된 제목 회사, 설명 출입용, QR 값 hello인 QR이 저장되어 있고 현재 시각이 고정되어 있다") {
             val account = Arb.accountUser().next()
-            val stored = Arb.qr(isDeleted = false).next()
+            val stored = Arb.qr(isDeleted = false).next().copy(detail = QrDetail(title = "회사", description = "출입용", value = "hello"))
             val now = Arb.secondPrecisionInstant().next()
             val accountQrRepository = accountQrRepository(account = account, stored = stored)
             val requestSyncUseCase = requestSyncUseCase()
@@ -48,17 +48,12 @@ class UpdateQrUseCaseTest :
                 )
 
             When("테스트 데이터의 입력으로 수정한다") {
-                Then("TC-92975a11-7beb-4f64-bd53-24a2718ccf23 입력한 내용으로 수정하고 수정 시각을 기록한다") {
-                    val description = Arb.string().next()
-                    val value = Arb.nonBlankString().next()
-                    val title = " " + Arb.nonBlankString().next() + " "
+                Then("TC-7f4998e2-c7ea-4f83-ac01-cd0e25920a89 입력한 내용으로 수정하고 수정 시각을 기록한다") {
                     val caseList =
                         listOf(
-                            QrDetail(title = title, description = "", value = value) to QrDetail(title = title, description = "", value = value),
-                            QrDetail(title = "", description = description, value = stored.detail.value) to
-                                QrDetail(title = stored.detail.title, description = description, value = stored.detail.value),
-                            QrDetail(title = "  ", description = stored.detail.description, value = "  ") to
-                                QrDetail(title = stored.detail.title, description = stored.detail.description, value = "  "),
+                            QrDetail(title = " 학교 ", description = " 후문 ", value = " bye ") to QrDetail(title = "학교", description = "후문", value = "bye"),
+                            QrDetail(title = "", description = "정문", value = "hello") to QrDetail(title = "회사", description = "정문", value = "hello"),
+                            QrDetail(title = "  ", description = "", value = "hello") to QrDetail(title = "회사", description = "", value = "hello"),
                         )
 
                     caseList.forEach { (input, expected) ->
@@ -68,6 +63,25 @@ class UpdateQrUseCaseTest :
                             accountQrRepository.updateDetail(account = account, qrId = stored.id, detail = expected, updatedAt = now)
                         }
                     }
+                }
+            }
+        }
+
+        Given("제목 회사, 설명 출입용, QR 값 hello인 QR이 저장되어 있다") {
+            val account = Arb.accountUser().next()
+            val stored = Arb.qr(isDeleted = false).next().copy(detail = QrDetail(title = "회사", description = "출입용", value = "hello"))
+            val accountQrRepository = accountQrRepository(account = account, stored = stored)
+            val requestSyncUseCase = requestSyncUseCase()
+            val useCase = useCase(account = account, accountQrRepository = accountQrRepository, requestSyncUseCase = requestSyncUseCase)
+
+            When("제목 학교, 설명 정문, 공백 두 칸인 QR 값으로 수정한다") {
+                Then("TC-d808be46-9054-4d44-892b-0b4de4d0d89e QR 내용 미입력으로 판정하고 어떤 내용도 수정하지 않는다") {
+                    useCase(parameter = UpdateQrUseCase.Parameter(id = stored.id, detail = QrDetail(title = "학교", description = "정문", value = "  ")))
+                        .shouldBeFailure()
+                        .shouldBeInstanceOf<QrValueEmptyException>()
+
+                    coVerify(exactly = 0) { accountQrRepository.updateDetail(account = any(), qrId = any(), detail = any(), updatedAt = any()) }
+                    coVerify(exactly = 0) { requestSyncUseCase(parameter = any()) }
                 }
             }
         }
@@ -116,7 +130,7 @@ class UpdateQrUseCaseTest :
 
             When("QR을 수정한다") {
                 Then("TC-448de895-ec55-4a6f-8a8a-e4ca87b5d5f0 게스트 계정 기준으로 기기에 반영한다") {
-                    val detail = Arb.qrDetail().next()
+                    val detail = Arb.qrDetail().next().trimmed()
 
                     useCase(parameter = UpdateQrUseCase.Parameter(id = stored.id, detail = detail)).shouldBeSuccess(1)
 

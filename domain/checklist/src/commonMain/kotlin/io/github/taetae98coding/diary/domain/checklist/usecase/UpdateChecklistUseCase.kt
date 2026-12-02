@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.checklist.usecase
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistDetail
+import io.github.taetae98coding.diary.core.model.checklist.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.checklist.repository.AccountChecklistRepository
@@ -22,7 +23,7 @@ public class UpdateChecklistUseCase internal constructor(
 ) : UseCase<UpdateChecklistUseCase.Parameter, Int>() {
     override suspend fun execute(parameter: Parameter): Int {
         val account = getAccountUseCase.requireAccount()
-        val detail = parameter.detail.withStoredTitleForBlank(account = account, id = parameter.id)
+        val detail = parameter.detail.withStoredTitleForBlank(account = account, id = parameter.id).trimmed()
 
         val updatedCount =
             accountChecklistRepository.updateDetail(

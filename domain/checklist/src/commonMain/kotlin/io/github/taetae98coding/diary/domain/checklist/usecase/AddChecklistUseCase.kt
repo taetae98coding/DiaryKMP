@@ -4,6 +4,7 @@ import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.checklist.Checklist
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistDetail
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistItem
+import io.github.taetae98coding.diary.core.model.checklist.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.checklist.exception.ChecklistTitleBlankException
@@ -23,21 +24,23 @@ public class AddChecklistUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<AddChecklistUseCase.Parameter, Uuid>() {
     override suspend fun execute(parameter: Parameter): Uuid {
-        if (parameter.detail.title.isBlank()) throw ChecklistTitleBlankException()
+        val detail = parameter.detail.trimmed()
+        if (detail.title.isBlank()) throw ChecklistTitleBlankException()
 
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()
         val checklist =
             Checklist(
                 id = Uuid.random(),
-                detail = parameter.detail,
+                detail = detail,
                 isDeleted = false,
                 updatedAt = now,
                 createdAt = now,
             )
         val itemList =
             parameter.itemContentList
-                .filter { content -> content.isNotBlank() }
+                .map { content -> content.trim() }
+                .filter { content -> content.isNotEmpty() }
                 .mapIndexed { index, content ->
                     val createdAt = now + index.milliseconds
 

@@ -147,7 +147,7 @@ class FileDetailScreenTest {
     }
 
     @Test
-    fun `TC-a5102b2f-a852-4415-8fc0-bbc716924795 입력이 저장된 값과 다를 때만 수정 동작을 제공한다`() {
+    fun `TC-0ccee68a-109b-4295-af69-6a2f70f15cd3 입력이 저장된 값과 다를 때만 수정 동작을 제공한다`() {
         val file = Arb.nonBlankDiaryFile().next()
         val otherTitle = Arb.nonBlankString().next()
         val otherDescription = Arb.nonBlankString().next()
@@ -158,7 +158,7 @@ class FileDetailScreenTest {
                 { composeRule.titleInput().performTextReplacement(otherTitle) } to true,
                 { composeRule.descriptionInput().performTextReplacement(otherDescription) } to true,
                 { composeRule.nameInput().performTextReplacement(otherName) } to true,
-                { composeRule.titleInput().performTextReplacement("${file.title} ") } to true,
+                { composeRule.titleInput().performTextReplacement("${file.title} ") } to false,
                 {
                     composeRule.nameInput().performTextReplacement(otherName)
                     composeRule.nameInput().performTextReplacement(file.name)
@@ -209,7 +209,7 @@ class FileDetailScreenTest {
     }
 
     @Test
-    fun `TC-db88b169-9b4f-4e35-9d98-dd51a1069d81 입력한 값을 앞뒤 공백을 포함해 그대로 보내고 설명은 비워 둘 수 있다`() {
+    fun `입력한 값을 앞뒤 공백을 포함해 그대로 수정 UseCase에 넘기고 설명은 비워 둘 수 있다`() {
         val screen = FileDetailTestScreen()
 
         setScreen(screen = screen)

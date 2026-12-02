@@ -20,6 +20,7 @@ import io.github.taetae98coding.diary.compose.icon.Key
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.core.model.gemini.GeminiSetting
+import io.github.taetae98coding.diary.core.model.gemini.trimmed
 import io.github.taetae98coding.diary.feature.setting.ui.Res
 import io.github.taetae98coding.diary.feature.setting.ui.gemini.form.SettingGeminiForm
 import io.github.taetae98coding.diary.feature.setting.ui.gemini.form.SettingGeminiFormState
@@ -47,7 +48,7 @@ internal fun SettingGeminiScaffold(
     val isChanged by remember(state) {
         derivedStateOf {
             val loaded = uiStateProvider() as? SettingGeminiUiState.Content
-            loaded != null && state.setting != loaded.setting
+            loaded != null && state.setting.trimmed() != loaded.setting.trimmed()
         }
     }
 

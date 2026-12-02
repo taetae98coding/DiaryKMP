@@ -399,17 +399,7 @@ class SettingGeminiScreenTest {
     }
 
     @Test
-    fun `TC-abc5a5f7-d3f2-4b36-bbad-f592dd185ec1 인증 정보에 공백만 덧붙여도 저장 동작을 제공한다`() {
-        val setting = geminiSetting()
-        setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
-
-        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].performTextInput(" ")
-
-        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertExists()
-    }
-
-    @Test
-    fun `TC-4c96577b-90ce-4721-9710-b2b44125dbb8 인증 정보의 영문 대소문자만 바꿔도 저장 동작을 제공한다`() {
+    fun `TC-20d25d16-ab25-400f-8ec4-2a914d691a40 인증 정보의 영문 대소문자만 바꿔도 저장 동작을 제공한다`() {
         val setting = geminiSetting()
         setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
 
@@ -419,13 +409,23 @@ class SettingGeminiScreenTest {
     }
 
     @Test
-    fun `TC-4c96577b-90ce-4721-9710-b2b44125dbb8 시스템 프롬프트 앞에 공백만 더해도 저장 동작을 제공한다`() {
+    fun `TC-db8c4a64-b6e6-4896-bb3b-c2350748837b 시스템 프롬프트 앞에 공백만 더하면 저장 동작을 제공하지 않는다`() {
         val setting = geminiSetting()
         setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
 
         composeRule.onAllNodes(hasSetTextAction())[SYSTEM_PROMPT_INDEX].performTextReplacement(" ${setting.systemPrompt}")
 
-        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertExists()
+        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-db8c4a64-b6e6-4896-bb3b-c2350748837b 인증 정보 끝에 공백만 더하면 저장 동작을 제공하지 않는다`() {
+        val setting = geminiSetting()
+        setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
+
+        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].performTextInput(" ")
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertDoesNotExist()
     }
 
     @Test

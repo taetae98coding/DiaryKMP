@@ -4,6 +4,7 @@ import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
+import io.github.taetae98coding.diary.core.model.file.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -21,7 +22,7 @@ public class UpdateFileUseCase internal constructor(
     private val fileDetailRepository: FileDetailRepository,
 ) : UseCase<UpdateFileUseCase.Parameter, DiaryFile>() {
     override suspend fun execute(parameter: Parameter): DiaryFile {
-        val detail = parameter.detail
+        val detail = parameter.detail.trimmed()
 
         detail.violation()?.let { exception -> throw exception }
         check(getAccountUseCase.requireAccount() is Account.User) { "Only a signed-in account can update a file." }

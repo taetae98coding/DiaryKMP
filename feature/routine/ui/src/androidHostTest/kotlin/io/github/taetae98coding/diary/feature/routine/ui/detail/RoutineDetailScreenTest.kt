@@ -359,22 +359,27 @@ class RoutineDetailScreenTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 입력을 바꾸지 않으면 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 입력을 바꾸지 않으면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {}
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 제목 뒤에 공백을 붙이면 수정 동작이 있다`() {
-        assertUpdateAction(isProvided = true) { composeRule.routineDetailReplaceText(composeRule.routineDetailTitleInput(), "$ROUTINE_DETAIL_WATER ") }
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 제목 뒤에 공백을 붙이면 수정 동작이 없다`() {
+        assertUpdateAction(isProvided = false) { composeRule.routineDetailReplaceText(composeRule.routineDetailTitleInput(), "$ROUTINE_DETAIL_WATER ") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 설명에 줄바꿈을 붙이면 수정 동작이 있다`() {
-        assertUpdateAction(isProvided = true) { composeRule.routineDetailReplaceText(composeRule.routineDetailDescriptionInput(), "$ROUTINE_DETAIL_DESCRIPTION\n") }
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 설명에 줄바꿈을 붙이면 수정 동작이 없다`() {
+        assertUpdateAction(isProvided = false) { composeRule.routineDetailReplaceText(composeRule.routineDetailDescriptionInput(), "$ROUTINE_DETAIL_DESCRIPTION\n") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 컬러를 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 설명 사이 공백을 늘리면 수정 동작이 있다`() {
+        assertUpdateAction(isProvided = true) { composeRule.routineDetailReplaceText(composeRule.routineDetailDescriptionInput(), DOUBLE_SPACED_DESCRIPTION) }
+    }
+
+    @Test
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 컬러를 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { environment ->
             composeRule.routineDetailChangeColor(
                 fromHex = environment.detail.color.routineDetailColorHex(),
@@ -384,26 +389,26 @@ class RoutineDetailScreenTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 시작 날짜를 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 시작 날짜를 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.routineDetailPickDate(from = LocalDate(2026, 3, 1), to = LocalDate(2026, 3, 2)) }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 주기를 매주로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 주기를 매주로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) {
             composeRule.routineSelectCycle(option = ROUTINE_DETAIL_DEFAULT_CYCLE_WEEKLY)
         }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 주기를 평일만으로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 주기를 평일만으로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) {
             composeRule.routineSelectCycle(option = ROUTINE_FORM_DEFAULT_CYCLE_WEEKDAYS)
         }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 주기를 주말만으로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 주기를 주말만으로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) {
             composeRule.routineSelectCycle(option = ROUTINE_FORM_DEFAULT_CYCLE_WEEKENDS)
         }
@@ -472,29 +477,29 @@ class RoutineDetailScreenTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 단위를 m로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 단위를 m로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) {
             composeRule.routineInputUnit(unit = ROUTINE_DETAIL_UNIT_METER)
         }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 목표량을 2500으로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 목표량을 2500으로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.routineDetailReplaceText(composeRule.routineDetailGoalInput(), "2500") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 목표량을 모두 지우면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 목표량을 모두 지우면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.routineDetailGoalInput().performTextClearance() }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 한 번에 기록할 양을 300으로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 한 번에 기록할 양을 300으로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.routineDetailReplaceText(composeRule.routineDetailAmountPerRecordInput(), "300") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 제목을 바꿨다가 되돌리면 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 제목을 바꿨다가 되돌리면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {
             composeRule.routineDetailReplaceText(composeRule.routineDetailTitleInput(), ROUTINE_DETAIL_WATER_TWO_LITER)
             composeRule.onNode(routineDetailUpdateButton()).assertExists()
@@ -503,7 +508,7 @@ class RoutineDetailScreenTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 주기를 매주로 바꿨다가 매일로 되돌리면 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 주기를 매주로 바꿨다가 매일로 되돌리면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {
             composeRule.routineSelectCycle(option = ROUTINE_DETAIL_DEFAULT_CYCLE_WEEKLY)
             composeRule.onNode(routineDetailUpdateButton()).assertExists()
@@ -512,32 +517,32 @@ class RoutineDetailScreenTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 목표량을 02000으로 바꾸면 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 목표량을 02000으로 바꾸면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) { composeRule.routineDetailReplaceText(composeRule.routineDetailGoalInput(), "02000") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 한 번에 기록할 양을 0250으로 바꾸면 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 한 번에 기록할 양을 0250으로 바꾸면 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) { composeRule.routineDetailReplaceText(composeRule.routineDetailAmountPerRecordInput(), "0250") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 목표량을 0으로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 목표량을 0으로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.routineDetailReplaceText(composeRule.routineDetailGoalInput(), "0") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 한 번에 기록할 양을 모두 지우면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 한 번에 기록할 양을 모두 지우면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.routineDetailAmountPerRecordInput().performTextClearance() }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 한 번에 기록할 양을 0으로 바꾸면 수정 동작이 있다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 한 번에 기록할 양을 0으로 바꾸면 수정 동작이 있다`() {
         assertUpdateAction(isProvided = true) { composeRule.routineDetailReplaceText(composeRule.routineDetailAmountPerRecordInput(), "0") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 기록할 날짜를 다른 날짜로 골라도 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 기록할 날짜를 다른 날짜로 골라도 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) {
             val before = composeRule.routineDetailRecordDateText()
             val target = listOf(LocalDate(2026, 3, 2), LocalDate(2026, 3, 3)).first { date -> routineDetailDisplayText(date) != before }
@@ -551,12 +556,12 @@ class RoutineDetailScreenTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 기록의 양을 500으로 바꿔도 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 기록의 양을 500으로 바꿔도 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) { composeRule.routineDetailReplaceText(composeRule.routineDetailRecordAmountInput(), "500") }
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 기록을 넣어도 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 기록을 넣어도 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) { environment ->
             composeRule.routineDetailClickRecordAdd()
 
@@ -566,7 +571,7 @@ class RoutineDetailScreenTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 기록을 빼도 수정 동작이 없다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 기록을 빼도 수정 동작이 없다`() {
         assertUpdateAction(isProvided = false) { environment ->
             composeRule.onNode(routineDetailRecordRemoveButton(date = LocalDate(2026, 3, 5), amountText = AMOUNT_250_ML_TEXT)).performSemanticsAction(SemanticsActions.OnClick)
             composeRule.waitForIdle()
@@ -1219,6 +1224,7 @@ class RoutineDetailScreenTest {
         const val MY_TITLE = "내 제목"
         const val OTHER_TITLE = "다른 제목"
         const val UPDATED_DESCRIPTION = "하루 3L"
+        const val DOUBLE_SPACED_DESCRIPTION = "하루  2L"
         val RULE_START_DATE = LocalDate(2026, 1, 15)
     }
 }

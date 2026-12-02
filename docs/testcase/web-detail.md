@@ -1165,6 +1165,20 @@ flowchart TD
 - When: 사용자가 메모 탭에서 메모를 완료하거나 삭제하거나 실행 취소한다.
 - Then: 진행 중인 처리와 무관하게 메모의 상태 변경이 요청된다.
 
+### TC-f57af3f2-2744-456e-bf00-af94b256d4a8: 앞뒤 공백만 다른 입력은 수정 동작을 제공하지 않는다
+
+- 근거: `domain > 수정 동작의 제공 기준`, [항목 상세 화면 공통 스펙](../spec/client/entity-detail.md)의 `수정 동작의 제공 기준`
+- Given: 제목 `뉴스`, URL `https://example.com`으로 저장된 웹 항목의 상세 화면에 내용이 표시되어 있다.
+- When: 사용자가 URL을 ` https://example.com`으로 바꾼다.
+- Then: 수정 동작이 제공되지 않는다.
+
+### TC-5d5f3005-364a-44c7-b991-5419f492f8f0: 수정하는 글자 값은 앞뒤 공백을 지워 기록한다
+
+- 근거: `domain > 수정되는 내용`
+- Given: 로그인한 계정에 저장된 웹 항목이 있다.
+- When: 제목 ` 뉴스 `, 설명 `오늘  `, URL ` https://example.com `과 이름 ` Accept `, 값 ` text/html `인 요청 헤더으로 수정을 실행한다.
+- Then: 저장된 웹 항목의 제목은 `뉴스`, 설명은 `오늘`, URL은 `https://example.com`, 요청 헤더는 이름 `Accept`와 값 `text/html`이다.
+
 ## data
 
 ### TC-ea191f75-92fb-4e2f-a799-4fab5e3e3d38: 현재 계정과 고른 웹 항목을 기준으로 기기에 저장된 웹 항목에서 찾는다

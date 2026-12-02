@@ -526,7 +526,7 @@ class ChecklistDetailScreenTest {
         setScreen(environment)
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
 
-        composeRule.titleInput().performTextReplacement("$TRIP ")
+        composeRule.titleInput().performTextReplacement(JEJU)
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertExists()
 
@@ -534,14 +534,19 @@ class ChecklistDetailScreenTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
 
-        composeRule.descriptionInput().performTextReplacement("$WEEKEND\n")
-        composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertExists()
-
-        composeRule.descriptionInput().performTextReplacement(WEEKEND)
         composeRule.itemInput().performTextInput(UMBRELLA)
         environment.itemUiState.value = environment.itemUiState.value.copy(sort = ChecklistItemSort.UNCHECKED_FIRST)
         composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-d2c12d64-db37-43a6-9f0c-ca7ef9e79d03 설명 끝에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        setScreen(ChecklistDetailTestEnvironment(detail = ChecklistDetail(title = TRIP, description = SUMMER)))
+
+        composeRule.descriptionInput().performTextReplacement("$SUMMER  ")
+        composeRule.waitForIdle()
+
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
     }
 

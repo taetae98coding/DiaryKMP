@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.domain.tag.usecase
 
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.model.tag.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -22,17 +23,18 @@ public class UpdateTagUseCase internal constructor(
     override suspend fun execute(parameter: Parameter): Int {
         val account = getAccountUseCase.requireAccount()
         val detail =
-            parameter.detail.copy(
-                title =
-                    parameter.detail.title.ifBlank {
-                        accountTagRepository
-                            .find(account = account, tagId = parameter.id)
-                            .first()
-                            ?.detail
-                            ?.title
-                            .orEmpty()
-                    },
-            )
+            parameter.detail
+                .copy(
+                    title =
+                        parameter.detail.title.ifBlank {
+                            accountTagRepository
+                                .find(account = account, tagId = parameter.id)
+                                .first()
+                                ?.detail
+                                ?.title
+                                .orEmpty()
+                        },
+                ).trimmed()
 
         val count =
             accountTagRepository.updateDetail(

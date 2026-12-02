@@ -210,6 +210,7 @@ Android, iOS, 데스크톱 앱은 같은 스펙을 따른다. 스펙은 플랫�
 | 위치 권한 요청 | [client](./client/location-permission.md) | — | — | — |
 | 음력 자료 동기화 | [client](./client/lunar-fetch.md) | — | — | — |
 | 일일 알림 | [client](./client/daily-notification.md) | [common](./common/daily-notification.md) | [server](./server/daily-notification.md) | [일일 알림 디자인](../design/daily-notification.md) |
+| 입력 글자 다듬기 | — | [common](./common/text-input.md) | — | — |
 | 입력 정지 대기 시간 | [client](./client/input-idle-delay.md) | — | — | — |
 | 장소 | [client](./client/place.md) | [common](./common/place.md) | — | — |
 | 장소 검색 공통 | [client](./client/place-search.md) | — | — | — |

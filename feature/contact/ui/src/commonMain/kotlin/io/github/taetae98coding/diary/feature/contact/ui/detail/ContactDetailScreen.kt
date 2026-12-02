@@ -25,6 +25,7 @@ import io.github.taetae98coding.diary.compose.core.snackbar.DismissUndoSnackbarE
 import io.github.taetae98coding.diary.compose.core.snackbar.showImmediate
 import io.github.taetae98coding.diary.compose.tag.entity.EntityTagInputUiState
 import io.github.taetae98coding.diary.core.model.contact.ContactDetail
+import io.github.taetae98coding.diary.core.model.contact.trimmed
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.domain.contact.share.toContactShareFile
 import io.github.taetae98coding.diary.feature.contact.ui.detail.memo.ContactDetailMemoContent
@@ -219,6 +220,6 @@ internal fun rememberIsUpdateEnabled(
     remember(state) {
         derivedStateOf {
             val content = uiStateProvider() as? ContactDetailUiState.Content
-            content != null && state.detail != content.detail
+            content != null && state.detail.trimmed() != content.detail.trimmed()
         }
     }

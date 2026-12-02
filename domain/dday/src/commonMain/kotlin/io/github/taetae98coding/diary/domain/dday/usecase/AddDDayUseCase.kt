@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.domain.dday.usecase
 
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.dday.DDay
+import io.github.taetae98coding.diary.core.model.dday.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -24,7 +25,7 @@ public class AddDDayUseCase internal constructor(
     override suspend fun execute(parameter: Parameter): Uuid {
         if (parameter.input.title.isBlank()) throw DDayTitleBlankException()
 
-        val detail = parameter.input.toDetail()
+        val detail = parameter.input.toDetail().trimmed()
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()
         val tagIdSet = parameter.tagIdSet + setOfNotNull(parameter.primaryTagId)

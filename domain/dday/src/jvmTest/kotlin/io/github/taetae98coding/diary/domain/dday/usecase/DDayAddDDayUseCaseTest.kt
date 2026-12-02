@@ -32,6 +32,7 @@ import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -142,6 +143,27 @@ class DDayAddDDayUseCaseTest :
                     saved.repeats shouldBe input.repeatList.toRepeatSetOrNull()
                     saved.endDate shouldBe input.endDate
                     saved.overflowPolicy shouldBe input.overflowPolicy
+                }
+            }
+        }
+
+        Given("제목과 설명의 앞뒤에 공백과 줄바꿈이 있다") {
+            listOf(LocalDate(2030, 1, 15), null).forEach { endDate ->
+                When("종료일 ${endDate}로 디데이 추가를 요청한다") {
+                    val context = AddContext()
+                    val input = Arb.ddayAddInput().next().copy(title = " 결혼 ", description = "\n  우리 \n", endDate = endDate)
+                    context.useCase(parameter = AddDDayUseCase.Parameter(input = input, tagIdSet = emptySet())).shouldBeSuccess()
+
+                    Then("TC-0ca7e4ab-4c55-46b0-94ff-5093fdb81825 제목과 설명은 앞뒤 공백을 지워 기록한다") {
+                        val saved = context.savedList.single().detail
+                        saved.title shouldBe "결혼"
+                        saved.description shouldBe "우리"
+                        saved.color shouldBe input.color
+                        saved.baseDate shouldBe input.baseDate
+                        saved.countsBaseDay shouldBe input.countsBaseDay
+                        saved.overflowPolicy shouldBe input.overflowPolicy
+                        saved.endDate shouldBe endDate
+                    }
                 }
             }
         }

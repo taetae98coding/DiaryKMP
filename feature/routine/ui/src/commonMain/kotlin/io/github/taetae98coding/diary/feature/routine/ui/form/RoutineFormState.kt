@@ -55,12 +55,12 @@ internal class RoutineFormState(
     fun isChangedFrom(detail: RoutineDetail): Boolean {
         val input = input
 
-        return input.title != detail.title ||
-            input.description != detail.description ||
+        return input.title.trim() != detail.title.trim() ||
+            input.description.trim() != detail.description.trim() ||
             input.color != detail.color ||
             input.startDate != detail.startDate ||
             input.cycle != detail.cycle ||
-            input.unit.trim() != detail.unit ||
+            input.unit.trim() != detail.unit.trim() ||
             input.goalAmount != detail.goalAmount ||
             input.amountPerRecord != detail.amountPerRecord
     }

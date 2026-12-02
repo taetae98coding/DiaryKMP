@@ -82,3 +82,9 @@ UseCase가 다른 domain 모듈에서 무엇을 주입받을지는 [data.md](dat
 Repository를 직접 쓰던 조회에 나중에 정책이 붙어 UseCase가 정책을 갖게 되면, 그 Repository를 주입받던 다른 모듈의 UseCase를 새 UseCase로 바꾼다.
 
 domain 모듈 사이 의존에는 순환이 없어야 한다. 두 모듈이 서로의 UseCase나 Repository를 주입해야 한다면 모듈을 합치거나, 공유하는 정책을 둘이 함께 의존하는 아래쪽 모듈로 내린다.
+
+## 사용자가 적은 글자의 다듬기
+
+사용자가 적은 글자 값을 기록하는 UseCase는 검증과 기록 전에 `:core:model`의 `trimmed()`로 값을 다듬는다. 저장된 값으로 빈 값을 대신 채우는 수정(`withStoredTitleForBlank`)은 채운 뒤에도 `trimmed()`를 한 번 더 거쳐, 이 규칙 전에 기록된 값도 다시 기록할 때 다듬는다. 모델에 글자 필드를 더하면 그 모델의 `trimmed()`에도 더한다. 빠뜨리면 컴파일과 기존 테스트가 통과한 채 그 필드만 다듬지 않고 기록된다.
+
+화면이 저장된 값과 비교하는 기준은 [compose.md](compose.md)의 `수정 가능 판단은 다듬은 값으로 비교한다`를 따른다.

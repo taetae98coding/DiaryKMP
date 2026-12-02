@@ -223,22 +223,28 @@ class UploadFileUseCaseTest :
             }
         }
 
-        Given("사용자가 제목과 설명을 적어 파일 올리기를 시작했다") {
-            val account = Arb.accountUser().next()
-            val source = Arb.fileUploadSource().next()
-            val content = content(uri = source.uri)
-            val file = Arb.diaryFile().next()
-            val fileRepository = mockk<FileRepository>()
-            coEvery { fileRepository.readSource(uri = source.uri) } returns source
-            coEvery { fileRepository.create(source = source, title = content.title, description = content.description, accountId = account.id, onSent = any()) } returns file
-            val useCase = useCase(accountFlow = MutableStateFlow(Result.success(account)), fileRepository = fileRepository)
+        listOf(
+            Triple("회의록", "첫 줄\n둘째 줄", "회의록" to "첫 줄\n둘째 줄"),
+            Triple(" 앞뒤 공백 ", "  ", "앞뒤 공백" to ""),
+            Triple("가".repeat(1_000), "가".repeat(10_000), "가".repeat(1_000) to "가".repeat(10_000)),
+        ).forEach { (title, description, sent) ->
+            Given("사용자가 ${title.length}자 제목과 ${description.length}자 설명을 적어 파일 올리기를 시작했다") {
+                val account = Arb.accountUser().next()
+                val source = Arb.fileUploadSource().next()
+                val content = content(uri = source.uri).copy(title = title, description = description)
+                val file = Arb.diaryFile().next()
+                val fileRepository = mockk<FileRepository>()
+                coEvery { fileRepository.readSource(uri = source.uri) } returns source
+                coEvery { fileRepository.create(source = source, title = any(), description = any(), accountId = account.id, onSent = any()) } returns file
+                val useCase = useCase(accountFlow = MutableStateFlow(Result.success(account)), fileRepository = fileRepository)
 
-            When("그 파일을 올린다") {
-                val last = useCase(parameter = UploadFileRequest(content = content, accountId = account.id)).toList().last()
+                When("그 파일을 올린다") {
+                    val last = useCase(parameter = UploadFileRequest(content = content, accountId = account.id)).toList().last()
 
-                Then("TC-7b857317-8b88-407f-b455-1e794c6f039b 적은 제목과 설명을 그대로 함께 올린다") {
-                    last.getOrThrow() shouldBe FileUploadStep.Completed(source = source, file = file)
-                    coVerify(exactly = 1) { fileRepository.create(source = source, title = content.title, description = content.description, accountId = account.id, onSent = any()) }
+                    Then("TC-08f47950-516c-4c98-9c41-325a15bb6f0b 파일 내용과 함께 보내는 제목과 설명을 올린다") {
+                        last.getOrThrow() shouldBe FileUploadStep.Completed(source = source, file = file)
+                        coVerify(exactly = 1) { fileRepository.create(source = source, title = sent.first, description = sent.second, accountId = account.id, onSent = any()) }
+                    }
                 }
             }
         }

@@ -125,6 +125,16 @@ class ExternalMapUriTest :
             externalMapTitle(inputTitle = TITLE, savedTitle = SAVED_TITLE) shouldBe TITLE
         }
 
+        test("TC-bf3a7593-b144-4b84-8542-610da007f1ef 입력한 제목은 앞뒤 공백을 지워 전달한다") {
+            externalMapTitle(inputTitle = " $TITLE ", savedTitle = SAVED_TITLE) shouldBe TITLE
+        }
+
+        test("TC-c7944c43-e48d-487c-9f53-369620fe46ad 주소는 앞뒤 공백을 지워 전달한다") {
+            listOf("서울 강남구" to "서울 강남구", " 서울 강남구 " to "서울 강남구", "   " to "").forEach { (input, expected) ->
+                externalMapAddress(inputAddress = input) shouldBe expected
+            }
+        }
+
         test("TC-bf3a7593-b144-4b84-8542-610da007f1ef 입력한 제목이 비어 있거나 공백만 있으면 저장된 제목을 전달한다") {
             listOf("", "   ").forEach { inputTitle ->
                 externalMapTitle(inputTitle = inputTitle, savedTitle = SAVED_TITLE) shouldBe SAVED_TITLE

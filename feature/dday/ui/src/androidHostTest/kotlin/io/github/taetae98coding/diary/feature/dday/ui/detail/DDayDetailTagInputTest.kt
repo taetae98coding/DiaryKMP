@@ -107,7 +107,7 @@ class DDayDetailTagInputTest {
     }
 
     @Test
-    fun `TC-caea6e29-3c1e-4196-9833-aef1ea981f52 태그를 연결하거나 해제해도 수정 반영 동작은 나타나지 않는다`() {
+    fun `TC-41b77fc9-374f-455a-85d4-74271e61f3f9 태그를 연결하거나 해제해도 수정 반영 동작은 나타나지 않는다`() {
         val linkTag = Arb.tag(title = LINK_TAG_TITLE).next()
         val linkedTag = Arb.tag(title = LINKED_TAG_TITLE).next()
         val environment = DDayDetailTestEnvironment(tagList = listOf(linkedTag), selectableTagList = listOf(linkTag, linkedTag))

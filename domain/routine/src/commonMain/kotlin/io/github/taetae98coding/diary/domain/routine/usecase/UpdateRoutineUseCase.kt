@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.routine.usecase
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.routine.RoutineDetail
+import io.github.taetae98coding.diary.core.model.routine.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -25,7 +26,7 @@ public class UpdateRoutineUseCase internal constructor(
     override suspend fun execute(parameter: Parameter): Int {
         val inputDetail = parameter.input.toDetail()
         val account = getAccountUseCase.requireAccount()
-        val detail = inputDetail.withStoredTitleForBlank(account = account, id = parameter.id)
+        val detail = inputDetail.withStoredTitleForBlank(account = account, id = parameter.id).trimmed()
 
         val updatedCount =
             accountRoutineRepository.updateDetail(

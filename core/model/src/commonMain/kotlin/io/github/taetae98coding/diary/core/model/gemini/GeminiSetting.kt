@@ -14,3 +14,10 @@ public data class GeminiSetting(
             )
     }
 }
+
+public fun GeminiSetting.trimmed(): GeminiSetting =
+    copy(
+        apiKey = apiKey.trim(),
+        model = model.trim(),
+        systemPrompt = systemPrompt.trim(),
+    )

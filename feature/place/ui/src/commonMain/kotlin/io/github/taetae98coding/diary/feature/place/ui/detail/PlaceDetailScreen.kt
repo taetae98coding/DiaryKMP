@@ -26,6 +26,7 @@ import io.github.taetae98coding.diary.compose.core.snackbar.showImmediate
 import io.github.taetae98coding.diary.compose.tag.entity.EntityTagInputUiState
 import io.github.taetae98coding.diary.core.model.place.PlaceDetail
 import io.github.taetae98coding.diary.core.model.place.toPlacePrecision
+import io.github.taetae98coding.diary.core.model.place.trimmed
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.core.tag.TagAddedResultEffect
@@ -131,7 +132,7 @@ private fun rememberIsUpdateEnabled(
     remember(scaffoldState) {
         derivedStateOf {
             val loaded = uiStateProvider() as? PlaceDetailUiState.Content
-            loaded != null && scaffoldState.detail != loaded.detail.copy(coordinate = loaded.detail.coordinate.toPlacePrecision())
+            loaded != null && scaffoldState.detail.trimmed() != loaded.detail.copy(coordinate = loaded.detail.coordinate.toPlacePrecision()).trimmed()
         }
     }
 
@@ -225,7 +226,7 @@ private fun rememberOpenExternalMap(
                             provider = scaffoldState.mapState.provider,
                             coordinate = coordinate,
                             title = externalMapTitle(inputTitle = scaffoldState.detail.title, savedTitle = latestSavedTitleProvider()),
-                            address = scaffoldState.detail.address,
+                            address = externalMapAddress(inputAddress = scaffoldState.detail.address),
                         )
 
                     if (!isOpened) scaffoldState.snackbarHostState.showImmediate(message = openFailedMessage)

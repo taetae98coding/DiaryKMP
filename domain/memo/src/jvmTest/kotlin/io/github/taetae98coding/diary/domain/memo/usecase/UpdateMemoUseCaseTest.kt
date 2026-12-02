@@ -4,6 +4,7 @@ import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.memo.Memo
 import io.github.taetae98coding.diary.core.model.memo.MemoDateTime
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
+import io.github.taetae98coding.diary.core.model.memo.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.memo.memo
 import io.github.taetae98coding.diary.core.testing.memo.memoDateTimeAllDay
@@ -49,6 +50,7 @@ class UpdateMemoUseCaseTest :
                     Arb
                         .memo()
                         .next()
+                        .let { memo -> memo.copy(detail = memo.detail.trimmed()) }
                         .copy(
                             updatedAt = Arb.secondPrecisionInstant().next(),
                             createdAt = Arb.secondPrecisionInstant().next(),
@@ -75,7 +77,12 @@ class UpdateMemoUseCaseTest :
 
                 When("설명, 컬러, 기간만 바꿔 수정한다") {
                     Then("TC-0e2363e3-7060-411c-bf08-8b868bdffec3 기존 제목을 유지하고 설명, 컬러, 기간은 수정한 내용으로 저장한다") {
-                        val detail = Arb.memoDetail().next().copy(title = blankTitle)
+                        val detail =
+                            Arb
+                                .memoDetail()
+                                .next()
+                                .trimmed()
+                                .copy(title = blankTitle)
 
                         val result = useCase(parameter = UpdateMemoUseCase.Parameter(id = memoId, detail = detail))
 
@@ -120,7 +127,12 @@ class UpdateMemoUseCaseTest :
 
             When("공백이 아닌 제목으로 메모를 수정한다") {
                 Then("TC-c72ce1a3-4efa-4763-a33d-3e0802a2afd4 제목, 설명, 컬러와 저장 시각으로 현재 계정의 메모를 갱신한다") {
-                    val detail = Arb.memoDetail().next().copy(title = "title-${Arb.string().next()}")
+                    val detail =
+                        Arb
+                            .memoDetail()
+                            .next()
+                            .copy(title = "title-${Arb.string().next()}")
+                            .trimmed()
 
                     val result = useCase(parameter = UpdateMemoUseCase.Parameter(id = memoId, detail = detail))
 
@@ -130,6 +142,13 @@ class UpdateMemoUseCaseTest :
                     }
                     detailSlot.captured shouldBe detail
                     updatedAtSlot.captured shouldBe now
+                }
+
+                Then("TC-c842331b-bb94-4a60-8045-e611340644bf 제목과 설명은 앞뒤 공백을 지워 저장한다") {
+                    useCase(parameter = UpdateMemoUseCase.Parameter(id = memoId, detail = Arb.memoDetail().next().copy(title = " 회의록 ", description = "  안건  "))).shouldBeSuccess(1)
+
+                    detailSlot.captured.title shouldBe "회의록"
+                    detailSlot.captured.description shouldBe "안건"
                 }
 
                 Then("TC-5492d840-0f80-427f-a299-510d1bfea856 수정한 기간이 저장에 반영된다") {

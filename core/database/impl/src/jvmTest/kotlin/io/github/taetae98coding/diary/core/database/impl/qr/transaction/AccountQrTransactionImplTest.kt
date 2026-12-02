@@ -49,7 +49,7 @@ class AccountQrTransactionImplTest :
             database.findAccountQrList() shouldBe listOf(AccountQrLocalEntity(accountId = accountId, qrId = qr.id, isDirty = true))
         }
 
-        test("TC-aa007f02-aa4e-44be-92b8-1964418944c9 TC-a1c010f9-3096-4d12-8614-480db602f88a 제목, 설명과 QR 값을 앞뒤 공백과 줄바꿈을 포함해 입력한 그대로 저장하고 함께 조회한다") {
+        test("TC-a1c010f9-3096-4d12-8614-480db602f88a 제목, 설명과 QR 값을 앞뒤 공백과 줄바꿈을 포함해 입력한 그대로 저장하고 함께 조회한다") {
             val accountId = Arb.kotlinUuid().next()
             val qr =
                 Arb.localQr(isDeleted = false).next().copy(
@@ -66,7 +66,7 @@ class AccountQrTransactionImplTest :
             database.findQrList() shouldBe listOf(qr)
         }
 
-        test("TC-0d1466ab-6e5b-4972-b234-bf25bb3416cb 공백만 있는 QR 값과 빈 설명도 그대로 저장한다") {
+        test("공백만 있는 QR 값과 빈 설명도 그대로 저장한다") {
             val accountId = Arb.kotlinUuid().next()
             val qr = Arb.localQr(isDeleted = false).next().let { qr -> qr.copy(detail = qr.detail.copy(description = "", value = " ")) }
 
@@ -138,7 +138,7 @@ class AccountQrTransactionImplTest :
             database.findAccountQrList() shouldBe listOf(AccountQrLocalEntity(accountId = accountId, qrId = qr.id, isDirty = false))
         }
 
-        test("TC-92975a11-7beb-4f64-bd53-24a2718ccf23 TC-9f38037d-9012-41e2-a0d8-2e520c4c214c TC-11e51a31-7a79-4ddc-8eac-ef6b45a9caa5 수정은 그 QR의 제목, 설명, QR 값과 수정 시각만 바꾸고 업로드 대기로 기록한다") {
+        test("TC-9f38037d-9012-41e2-a0d8-2e520c4c214c TC-11e51a31-7a79-4ddc-8eac-ef6b45a9caa5 수정은 그 QR의 제목, 설명, QR 값과 수정 시각만 바꾸고 업로드 대기로 기록한다") {
             val accountId = Arb.kotlinUuid().next()
             val qr = Arb.localQr(isDeleted = false).next()
             val otherQr = Arb.localQr(isDeleted = false).next()

@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.playlist.usecase
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.playlist.MusicDetail
+import io.github.taetae98coding.diary.core.model.playlist.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -24,7 +25,7 @@ public class UpdateMusicUseCase internal constructor(
     override suspend fun execute(parameter: Parameter): Int {
         val linkValidatedDetail = parameter.detail.copy(link = parameter.detail.link.toOptionalYoutubeVideoLinkOrThrow())
         val account = getAccountUseCase.requireAccount()
-        val detail = linkValidatedDetail.withStoredTitleForBlank(account = account, id = parameter.id)
+        val detail = linkValidatedDetail.withStoredTitleForBlank(account = account, id = parameter.id).trimmed()
 
         val updatedCount =
             accountMusicRepository.updateDetail(

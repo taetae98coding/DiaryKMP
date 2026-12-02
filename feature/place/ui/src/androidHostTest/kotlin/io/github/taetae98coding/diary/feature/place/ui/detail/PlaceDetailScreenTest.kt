@@ -150,6 +150,20 @@ class PlaceDetailScreenTest {
     }
 
     @Test
+    fun `TC-67fce962-06a9-4772-a5b4-b84a96c874dc 주소 끝에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        val detail = placeDetail()
+
+        composeRule.setPlaceDetailScreen(viewModel = screenTestViewModel(uiState = MutableStateFlow(content(detail = detail))))
+        composeRule.input(ADDRESS_INDEX).performTextReplacement("${detail.address} ")
+        composeRule.waitForIdle()
+
+        composeRule
+            .onAllNodes(hasContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION))
+            .fetchSemanticsNodes()
+            .size shouldBe 0
+    }
+
+    @Test
     fun `TC-1600261e-c788-40a7-8949-b2a37e24b656 좌표가 성립하지 않아도 수정 중인 내용을 유지한다`() {
         composeRule.setPlaceDetailScreen(viewModel = screenTestViewModel(uiState = MutableStateFlow(content(detail = placeDetail()))))
 

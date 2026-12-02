@@ -23,6 +23,7 @@ import io.github.taetae98coding.diary.compose.routine.UpdateRoutineListTodayEffe
 import io.github.taetae98coding.diary.compose.routine.rememberRoutineListState
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.model.tag.trimmed
 import io.github.taetae98coding.diary.feature.tag.ui.Res
 import io.github.taetae98coding.diary.feature.tag.ui.detail.checklist.TagDetailChecklistContent
 import io.github.taetae98coding.diary.feature.tag.ui.detail.contact.TagDetailContactContent
@@ -236,7 +237,7 @@ private fun rememberIsUpdateEnabled(
     remember(scaffoldState) {
         derivedStateOf {
             val loaded = uiStateProvider() as? TagDetailUiState.Content
-            loaded != null && scaffoldState.detail != loaded.detail
+            loaded != null && scaffoldState.detail.trimmed() != loaded.detail.trimmed()
         }
     }
 

@@ -32,8 +32,8 @@ class AddChecklistItemUseCaseTest :
             val context = AddItemContext(account = Arb.accountUser().next())
             context.stubUpdatedCount(updatedCount = 1)
 
-            When("내용 ` 우산 `으로 항목을 넣는다") {
-                context.useCase(parameter = AddChecklistItemUseCase.Parameter(checklistId = context.checklistId, content = " 우산 ")).shouldBeSuccess(1)
+            When("내용 `우산`으로 항목을 넣는다") {
+                context.useCase(parameter = AddChecklistItemUseCase.Parameter(checklistId = context.checklistId, content = "우산")).shouldBeSuccess(1)
 
                 Then("TC-93f77e96-7b62-406b-8564-b3ddc37fbbfb TC-a0aea019-81b3-42f1-a8fc-133ba9b26542 대상 체크리스트에 속한 체크되지 않은 새 항목을 넣은 시각으로 현재 계정과 함께 저장한다") {
                     val item = context.savedItemList.single()
@@ -41,7 +41,7 @@ class AddChecklistItemUseCaseTest :
                         ChecklistItem(
                             id = item.id,
                             checklistId = context.checklistId,
-                            content = " 우산 ",
+                            content = "우산",
                             isChecked = false,
                             isDeleted = false,
                             updatedAt = context.now,
@@ -52,6 +52,19 @@ class AddChecklistItemUseCaseTest :
 
                 Then("TC-541e8b7e-a72b-4768-ae1e-8a46e49afb9c TC-e066d56e-5d9e-4299-a49b-e4b1cfb94367 기기에 저장한 뒤 동기화를 한 번 요청한다") {
                     coVerify(exactly = 1) { context.requestSyncUseCase(parameter = SyncTrigger.DATA_CHANGED) }
+                }
+            }
+        }
+
+        Given("현재 계정과 연결된 체크리스트가 있다") {
+            val context = AddItemContext(account = Arb.accountUser().next())
+            context.stubUpdatedCount(updatedCount = 1)
+
+            When("항목 입력에 ` 여권 `을 적고 항목을 넣는다") {
+                context.useCase(parameter = AddChecklistItemUseCase.Parameter(checklistId = context.checklistId, content = " 여권 ")).shouldBeSuccess(1)
+
+                Then("TC-cb8d1843-d616-421c-ad96-bba4f03a3520 내용의 앞뒤 공백을 지워 기록한다") {
+                    context.savedItemList.single().content shouldBe "여권"
                 }
             }
         }

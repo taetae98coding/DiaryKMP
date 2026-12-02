@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.checklist.usecase
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.checklist.Checklist
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistDetail
+import io.github.taetae98coding.diary.core.model.checklist.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.checklist.checklist
 import io.github.taetae98coding.diary.core.testing.checklist.checklistDetail
@@ -29,7 +30,7 @@ import kotlin.time.Instant
 class UpdateChecklistUseCaseTest :
     BehaviorSpec({
         listOf(
-            UpdateInput(title = " 제주 여행 ", description = "여름\n휴가", isStoredTitleUsed = false),
+            UpdateInput(title = "제주 여행", description = "여름\n휴가", isStoredTitleUsed = false),
             UpdateInput(title = "제주 여행", description = "", isStoredTitleUsed = false),
             UpdateInput(title = "", description = "여름", isStoredTitleUsed = true),
             UpdateInput(title = "   ", description = "여름", isStoredTitleUsed = true),
@@ -44,7 +45,13 @@ class UpdateChecklistUseCaseTest :
                         .shouldBeSuccess(1)
 
                     Then("TC-409178d7-4cde-4230-a644-9c60981ea503 제목과 설명을 기대한 값으로 수정 시각과 함께 저장한다") {
-                        val expectedTitle = if (isStoredTitleUsed) context.checklist.detail.title else title
+                        val expectedTitle =
+                            if (isStoredTitleUsed) {
+                                context.checklist.detail.title
+                                    .trim()
+                            } else {
+                                title
+                            }
                         coVerify(exactly = 1) {
                             context.repository.updateDetail(
                                 account = checkNotNull(context.account),
@@ -62,10 +69,32 @@ class UpdateChecklistUseCaseTest :
             }
         }
 
+        Given("현재 계정과 연결된 체크리스트가 있다") {
+            val context = UpdateContext(account = Arb.accountUser().next())
+            context.stubUpdatedCount(updatedCount = 1)
+
+            When("제목 ` 여행 준비 `와 설명 `  여름  `으로 수정을 반영한다") {
+                context
+                    .useCase(parameter = UpdateChecklistUseCase.Parameter(id = context.checklist.id, detail = ChecklistDetail(title = " 여행 준비 ", description = "  여름  ")))
+                    .shouldBeSuccess(1)
+
+                Then("TC-b2d9e675-a98a-481b-bfea-976bfa24e695 제목과 설명의 앞뒤 공백을 지워 저장한다") {
+                    coVerify(exactly = 1) {
+                        context.repository.updateDetail(
+                            account = checkNotNull(context.account),
+                            checklistId = context.checklist.id,
+                            detail = ChecklistDetail(title = "여행 준비", description = "여름"),
+                            updatedAt = context.now,
+                        )
+                    }
+                }
+            }
+        }
+
         Given("로그인하지 않아 게스트 계정이 확인된다") {
             val context = UpdateContext(account = Arb.constant(Account.Guest).next())
             context.stubUpdatedCount(updatedCount = 1)
-            val detail = Arb.checklistDetail().next()
+            val detail = Arb.checklistDetail().next().trimmed()
 
             When("수정을 반영한다") {
                 context.useCase(parameter = UpdateChecklistUseCase.Parameter(id = context.checklist.id, detail = detail)).shouldBeSuccess(1)

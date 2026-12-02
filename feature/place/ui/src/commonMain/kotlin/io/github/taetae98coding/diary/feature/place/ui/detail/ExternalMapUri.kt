@@ -20,7 +20,9 @@ private const val EXTERNAL_MAP_ZOOM = 15
 internal fun externalMapTitle(
     inputTitle: String,
     savedTitle: String,
-): String = inputTitle.ifBlank { savedTitle }
+): String = inputTitle.ifBlank { savedTitle }.trim()
+
+internal fun externalMapAddress(inputAddress: String): String = inputAddress.trim()
 
 // 주소는 앱 밖으로 나가는 값이므로 제공자 상수 이름에 기대지 않고 제공자별 주소를 여기에서 정한다.
 internal fun externalMapWebUri(

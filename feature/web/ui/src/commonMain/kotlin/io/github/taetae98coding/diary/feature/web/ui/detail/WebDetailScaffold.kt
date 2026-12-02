@@ -23,6 +23,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.compose.web.previewWebPage
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.core.model.web.trimmed
 import io.github.taetae98coding.diary.feature.core.memo.EntityDetailMemoTab
 import io.github.taetae98coding.diary.feature.core.tag.EntityTagInputEvent
 import io.github.taetae98coding.diary.feature.web.ui.Res
@@ -58,7 +59,7 @@ internal fun WebDetailScaffold(
     val isChanged by remember(formState) {
         derivedStateOf {
             val content = uiStateProvider() as? WebDetailUiState.Content
-            content != null && formState.detail != content.detail
+            content != null && formState.detail.trimmed() != content.detail.trimmed()
         }
     }
 

@@ -89,14 +89,14 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-e87e45b5-3283-4a07-be65-5181370ada06 저장된 내용과 같으면 수정 동작을 제공하지 않는다`() {
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 저장된 내용과 같으면 수정 동작을 제공하지 않는다`() {
         setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.nodeCount(DEFAULT_UPDATE_BUTTON_DESCRIPTION) shouldBe 0
     }
 
     @Test
-    fun `TC-96f55c24-2ceb-4f1a-b665-c2917e7180aa TC-e87e45b5-3283-4a07-be65-5181370ada06 입력을 바꾸면 그 값이 표시되고 수정 동작을 제공한다`() {
+    fun `TC-96f55c24-2ceb-4f1a-b665-c2917e7180aa TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 입력을 바꾸면 그 값이 표시되고 수정 동작을 제공한다`() {
         val viewModel = setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.titleInput().performTextReplacement(EDITING_TITLE)
@@ -115,7 +115,7 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-e87e45b5-3283-4a07-be65-5181370ada06 링크를 비워도 수정 동작을 제공한다`() {
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 링크를 비워도 수정 동작을 제공한다`() {
         setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.linkInput().performTextReplacement("")
@@ -125,7 +125,7 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-e87e45b5-3283-4a07-be65-5181370ada06 가수를 바꾸면 수정 동작을 제공한다`() {
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 가수를 바꾸면 수정 동작을 제공한다`() {
         setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.artistInput().performTextReplacement(EDITING_ARTIST)
@@ -135,7 +135,7 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-e87e45b5-3283-4a07-be65-5181370ada06 링크를 바꾸면 수정 동작을 제공한다`() {
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 링크를 바꾸면 수정 동작을 제공한다`() {
         setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.linkInput().performTextReplacement(CHANGED_LINK)
@@ -145,17 +145,27 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-e87e45b5-3283-4a07-be65-5181370ada06 저장된 링크 앞뒤에 공백만 붙여도 수정 동작을 제공한다`() {
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 저장된 링크 앞뒤에 공백만 붙이면 수정 동작을 제공하지 않는다`() {
         setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.linkInput().performTextReplacement(" $STORED_LINK ")
         composeRule.waitForIdle()
 
-        composeRule.nodeCount(DEFAULT_UPDATE_BUTTON_DESCRIPTION) shouldBe 1
+        composeRule.nodeCount(DEFAULT_UPDATE_BUTTON_DESCRIPTION) shouldBe 0
     }
 
     @Test
-    fun `TC-e87e45b5-3283-4a07-be65-5181370ada06 제목을 비워도 수정 동작을 제공한다`() {
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 저장된 제목 끝에 공백만 붙이면 수정 동작을 제공하지 않는다`() {
+        setMusicDetailScreen(uiState = contentUiState())
+
+        composeRule.titleInput().performTextReplacement("$STORED_TITLE ")
+        composeRule.waitForIdle()
+
+        composeRule.nodeCount(DEFAULT_UPDATE_BUTTON_DESCRIPTION) shouldBe 0
+    }
+
+    @Test
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 제목을 비워도 수정 동작을 제공한다`() {
         setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.titleInput().performTextReplacement("")
@@ -165,7 +175,7 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-e87e45b5-3283-4a07-be65-5181370ada06 가수를 비워도 수정 동작을 제공한다`() {
+    fun `TC-e33d7ceb-90e9-41ec-a324-1e6e2dcc1b9e 가수를 비워도 수정 동작을 제공한다`() {
         setMusicDetailScreen(uiState = contentUiState())
 
         composeRule.artistInput().performTextReplacement("")

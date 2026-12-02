@@ -29,6 +29,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.core.model.contact.ContactListItem
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
+import io.github.taetae98coding.diary.core.model.memo.trimmed
 import io.github.taetae98coding.diary.core.model.place.Place
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.web.Web
@@ -145,7 +146,7 @@ private fun rememberMemoDetailChanged(
     remember(state) {
         derivedStateOf {
             val content = uiStateProvider() as? MemoDetailUiState.Content
-            content != null && state.detail != content.detail
+            content != null && state.detail.trimmed() != content.detail.trimmed()
         }
     }
 

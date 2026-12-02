@@ -71,7 +71,7 @@ class RoutineDetailTagInputTest {
     }
 
     @Test
-    fun `TC-d587ceb7-35b0-4e7f-b221-a8407127e59e 태그를 연결하거나 해제해도 수정 반영 동작은 나타나지 않는다`() {
+    fun `TC-c94a2964-5195-43aa-860f-364d3579a1f4 태그를 연결하거나 해제해도 수정 반영 동작은 나타나지 않는다`() {
         val linkTag = Arb.tag(title = LINK_TAG_TITLE).next()
         val linkedTag = Arb.tag(title = LINKED_TAG_TITLE).next()
         val environment = environment(tagList = listOf(linkedTag), selectableTagList = listOf(linkTag, linkedTag))

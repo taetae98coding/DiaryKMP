@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.contact.usecase
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.contact.ContactDetail
+import io.github.taetae98coding.diary.core.model.contact.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.contact.exception.ContactPhoneNumberBlankException
@@ -29,8 +30,8 @@ public class UpdateContactUseCase internal constructor(
         val account = getAccountUseCase.requireAccount()
         val detail =
             parameter.detail
-                .withTrimmedName()
                 .withStoredNameForBlank(account = account, id = parameter.id)
+                .trimmed()
                 .withBirthYearOfBirthday()
 
         val updatedCount =

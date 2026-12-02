@@ -5,6 +5,7 @@ import io.github.taetae98coding.diary.core.model.contact.Contact
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthday
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthdayCalendar
 import io.github.taetae98coding.diary.core.model.contact.ContactPhoneNumber
+import io.github.taetae98coding.diary.core.model.contact.trimmed
 import io.github.taetae98coding.diary.core.model.measure.Length.Companion.centimeter
 import io.github.taetae98coding.diary.core.model.measure.Length.Companion.millimeter
 import io.github.taetae98coding.diary.core.testing.account.accountUser
@@ -188,38 +189,50 @@ class AddContactUseCaseTest :
                     coVerify(exactly = 2) { accountContactRepository.upsert(account = account, contact = any(), tagIdSet = any()) }
                 }
 
-                Then("TC-c9cdb24c-2482-4dfc-a9c0-a872966eb095 이름만 앞뒤 공백을 지워 기록한다") {
+                Then("TC-e7f922bf-4910-4b81-ba32-91f74a3ae35d 이름, 설명, 고향, 알게 된 경로와 전화번호의 앞뒤 공백을 지워 기록한다") {
                     listOf(
                         "김철수 " to "김철수",
                         "  김철수" to "김철수",
                         "김 철수" to "김 철수",
                     ).forEach { (input, expected) ->
-                        val detail = Arb.contactDetailWithoutOption().next().copy(name = input, description = "  메모  ", howWeMet = "  회사  ")
+                        val detail =
+                            Arb.contactDetailWithoutOption().next().copy(
+                                name = input,
+                                description = "  메모  ",
+                                hometown = " 춘천 ",
+                                howWeMet = "  회사  ",
+                                phoneNumberList = listOf(ContactPhoneNumber(number = " 010-1234-5678 ")),
+                            )
 
                         useCase(parameter = AddContactUseCase.Parameter(detail = detail, tagIdSet = emptySet())).shouldBeSuccess()
 
                         contactSlot.captured.detail.name shouldBe expected
-                        contactSlot.captured.detail.description shouldBe "  메모  "
-                        contactSlot.captured.detail.howWeMet shouldBe "  회사  "
+                        contactSlot.captured.detail.description shouldBe "메모"
+                        contactSlot.captured.detail.hometown shouldBe "춘천"
+                        contactSlot.captured.detail.howWeMet shouldBe "회사"
+                        contactSlot.captured.detail.phoneNumberList shouldBe listOf(ContactPhoneNumber(number = "010-1234-5678"))
                     }
                 }
 
                 Then("TC-94d69dd9-1da3-4891-bfdc-ec5a148ab86b 입력한 이름, 설명, 키, 신발 사이즈, 생일, 고향, 알게 된 경로, 전화번호를 그대로 저장한다") {
                     val birthday = ContactBirthday(date = Arb.kotlinxLocalDate().next(), calendar = ContactBirthdayCalendar.LUNAR)
                     val expected =
-                        Arb.contactDetailWithoutOption().next().copy(
-                            height = 175.5.centimeter,
-                            hometown = "hometown-${Arb.string().next()}",
-                            howWeMet = "how-we-met-${Arb.string().next()}",
-                            footSize = 250.millimeter,
-                            birthday = birthday,
-                            birthYear = birthday.date.year,
-                            phoneNumberList =
-                                listOf(
-                                    ContactPhoneNumber(number = "010-1234-5678"),
-                                    ContactPhoneNumber(number = "02-987-6543"),
-                                ),
-                        )
+                        Arb
+                            .contactDetailWithoutOption()
+                            .next()
+                            .copy(
+                                height = 175.5.centimeter,
+                                hometown = "hometown-${Arb.string().next()}",
+                                howWeMet = "how-we-met-${Arb.string().next()}",
+                                footSize = 250.millimeter,
+                                birthday = birthday,
+                                birthYear = birthday.date.year,
+                                phoneNumberList =
+                                    listOf(
+                                        ContactPhoneNumber(number = "010-1234-5678"),
+                                        ContactPhoneNumber(number = "02-987-6543"),
+                                    ),
+                            ).trimmed()
 
                     val result = useCase(parameter = AddContactUseCase.Parameter(detail = expected, tagIdSet = emptySet()))
 
@@ -277,19 +290,28 @@ class AddContactUseCaseTest :
                     contactSlot.captured.detail.howWeMet shouldBe ""
                 }
 
-                Then("TC-c311e3f7-c458-47be-8b7a-f7372b578093 고향은 형식을 검사하지 않고 입력한 글자 그대로 저장한다") {
-                    listOf("서울", "강원도 춘천시", "Seoul, Korea", "123-!@#", "  ").forEach { hometown ->
+                Then("TC-95513cf6-b69f-4945-99ae-87b314cb276e 고향은 형식을 검사하지 않고 기록하며 공백만 적으면 비운다") {
+                    listOf(
+                        "서울" to "서울",
+                        "강원도 춘천시" to "강원도 춘천시",
+                        "Seoul, Korea" to "Seoul, Korea",
+                        "123-!@#" to "123-!@#",
+                        "  " to "",
+                    ).forEach { (hometown, expected) ->
                         useCase(parameter = AddContactUseCase.Parameter(detail = Arb.contactDetailWithoutOption().next().copy(hometown = hometown), tagIdSet = emptySet())).shouldBeSuccess()
 
-                        contactSlot.captured.detail.hometown shouldBe hometown
+                        contactSlot.captured.detail.hometown shouldBe expected
                     }
                 }
 
-                Then("TC-bc0696b9-e6f2-425d-9361-725d3973c366 알게 된 경로는 형식을 검사하지 않고 입력한 글자 그대로 저장한다") {
-                    listOf("대학 동아리 신입생 환영회", "  ").forEach { howWeMet ->
+                Then("TC-478328db-1eec-4c43-8679-c9752c1fb111 알게 된 경로는 형식을 검사하지 않고 기록하며 공백만 적으면 비운다") {
+                    listOf(
+                        "대학 동아리 신입생 환영회" to "대학 동아리 신입생 환영회",
+                        "  " to "",
+                    ).forEach { (howWeMet, expected) ->
                         useCase(parameter = AddContactUseCase.Parameter(detail = Arb.contactDetailWithoutOption().next().copy(howWeMet = howWeMet), tagIdSet = emptySet())).shouldBeSuccess()
 
-                        contactSlot.captured.detail.howWeMet shouldBe howWeMet
+                        contactSlot.captured.detail.howWeMet shouldBe expected
                     }
                 }
 

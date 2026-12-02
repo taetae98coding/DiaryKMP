@@ -27,6 +27,7 @@ import io.github.taetae98coding.diary.compose.tag.entity.EntityTagPickerEvent
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistDetail
+import io.github.taetae98coding.diary.core.model.checklist.trimmed
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.feature.checklist.ui.Res
 import io.github.taetae98coding.diary.feature.checklist.ui.checklist_detail_loading_content_description
@@ -53,7 +54,7 @@ internal fun ChecklistDetailScaffold(
     val isChanged by remember(state) {
         derivedStateOf {
             val content = uiStateProvider() as? ChecklistDetailUiState.Content
-            content != null && state.detail != content.detail
+            content != null && state.detail.trimmed() != content.detail.trimmed()
         }
     }
 

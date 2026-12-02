@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.tag.usecase
 import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.model.tag.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -21,14 +22,15 @@ public class AddTagUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<AddTagUseCase.Parameter, Uuid>() {
     override suspend fun execute(parameter: Parameter): Uuid {
-        if (parameter.detail.title.isBlank()) throw TagTitleBlankException()
+        val detail = parameter.detail.trimmed()
+        if (detail.title.isBlank()) throw TagTitleBlankException()
 
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()
         val tag =
             Tag(
                 id = Uuid.random(),
-                detail = parameter.detail,
+                detail = detail,
                 isFinished = false,
                 isDeleted = false,
                 updatedAt = now,
