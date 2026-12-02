@@ -3,6 +3,7 @@
 package io.github.taetae98coding.diary.compose.core.scene
 
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
@@ -172,10 +173,8 @@ class ListDetailPlaceholderStateHolderTest {
     @Composable
     private fun Placeholder() {
         val viewModel = viewModel { PlaceholderViewModel() }
-        var text by rememberSaveable { mutableStateOf("") }
-
         remember(viewModel) { viewModelList.add(viewModel) }
-        BasicTextField(value = text, onValueChange = { value -> text = value })
+        BasicTextField(state = rememberTextFieldState())
     }
 
     private class PlaceholderViewModel : ViewModel() {

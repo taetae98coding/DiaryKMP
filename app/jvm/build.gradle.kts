@@ -59,7 +59,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.app.shared)
-                implementation(compose.desktop.currentOs)
+                implementation(libs.jetbrains.compose.ui)
             }
         }
     }
