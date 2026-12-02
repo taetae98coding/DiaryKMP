@@ -125,6 +125,14 @@ ViewModel의 `Flow<XxxEffect>`를 받는 방향은 `UI Effect 수집`을 따른�
 - 부모 컴포저블이 자식의 표시 여부를 정하는 것(Scaffold가 `componentVisibleProvider`로 떠 있는 버튼을 넣을지, 상단 바가 뒤로가기 버튼을 넣을지). 단, 그 결정으로 부모 자신이 통째로 비면 대상이 된다.
 - `DiaryScaleVisibility`, `DiaryScaleFadeVisibility`처럼 표시 전환 자체가 역할인 래퍼.
 
+### 표시 전환은 `CapturedAnimatedVisibility`로 한다
+
+**나타나고 사라지는 전환은 `AnimatedVisibility` 대신 `CapturedAnimatedVisibility`로 그린다(`DiaryScaleVisibility`, `DiaryScaleFadeVisibility`도 그렇게 그린다).** `CapturedAnimatedVisibility`는 `visible`이 false가 되는 즉시 콘텐츠의 composition을 없애고, 마지막으로 그린 프레임을 그래픽 레이어로 사라지게 한다. 그래서 사라지는 동안 콘텐츠가 읽는 값이 null이나 다른 값으로 바뀌어도 화면에는 사라지기 직전의 모습이 남고, 호출부는 마지막 값을 붙잡아 두는 `remember`를 따로 두지 않는다. ([CapturedAnimatedVisibility KDoc](https://developer.android.com/reference/kotlin/androidx/compose/animation/package-summary), [2026년 11월 릴리스 블로그](https://developer.android.com/blog/posts/jetpack-compose-november-2026-release))
+
+- 사라지는 동안의 콘텐츠는 그림일 뿐이라 누르기·포커스·접근성에 반응하지 않고, 안의 애니메이션도 멈춘다.
+- `AnimatedVisibility`는 사라지는 동안에도 콘텐츠가 살아 있어야 할 때(자식에 `Modifier.animateEnterExit`가 필요하거나, 끝날 때까지 입력을 받거나 애니메이션을 이어야 할 때)만 쓴다.
+- `CapturedAnimatedVisibility`에는 `RowScope`·`ColumnScope` 오버로드가 없고 기본 전환이 `fadeIn() + expandIn()`, `shrinkOut() + fadeOut()`이다. Row·Column 안에서 바꿀 때는 그 오버로드의 기본값(`expandHorizontally`·`shrinkHorizontally`, `expandVertically`·`shrinkVertically`와 fade)을 명시해 모양을 유지한다.
+
 ## ViewModel을 꺼내는 자리
 
 **`metroViewModel`·`assistedMetroViewModel`은 entry 함수(`XxxEntry.kt`), Content, 앱 루트 `App` 세 곳에서만 부른다.** entry 함수는 얻은 ViewModel을 Screen의 인자로 넘기고, Screen·Scaffold·컴포넌트는 부르지 않고 파라미터로 받는다. 그 밖의 그래프 조회는 [di.md](di.md)의 `그래프 조회는 진입점에서만 한다`가 막는다.

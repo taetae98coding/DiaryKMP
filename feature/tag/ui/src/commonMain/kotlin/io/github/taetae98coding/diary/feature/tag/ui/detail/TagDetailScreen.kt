@@ -3,12 +3,10 @@ package io.github.taetae98coding.diary.feature.tag.ui.detail
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -251,12 +249,6 @@ private fun TabFloatingActionButton(
     isUpdateVisible: Boolean = false,
     isUpdateInProgressProvider: () -> Boolean = { false },
 ) {
-    // 태그 디테일 탭으로 옮겨 추가 버튼이 사라지는 동안에도 떠나기 전 목록 탭의 버튼으로 그린다.
-    val lastAddTab = remember { mutableStateOf(TagDetailTab.MEMO) }
-    val addTab = if (tab == TagDetailTab.DETAIL) lastAddTab.value else tab
-
-    SideEffect { lastAddTab.value = addTab }
-
     Box {
         DiaryScaleVisibility(visible = tab == TagDetailTab.DETAIL && isUpdateVisible) {
             TagDetailFormFloatingActionButton(
@@ -266,8 +258,9 @@ private fun TabFloatingActionButton(
         }
 
         DiaryScaleVisibility(visible = tab != TagDetailTab.DETAIL) {
-            when (addTab) {
-                TagDetailTab.DETAIL, TagDetailTab.MEMO -> TagDetailAddFloatingActionButton(contentDescription = Res.string.tag_detail_memo_add_button_content_description, onClick = navigation.navigateToMemoAdd)
+            when (tab) {
+                TagDetailTab.DETAIL -> Unit
+                TagDetailTab.MEMO -> TagDetailAddFloatingActionButton(contentDescription = Res.string.tag_detail_memo_add_button_content_description, onClick = navigation.navigateToMemoAdd)
                 TagDetailTab.WEB -> TagDetailAddFloatingActionButton(contentDescription = Res.string.tag_detail_web_add_button_content_description, onClick = navigation.navigateToWebAdd)
                 TagDetailTab.PLACE -> TagDetailAddFloatingActionButton(contentDescription = Res.string.tag_detail_place_add_button_content_description, onClick = onPlaceAdd)
                 TagDetailTab.CONTACT -> TagDetailAddFloatingActionButton(contentDescription = Res.string.tag_detail_contact_add_button_content_description, onClick = navigation.navigateToContactAdd)

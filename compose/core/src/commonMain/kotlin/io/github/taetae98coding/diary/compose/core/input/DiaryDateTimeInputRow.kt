@@ -1,6 +1,10 @@
 package io.github.taetae98coding.diary.compose.core.input
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Surface
@@ -41,7 +45,11 @@ internal fun DiaryDateTimeInputRow(
         ) {
             AnimatedValueText(value = dateTime.date, text = { it.toDisplayText() })
         }
-        AnimatedVisibility(visible = !isAllDay) {
+        CapturedAnimatedVisibility(
+            visible = !isAllDay,
+            enter = fadeIn() + expandHorizontally(),
+            exit = fadeOut() + shrinkHorizontally(),
+        ) {
             TextButton(
                 onClick = onTimeClick,
                 enabled = enabled && !isAllDay,

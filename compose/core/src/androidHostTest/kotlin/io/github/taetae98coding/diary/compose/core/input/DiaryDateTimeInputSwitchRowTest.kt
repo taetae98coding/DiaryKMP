@@ -5,7 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
@@ -120,17 +120,19 @@ class DiaryDateTimeInputSwitchRowTest {
     }
 
     @Test
-    fun `TC-6f351d2a-32ef-4c38-a105-403cc0b1e90e 끄기 전환 중 기간 선택 항목은 비활성화되고 완료 후 사라진다`() {
+    fun `TC-6f351d2a-32ef-4c38-a105-403cc0b1e90e 끄면 기간 선택 항목을 즉시 조작할 수 없고 완료 후에도 남지 않는다`() {
         composeRule.mainClock.autoAdvance = false
         setDiaryDateTimeInput(initialValue = allDayValue())
+        composeRule.onNode(hasRole(Role.Checkbox)).assertIsEnabled()
+        composeRule.onNodeWithText(START_DATE_TEXT).assertIsEnabled()
 
         composeRule.onNode(hasRole(Role.Switch)).performTouchInput {
             click(center)
         }
         composeRule.mainClock.advanceTimeByFrame()
 
-        composeRule.onNode(hasRole(Role.Checkbox)).assertIsNotEnabled()
-        composeRule.onNodeWithText(START_DATE_TEXT).assertIsNotEnabled()
+        composeRule.onNode(hasRole(Role.Checkbox)).assertDoesNotExist()
+        composeRule.onNodeWithText(START_DATE_TEXT).assertDoesNotExist()
 
         composeRule.mainClock.advanceTimeBy(ANIMATION_SETTLE_MILLIS)
 

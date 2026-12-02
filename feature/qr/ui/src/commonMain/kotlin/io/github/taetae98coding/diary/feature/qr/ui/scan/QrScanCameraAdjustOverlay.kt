@@ -2,7 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.qr.ui.scan
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -193,7 +193,7 @@ private fun QrScanZoomLabelHost(
     state: QrScanCameraAdjustState,
     modifier: Modifier = Modifier,
 ) {
-    AnimatedVisibility(
+    CapturedAnimatedVisibility(
         visible = state.isZooming,
         modifier = modifier,
         enter = EnterTransition.None,
