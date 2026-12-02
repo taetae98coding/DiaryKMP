@@ -5,7 +5,9 @@ package io.github.taetae98coding.diary.compose.core.input
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
@@ -28,7 +30,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class DiaryTitleInputNextFocusTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     @Test
     fun `TC-06582590-cccb-406b-af8d-bb503dce1236 설명 입력 상태여도 Tab을 눌렀을 때 제목 지우기로 초점이 옮겨 간다`() {

@@ -115,6 +115,8 @@ Compose UI 테스트에서 화면에 입력하거나 표시해 글자로 노드�
 
 Compose UI 테스트는 `androidHostTest`에서 Robolectric을 사용해 작성한다.
 
+- 테스트의 입력 모드는 `ComposeUiTestConfig`의 `inputMode`가 정하고, 기본값은 Touch다(Compose 1.13부터). Tab 이동, Enter, 초점 복귀처럼 하드웨어 키보드 시나리오를 확인하는 클래스는 `createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))`로 만든다. `Instrumentation.setInTouchMode`는 이 설정에 덮여 효과가 없으므로 쓰지 않는다. Touch 시나리오를 Keyboard 모드로 돌리면 새 창이 첫 입력에 초점을 자동으로 주어, 코드가 요청한 초점인지 가릴 수 없다.
+- 이미 그려진 화면에서 나중에 연 다이얼로그의 입력에 다이얼로그 바깥 composition이 요청한 초점은 Robolectric Touch 모드에서 잡히지 않는다. 같은 코드가 에뮬레이터에서는 초점과 키보드를 얻는 것을 확인했으므로(2026-12, 이모지·루틴 양 입력·장소 검색 다이얼로그) 이 경우는 자동화하지 않고, Keyboard 모드로 바꿔 통과시키지 않는다.
 - 상태 홀더의 순수한 상태 전이와 제품 규칙은 생성자로 만든 인스턴스를 사용해 `jvmTest`에서 검증한다.
 - 애니메이션 suspend 함수처럼 `MonotonicFrameClock` 등 Compose 런타임 서비스가 필요한 동작은 `jvmTest`에서 클록을 직접 구현하지 않고, `androidHostTest`에서 Compose 테스트 규칙이 제공하는 클록으로 검증한다. 상태 홀더는 생성자로 만들고 `setContent`의 `LaunchedEffect`에서 동작을 실행한 뒤 `waitForIdle`로 완료를 기다린다.
 - `rememberXxxState`처럼 Composable 팩토리가 제공하는 초기화, 같은 Composition 안의 인스턴스 유지, 저장·복원 동작은 그 팩토리로 상태를 생성해 `androidHostTest`에서 별도로 검증한다.

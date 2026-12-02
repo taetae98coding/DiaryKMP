@@ -32,7 +32,9 @@ internal class AndroidLibraryPrimitivePlugin : Plugin<Project> {
         extensions.configure<KotlinMultiplatformExtension> {
             extensions.configure<KotlinMultiplatformAndroidLibraryTarget> {
                 namespace = namespace()
-                compileSdk = BuildLogic.COMPILE_SDK
+                compileSdk {
+                    version = release(BuildLogic.COMPILE_SDK) { minorApiLevel = BuildLogic.COMPILE_SDK_MINOR }
+                }
                 minSdk = BuildLogic.MIN_SDK
             }
         }

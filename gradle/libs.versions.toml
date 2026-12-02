@@ -6,11 +6,11 @@ kotlinxDatetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime/releases
 kotlinxIo = "0.9.3" # https://github.com/Kotlin/kotlinx-io/releases
 kotlinxSerialization = "1.13.0" # https://github.com/Kotlin/kotlinx.serialization/releases
 
-jetbrainsCompose = "1.12.2" # https://github.com/JetBrains/compose-multiplatform/releases
-jetbrainsComposeMaterial3 = "1.12.0-alpha03"
-jetbrainsComposeMaterial3Adaptive = "1.3.0"
+jetbrainsCompose = "1.13.0-rc01" # https://github.com/JetBrains/compose-multiplatform/releases
+jetbrainsComposeMaterial3 = "1.13.0-rc01"
+jetbrainsComposeMaterial3Adaptive = "1.4.0-alpha01"
 jetbrainsLifecycle = "2.11.0"
-jetbrainsNavigation3 = "1.2.0-rc01"
+jetbrainsNavigation3 = "1.2.0"
 
 iosDeploymentTarget = "26.5"
 
@@ -21,7 +21,7 @@ androidxAppfunctions = "1.0.0" # https://developer.android.com/jetpack/androidx/
 androidxBenchmark = "1.5.0" # https://developer.android.com/jetpack/androidx/releases/benchmark?hl=en
 androidxBrowser = "1.10.0" # https://developer.android.com/jetpack/androidx/releases/browser?hl=en
 androidxCamerax = "1.7.0" # https://developer.android.com/jetpack/androidx/releases/camera?hl=en
-androidxComposeUi = "1.12.1" # https://developer.android.com/jetpack/androidx/releases/compose-ui?hl=en
+androidxComposeUi = "1.13.0-rc01" # https://developer.android.com/jetpack/androidx/releases/compose-ui?hl=en
 androidxCredentials = "1.6.0" # https://developer.android.com/jetpack/androidx/releases/credentials?hl=en
 androidxDatastore = "1.3.0" # https://developer.android.com/jetpack/androidx/releases/datastore?hl=en
 androidxLifecycle = "2.11.0" # https://developer.android.com/jetpack/androidx/releases/lifecycle?hl=en

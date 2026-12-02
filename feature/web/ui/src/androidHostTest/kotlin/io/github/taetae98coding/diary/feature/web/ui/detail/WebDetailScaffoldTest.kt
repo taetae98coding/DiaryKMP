@@ -7,8 +7,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -56,7 +58,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], qualifiers = "w411dp-h891dp")
 class WebDetailScaffoldTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     @Test
     fun `TC-43a42162-c097-4b5c-923a-12c3dae536be TC-9fefbcc7-d4f5-4852-85ac-cfbb935982fe 조회 중에는 제목과 본문 영역을 표시하지 않고 탭 줄은 표시한다`() {

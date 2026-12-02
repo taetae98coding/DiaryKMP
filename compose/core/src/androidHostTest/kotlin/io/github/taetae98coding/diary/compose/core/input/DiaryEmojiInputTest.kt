@@ -3,7 +3,6 @@ package io.github.taetae98coding.diary.compose.core.input
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
@@ -61,16 +60,6 @@ class DiaryEmojiInputTest {
         composeRule.dialogInput().assert(hasText(RUNNER))
         composeRule.onNodeWithText(DEFAULT_CANCEL).assertExists()
         composeRule.onNodeWithText(DEFAULT_CONFIRM).assertExists()
-    }
-
-    @Test
-    fun `다이얼로그가 열리면 입력 칸에 초점이 맞춰진다`() {
-        setDiaryEmojiInput()
-
-        composeRule.emojiInput().performClick()
-        composeRule.waitForIdle()
-
-        composeRule.dialogInput().assertIsFocused()
     }
 
     @Test

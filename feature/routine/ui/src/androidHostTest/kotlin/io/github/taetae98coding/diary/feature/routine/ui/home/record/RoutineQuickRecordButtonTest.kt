@@ -5,15 +5,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
-import androidx.test.platform.app.InstrumentationRegistry
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
@@ -29,7 +30,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
 class RoutineQuickRecordButtonTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     private val hapticFeedback = mockk<HapticFeedback>(relaxed = true)
     private var clickCount = 0
@@ -93,7 +94,6 @@ class RoutineQuickRecordButtonTest {
 
     @Test
     fun `Enter를 오래 눌러도 길게 누르기로 보지 않고 떼면 누르기를 실행한다`() {
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         setButton()
         composeRule.onNodeWithTag(ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG).requestFocus()
         composeRule.onNodeWithTag(ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG).assertIsFocused()
@@ -116,7 +116,6 @@ class RoutineQuickRecordButtonTest {
 
     @Test
     fun `Shift와 Enter를 함께 누르면 누르기 없이 양 입력을 요청한다`() {
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         setButton()
         composeRule.onNodeWithTag(ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG).requestFocus()
 
