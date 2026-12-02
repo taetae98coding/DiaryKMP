@@ -29,8 +29,8 @@ import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHo
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarTestFixture.record
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.RoutineHomeHolidayUiState
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
-import io.github.taetae98coding.diary.library.fixture.nonBlankString
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -296,7 +296,7 @@ class RoutineHomeCalendarRecordTest {
 
     @Test
     fun `TC-d0483b27-35dc-49ae-a8e1-2fd510e42118 루틴 기록을 조회하지 못하면 기록 없이 달력을 표시하고 알리지 않는다`() {
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "RoutineRecordFetchError").next()
         val getCalendarRoutineRecordUseCase = mockk<GetCalendarRoutineRecordUseCase>()
         every { getCalendarRoutineRecordUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(errorMessage)))
         setRoutineHomeScreen(

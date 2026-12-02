@@ -24,7 +24,7 @@ import io.github.taetae98coding.diary.feature.calendar.ui.home.holiday.CalendarH
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoUiState
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoViewModel
 import io.github.taetae98coding.diary.feature.calendar.ui.home.weather.CalendarHomeWeatherViewModel
-import io.github.taetae98coding.diary.library.fixture.nonBlankString
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.mockk.coEvery
@@ -60,7 +60,7 @@ class CalendarHomeScreenWeatherFetchTest {
 
     @Test
     fun `TC-aac88cdb-1fb7-4741-9e2f-6a0b96e28565 날씨 동기화가 실패해도 날씨 없이 표시하고 다른 표시를 막지 않는다`() {
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "WeatherFetchError").next()
         val fetchCurrentWeatherUseCase = mockk<FetchCurrentWeatherUseCase>()
         coEvery { fetchCurrentWeatherUseCase() } returns
             Result.failure(IllegalStateException(errorMessage))

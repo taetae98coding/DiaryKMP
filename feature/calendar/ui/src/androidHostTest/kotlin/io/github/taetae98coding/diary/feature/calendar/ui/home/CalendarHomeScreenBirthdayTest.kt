@@ -34,7 +34,7 @@ import io.github.taetae98coding.diary.domain.lunar.usecase.FetchLunarUseCase
 import io.github.taetae98coding.diary.feature.calendar.ui.home.birthday.CalendarHomeBirthdayViewModel
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoUiState
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoViewModel
-import io.github.taetae98coding.diary.library.fixture.nonBlankString
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -140,7 +140,7 @@ class CalendarHomeScreenBirthdayTest {
     @Test
     fun `TC-cb6f457b-3630-438b-903e-a6e92d58e816 생일 조회가 실패해도 생일 없이 표시하고 공휴일 표시를 막지 않는다`() {
         val getCalendarContactBirthdayUseCase = mockk<GetCalendarContactBirthdayUseCase>()
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "BirthdayFetchError").next()
         every { getCalendarContactBirthdayUseCase(parameter = any()) } returns
             flowOf(Result.failure(IllegalStateException(errorMessage)))
         val fetchLunarUseCase = mockk<FetchLunarUseCase>()
@@ -172,7 +172,7 @@ class CalendarHomeScreenBirthdayTest {
         val getCalendarContactBirthdayUseCase = mockk<GetCalendarContactBirthdayUseCase>()
         every { getCalendarContactBirthdayUseCase(parameter = any()) } returns
             flowOf(Result.success(listOf(birthday(name = NAME, date = july(day = 8)))))
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "BirthdayFetchError").next()
         val fetchLunarUseCase = mockk<FetchLunarUseCase>()
         coEvery { fetchLunarUseCase(parameter = any()) } returns
             Result.failure(IllegalStateException(errorMessage))

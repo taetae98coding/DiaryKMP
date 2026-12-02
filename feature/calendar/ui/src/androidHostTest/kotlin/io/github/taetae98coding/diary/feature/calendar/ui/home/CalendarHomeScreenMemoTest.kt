@@ -24,7 +24,7 @@ import io.github.taetae98coding.diary.feature.calendar.ui.home.holiday.CalendarH
 import io.github.taetae98coding.diary.feature.calendar.ui.home.holiday.CalendarHomeHolidayViewModel
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoUiState
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoViewModel
-import io.github.taetae98coding.diary.library.fixture.nonBlankString
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -91,7 +91,7 @@ class CalendarHomeScreenMemoTest {
     @Test
     fun `TC-2082ce29-485b-44a2-888a-ec09be4c5ac1 메모 조회가 실패해도 메모 없이 표시하고 공휴일 표시를 막지 않는다`() {
         val getCalendarMemoUseCase = mockk<GetCalendarMemoUseCase>()
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "MemoFetchError").next()
         every { getCalendarMemoUseCase(parameter = any()) } returns
             flowOf(Result.failure(IllegalStateException(errorMessage)))
         val memoViewModel =

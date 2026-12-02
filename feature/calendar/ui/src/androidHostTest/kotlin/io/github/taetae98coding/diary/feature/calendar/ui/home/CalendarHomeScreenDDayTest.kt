@@ -27,8 +27,8 @@ import io.github.taetae98coding.diary.feature.calendar.ui.home.dday.CalendarHome
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoUiState
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoViewModel
 import io.github.taetae98coding.diary.feature.calendar.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
-import io.github.taetae98coding.diary.library.fixture.nonBlankString
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -161,7 +161,7 @@ class CalendarHomeScreenDDayTest {
 
     @Test
     fun `TC-b1af5c1b-2acd-4c8b-bc61-b11928087a8d 디데이 조회가 실패해도 디데이 없이 표시하고 다른 표시를 막지 않는다`() {
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "DDayFetchError").next()
         val getCalendarDDayUseCase = mockk<GetCalendarDDayUseCase>()
         every { getCalendarDDayUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(errorMessage)))
 

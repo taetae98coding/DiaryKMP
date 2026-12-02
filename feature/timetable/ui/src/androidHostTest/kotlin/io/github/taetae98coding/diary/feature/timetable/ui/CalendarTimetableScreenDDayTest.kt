@@ -32,7 +32,7 @@ import io.github.taetae98coding.diary.core.testing.dday.calendarDDay
 import io.github.taetae98coding.diary.core.testing.memo.calendarMemo
 import io.github.taetae98coding.diary.domain.dday.usecase.GetCalendarDDayUseCase
 import io.github.taetae98coding.diary.feature.timetable.api.CalendarTimetableNavKey
-import io.github.taetae98coding.diary.library.fixture.nonBlankString
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -205,7 +205,7 @@ class CalendarTimetableScreenDDayTest {
 
     @Test
     fun `TC-bbf93916-0c01-4b20-8cd0-f508823c2b89 디데이 조회에 실패하면 디데이 없이 다른 표시를 그대로 보여 준다`() {
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "DDayFetchError").next()
         val getCalendarDDayUseCase = mockk<GetCalendarDDayUseCase>()
         every { getCalendarDDayUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(errorMessage)))
         setTimetableScreen(
