@@ -1,4 +1,5 @@
 import { z } from "npm:zod@3";
+import { trimmedString } from "./text.ts";
 
 const entitySchema = {
   id: z.string().uuid(),
@@ -9,8 +10,8 @@ const entitySchema = {
 };
 
 const detailSchema = {
-  title: z.string(),
-  description: z.string(),
+  title: trimmedString(),
+  description: trimmedString(),
   color: z.number().int(),
 };
 
@@ -24,7 +25,7 @@ export const tagPushRequestSchema = z.object({
       ...entitySchema,
       detail: z.object({
         ...detailSchema,
-        emoji: z.string(),
+        emoji: trimmedString(),
       }),
     }),
   ),
@@ -70,7 +71,7 @@ export const placePushRequestSchema = z.object({
         ...detailSchema,
         latitude: z.number().min(-90).max(90),
         longitude: z.number().min(-180).max(180),
-        address: z.string().optional(),
+        address: trimmedString().optional(),
       }),
     }),
   ),
@@ -84,13 +85,13 @@ export const webPushRequestSchema = z.object({
       updatedAt: z.string().datetime({ offset: true }),
       createdAt: z.string().datetime({ offset: true }),
       detail: z.object({
-        title: z.string(),
-        description: z.string(),
-        url: z.string(),
+        title: trimmedString(),
+        description: trimmedString(),
+        url: trimmedString(),
         headerList: z.array(
           z.object({
-            name: z.string(),
-            value: z.string(),
+            name: trimmedString(),
+            value: trimmedString(),
           }),
         ),
       }),
@@ -106,9 +107,9 @@ export const musicPushRequestSchema = z.object({
       updatedAt: z.string().datetime({ offset: true }),
       createdAt: z.string().datetime({ offset: true }),
       detail: z.object({
-        link: z.string(),
-        title: z.string(),
-        artist: z.string(),
+        link: trimmedString(),
+        title: trimmedString(),
+        artist: trimmedString(),
         thumbnail: z.string(),
       }),
     }),
@@ -123,9 +124,9 @@ export const qrPushRequestSchema = z.object({
       updatedAt: z.string().datetime({ offset: true }),
       createdAt: z.string().datetime({ offset: true }),
       detail: z.object({
-        title: z.string(),
-        description: z.string(),
-        value: z.string(),
+        title: trimmedString(),
+        description: trimmedString(),
+        value: trimmedString(),
       }),
     }),
   ),
@@ -139,8 +140,8 @@ export const checklistPushRequestSchema = z.object({
       updatedAt: z.string().datetime({ offset: true }),
       createdAt: z.string().datetime({ offset: true }),
       detail: z.object({
-        title: z.string(),
-        description: z.string(),
+        title: trimmedString(),
+        description: trimmedString(),
       }),
     }),
   ),
@@ -151,7 +152,7 @@ export const checklistItemPushRequestSchema = z.object({
     z.object({
       id: z.string().uuid(),
       checklistId: z.string().uuid(),
-      content: z.string(),
+      content: trimmedString(),
       isChecked: z.boolean(),
       isDeleted: z.boolean(),
       updatedAt: z.string().datetime({ offset: true }),
@@ -177,8 +178,8 @@ const ddayPushItemSchema = z.object({
   createdAt: z.string().datetime({ offset: true }),
   detail: z
     .object({
-      title: z.string(),
-      description: z.string(),
+      title: trimmedString(),
+      description: trimmedString(),
       color: z.number().int(),
       baseDate: localDateSchema,
       countsBaseDay: z.boolean(),
@@ -214,9 +215,7 @@ export const ddayPushRequestSchemaV2 = z.object({
 const routineAmountSchema = z.number().int().min(1).max(9999999);
 
 const MAX_ROUTINE_UNIT_LENGTH = 10;
-// 앱이 단위를 다듬는 Kotlin trim()의 공백(Char.isWhitespace)과 앱의 isRoutineUnitLineBreak가 보는 줄바꿈이다.
-// JavaScript의 trim()과 \s는 U+FEFF를 공백으로 보고 U+001C~U+001F를 보지 않아 앱과 다르므로 쓰지 않는다.
-const ROUTINE_UNIT_EDGE_WHITESPACE = /^[\u0009-\u000D\u001C-\u0020\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]|[\u0009-\u000D\u001C-\u0020\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]$/;
+// 앱의 isRoutineUnitLineBreak가 보는 줄바꿈이다.
 const ROUTINE_UNIT_LINE_BREAK = /[\u000A-\u000D\u0085\u2028\u2029]/;
 
 export const routinePushRequestSchema = z.object({
@@ -228,8 +227,8 @@ export const routinePushRequestSchema = z.object({
       updatedAt: z.string().datetime({ offset: true }),
       createdAt: z.string().datetime({ offset: true }),
       detail: z.object({
-        title: z.string(),
-        description: z.string(),
+        title: trimmedString(),
+        description: trimmedString(),
         color: z.number().int(),
         startDate: localDateSchema,
         cycle: z.enum([
@@ -239,18 +238,10 @@ export const routinePushRequestSchema = z.object({
           "FREQ=WEEKLY;WKST=SU",
           "FREQ=MONTHLY",
         ]),
-        unit: z
-          .string()
-          .refine(
-            (unit) =>
-              [...unit].length <= MAX_ROUTINE_UNIT_LENGTH &&
-              !ROUTINE_UNIT_EDGE_WHITESPACE.test(unit) &&
-              !ROUTINE_UNIT_LINE_BREAK.test(unit),
-            {
-              message:
-                `unit must be at most ${MAX_ROUTINE_UNIT_LENGTH} characters without leading or trailing whitespace or line breaks.`,
-            },
-          ),
+        unit: trimmedString().refine(
+          (unit) => [...unit].length <= MAX_ROUTINE_UNIT_LENGTH && !ROUTINE_UNIT_LINE_BREAK.test(unit),
+          { message: `unit must be at most ${MAX_ROUTINE_UNIT_LENGTH} characters without line breaks.` },
+        ),
         goalAmount: routineAmountSchema.nullable(),
         amountPerRecord: routineAmountSchema,
       }),
@@ -284,18 +275,18 @@ export const contactPushRequestSchema = z.object({
       createdAt: z.string().datetime({ offset: true }),
       detail: z
         .object({
-          name: z.string(),
-          description: z.string(),
+          name: trimmedString(),
+          description: trimmedString(),
           heightCentimeter: z.number().nullable(),
           footSizeMillimeter: z.number().int().nullable(),
           birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
           birthdayCalendar: z.enum(["solar", "lunar"]).nullable(),
           birthYear: z.number().int().nullable().optional(),
-          hometown: z.string(),
-          howWeMet: z.string().optional(),
+          hometown: trimmedString(),
+          howWeMet: trimmedString().optional(),
           phoneNumberList: z.array(
             z.object({
-              number: z.string(),
+              number: trimmedString(),
             }),
           ),
         })
