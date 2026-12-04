@@ -24,7 +24,7 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 
 ## Gradle과 AGP는 Kotlin에 맞춘다
 
-**Gradle과 Android Gradle Plugin은 쓰고 있는 Kotlin 버전이 [호환 표](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html#version-compatibility)에서 완전히 지원한다고 적은 범위 안에서 고른다.** 각 도구의 최신 안정 버전이 그 범위를 넘으면 올리지 않고, Kotlin을 올릴 때 표의 새 범위 안에서 함께 올린다. 범위를 넘겨 쓰면 Kotlin Gradle 플러그인이 아직 맞추지 않은 Gradle·AGP 동작에서 deprecation 경고가 나거나 일부 기능이 동작하지 않을 수 있다. 표의 상한과 major·minor가 같은 패치 버전은 회귀 수정만 담으므로 범위 안으로 보고 그 minor의 최신 패치를 쓴다. 예: Kotlin 2.4.21의 표 상한은 Gradle 9.7.0, AGP 9.3.1이므로 Gradle 9.7.x, AGP 9.3.x의 최신 패치까지 쓰고 Gradle 9.8, AGP 9.4로는 올리지 않는다.
+**Gradle과 Android Gradle Plugin은 쓰고 있는 Kotlin 버전이 [호환 표](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html#version-compatibility)에서 완전히 지원한다고 적은 범위 안에서 고른다.** 각 도구의 최신 안정 버전이 그 범위를 넘으면 올리지 않고, Kotlin을 올릴 때 표의 새 범위 안에서 함께 올린다. Kotlin이나 라이브러리를 올릴 때는 [docs/tech-debt](../../docs/tech-debt/README.md)의 `열림` 항목 중 해소 신호가 그 버전에 해당하는 것이 있는지 함께 확인한다. 범위를 넘겨 쓰면 Kotlin Gradle 플러그인이 아직 맞추지 않은 Gradle·AGP 동작에서 deprecation 경고가 나거나 일부 기능이 동작하지 않을 수 있다. 표의 상한과 major·minor가 같은 패치 버전은 회귀 수정만 담으므로 범위 안으로 보고 그 minor의 최신 패치를 쓴다. 예: Kotlin 2.5.0의 표 상한은 Gradle 9.8.1, AGP 9.4.1이므로 Gradle 9.8.x, AGP 9.4.x의 최신 패치까지 쓰고 Gradle 9.9, AGP 9.5로는 올리지 않는다.
 
 ## Compose Multiplatform이 짝지은 버전
 
@@ -40,6 +40,22 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 ## 의존성 baseline
 
 `dependencyGuard`가 `:app:android`의 runtime classpath를 그 모듈의 `dependencies/*.txt` baseline과 비교한다. `:app:jvm`은 `compose.desktop.currentOs`가 빌드하는 OS의 네이티브 런타임을 골라 baseline이 OS마다 달라지므로 검사하지 않는다. 의존성이나 버전을 의도적으로 바꿨으면 `./gradlew dependencyGuardBaseline`으로 baseline을 갱신하고, 바뀐 전이 의존성이 의도한 것인지 diff로 확인한 뒤 같은 커밋에 포함한다.
+
+## Kotlin 실험 언어 기능 플래그
+
+`-X` 언어 기능 플래그는 모듈마다 켜지 않고 `build-logic`의 `KotlinPrimitivePlugin` 한 곳에서 모든 Kotlin 모듈에 켠다. 모듈마다 켜면 같은 문법이 어떤 모듈에서는 컴파일되고 어떤 모듈에서는 막힌다. 실험 API 사용은 플래그가 아니라 쓰는 파일의 `@file:OptIn`으로 표시한다([kotlin.md](kotlin.md)의 `실험적 API Opt-in`). 컴파일러가 받는 문법이라도 spotless(ktlint)와 detekt가 파싱하지 못하면 코드에 쓰지 않는다. 포맷·정적 분석 단계가 그 파일에서 실패한다.
+
+## iOS SwiftPM 의존성
+
+`swiftPMDependencies`로 받는 iOS SDK(firebase-ios-sdk, GoogleSignIn-iOS, ios-maps-sdk, SPM-NMapsMap) 버전을 올리면 Gradle과 Xcode가 자동으로 맞추지 않는 파일을 함께 갱신하고 `xcodebuild`로 확인한다. 카탈로그만 올리면 Kotlin 컴파일은 통과한 채 Xcode 빌드만 실패한다.
+
+1. `libs.versions.toml`, firebase는 `iosApp/DiaryApp.xcodeproj/project.pbxproj`의 exactVersion도 바꾼다.
+2. `compileKotlinIosSimulatorArm64`로 `.swiftpm-locks/**`를 다시 만든다.
+3. `iosApp/KotlinMultiplatformLinkedPackage/subpackages/*/Package.swift`를 `.swiftpm-locks/default/swiftImport/subpackages`의 같은 파일로 바꾼다. 읽기 전용 파일이다.
+4. `xcodebuild -resolvePackageDependencies -project iosApp/DiaryApp.xcodeproj`로 `Package.resolved`를 갱신한다.
+5. `xcodebuild`에 실제 구성 이름(`-configuration DevDebug`)과 `-destination 'generic/platform=iOS Simulator'`를 넘겨 빌드한다.
+
+`iosApp/Config/SwiftExportPackage.xcconfig`는 Swift export 버그의 우회다. 지우는 조건과 절차는 [docs/tech-debt](../../docs/tech-debt/swift-export-binary-target-search-path.md)가 소유한다.
 
 ## Version Catalog 형식
 
@@ -76,7 +92,7 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 
 ```toml
 [versions]
-kotlin = "2.4.21" # https://github.com/JetBrains/kotlin/releases
+kotlin = "2.5.0" # https://github.com/JetBrains/kotlin/releases
 kotlinxCoroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
 jetbrainsCompose = "1.12.2" # https://github.com/JetBrains/compose-multiplatform/releases
 jetbrainsComposeMaterial3 = "1.12.0-alpha03"

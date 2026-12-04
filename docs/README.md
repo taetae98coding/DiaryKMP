@@ -20,6 +20,7 @@ flowchart LR
 | [docs/design](design/README.md) | 화면 구조, 조작 수단, 적응형 배치, 시각 표현, 문구와 접근성 이름 | `design-wave` |
 | [docs/testcase](testcase/README.md) | 스펙 기준의 블랙박스 테스트 케이스와 고유 ID | `testcase-wave` |
 | [docs/reference](reference/README.md) | 특정 화면이나 기능에 묶이지 않는 참고 자료 | 없음 |
+| [docs/tech-debt](tech-debt/README.md) | 나중에 다시 처리할 우회, 도구 미지원으로 미룬 적용, 고치지 않기로 한 경고 | 없음 |
 
 ## 문서 사이의 규칙
 

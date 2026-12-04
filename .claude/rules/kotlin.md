@@ -150,6 +150,92 @@ private suspend fun fetchCatching(block: suspend () -> List<Holiday>): Result<Li
     }
 ```
 
+## `Result`를 곧바로 풀면 `try`·`catch`로 쓴다
+
+**`runCatching { }`의 결과를 곧바로 `getOrNull`·`getOrElse`·`getOrThrow`·`onFailure`로 풀거나 버리면 `try`·`catch`로 쓰고, 잡을 예외 타입을 던지는 쪽이 문서화한 타입으로 좁힌다.** `runCatching`은 모든 `Throwable`을 같은 실패로 만들어, 버그로 난 예외까지 `null`이나 기본값으로 바뀌고 무엇을 실패로 보는지가 코드에 남지 않는다.
+
+```kotlin
+private fun String.toTimeZoneOrNull(): TimeZone? =
+    try {
+        TimeZone.of(this)
+    } catch (_: IllegalTimeZoneException) {
+        null
+    }
+```
+
+`Result`를 그대로 두는 것은 다음뿐이다.
+
+- `:domain:core`의 `UseCase`·`FlowUseCase`가 돌려주는 `Result`와 그것을 받는 ViewModel 쪽 처리
+- [data.md](data.md)가 허용한, 여러 작업의 실패를 모으는 `Result.failure`
+- 받은 `Result`를 그대로 넘기는 콜백(`continuation.resumeWith`)
+- 중단 지점이 없는 한 줄에서 던지는 타입이 플랫폼마다 갈리거나 여럿이라 타입별 `catch`가 더 길어지는 곳(`tryOpenUri`), 테스트에서 단정 실패를 Boolean으로 바꾸는 `runCatching { }.isSuccess`
+
+## 버리는 반환값
+
+Kotlin 2.5.0의 반환값 미사용 검사는 기본값인 Check 모드로 쓴다. `@MustUseReturnValues`가 붙은 선언(표준 라이브러리의 `runCatching`, `Result.getOrThrow`, `Lazy.value`, 함수 타입의 `invoke` 등)의 반환값을 버리면 경고한다.
+
+**반환값을 일부러 쓰지 않으면 `val _ = 호출`로 버린다는 것을 드러낸다.** 호출 자체가 목적인 동작이고 그 결과만 필요 없는 경우다. 기록을 남기는 UseCase를 부르고 실패만 예외로 올리는 `getOrThrow()`, Compose 테스트의 `SemanticsAction` Boolean이 그렇다. 경고를 피하려고 `runCatching`·`let`으로 감싸거나 `Unit`을 덧붙이지 않는다. 결과를 버려도 되는 함수를 직접 선언하면 선언에 `@IgnorableReturnValue`를 단다.
+
+값을 읽는 것 자체로 동작을 일으키는 코드(`val _ = lazy.value`, `val _ = state.search?.text`)는 `val _ =`로 정리할 대상이 아니다. 아래 `값 읽기로 동작을 일으키지 않는다`대로 구조를 고친다.
+
+## 값 읽기로 동작을 일으키지 않는다
+
+**쓰지 않을 값을 읽는 것으로 다른 동작(초기화, 등록, 구독, 다시 실행)을 일으키지 않는다. 일으킬 동작은 이름 있는 함수 호출이나 명시적인 입력으로 드러낸다.** 읽기에 기댄 동작은 호출부에서 무엇을 하려는지 보이지 않고, 읽는 줄을 정리하거나 읽는 위치를 옮기면 컴파일과 테스트가 통과한 채 동작만 사라진다.
+
+| 하지 않는 것 | 대신 하는 것 |
+| --- | --- |
+| `Lazy<T>`·`Provider`의 `.value`를 읽어 객체를 만들고, 생성자나 `init`의 부수 효과(세션 생성, 리스너 등록, 복원)를 일으킨다 | 부수 효과를 생성자에서 빼고 소유한 계층이 이름 있는 함수(`restore()`, `register()`)로 내보낸다. 초기화하는 쪽은 그 함수를 부른다 |
+| snapshot state를 쓰지 않고 읽기만 해서 `update`·`SideEffect`·`snapshotFlow`·`derivedStateOf` 블록이 다시 실행되게 한다 | 블록이 실제로 쓰는 값을 블록의 입력으로 만든다. 렌더러나 콜백에 가변 state 홀더를 넘기지 않고, 블록 안에서 읽은 불변 값을 넘긴다 |
+| `snapshotFlow`가 내보낸 값을 버리고, 부르는 함수가 같은 state를 다시 읽게 한다 | 내보낸 값을 그 함수의 인자로 넘긴다. 값이 바뀐 것 자체가 계기인 `snapshotFlow { x }.drop(1).collect { 동작() }`은 대상이 아니다 |
+| getter나 `by lazy`가 값을 돌려주는 것 말고 다른 일(등록, 쓰기, 시작)을 한다 | 그 일은 함수로 두고 getter는 값만 돌려준다 |
+
+생성자는 받은 의존을 필드에 담고 불변 조건을 확인하는 데까지만 한다. 외부 자원을 열고 `close`로 닫는 `AutoCloseable`도 생성자에서 열지 않고 `start()`·`open()` 같은 팩토리 함수가 연다(`LoopbackRedirectReceiver.start()`). 플랫폼이 객체 생성 시점에 등록을 요구하는 경우(같은 식별자의 백그라운드 세션을 앱 시작 직후 다시 만들어야 하는 경우 등)에도 생성자가 아니라 진입점이 부르는 함수에서 등록한다.
+
+## `when` 가드 조건
+
+**sealed·enum `when`의 한 분기가 `if`·`else` 둘로만 갈리면 `is X if 조건 ->`과 `is X ->` 두 분기로 편다.** `is X -> if (조건) A else <else 분기와 같은 식>`이면 `is X if 조건 -> A`로 펴서 같은 분기를 한 번만 둔다.
+
+```kotlin
+is MemoDateTime.AllDay if dateRange.start == dateRange.endInclusive -> dateRange.start.toDisplayText()
+is MemoDateTime.AllDay -> "${dateRange.start.toDisplayText()} ~ ${dateRange.endInclusive.toDisplayText()}"
+```
+
+다음은 펴지 않는다.
+
+- `else` 없는 `if`만 있는 분기. 남은 경우를 받으려고 `is X -> Unit`이나 `else -> Unit`을 더하면 분기가 늘거나 완전성 검사를 잃는다.
+- 조건에서 계산한 값을 분기 안에서 다시 써야 하는 경우(`element.intOrNull ?: invalid(...)`).
+
+## Context parameter
+
+**같은 파일의 함수 여러 단계가 계산에 쓰지 않는 값(오류 메시지에 넣을 원본 식별자 같은 진단용 값, 실행 환경)을 다음 함수로 넘기기만 하면 `context(name: Type)`로 둔다.** 진입점은 명시적 context 인자(`writeCropped(..., uri = source)`, `-Xexplicit-context-arguments`)로 넘긴다. 단계 함수의 파라미터에는 실제 입력만 남는다.
+
+다음은 context로 두지 않는다.
+
+- 계산의 주 입력, 호출마다 바뀌는 데이터(`accountId`, 인자 이름)
+- 그래프가 만드는 class의 의존. [di.md](di.md)대로 생성자로 주입한다
+- Composable 안의 공통 값. CompositionLocal이 맡는다
+
+## 위치 기반 구조 분해
+
+**`Pair`·`Triple`·`Map.Entry`·`List`처럼 위치가 계약인 타입이 아니면 data class를 위치로 구조 분해하지 않고 프로퍼티로 읽는다**(`{ uiState -> uiState.sort }`, `val detail = ...; detail.title`). 앞에 필드를 더하거나 순서를 바꾸면 같은 타입끼리 값이 바뀐 채 컴파일된다.
+
+## 도구가 파싱하지 못하는 문법
+
+다음 Kotlin 2.5 문법은 컴파일러는 받지만 spotless의 ktlint(1.8.0)와 detekt(2.0.0-alpha.7)가 처리하지 못해 쓰지 않는다. 포맷·정적 분석 단계가 그 파일에서 실패한다.
+
+- 이름 기반 구조 분해 `(val sort) ->`. 대신 위 `위치 기반 구조 분해`대로 프로퍼티로 읽는다
+- companion block `companion { }`과 companion 확장. 상수·팩토리만 담은 `companion object`가 옮길 후보다. 확장 멤버를 담은 companion은 컴파일러가 막고(`COMPANION_BLOCK_MEMBER_EXTENSION`), Metro `@Provides`나 `MethodHandles.lookup()`을 쓰는 companion은 옮기지 않는다
+
+다시 볼 조건과 옮길 후보는 [docs/tech-debt](../../docs/tech-debt/kotlin-2-5-syntax-tooling-support.md)가 소유한다.
+
+## 여러 필드 value class
+
+**필드 여러 개의 불변 타입이 정체성 없이 값만 나타내고, `copy`·구조 분해·`===`를 쓰지 않으며, 모듈 안(`internal`)의 계산에만 쓰이면 `value class`로 둔다**(`-Xfull-value-classes`, `PixelRect`·`PixelSize`). Composable 파라미터나 UI 상태로 흐르는 타입(Compose 안정성 추론), Room Entity, `@Serializable` 대상, 모듈 밖으로 공개하는 모델은 data class를 유지한다.
+
+## 코드 포인트 단위 처리
+
+글자 단위로 세거나 자르는 코드는 `isHighSurrogate`·`isLowSurrogate`로 서로게이트 쌍을 직접 판정하지 않고 `kotlin.text.unicode`의 `forEachCodePoint`·`CodePoint`를 쓴다(`@file:OptIn(ExperimentalUnicodeApi::class)`). 사용자에게 보이는 글자 수는 UTF-16 길이가 아니라 `library:kotlin`의 `codePointLength()`로 센다. 그래핌 경계(ZWJ, 이형 선택자, 국기)가 필요하면 `compose:core`의 그래핌 판정을 쓴다.
+
 ## 현재 시각은 `Clock`을 주입받는다
 
 **`domain`·`data`·`work`는 `Clock.System`을 직접 참조하지 않고 `Clock`을 생성자로 주입받는다.** `Clock.System`은 `app:shared`의 `AppModule.providesClock` 한 곳에서만 제공한다. 직접 참조하면 오늘 날짜와 경과 시간에 따라 갈리는 정책을 테스트가 고정된 시각으로 확인할 수 없다. 그래프가 만들지 않는 `feature`·`compose`의 state 홀더는 대상이 아니다.

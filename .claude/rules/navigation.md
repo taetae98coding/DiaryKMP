@@ -61,4 +61,4 @@ paths:
 
 ## 앱 시작 중 받은 딥링크
 
-앱 밖에서 받은 주소는 `@SingleIn(AppScope::class)`인 `AppDeepLink`에 넣는다. Android `Activity`는 `appGraph.appDeepLink`로, Swift가 부르는 iOS `DiaryDeepLink`는 `DiaryStartupInitializer.graph.appDeepLink`로 같은 인스턴스를 얻고, `App`은 `AppDependencies`로 받아 `OpenDeepLinkEffect`에 넘긴다. 그래프 밖의 전역 object에 두지 않는다. 화면이 아직 없을 때 받은 주소는 `AppDeepLink`가 가장 최근 하나를 남겨 두었다가 `OpenDeepLinkEffect`가 받는다. Android는 재생성(`savedInstanceState != null`)이면 처음 받은 주소를 다시 열지 않고 `onNewIntent`로 새 주소만 받는다.
+앱 밖에서 받은 주소는 `@SingleIn(AppScope::class)`인 `AppDeepLink`에 넣는다. Android `Activity`는 `appGraph.appDeepLink`로, Swift가 부르는 iOS `DiaryDeepLink`는 `DiaryStartupInitializer.startedGraph().appDeepLink`로 같은 인스턴스를 얻고, `App`은 `AppDependencies`로 받아 `OpenDeepLinkEffect`에 넘긴다. 그래프 밖의 전역 object에 두지 않는다. 화면이 아직 없을 때 받은 주소는 `AppDeepLink`가 가장 최근 하나를 남겨 두었다가 `OpenDeepLinkEffect`가 받는다. Android는 재생성(`savedInstanceState != null`)이면 처음 받은 주소를 다시 열지 않고 `onNewIntent`로 새 주소만 받는다.

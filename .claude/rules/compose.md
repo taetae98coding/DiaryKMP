@@ -271,6 +271,13 @@ Screen이 만든 인스턴스는 파라미터로 내려보낸다. 요청과 조�
 - 플랫폼 구현이 dispatcher나 서버 같은 그래프 의존을 가지면(지도) 그 구현은 의존을 생성자로 받는 class로 두고, `App` 루트가 `AppDependencies`로 받아 제공한다. 한 feature 안에서만 쓰는 표시 요소(QR 카메라 미리보기, 웹 상세의 웹 표시 수단)는 그래프 의존이 없어도 Override 대신 [di.md](di.md)의 `XxxContent`로 등록 클래스가 주입받는다. 표시 요소가 읽는 앱 범위 상태(웹 로그인을 되돌리는 중인지 알리는 `DiaryWebSession`)는 전역 `object`에 두지 않고 `App` 루트가 CompositionLocal(`LocalDiaryWebSession`)로 한 번 제공하며, 기본값은 `App` 없이 그리는 Preview와 테스트가 그대로 동작하는 값으로 둔다. 그 플랫폼의 `PlatformXxxOverride` 기본값은 제공이 빠졌음을 알리는 구현으로 둔다([di.md](di.md)의 `플랫폼 표시 요소의 그래프 의존은 Override 구현이 받는다`).
 - 플랫폼별 표현을 두는 공통 컴포넌트는 [플랫폼별 컴포넌트 표현 범위](../../docs/design/platform-presentation.md)의 허용 목록에 있는 것뿐이다. 목록에 없는 컴포넌트는 모든 플랫폼에서 Material 3 컴포넌트를 그대로 쓰고 Override를 만들지 않는다. 새 컴포넌트에 플랫폼별 표현이 필요하면 그 문서의 목록에 먼저 더한다. 지도처럼 플랫폼 표시 요소를 그리는 컴포넌트는 이 목록과 관계없이 Override로 둔다.
 
+### 네이티브 뷰의 `update`에는 불변 값을 넘긴다
+
+**`UIKitView`·`UIKitViewController`·`AndroidView`의 `update`는 블록 안에서 state를 읽어 불변 값으로 만든 뒤 네이티브 렌더러에 넘긴다. 렌더러(Swift 포함)가 Kotlin snapshot state를 provider로 다시 읽게 하지 않는다.** 렌더러가 추적 밖에서 state를 읽으면 `update`가 다시 실행되지 않아, 값을 억지로 한 번 읽는 줄을 두게 된다([kotlin.md](kotlin.md)의 `값 읽기로 동작을 일으키지 않는다`).
+
+- 글자마다 바뀌는 값 때문에 항목 목록을 다시 모으지 않으려면, 항목에는 state 홀더를 담고 `update` 안의 변환 함수가 값을 복사해 넘긴다(`UiKitTopBarSearchSource.toUiKitTopBarSearch()`).
+- 네이티브 쪽에서 같은 값인지 판단해야 하면 복사한 값과 비교하지 않고, 쓰기 콜백을 받은 Kotlin이 현재 state와 비교한다. 복사한 값은 마지막 `update` 시점의 값이라 그 사이에 바뀐 값을 잘못 거를 수 있다.
+
 ## Recomposition Loop (Cyclic Phase Dependency) 금지
 
 `onSizeChanged`로 기록한 크기를 형제의 크기나 배치에 쓰지 않고 custom `Layout`으로 한 measure pass 안에서 해결한다. ([recomposition loop](https://developer.android.com/develop/ui/compose/phases#recomp-loop))

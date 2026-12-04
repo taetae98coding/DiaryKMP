@@ -21,10 +21,10 @@ Metro 그래프 구성과, 코드가 그래프를 직접 꺼내 써도 되는 �
 | Android `Activity` | `app:android`의 `Context.appGraph`. `DiaryApplication`이 들고 있는 `AndroidAppGraph`를 돌려준다 |
 | Android `AppFunctionService` | `applicationContext`를 `work:appfunction`의 `AppActionGraphOwner`로 받아 `appActionGraph`를 꺼낸다. `DiaryApplication`이 구현한다 |
 | JVM `main`, iOS `DiaryStartupInitializer` | 플랫폼 소스셋의 `StartupInitializer.initialize()`가 그래프를 만들어 돌려준다 |
-| Swift가 부르는 최상위 함수·`object` (`DiaryDeepLink`, 앱 동작) | `DiaryStartupInitializer.graph` (`diaryAppActionGraph()`) |
+| Swift가 부르는 최상위 함수·`object` (`DiaryDeepLink`, 앱 동작) | `DiaryStartupInitializer.startedGraph()` (`diaryAppActionGraph()`) |
 | 앱 시작 initializer, 창이 닫힌 뒤 프로세스 종료 전 처리(`saveWebLoginOnExit`) | `StartupInitializer`가 만든 그래프의 accessor |
 
-- 운영체제 콜백(`BGTaskScheduler` 등록 콜백, 전송 세션)이 필요한 `work:*`는 그래프를 직접 꺼내지 않는다. 진입 class(`PeriodicSyncBackgroundTaskRegistrar`, `SpotlightWorkLauncher`)를 public으로 두고 `@Inject internal constructor`로 의존을 받으며, 앱 그래프가 accessor로 내주어 `StartupInitializer`가 부른다. 콜백 시점에야 필요한 의존은 `() -> T`로 받아 지연 생성한다.
+- 운영체제 콜백(`BGTaskScheduler` 등록 콜백, 전송 세션)이 필요한 `work:*`는 그래프를 직접 꺼내지 않는다. 진입 class(`PeriodicSyncBackgroundTaskRegistrar`, `SpotlightWorkLauncher`)를 public으로 두고 `@Inject internal constructor`로 의존을 받으며, 앱 그래프가 accessor로 내주어 `StartupInitializer`가 부른다. 콜백 시점에야 필요한 의존은 `() -> T`로 받아 지연 생성한다. Metro 1.6.1은 `@Inject`를 단 생성자가 하나뿐이면 어노테이션을 클래스로 옮기라고 경고하지만, 옮기면 생성자가 public이 되어 모듈 밖에서 만들 수 있게 되므로 진입 class의 `@Inject internal constructor`는 그대로 둔다.
 - 다음 자리에서는 조회하지 않는다.
   - Composable. 그래프나 `LocalMetroViewModelFactory`의 팩토리를 직접 쓰지 않는다. 예외는 `metroViewModel`·`assistedMetroViewModel`뿐이고, 부르는 자리는 [compose.md](compose.md)의 `ViewModel을 꺼내는 자리`가 정한다.
   - `feature:*`, `compose:*`, `library:*` 모듈의 일반 class와 함수. 필요한 것은 생성자나 인자로 받는다.
