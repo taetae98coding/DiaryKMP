@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 
 // 정렬을 고르면 새 정렬로 다시 조회한 목록이 이어서 전달되는 전환을 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class WebHomeSortScrollTest {
     @get:Rule
     val composeRule = createComposeRule()

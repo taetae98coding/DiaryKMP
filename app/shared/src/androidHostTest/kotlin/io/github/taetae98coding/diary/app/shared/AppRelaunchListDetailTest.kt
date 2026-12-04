@@ -31,7 +31,7 @@ import kotlin.uuid.Uuid
 
 // 앱을 다시 실행하면 저장해 둔 화면 상태가 없으므로, 새 키로 저장 상태 없이 앱 상태를 다시 구성한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1000dp-h800dp")
+@Config(qualifiers = "w1000dp-h800dp")
 class AppRelaunchListDetailTest {
     @get:Rule
     val composeRule = createComposeRule()

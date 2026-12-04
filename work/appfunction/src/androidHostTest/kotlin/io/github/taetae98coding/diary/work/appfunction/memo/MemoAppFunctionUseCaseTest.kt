@@ -67,7 +67,7 @@ import org.robolectric.annotation.Config
 
 // 데스크톱 MCP 도구와 같은 앱 기능을 거쳐 같은 결과를 내는지 보도록, 공통 동작은 실제로 만들고 앱 기능만 mock으로 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = TestAppFunctionApplication::class)
+@Config(application = TestAppFunctionApplication::class)
 class MemoAppFunctionUseCaseTest {
     private val context: Context = RuntimeEnvironment.getApplication()
 

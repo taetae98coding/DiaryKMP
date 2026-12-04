@@ -105,7 +105,7 @@ import kotlin.uuid.Uuid
 
 // 제품 entry의 배치 정보와 entry별 화면 상태를 그대로 쓰도록, 두 영역을 함께 표시하는 너비에서 제품 checklistEntry로 NavDisplay를 구성한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class ChecklistListDetailNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

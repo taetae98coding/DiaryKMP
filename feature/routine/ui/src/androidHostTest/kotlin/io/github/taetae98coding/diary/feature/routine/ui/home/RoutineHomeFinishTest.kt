@@ -39,7 +39,7 @@ import org.robolectric.annotation.Config
 
 // 완료와 그 실행 취소는 제품 RoutineHomeScreen과 RoutineHomeViewModel로 실행하고, 저장은 UseCase mock이 흉내 낸다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeFinishTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

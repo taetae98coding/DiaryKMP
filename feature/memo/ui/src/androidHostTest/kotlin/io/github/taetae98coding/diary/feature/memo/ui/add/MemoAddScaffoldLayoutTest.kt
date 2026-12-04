@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = WIDE_WINDOW_QUALIFIERS)
+@Config(qualifiers = WIDE_WINDOW_QUALIFIERS)
 class MemoAddScaffoldLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()

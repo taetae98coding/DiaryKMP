@@ -31,7 +31,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 /**
@@ -39,7 +38,6 @@ import kotlin.uuid.Uuid
  * 지도 누르기는 화면이 지도 누르기를 받았을 때 하는 일로 대신하고, 결과는 화면이 지도 기능에 지정한 지점과 지도 위치로 확인한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceAddFormEffectTest {
     @get:Rule
     val composeRule = createComposeRule()

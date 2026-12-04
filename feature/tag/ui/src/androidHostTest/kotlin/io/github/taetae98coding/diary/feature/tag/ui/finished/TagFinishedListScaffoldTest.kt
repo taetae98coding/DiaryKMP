@@ -44,7 +44,6 @@ import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagFinishedListScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -43,12 +43,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // MemoAdd 화면에서 돌아왔을 때 보던 상태가 남는지는 전환 이력과 entry별 저장 상태가 함께 정한다.
 // HolidayEntry와 같은 구성으로 HolidayHome을 두고, MemoAdd 화면은 이 모듈의 의존이 아니므로 본문만 대역으로 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class HolidayHomeNavigationReturnTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

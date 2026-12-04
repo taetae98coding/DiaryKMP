@@ -76,7 +76,7 @@ import org.robolectric.annotation.Config
  * DDayAdd 화면의 입력 조작을 화면의 상태 홀더와 함께 배치해 확인한다. 기준일을 정해 두어야 하는 케이스가 많아 기준일을 지정해 상태를 만든다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class DDayAddFormTest {
     @get:Rule
     val composeRule = createComposeRule()

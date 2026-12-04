@@ -42,12 +42,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 // 화면을 떠났다 돌아올 때의 상태는 전환 이력의 항목마다 저장되므로, 앱과 같은 방식으로 항목을 그리는 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailNavigationTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -49,7 +49,7 @@ import org.robolectric.annotation.Config
 
 // 디데이 목록을 떠났다 돌아오는 경로는 다른 화면이 목록을 가리는 한 영역 환경에서 제품 dDayEntry로 NavDisplay를 구성해 지난다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class DDayHomeNavigationBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

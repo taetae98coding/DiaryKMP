@@ -112,7 +112,7 @@ private fun ComposeContentTestRule.setMemoAddScreenForWeb(
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenWebTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -316,7 +316,7 @@ class MemoAddScreenWebTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenWebAddedResultTest {
     @get:Rule
     val composeRule = createComposeRule()

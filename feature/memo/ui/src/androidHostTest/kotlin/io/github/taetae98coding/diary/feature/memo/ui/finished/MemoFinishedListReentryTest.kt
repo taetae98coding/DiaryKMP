@@ -63,7 +63,7 @@ import org.robolectric.annotation.Config
 
 // 짝이 되는 목록으로 돌아갔다가 다시 들어오는 것은 화면 전환 이력의 변화이므로, 제품 memoEntry로 메모 목적지를 띄워 이력을 바꾼다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoFinishedListReentryTest {
     @get:Rule
     val composeRule = createComposeRule()

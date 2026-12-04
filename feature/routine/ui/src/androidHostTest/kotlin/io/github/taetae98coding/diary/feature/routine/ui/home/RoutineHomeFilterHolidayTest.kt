@@ -41,7 +41,7 @@ import org.robolectric.annotation.Config
 
 // 필터 선택과 달력에 표시할 기록은 저장소에서 오는 값이므로 그 흐름만 테스트가 바꾼다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeFilterHolidayTest {
     @get:Rule
     val composeRule = createComposeRule()

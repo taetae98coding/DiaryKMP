@@ -80,7 +80,6 @@ import kotlin.math.abs
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarTimetableScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

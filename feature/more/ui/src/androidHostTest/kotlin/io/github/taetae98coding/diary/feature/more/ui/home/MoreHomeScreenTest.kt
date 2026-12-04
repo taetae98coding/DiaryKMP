@@ -53,7 +53,6 @@ import org.robolectric.shadows.ShadowDialog
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MoreHomeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

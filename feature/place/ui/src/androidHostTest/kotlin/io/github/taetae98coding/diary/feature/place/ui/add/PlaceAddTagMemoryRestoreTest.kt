@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class PlaceAddTagMemoryRestoreTest {
     @get:Rule
     val composeRule = createComposeRule()

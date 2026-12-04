@@ -60,7 +60,7 @@ import org.robolectric.annotation.Config
 
 // 루틴 목록을 떠났다 돌아오거나 필터를 여닫는 경로는 제품 routineEntry로 NavDisplay를 구성해 지난다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeNavigationBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

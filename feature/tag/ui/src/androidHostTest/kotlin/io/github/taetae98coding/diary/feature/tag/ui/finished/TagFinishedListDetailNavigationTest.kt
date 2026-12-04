@@ -75,7 +75,7 @@ import kotlin.uuid.Uuid
 
 // 두 영역을 함께 표시하는 너비에서 제품 tagEntry로 완료된 태그 목록과 태그 상세를 띄우고, 상세 화면의 동작이 배치에 남기는 결과를 본다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class TagFinishedListDetailNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

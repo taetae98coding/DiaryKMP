@@ -111,7 +111,7 @@ import org.robolectric.annotation.Config
 
 // 제품 entry의 배치 정보와 entry별 화면 상태를 그대로 쓰도록, 두 영역을 함께 표시하는 너비에서 제품 fileEntry로 NavDisplay를 구성한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w1280dp-h1600dp")
+@Config(qualifiers = "ko-w1280dp-h1600dp")
 class FileListDetailNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

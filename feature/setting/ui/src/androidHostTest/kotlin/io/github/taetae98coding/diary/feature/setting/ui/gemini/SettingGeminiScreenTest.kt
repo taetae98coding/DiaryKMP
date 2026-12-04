@@ -55,14 +55,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 private const val API_KEY_INDEX = 0
 private const val SYSTEM_PROMPT_INDEX = 1
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SettingGeminiScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

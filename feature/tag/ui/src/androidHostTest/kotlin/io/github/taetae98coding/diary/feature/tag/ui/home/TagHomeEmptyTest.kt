@@ -41,7 +41,6 @@ import kotlin.math.abs
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagHomeEmptyTest {
     @get:Rule
     val composeRule = createComposeRule()

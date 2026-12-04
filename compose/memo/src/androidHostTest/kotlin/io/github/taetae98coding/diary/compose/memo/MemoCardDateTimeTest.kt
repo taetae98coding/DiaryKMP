@@ -46,7 +46,6 @@ private val OTHER_DAY =
     )
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoCardDateTimeTest {
     @get:Rule
     val composeRule = createComposeRule()

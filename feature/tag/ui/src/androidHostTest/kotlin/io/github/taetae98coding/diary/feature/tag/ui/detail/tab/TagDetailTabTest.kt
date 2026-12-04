@@ -98,7 +98,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailTabTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -643,7 +642,6 @@ class TagDetailTabTest {
 
 // 떠 있는 버튼과 탭 유지는 화면이 배선하므로, 실제 배선을 거치는 화면 단위로 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailTabScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

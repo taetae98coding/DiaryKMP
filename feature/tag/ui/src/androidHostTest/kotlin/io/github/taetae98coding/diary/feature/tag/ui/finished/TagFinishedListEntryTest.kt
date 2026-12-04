@@ -53,7 +53,7 @@ import org.robolectric.annotation.Config
 
 // 제품 tagEntry로 TagHome을 띄우고 완료된 태그 확인을 골라, 완료된 태그가 없어도 TagFinishedList로 이동하는지 본다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class TagFinishedListEntryTest {
     @get:Rule
     val composeRule = createComposeRule()

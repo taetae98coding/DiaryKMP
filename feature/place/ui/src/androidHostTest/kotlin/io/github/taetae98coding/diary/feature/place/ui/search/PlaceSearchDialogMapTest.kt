@@ -14,11 +14,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // 다이얼로그 전체는 지도를 포함해 호스트 테스트에서 구성할 수 없으므로, 다이얼로그가 쓰는 지도 상태를 배치한 화면의 지도 상태에서 만들어 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceSearchDialogMapTest {
     @get:Rule
     val composeRule = createComposeRule()

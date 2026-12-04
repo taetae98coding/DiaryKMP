@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 
 // 검색 이동은 제품 RoutineHomeScreen에서 실행하고, SearchHome은 이 모듈의 의존이 아니므로 대역 화면으로 받는다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeSearchTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

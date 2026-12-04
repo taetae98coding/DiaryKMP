@@ -73,7 +73,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w480dp-h1200dp")
+@Config(qualifiers = "ko-w480dp-h1200dp")
 class QrDetailActionTest {
     @get:Rule
     val composeRule = createComposeRule()

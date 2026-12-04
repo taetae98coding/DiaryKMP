@@ -117,7 +117,7 @@ private fun ComposeContentTestRule.setMemoAddScreenForContact(
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenContactTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -400,7 +400,7 @@ class MemoAddScreenContactTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenContactAddedResultTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -57,7 +57,7 @@ import kotlin.time.Clock
 // RoutineHomeScreen은 오늘이 속한 달에서 달력을 시작하므로, 이 화면의 요청은 기기의 오늘이 속한 달과 그 다음 달을 기준으로 확인한다.
 // 달마다 요청하는 연도는 RoutineHomeHolidayViewModelTest가 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeHolidayFetchTest {
     @get:Rule
     val composeRule = createComposeRule()

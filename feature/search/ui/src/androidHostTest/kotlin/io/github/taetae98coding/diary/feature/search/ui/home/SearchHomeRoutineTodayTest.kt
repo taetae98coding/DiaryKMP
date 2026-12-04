@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.hours
 // 카드 문구와 순서의 오늘은 기기의 현재 시각에서 정해지므로, 시스템 시계를 대신해 날짜가 바뀌는 순간을 만든다.
 // 순서는 화면이 넘긴 오늘로 조회한 결과가 정하므로, 화면이 바뀐 오늘을 넘기면 그 오늘의 조회 결과를 돌려주게 한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class SearchHomeRoutineTodayTest {
     @get:Rule
     val composeRule = createComposeRule()

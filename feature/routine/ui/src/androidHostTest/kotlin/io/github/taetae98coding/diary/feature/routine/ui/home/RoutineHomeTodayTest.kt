@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 // 오늘은 기기의 날짜로 정해지므로 기기 시계만 테스트가 바꾸고, 화면과 RoutineHomeViewModel은 제품 코드를 쓴다.
 // 목록 순서는 저장소가 오늘을 받아 정하므로, 오늘마다 조회되는 순서를 테스트 데이터로 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeTodayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

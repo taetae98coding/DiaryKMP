@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.timetable.ui
 
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
@@ -55,7 +56,6 @@ import kotlin.math.abs
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarTimetableScreenDDayTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -155,6 +155,8 @@ class CalendarTimetableScreenDDayTest {
     }
 
     // 선택된 기간은 칸의 배경으로만 드러나므로, 누르기 전과 같은 화면인지로 남은 선택이 없음을 확인한다.
+    // SDK 37의 Robolectric은 플랫폼 ripple을 그리는데 그 사라짐이 Compose 테스트 시계가 아니라 실제 시간을 따라가므로,
+    // 눌림 효과의 잔상이 비교에 섞이지 않게 ripple을 끈다.
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `디데이를 길게 눌렀다 떼면 누르기 전과 같은 화면이다`() {
@@ -162,6 +164,7 @@ class CalendarTimetableScreenDDayTest {
             type = CalendarTimetableNavKey.Type.DAY,
             date = september(day = 24),
             ddayListFlow = MutableStateFlow(listOf(dday(title = EXAM_TITLE, day = 24))),
+            isPressRippleVisible = false,
         )
         val position = examCenter()
         val pixelMapBeforePress = composeRule.onRoot().captureToImage().toPixelMap()
@@ -264,6 +267,7 @@ class CalendarTimetableScreenDDayTest {
         navigateToDDayDetail: (Uuid) -> Unit = {},
         navigateToMemoAdd: (MemoDateTime) -> Unit = {},
         uriHandler: UriHandler? = null,
+        isPressRippleVisible: Boolean = true,
     ) {
         val memoViewModel =
             mockk<CalendarTimetableViewModel>().also { viewModel ->
@@ -281,19 +285,21 @@ class CalendarTimetableScreenDDayTest {
 
             CompositionLocalProvider(LocalUriHandler provides (uriHandler ?: LocalUriHandler.current)) {
                 DiaryTheme {
-                    CalendarTimetableScreen(
-                        navigateUp = {},
-                        navigateToMemoDetail = {},
-                        navigateToDDayDetail = navigateToDDayDetail,
-                        navigateToMemoAdd = navigateToMemoAdd,
-                        navigateToContactDetail = {},
-                        state = state,
-                        memoViewModel = memoViewModel,
-                        holidayViewModel = holidayViewModel,
-                        weatherViewModel = timetableWeatherViewModel(),
-                        ddayViewModel = ddayViewModel,
-                        birthdayViewModel = timetableBirthdayViewModel(birthdayListFlow = MutableStateFlow(birthdayList)),
-                    )
+                    CompositionLocalProvider(LocalRippleConfiguration provides if (isPressRippleVisible) LocalRippleConfiguration.current else null) {
+                        CalendarTimetableScreen(
+                            navigateUp = {},
+                            navigateToMemoDetail = {},
+                            navigateToDDayDetail = navigateToDDayDetail,
+                            navigateToMemoAdd = navigateToMemoAdd,
+                            navigateToContactDetail = {},
+                            state = state,
+                            memoViewModel = memoViewModel,
+                            holidayViewModel = holidayViewModel,
+                            weatherViewModel = timetableWeatherViewModel(),
+                            ddayViewModel = ddayViewModel,
+                            birthdayViewModel = timetableBirthdayViewModel(birthdayListFlow = MutableStateFlow(birthdayList)),
+                        )
+                    }
                 }
             }
         }

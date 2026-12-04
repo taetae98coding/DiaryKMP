@@ -51,7 +51,6 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -278,7 +277,6 @@ class TagDetailScreenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenUpdateTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -465,7 +463,6 @@ class TagDetailScreenUpdateTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -699,7 +696,6 @@ class TagDetailScreenActionTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenMessageTest {
     @get:Rule
     val composeRule = createComposeRule()

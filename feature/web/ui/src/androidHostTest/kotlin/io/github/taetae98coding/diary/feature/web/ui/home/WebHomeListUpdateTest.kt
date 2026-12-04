@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 
 // 화면을 꾸민 뒤 저장된 웹 항목이 바뀌어 목록 조회 결과가 다시 전달되는 전환을 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class WebHomeListUpdateTest {
     @get:Rule
     val composeRule = createComposeRule()

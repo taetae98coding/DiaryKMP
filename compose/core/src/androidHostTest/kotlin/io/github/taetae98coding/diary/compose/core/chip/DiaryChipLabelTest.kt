@@ -21,11 +21,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // Robolectric의 글자 측정은 폭이 좁아도 줄바꿈을 만들지 않으므로, 이름이 한 줄을 유지하는지는 여기서 검증할 수 없고 칩이 차지하는 폭만 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryChipLabelTest {
     @get:Rule
     val composeRule = createComposeRule()

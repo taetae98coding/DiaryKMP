@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 
 // 물리 키보드로 빠른 기록 버튼에 초점을 두고 양 입력 창을 연 뒤, 창을 닫는 방법마다 초점이 돌아오는 자리를 본다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineAmountDialogFocusTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>(ComposeUiTestConfig(inputMode = InputMode.Keyboard))

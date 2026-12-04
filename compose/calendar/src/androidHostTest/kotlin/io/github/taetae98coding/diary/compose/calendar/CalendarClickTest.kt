@@ -28,7 +28,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarClickTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -102,7 +101,7 @@ class CalendarClickTest {
     }
 
     @Test
-    @Config(sdk = [36], qualifiers = "ko")
+    @Config(qualifiers = "ko")
     fun `날짜 칸과 주는 한국어 접근성 이름을 가진 버튼으로 알린다`() {
         composeRule.setContent {
             DiaryTheme {

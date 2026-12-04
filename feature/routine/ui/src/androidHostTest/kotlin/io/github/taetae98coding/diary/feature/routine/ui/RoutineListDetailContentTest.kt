@@ -36,7 +36,7 @@ import org.robolectric.annotation.Config
 
 // 상세 영역에서 바꾼 내용이 같은 화면의 목록과 달력에, 목록에서 넣은 기록이 상세 영역에 반영되는지를 제품 routineEntry로 구성한 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class RoutineListDetailContentTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoDetailScreenTagActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -210,7 +210,7 @@ class MemoDetailScreenTagActionTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoDetailScreenFinishedTagActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -241,7 +241,6 @@ class MemoDetailScreenFinishedTagActionTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenTagNavigationTest {
     @get:Rule
     val composeRule = createComposeRule()

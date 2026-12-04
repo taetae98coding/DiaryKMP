@@ -70,7 +70,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -451,7 +450,6 @@ class MemoDetailScreenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenDateTimeTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -599,7 +597,6 @@ class MemoDetailScreenDateTimeTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -848,7 +845,6 @@ class MemoDetailScreenActionTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenCopiedResultTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -930,7 +926,6 @@ class MemoDetailScreenCopiedResultTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenMessageTest {
     @get:Rule
     val composeRule = createComposeRule()

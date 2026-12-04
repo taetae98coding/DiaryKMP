@@ -51,7 +51,7 @@ import java.util.concurrent.TimeUnit
 // 유형을 바꿨을 때 그 유형이 이미 현재 질의의 결과를 갖고 있는지는 실제 ViewModel과 화면이 함께 정하므로,
 // 조회만 대역으로 두고 제품 ViewModel로 화면을 띄운다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class SearchHomeTypeReturnTest {
     @get:Rule
     val composeRule = createComposeRule()

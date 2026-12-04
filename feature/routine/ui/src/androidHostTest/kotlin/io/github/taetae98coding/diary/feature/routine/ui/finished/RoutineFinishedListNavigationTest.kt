@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 
 // 제품 routineEntry로 NavDisplay를 구성해, 한 영역만 쓰는 너비에서 RoutineHome과 완료된 루틴 목록, 루틴 상세 사이의 이동을 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineFinishedListNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

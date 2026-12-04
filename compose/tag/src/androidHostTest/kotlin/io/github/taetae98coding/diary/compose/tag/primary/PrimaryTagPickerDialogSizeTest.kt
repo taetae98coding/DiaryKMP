@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 
 /** 선택 목록의 고정 높이를 다 쓸 수 있는 표시 영역에서만 고정 여부를 확인할 수 있으므로 큰 창으로 실행한다. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class PrimaryTagPickerDialogSizeTest {
     @get:Rule
     val composeRule = createComposeRule()

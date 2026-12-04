@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.hours
 
 // 카드 문구의 오늘은 기기의 현재 시각에서 정해지므로, 시스템 시계를 대신해 날짜가 바뀌는 순간을 만든다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class SearchHomeDDayTodayTest {
     @get:Rule
     val composeRule = createComposeRule()

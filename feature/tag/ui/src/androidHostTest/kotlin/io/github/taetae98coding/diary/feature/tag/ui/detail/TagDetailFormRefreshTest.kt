@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 
 // 탭이 얻는 ViewModel 참조는 setTagDetailScreen이 테스트마다 비운 뒤 새로 채우므로, 이전 테스트의 호출 기록이 섞이지 않는다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class TagDetailFormRefreshTest {
     @get:Rule
     val composeRule = createComposeRule()

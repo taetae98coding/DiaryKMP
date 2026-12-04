@@ -61,7 +61,7 @@ import kotlin.time.Instant
 
 // 공통 내비게이션이 목적지를 옮길 때처럼 전환 이력에서 태그 목적지를 뺐다가 다시 넣고, 제품 tagEntry가 그 목적지를 처음 들어온 것처럼 시작하는지 본다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class TagHomeDestinationReturnTest {
     @get:Rule
     val composeRule = createComposeRule()

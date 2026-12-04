@@ -85,7 +85,7 @@ import kotlin.uuid.Uuid
 private const val PAGE_SIZE = 20
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class FileHomeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

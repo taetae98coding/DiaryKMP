@@ -48,7 +48,7 @@ import org.robolectric.annotation.Config
 
 // 제품 routineEntry의 배치 정보를 그대로 쓰도록, 창 너비만 바꿔 가며 제품 entry로 NavDisplay를 구성한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h800dp")
+@Config(qualifiers = "w1280dp-h800dp")
 class RoutineListDetailNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

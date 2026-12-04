@@ -74,7 +74,7 @@ import org.robolectric.annotation.Config
  * 제품 routineEntry로 NavDisplay를 구성해 완료된 루틴 목록에서 RoutineDetail 화면에 들어가고 돌아오는 결과를 확인한다. 다른 기능 모듈의 화면은 대역 화면으로 대신한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h2400dp")
+@Config(qualifiers = "w480dp-h2400dp")
 class RoutineDetailFinishedNavDisplayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

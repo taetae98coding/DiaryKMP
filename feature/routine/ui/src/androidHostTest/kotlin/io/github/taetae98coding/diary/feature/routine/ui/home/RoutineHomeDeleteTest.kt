@@ -65,7 +65,7 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeDeleteTest {
     @get:Rule
     val composeRule = createComposeRule()

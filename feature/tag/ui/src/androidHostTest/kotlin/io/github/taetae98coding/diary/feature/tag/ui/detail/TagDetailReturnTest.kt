@@ -65,7 +65,7 @@ import org.robolectric.annotation.Config
 // 내비게이션은 뒤에 쌓인 화면을 컴포지션에서 내리고 저장 상태와 ViewModel만 보관한다.
 // 이동한 화면이 위에 놓였다가 뒤로가기나 삭제 성공으로 닫히는 것을 같은 방식으로 재현한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class TagDetailReturnTest {
     @get:Rule
     val composeRule = createComposeRule()

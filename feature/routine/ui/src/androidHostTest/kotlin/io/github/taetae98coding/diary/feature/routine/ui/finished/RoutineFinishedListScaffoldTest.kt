@@ -46,7 +46,7 @@ import org.robolectric.annotation.Config
 
 // 완료된 루틴 목록 화면이 보여 주는 것과 제공하지 않는 동작을 한국어 환경의 문구로 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineFinishedListScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()

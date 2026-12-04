@@ -66,7 +66,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenTagTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -285,7 +285,7 @@ class MemoAddScreenTagTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenTagPickerOpenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -502,7 +502,6 @@ class MemoAddScreenTagPickerOpenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoAddScreenTagRequestTest {
     @get:Rule
     val composeRule = createComposeRule()

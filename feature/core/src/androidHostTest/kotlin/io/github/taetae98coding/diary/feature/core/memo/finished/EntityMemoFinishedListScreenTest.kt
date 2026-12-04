@@ -49,7 +49,6 @@ import kotlin.uuid.Uuid
 import java.util.TimeZone as JavaTimeZone
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class EntityMemoFinishedListScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -67,7 +67,7 @@ import org.robolectric.annotation.Config
 
 // 필터는 메모 목록 위에 쌓이는 별도 화면이라, 제품 memoEntry와 앱과 같은 장면 전략으로 메모 목적지를 띄운 채 경계를 지난다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoHomeFilterOpenBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

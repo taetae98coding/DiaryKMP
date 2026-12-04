@@ -27,7 +27,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 private val SAVED_COORDINATE = Coordinate(latitude = 37.5665, longitude = 126.978)
@@ -41,7 +40,6 @@ private val INVALID_COORDINATE_LIST =
     )
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceDetailOpenExternalMapTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -154,7 +154,7 @@ import kotlin.uuid.Uuid
 // 제품 memoEntry로 메모 화면을 띄우고, 메모 상세와 메모 추가의 동작이 전환 이력과 화면에 남기는 결과를 본다.
 // 다른 기능 모듈의 진입 화면은 이 모듈의 의존이 아니므로 그 화면의 키에 대역 화면을 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoEntryNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

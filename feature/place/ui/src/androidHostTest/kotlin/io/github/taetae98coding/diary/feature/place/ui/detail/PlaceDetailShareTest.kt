@@ -30,7 +30,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 private const val SAVED_TITLE = "저장된 장소"
 
@@ -46,7 +45,6 @@ private val INVALID_COORDINATE_LIST =
     )
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceDetailShareTest {
     @get:Rule
     val composeRule = createComposeRule()

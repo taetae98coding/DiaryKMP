@@ -42,7 +42,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -185,7 +184,6 @@ class MemoDetailScaffoldTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScaffoldActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -267,7 +265,6 @@ class MemoDetailScaffoldActionTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScaffoldInProgressTest {
     @get:Rule
     val composeRule = createComposeRule()

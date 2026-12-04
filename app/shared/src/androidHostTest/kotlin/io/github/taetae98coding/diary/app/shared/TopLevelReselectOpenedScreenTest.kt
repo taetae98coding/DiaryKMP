@@ -45,7 +45,6 @@ import kotlin.uuid.Uuid
 // 이어진 화면을 닫을 때 목적지 화면의 보던 자리가 남는지는 AppState가 전환 이력을 바꾸는 방식과 entry별 저장 상태가 함께 정한다.
 // 실제 AppState의 다시 선택과 앱이 쓰는 저장 상태 decorator를 그대로 두고, 목적지와 열어 둔 화면의 본문만 대역으로 바꿔 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TopLevelReselectOpenedScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

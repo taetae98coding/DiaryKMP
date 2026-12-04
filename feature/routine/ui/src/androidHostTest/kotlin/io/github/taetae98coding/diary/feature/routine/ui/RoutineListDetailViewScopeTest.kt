@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 // 목록과 상세를 함께 쓰는 배치에서 보기 범위가 목록을 좁혀도 상세 영역이 유지되는지를 제품 routineEntry로 구성한 NavDisplay 위에서 검증한다.
 // 보기 범위와 오늘마다 조회가 돌려줄 목록은 테스트가 정해 둔다. 저장된 루틴을 좁히는 조회 자체는 RoutineHomeViewScopeDaoTest가 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class RoutineListDetailViewScopeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

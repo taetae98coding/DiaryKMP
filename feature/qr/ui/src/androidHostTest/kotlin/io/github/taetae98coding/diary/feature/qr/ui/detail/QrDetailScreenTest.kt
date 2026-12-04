@@ -105,7 +105,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w480dp-h1200dp")
+@Config(qualifiers = "ko-w480dp-h1200dp")
 class QrDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

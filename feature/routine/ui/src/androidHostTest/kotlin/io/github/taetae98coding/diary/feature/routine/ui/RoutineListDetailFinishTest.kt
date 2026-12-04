@@ -44,7 +44,7 @@ import org.robolectric.annotation.Config
 
 // 루틴의 완료와 다시 시작이 목록·상세 배치의 목록, 달력과 상세 영역에 미치는 결과를 제품 routineEntry로 구성한 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class RoutineListDetailFinishTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

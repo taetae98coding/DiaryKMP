@@ -70,7 +70,7 @@ import kotlin.uuid.Uuid
 
 // 다른 기능의 화면은 연락처 상세로 갈 때 그 위에 연락처 상세를 쌓기만 하므로, 그 화면을 대역으로 두고 제품 연락처 entry로 NavDisplay를 구성한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h800dp")
+@Config(qualifiers = "w1280dp-h800dp")
 class ContactDetailEntryRouteTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

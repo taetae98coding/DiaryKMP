@@ -98,7 +98,7 @@ import kotlin.uuid.Uuid
  * 제품 routineEntry로 NavDisplay를 구성해 RoutineDetail 화면의 진입과 떠남을 확인한다. 다른 기능 모듈의 화면은 대역 키로 대신한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h3000dp")
+@Config(qualifiers = "w480dp-h3000dp")
 class RoutineDetailNavDisplayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

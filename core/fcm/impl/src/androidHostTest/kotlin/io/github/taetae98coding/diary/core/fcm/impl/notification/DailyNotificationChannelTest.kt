@@ -13,7 +13,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DailyNotificationChannelTest {
     private lateinit var context: Context
 

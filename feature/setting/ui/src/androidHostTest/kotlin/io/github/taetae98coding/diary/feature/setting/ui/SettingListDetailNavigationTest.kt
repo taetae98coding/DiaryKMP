@@ -84,7 +84,7 @@ import org.robolectric.annotation.Config
 
 // 앱과 같은 목록·상세 전략과 제품 settingEntry로 두 영역을 함께 표시하는 너비의 NavDisplay를 구성해 시스템 뒤로가기 결과를 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class SettingListDetailNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

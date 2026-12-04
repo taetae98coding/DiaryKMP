@@ -13,13 +13,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /**
  * 지도 제공자의 실제 표시 요소는 만들 수 없으므로, 지도가 시작 위치로 읽는 상태가 나중에 바뀐 초기 위치를 따르지 않는지 확인한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryMapInitialCoordinateTest {
     @get:Rule
     val composeRule = createComposeRule()

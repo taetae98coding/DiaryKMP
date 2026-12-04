@@ -66,7 +66,7 @@ import kotlin.uuid.Uuid
 
 // 선택한 곡이 없을 때의 곡 추가는 목록과 상세를 함께 표시할 때만 상세 영역에 놓이므로, 두 영역을 함께 표시하는 너비의 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class PlaylistListDetailPlaceholderTest {
     @get:Rule
     val composeRule = createComposeRule()

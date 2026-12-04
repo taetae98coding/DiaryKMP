@@ -67,7 +67,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagAddScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -567,7 +566,6 @@ class TagAddScreenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagAddScreenMessageTest {
     @get:Rule
     val composeRule = createComposeRule()

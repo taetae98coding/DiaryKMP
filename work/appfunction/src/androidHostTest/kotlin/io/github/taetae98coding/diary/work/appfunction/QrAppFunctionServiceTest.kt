@@ -50,7 +50,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = TestAppFunctionApplication::class)
+@Config(application = TestAppFunctionApplication::class)
 class QrAppFunctionServiceTest {
     private val context: Context = RuntimeEnvironment.getApplication()
 

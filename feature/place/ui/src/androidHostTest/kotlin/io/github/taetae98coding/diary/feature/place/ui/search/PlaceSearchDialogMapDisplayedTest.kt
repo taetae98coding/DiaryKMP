@@ -55,7 +55,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PlaceSearchDialogMapDisplayedTest {
     @get:Rule

@@ -20,7 +20,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 private val floatingButtons: List<@Composable (onClick: () -> Unit, contentDescription: String, isInProgress: Boolean) -> Unit> =
     listOf(
@@ -36,7 +35,6 @@ private val floatingButtons: List<@Composable (onClick: () -> Unit, contentDescr
     )
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryFloatingActionButtonTest {
     @get:Rule
     val composeRule = createComposeRule()

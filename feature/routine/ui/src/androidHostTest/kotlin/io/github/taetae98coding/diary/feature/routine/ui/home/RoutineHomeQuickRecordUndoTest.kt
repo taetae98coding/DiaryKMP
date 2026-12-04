@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
 
 // 기록 안내와 실행 취소는 제품 RoutineHomeScreen과 RoutineHomeViewModel로 실행하고, 기록의 저장과 삭제는 UseCase mock이 흉내 낸다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeQuickRecordUndoTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

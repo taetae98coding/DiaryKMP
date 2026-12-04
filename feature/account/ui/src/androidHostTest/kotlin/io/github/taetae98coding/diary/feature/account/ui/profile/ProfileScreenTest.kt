@@ -48,7 +48,6 @@ import org.robolectric.shadows.ShadowDialog
 import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class ProfileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

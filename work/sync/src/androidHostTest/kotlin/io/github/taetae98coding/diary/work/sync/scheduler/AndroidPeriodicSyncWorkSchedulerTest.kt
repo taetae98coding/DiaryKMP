@@ -16,12 +16,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import kotlin.time.Duration.Companion.hours
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AndroidPeriodicSyncWorkSchedulerTest {
     private lateinit var context: Context
     private lateinit var syncWork: SyncWork

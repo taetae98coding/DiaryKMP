@@ -32,12 +32,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // `더보기` 화면은 다시 선택을 전달받지 않으므로, 보던 자리가 남는지는 AppState가 전환 이력을 바꾸는 방식과 entry별 저장 상태가 정한다.
 // 실제 AppState의 다시 선택과 앱이 쓰는 저장 상태 decorator를 그대로 두고, 목적지 화면의 본문만 아래로 이동할 수 있는 대역으로 바꿔 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TopLevelReselectMoreTest {
     @get:Rule
     val composeRule = createComposeRule()

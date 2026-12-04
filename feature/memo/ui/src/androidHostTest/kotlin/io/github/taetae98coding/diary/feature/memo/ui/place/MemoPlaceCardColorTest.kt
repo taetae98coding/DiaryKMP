@@ -19,13 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.roundToInt
 
 // 칩의 컬러 표시는 화면의 색상으로만 판정할 수 있어 테스트 케이스가 다루지 않는다. 화면 캡처로 확인하는 회귀 테스트라 TC ID를 붙이지 않는다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MemoPlaceCardColorTest {
     @get:Rule

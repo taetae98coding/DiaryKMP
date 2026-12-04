@@ -49,7 +49,7 @@ import org.robolectric.annotation.Config
 
 // 상세 placeholder는 목록과 상세를 함께 표시할 때만 그려지므로 두 영역을 함께 표시하는 너비에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h800dp")
+@Config(qualifiers = "w1280dp-h800dp")
 class ListDetailPlaceholderStateHolderTest {
     @get:Rule
     val composeRule = createComposeRule()

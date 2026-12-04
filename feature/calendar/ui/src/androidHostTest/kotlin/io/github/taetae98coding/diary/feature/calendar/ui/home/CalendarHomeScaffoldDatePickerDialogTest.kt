@@ -46,7 +46,6 @@ import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarHomeScaffoldDatePickerDialogTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -162,7 +161,7 @@ class CalendarHomeScaffoldDatePickerDialogTest {
     }
 
     @Test
-    @Config(sdk = [36], qualifiers = "ko")
+    @Config(qualifiers = "ko")
     fun `날짜 선택 다이얼로그의 확인과 취소 문구가 한국어로 표시된다`() {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
 

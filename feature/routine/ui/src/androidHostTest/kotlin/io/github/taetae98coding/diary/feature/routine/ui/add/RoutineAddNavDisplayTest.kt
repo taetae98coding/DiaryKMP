@@ -54,7 +54,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class RoutineAddNavDisplayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

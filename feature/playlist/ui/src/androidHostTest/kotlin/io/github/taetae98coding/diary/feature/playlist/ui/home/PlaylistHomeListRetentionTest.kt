@@ -82,7 +82,7 @@ import org.robolectric.annotation.Config
 
 // 한 화면만 제공하는 너비에서 제품 playlistEntry로 NavDisplay를 구성해 목록 위치가 이동·복귀·재진입에서 어떻게 되는지 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class PlaylistHomeListRetentionTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

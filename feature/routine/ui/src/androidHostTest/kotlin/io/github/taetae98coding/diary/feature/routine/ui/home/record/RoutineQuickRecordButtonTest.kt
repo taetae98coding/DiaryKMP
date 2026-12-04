@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 
 // 누름 표시가 늦게 시작되는 스크롤 목록 안에서도 길게 누르기를 누른 순간부터 재는지 보도록 버튼을 목록에 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineQuickRecordButtonTest {
     @get:Rule
     val composeRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))

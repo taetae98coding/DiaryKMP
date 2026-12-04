@@ -109,7 +109,7 @@ import kotlin.uuid.Uuid
 
 // 웹 목록과 상세 영역의 웹 추가를 함께 표시하는 너비에서, 제품 webEntry로 구성한 NavDisplay 위에서 배치의 전환을 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class WebListDetailNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

@@ -20,7 +20,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryEmojiInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -171,7 +170,6 @@ class DiaryEmojiInputTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryEmojiInputTextTest {
     @get:Rule
     val composeRule = createComposeRule()

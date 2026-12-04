@@ -62,7 +62,6 @@ private fun ComposeContentTestRule.setPlaceAddScaffold(
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceAddScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -177,7 +176,6 @@ class PlaceAddScaffoldTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceAddScaffoldLabelTest {
     @get:Rule
     val composeRule = createComposeRule()

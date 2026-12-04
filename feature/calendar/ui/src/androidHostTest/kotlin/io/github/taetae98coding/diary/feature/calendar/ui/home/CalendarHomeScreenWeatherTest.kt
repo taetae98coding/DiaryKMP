@@ -49,7 +49,7 @@ import kotlin.math.abs
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class CalendarHomeScreenWeatherTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -111,7 +111,7 @@ class CalendarHomeScreenWeatherTest {
     }
 
     @Test
-    @Config(sdk = [36], qualifiers = "w840dp-h900dp")
+    @Config(qualifiers = "w840dp-h900dp")
     fun `TC-1020d8a1-0e40-42b9-aba8-04a1242da437 오늘 날짜의 모든 날씨 아이콘과 현재 기온이 표시된다`() {
         val weather =
             Arb

@@ -32,7 +32,6 @@ private val TIMES =
     )
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DateTimeDisplayTextExtTest {
     @get:Rule
     val composeRule = createComposeRule()

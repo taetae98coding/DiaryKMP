@@ -106,7 +106,7 @@ import kotlin.uuid.Uuid
 
 // 웹 목록과 그 목록에서 이어 가는 화면 사이의 전환을 제품 entry로 구성한 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w400dp-h800dp")
+@Config(qualifiers = "w400dp-h800dp")
 class WebNavDisplayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

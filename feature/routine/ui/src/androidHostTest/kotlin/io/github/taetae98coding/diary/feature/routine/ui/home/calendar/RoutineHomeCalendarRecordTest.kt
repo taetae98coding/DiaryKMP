@@ -54,7 +54,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h2000dp")
+@Config(qualifiers = "ko-w411dp-h2000dp")
 class RoutineHomeCalendarRecordTest {
     @get:Rule
     val composeRule = createComposeRule()

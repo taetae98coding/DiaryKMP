@@ -45,7 +45,6 @@ import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class HolidayHomeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

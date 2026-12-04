@@ -11,11 +11,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // Android는 앱이 화면에 보이는 동안을 활성 상태로 본다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SaveWebLoginEffectTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -36,7 +36,7 @@ import org.robolectric.annotation.Config
 
 // 앱이 종료되지 않은 채 백그라운드에 갔다가 같은 화면으로 돌아오는 경계를 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class PlaceDetailBackgroundTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

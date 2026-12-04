@@ -43,7 +43,7 @@ import org.robolectric.annotation.Config
 
 // 보기 전환은 제품 RoutineHomeScreen에서 실행하고, 달력에 놓이는 기록은 달력 ViewModel 대역이 돌려준다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeViewTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

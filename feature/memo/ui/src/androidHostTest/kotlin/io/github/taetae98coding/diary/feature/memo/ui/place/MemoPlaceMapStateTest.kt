@@ -25,11 +25,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // 카드의 지도는 지도 SDK 표시 요소가 필요해 호스트 테스트에서 구성할 수 없으므로, 카드가 지도에 넘기는 상태를 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoPlaceMapStateTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -104,7 +104,7 @@ import kotlin.uuid.Uuid
 // 항목 완료 메모 목록의 목록 화면은 각 항목 기능 모듈의 internal entry라 이 모듈에서 쓸 수 없으므로,
 // 그 entry와 같은 공용 화면과 pane 구성을 대역 entry로 두고 메모 상세는 제품 memoEntry로 띄운다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class EntityMemoFinishedListDetailNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

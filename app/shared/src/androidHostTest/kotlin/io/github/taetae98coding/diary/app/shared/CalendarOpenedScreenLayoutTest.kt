@@ -42,7 +42,7 @@ import kotlin.uuid.Uuid
 // 캘린더 홈과 시간표에서 연 화면이 어떻게 놓이는지는 각 기능이 앱에 등록한 배치 정보가 정한다.
 // 실제 배치 정보를 그대로 쓰고, 화면 본문만 이름이 보이는 대역으로 바꿔 목록과 상세를 함께 쓸 수 있는 넓은 창에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class CalendarOpenedScreenLayoutTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

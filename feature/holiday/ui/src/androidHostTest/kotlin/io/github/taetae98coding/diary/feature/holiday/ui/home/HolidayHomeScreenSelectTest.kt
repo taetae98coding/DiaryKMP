@@ -32,11 +32,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // 2026년 2월 6일 금요일 공휴일로 2월 6일부터 8일까지가 연휴이며, 항목은 2월 1일부터 7일까지와 2월 8일부터 14일까지의 두 주를 표시한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class HolidayHomeScreenSelectTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -73,7 +73,7 @@ import kotlin.uuid.Uuid
 
 // 목록에서 연 태그 추가와 선택 전 태그 추가는 화면 항목마다 따로 입력 상태를 가져야 하므로, 앱처럼 항목별 ViewModel 저장소를 쓰는 NavDisplay 위에서 제품 TagAddScreen으로 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class TagListDetailAddOpenedFromListTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

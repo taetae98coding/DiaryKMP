@@ -22,7 +22,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoContactPickerDialogSearchTest {
     @get:Rule
     val composeRule = createComposeRule()

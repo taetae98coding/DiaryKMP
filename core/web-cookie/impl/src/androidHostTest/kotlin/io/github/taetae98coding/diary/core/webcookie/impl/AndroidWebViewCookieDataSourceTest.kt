@@ -25,11 +25,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // 쿠키의 이름과 사이트가 판정 대상이고, 직접 연 주소 목록은 앱 전체에 하나라 테스트마다 다른 사이트를 쓴다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AndroidWebViewCookieDataSourceTest {
     private val cookieManager = mockk<CookieManager>(relaxed = true)
     private val dispatcher = StandardTestDispatcher()

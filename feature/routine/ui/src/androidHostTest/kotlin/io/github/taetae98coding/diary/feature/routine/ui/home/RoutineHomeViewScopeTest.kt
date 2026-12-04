@@ -43,7 +43,7 @@ import org.robolectric.annotation.Config
 // 화면이 고른 보기 범위와 오늘로 목록을 조회하고 받은 목록을 그대로 보이는지를 제품 화면과 RoutineHomeViewModel로 확인한다.
 // 보기 범위와 오늘마다 조회가 돌려줄 목록은 테스트가 정해 둔다. 저장된 루틴을 좁히는 조회 자체는 RoutineHomeViewScopeDaoTest와 RoutineHomeViewScopeUseCaseTest가 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeViewScopeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

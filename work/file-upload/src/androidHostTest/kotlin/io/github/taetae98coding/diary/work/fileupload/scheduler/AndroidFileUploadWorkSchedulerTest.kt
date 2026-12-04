@@ -34,7 +34,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -42,7 +41,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AndroidFileUploadWorkSchedulerTest {
     private lateinit var context: Context
     private lateinit var fileUploadWork: FileUploadWork

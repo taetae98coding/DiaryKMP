@@ -39,7 +39,6 @@ import org.robolectric.annotation.Config
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagHomeScaffoldFilterTest {
     @get:Rule
     val composeRule = createComposeRule()

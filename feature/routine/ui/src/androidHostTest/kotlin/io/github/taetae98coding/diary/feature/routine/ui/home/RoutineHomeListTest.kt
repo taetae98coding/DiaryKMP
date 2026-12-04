@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 
 // 목록 보기의 카드는 제품 RoutineHomeScreen과 RoutineHomeViewModel로 표시하고, 저장된 루틴과 주기 합계는 UseCase mock이 돌려준다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeListTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

@@ -36,7 +36,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h2000dp")
+@Config(qualifiers = "ko-w411dp-h2000dp")
 class RoutineHomeCalendarFetchTest {
     @get:Rule
     val composeRule = createComposeRule()

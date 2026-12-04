@@ -22,12 +22,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 private const val ANIMATION_SETTLE_MILLIS = 1_000L
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryDateTimeInputSwitchRowTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -65,13 +65,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 // 필터는 캘린더 위에 쌓이는 별도 화면이라, 제품 calendarEntry와 앱과 같은 장면 전략으로 캘린더 목적지를 띄운 채 경계를 지난다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarHomeFilterOpenBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

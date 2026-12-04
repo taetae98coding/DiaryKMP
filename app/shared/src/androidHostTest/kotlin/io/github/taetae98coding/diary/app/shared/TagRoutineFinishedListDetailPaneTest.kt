@@ -124,7 +124,7 @@ import kotlin.uuid.Uuid
 // 태그별 완료된 루틴 목록과 루틴 상세는 서로 다른 기능 모듈에 있으므로, 두 기능이 앱에 등록한 화면과 배치 정보, ViewModel을 그대로 띄워 함께 확인한다.
 // 기기에 저장된 루틴과 기록은 UseCase 대역이 흉내 내며, 대역은 목록을 정렬하지 않으므로 목록의 순서는 저장소 테스트가 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class TagRoutineFinishedListDetailPaneTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

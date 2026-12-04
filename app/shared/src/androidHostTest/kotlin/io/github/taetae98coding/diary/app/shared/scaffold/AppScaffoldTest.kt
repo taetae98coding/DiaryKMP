@@ -41,7 +41,6 @@ import org.robolectric.annotation.Config
 import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AppScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()

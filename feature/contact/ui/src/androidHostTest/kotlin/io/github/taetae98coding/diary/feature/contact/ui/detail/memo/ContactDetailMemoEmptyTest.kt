@@ -36,7 +36,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class ContactDetailMemoEmptyTest {
     @get:Rule
     val composeRule = createComposeRule()

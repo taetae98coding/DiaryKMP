@@ -87,7 +87,7 @@ import kotlin.uuid.Uuid
  * 제품 routineEntry로 NavDisplay를 구성해 RoutineDetail 화면을 뒤로가기로 떠나고 다시 들어오는 결과를 확인한다. 다른 기능 모듈의 화면은 대역 키로 대신한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h2400dp")
+@Config(qualifiers = "w480dp-h2400dp")
 class RoutineDetailBackNavDisplayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
