@@ -30,6 +30,7 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 
 **JDK 버전은 `gradle/gradle-daemon-jvm.properties`의 `toolchainVersion` 하나로 정하고, 모듈이나 태스크마다 `jvmToolchain`·`javaHome`을 따로 두지 않는다.** 바꿀 때는 파일을 손으로 고치지 않고 `./gradlew updateDaemonJvm --jvm-version=<버전>`으로 다시 만든다. 컴파일, JVM 테스트, 데스크톱 앱의 실행과 패키징 런타임이 모두 이 JDK를 쓴다. 지금은 25다.
 
+- 데스크톱 앱의 AOT 캐시(`buildTypes.release.aot`의 `AotPrebuild`)는 JDK 25가 필요하므로 25 아래로 내리지 않는다. Mac App Store 빌드에서 켜지 않는 이유는 [docs/tech-debt](../../docs/tech-debt/desktop-aot-sandbox.md)가 소유한다.
 - macOS 바인딩(`library:objc` 등)의 `java.lang.foreign`은 정식 API(`allocateFrom`, `getString`)를 쓴다. 컴파일 JDK와 런타임 JDK가 다르면 컴파일은 통과한 채 실행할 때 `NoSuchMethodError`가 난다.
 
 ## Compose Multiplatform이 짝지은 버전
