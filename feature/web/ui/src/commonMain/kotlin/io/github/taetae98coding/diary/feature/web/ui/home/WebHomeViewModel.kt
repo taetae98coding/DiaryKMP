@@ -63,7 +63,7 @@ internal class WebHomeViewModel(
 
     val webPagingData: Flow<PagingData<Web>> =
         sortState.uiState
-            .flatMapLatest { (sort) -> pageWebUseCase(parameter = sort) }
+            .flatMapLatest { uiState -> pageWebUseCase(parameter = uiState.sort) }
             .map { result -> result.getOrElse { PagingData.empty() } }
             .cachedIn(viewModelScope)
 

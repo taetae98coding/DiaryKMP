@@ -69,7 +69,7 @@ internal class TagDetailContactViewModel(
         field = MutableStateFlow(TagDetailScopeUiState())
 
     val contactPagingData: Flow<PagingData<ContactListItem>> =
-        combine(sortState.uiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
+        combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
             .flatMapLatest { (sortValue, scopeValue) ->
                 pageContactUseCase(parameter = PageTagContactUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sortValue))
                     .map { result -> result.getOrElse { PagingData.empty() } }

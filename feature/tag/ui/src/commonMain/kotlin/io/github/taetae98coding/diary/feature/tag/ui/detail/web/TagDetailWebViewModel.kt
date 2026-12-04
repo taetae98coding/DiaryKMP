@@ -69,7 +69,7 @@ internal class TagDetailWebViewModel(
         field = MutableStateFlow(TagDetailScopeUiState())
 
     val webPagingData: Flow<PagingData<Web>> =
-        combine(sortState.uiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
+        combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
             .flatMapLatest { (sortValue, scopeValue) ->
                 pageTagWebUseCase(parameter = PageTagWebUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sortValue))
                     .map { result -> result.getOrElse { PagingData.empty() } }

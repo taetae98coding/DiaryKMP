@@ -67,8 +67,8 @@ internal class TagDetailMemoViewModel(
         MemoListState(
             savedStateHandle = savedStateHandle,
             pageMemo = { sort ->
-                scopeUiState.flatMapLatest { (scopeValue) ->
-                    pageTagMemoUseCase(parameter = PageTagMemoUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sort))
+                scopeUiState.flatMapLatest { uiState ->
+                    pageTagMemoUseCase(parameter = PageTagMemoUseCase.Parameter(tagId = tagId, scope = uiState.scope, sort = sort))
                 }
             },
         )

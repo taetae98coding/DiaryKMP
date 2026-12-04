@@ -75,7 +75,7 @@ internal class TagDetailPlaceViewModel(
         field = MutableStateFlow(TagDetailScopeUiState())
 
     val placeListUiState: StateFlow<TagDetailPlaceListUiState> =
-        combine(visibleBounds, sortState.uiState, scopeUiState) { bounds, (sortValue), (scopeValue) -> Triple(bounds, sortValue, scopeValue) }
+        combine(visibleBounds, sortState.uiState, scopeUiState) { bounds, sortUiState, scopeUiState -> Triple(bounds, sortUiState.sort, scopeUiState.scope) }
             .flatMapLatest { (bounds, sortValue, scopeValue) ->
                 if (bounds == null) {
                     flowOf(TagDetailPlaceListUiState())
@@ -96,7 +96,7 @@ internal class TagDetailPlaceViewModel(
             )
 
     val placePagingData: Flow<PagingData<Place>> =
-        combine(sortState.uiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
+        combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
             .flatMapLatest { (sortValue, scopeValue) ->
                 pageTagPlaceUseCase(parameter = PageTagPlaceUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sortValue))
                     .map { result -> result.getOrElse { PagingData.empty() } }

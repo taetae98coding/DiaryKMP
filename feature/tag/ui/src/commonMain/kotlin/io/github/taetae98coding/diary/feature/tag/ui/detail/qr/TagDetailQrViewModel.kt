@@ -49,8 +49,8 @@ internal class TagDetailQrViewModel(
 
     val qrPagingData: Flow<PagingData<Qr>> =
         scopeUiState
-            .flatMapLatest { (scopeValue) ->
-                pageQrUseCase(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = scopeValue))
+            .flatMapLatest { uiState ->
+                pageQrUseCase(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = uiState.scope))
                     .map { result -> result.getOrElse { PagingData.empty() } }
             }.cachedIn(viewModelScope)
 

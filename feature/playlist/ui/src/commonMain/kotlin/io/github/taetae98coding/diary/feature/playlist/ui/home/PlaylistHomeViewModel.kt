@@ -63,7 +63,7 @@ internal class PlaylistHomeViewModel(
 
     val musicPagingData: Flow<PagingData<Music>> =
         sortState.uiState
-            .flatMapLatest { (sort) -> pageMusicUseCase(parameter = sort) }
+            .flatMapLatest { uiState -> pageMusicUseCase(parameter = uiState.sort) }
             .map { result -> result.getOrElse { PagingData.empty() } }
             .cachedIn(viewModelScope)
 

@@ -49,8 +49,8 @@ internal class TagDetailDDayViewModel(
 
     val ddayPagingData: Flow<PagingData<DDay>> =
         scopeUiState
-            .flatMapLatest { (scopeValue) ->
-                pageTagDDayUseCase(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = scopeValue))
+            .flatMapLatest { uiState ->
+                pageTagDDayUseCase(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = uiState.scope))
                     .map { result -> result.getOrElse { PagingData.empty() } }
             }.cachedIn(viewModelScope)
 

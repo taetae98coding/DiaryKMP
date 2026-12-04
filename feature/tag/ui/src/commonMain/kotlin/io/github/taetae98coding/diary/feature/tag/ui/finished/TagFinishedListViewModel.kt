@@ -79,8 +79,8 @@ internal class TagFinishedListViewModel(
 
     val tagPagingData: Flow<PagingData<Tag>> =
         sortState.uiState
-            .flatMapLatest { (sort) ->
-                pageFinishedTagUseCase(parameter = sort).map { result -> result.getOrElse { PagingData.empty() } }
+            .flatMapLatest { uiState ->
+                pageFinishedTagUseCase(parameter = uiState.sort).map { result -> result.getOrElse { PagingData.empty() } }
             }.cachedIn(viewModelScope)
 
     fun select(sort: ListSort) {

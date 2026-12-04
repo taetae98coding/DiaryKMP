@@ -91,8 +91,8 @@ internal class TagHomeViewModel(
 
     val tagPagingData: Flow<PagingData<Tag>> =
         sortState.uiState
-            .flatMapLatest { (sort) ->
-                pageFilteredTagUseCase(parameter = sort).map { result -> result.getOrElse { PagingData.empty() } }
+            .flatMapLatest { uiState ->
+                pageFilteredTagUseCase(parameter = uiState.sort).map { result -> result.getOrElse { PagingData.empty() } }
             }.cachedIn(viewModelScope)
 
     fun select(sort: ListSort) {

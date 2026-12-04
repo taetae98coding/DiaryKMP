@@ -49,8 +49,8 @@ internal class TagDetailChecklistViewModel(
 
     val checklistPagingData: Flow<PagingData<ChecklistSummary>> =
         scopeUiState
-            .flatMapLatest { (scopeValue) ->
-                pageChecklistUseCase(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = scopeValue))
+            .flatMapLatest { uiState ->
+                pageChecklistUseCase(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = uiState.scope))
                     .map { result -> result.getOrElse { PagingData.empty() } }
             }.cachedIn(viewModelScope)
 

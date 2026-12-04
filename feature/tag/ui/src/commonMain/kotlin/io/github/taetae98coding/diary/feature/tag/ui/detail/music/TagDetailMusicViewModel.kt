@@ -69,7 +69,7 @@ internal class TagDetailMusicViewModel(
         field = MutableStateFlow(TagDetailScopeUiState())
 
     val musicPagingData: Flow<PagingData<Music>> =
-        combine(sortState.uiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
+        combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
             .flatMapLatest { (sortValue, scopeValue) ->
                 pageMusicUseCase(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sortValue))
                     .map { result -> result.getOrElse { PagingData.empty() } }

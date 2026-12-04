@@ -55,8 +55,8 @@ internal class TagDetailRoutineViewModel(
     private val routinePagingState =
         RoutinePagingState(
             pageRoutine = { today ->
-                scopeUiState.flatMapLatest { (scopeValue) ->
-                    pageTagRoutineUseCase(parameter = PageTagRoutineUseCase.Parameter(tagId = tagId, scope = scopeValue, today = today))
+                scopeUiState.flatMapLatest { uiState ->
+                    pageTagRoutineUseCase(parameter = PageTagRoutineUseCase.Parameter(tagId = tagId, scope = uiState.scope, today = today))
                 }
             },
         )
