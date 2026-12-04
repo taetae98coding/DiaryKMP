@@ -49,6 +49,7 @@ import io.github.taetae98coding.diary.compose.icon.Search
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import org.jetbrains.compose.resources.stringResource
 import platform.UIKit.UIColor
+import platform.UIKit.UIImage
 
 public class UiKitTopBarOverride(
     private val renderer: UiKitTopBarRenderer,
@@ -137,11 +138,9 @@ private fun UiKitTopBarGlass(
     UIKitViewController(
         factory = renderer::createViewController,
         modifier = modifier,
-        // 상태를 이 블록 안에서 읽어야 상태가 바뀔 때 Compose가 이 블록을 다시 실행한다.
+        // 렌더러에 넘길 값을 이 블록 안에서 만들어야 그 값이 바뀔 때 Compose가 이 블록을 다시 실행한다.
         update = { viewController ->
             val state = stateProvider()
-            // 검색어와 초점 요청은 글자마다 바뀌므로 항목을 다시 모으지 않고, 여기서 읽어 바뀔 때 이 블록만 다시 실행한다.
-            state.search?.let { search -> search.text to search.focusRequestCount }
             viewController.view.alpha = alphaProvider().toDouble()
             renderer.update(viewController = viewController, state = state)
         },
@@ -193,7 +192,7 @@ private class UiKitTopBarItems {
 
 private sealed interface UiKitTopBarItem {
     class Search(
-        val search: UiKitTopBarSearch,
+        val search: UiKitTopBarSearchSource,
     ) : UiKitTopBarItem
 
     class NavigateUp(
@@ -207,7 +206,7 @@ private sealed interface UiKitTopBarItem {
 
 private fun List<UiKitTopBarItem>.toUiKitTopBarState(highlightColor: UIColor): UiKitTopBarState =
     UiKitTopBarState(
-        search = filterIsInstance<UiKitTopBarItem.Search>().firstOrNull()?.search,
+        search = filterIsInstance<UiKitTopBarItem.Search>().firstOrNull()?.search?.toUiKitTopBarSearch(),
         navigateUp = filterIsInstance<UiKitTopBarItem.NavigateUp>().firstOrNull()?.button,
         actions = filterIsInstance<UiKitTopBarItem.Action>().map { action -> action.button },
         highlightColor = highlightColor,
@@ -215,6 +214,7 @@ private fun List<UiKitTopBarItem>.toUiKitTopBarState(highlightColor: UIColor): U
 
 // 슬롯에 무엇을 두었는지는 composition을 거쳐야 알 수 있다. 스코프가 부른 요소마다 크기 없는 노드를 하나씩 두고
 // 그 parentData에 항목을 담으면, 측정할 때 받는 노드 순서가 슬롯에서 부른 순서와 같다.
+// 검색 항목은 글자마다 바뀌는 검색어를 값으로 담지 않고 state 홀더로 담아, 글자가 바뀌어도 항목을 다시 모으지 않고 update 블록만 다시 실행한다.
 // 모은 항목은 composition이 아니라 이 측정과 UIKitViewController의 update 블록에서만 읽으므로 측정과 composition이 서로를 다시 부르지 않는다.
 // 제목이 피할 유리 면의 폭도 모은 항목으로 정해지므로 같은 측정에서 제목 자리를 정한다.
 @Composable
@@ -341,7 +341,7 @@ private fun UiKitTopBarSearchItem(title: DiaryTopBarTitle.Search) {
     val focusManager = LocalFocusManager.current
 
     UiKitTopBarItemNode(
-        item = UiKitTopBarItem.Search(search = rememberUiKitTopBarSearch(title = title, focusRequestCount = focusRequestCount)),
+        item = UiKitTopBarItem.Search(search = rememberUiKitTopBarSearchSource(title = title, focusRequestCount = focusRequestCount)),
         modifier =
             Modifier
                 .focusRequester(title.focusRequester)
@@ -354,23 +354,40 @@ private fun UiKitTopBarSearchItem(title: DiaryTopBarTitle.Search) {
     )
 }
 
+private class UiKitTopBarSearchSource(
+    private val title: DiaryTopBarTitle.Search,
+    private val focusRequestCount: SearchFocusRequestCount,
+    private val searchImage: UIImage?,
+    private val clearImage: UIImage?,
+    private val clearAccessibilityLabel: String,
+) {
+    fun toUiKitTopBarSearch(): UiKitTopBarSearch =
+        UiKitTopBarSearch(
+            placeholder = title.placeholder,
+            searchImage = searchImage,
+            clearImage = clearImage,
+            clearAccessibilityLabel = clearAccessibilityLabel,
+            text = title.state.text.toString(),
+            focusRequestCount = focusRequestCount.value,
+            onTextChange = { text ->
+                if (text != title.state.text.toString()) {
+                    title.state.setTextAndPlaceCursorAtEnd(text)
+                }
+            },
+        )
+}
+
 @Composable
-private fun rememberUiKitTopBarSearch(
+private fun rememberUiKitTopBarSearchSource(
     title: DiaryTopBarTitle.Search,
     focusRequestCount: SearchFocusRequestCount,
-): UiKitTopBarSearch =
-    UiKitTopBarSearch(
-        placeholder = title.placeholder,
+): UiKitTopBarSearchSource =
+    UiKitTopBarSearchSource(
+        title = title,
+        focusRequestCount = focusRequestCount,
         searchImage = rememberTemplateUIImage(imageVector = DiaryIcons.Search, size = DiaryTopBarDefaults.IosIconSize),
         clearImage = rememberTemplateUIImage(imageVector = DiaryIcons.Close, size = DiaryTopBarDefaults.IosIconSize),
         clearAccessibilityLabel = stringResource(Res.string.clear_text_field_button_content_description),
-        textProvider = { title.state.text.toString() },
-        focusRequestCountProvider = { focusRequestCount.value },
-        onTextChange = { text ->
-            if (text != title.state.text.toString()) {
-                title.state.setTextAndPlaceCursorAtEnd(text)
-            }
-        },
     )
 
 private const val TITLE_LAYOUT_ID = "title"

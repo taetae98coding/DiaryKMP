@@ -106,10 +106,8 @@ internal class QrContentFormState(
         selectFormat(record.format)
     }
 
-    fun writeFields() {
+    fun writeFields(content: QrContent) {
         if (format == QrFormat.TEXT) return
-
-        val content = content
         if (content == writtenContent) return
 
         val isWrittenValue = raw == writtenContent.encode()

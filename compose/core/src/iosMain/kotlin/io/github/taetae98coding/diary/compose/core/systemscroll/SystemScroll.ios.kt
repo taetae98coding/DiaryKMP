@@ -52,7 +52,7 @@ private class SystemScrollNode(
         val target =
             SystemScrollTarget(
                 hostView = currentValueOf(LocalUIViewController).view,
-                canScrollToTop = { isVisible() && state.canScrollBackward },
+                canScrollToTop = { canScrollToTop(canScrollBackward = state.canScrollBackward) },
                 onScrollToTop = { coroutineScope.launch { onScrollToTop() } },
             )
 
@@ -76,7 +76,7 @@ private class SystemScrollNode(
         if (bounds != placedBounds) {
             placedBounds = bounds
             target?.place(bounds = bounds, density = requireDensity().density)
-            target?.sync()
+            target?.sync(canScrollToTop = canScrollToTop(canScrollBackward = state.canScrollBackward))
         }
     }
 
@@ -91,6 +91,8 @@ private class SystemScrollNode(
         }
     }
 
+    private fun canScrollToTop(canScrollBackward: Boolean): Boolean = isVisible() && canScrollBackward
+
     // Pager는 옆 페이지를 미리 구성해 두거나 화면 밖에 놓아 두기도 한다. 그런 노드는 한 번도 놓이지 않았거나, 조상에 모두 잘려 루트 기준 bounds가 비어 있다.
     private fun isVisible(): Boolean = coordinates?.takeIf { it.isAttached }?.boundsInRoot()?.isEmpty == false
 
@@ -98,7 +100,7 @@ private class SystemScrollNode(
         mirrorJob?.cancel()
         mirrorJob =
             coroutineScope.launch {
-                snapshotFlow { state.canScrollBackward }.collect { target?.sync() }
+                snapshotFlow { state.canScrollBackward }.collect { canScrollBackward -> target?.sync(canScrollToTop = canScrollToTop(canScrollBackward = canScrollBackward)) }
             }
     }
 }

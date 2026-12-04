@@ -285,10 +285,9 @@ private struct DiaryTopBarSearchField: View {
             text = search.text
             handleFocusRequest(search.focusRequestCount)
         }
+        // search.text는 마지막 update 때 복사한 값이라 그 사이 공유 화면이 바꾼 검색어와 다를 수 있다. 같은 글자인지는 지금 검색어와 비교하는 changeText가 판단한다.
         .onChange(of: text) { _, newValue in
-            if newValue != search.text {
-                search.changeText(text: newValue)
-            }
+            search.changeText(text: newValue)
         }
         .onChange(of: search.text) { _, newValue in
             if newValue != text {

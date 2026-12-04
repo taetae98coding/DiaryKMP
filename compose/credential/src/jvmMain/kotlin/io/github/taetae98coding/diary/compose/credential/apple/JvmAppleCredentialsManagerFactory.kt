@@ -28,7 +28,7 @@ private class JvmAppleCredentialsManager(
     override suspend fun signIn(): AppleSignInResult =
         try {
             runInterruptible(coroutineDispatcher) {
-                LoopbackRedirectReceiver().use { receiver ->
+                LoopbackRedirectReceiver.start().use { receiver ->
                     val request = requestFactory.create(returnUri = receiver.redirectUri)
 
                     openInSystemBrowser(request.authorizationUrl)

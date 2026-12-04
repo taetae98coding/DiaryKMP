@@ -8,6 +8,6 @@ import androidx.compose.runtime.snapshotFlow
 internal fun WriteQrFieldsEffect(state: QrContentFormState) {
     LaunchedEffect(state) {
         snapshotFlow { state.content }
-            .collect { state.writeFields() }
+            .collect { content -> state.writeFields(content = content) }
     }
 }

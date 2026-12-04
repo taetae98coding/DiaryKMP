@@ -21,7 +21,7 @@ public fun DiaryComposeViewController(
                     topBarRenderer = uiKitTopBarRenderer,
                     floatingActionButtonRenderer = uiKitFloatingActionButtonRenderer,
                 ) {
-                    App(dependencies = DiaryStartupInitializer.graph.appDependencies)
+                    App(dependencies = DiaryStartupInitializer.startedGraph().appDependencies)
                 }
             },
     )
