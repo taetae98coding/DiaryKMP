@@ -158,6 +158,7 @@ class DDayHomeFilterScrollTest {
             DiaryTheme {
                 DDayHomeScreen(
                     navigateUp = {},
+                    navigateToSearch = {},
                     navigateToAdd = {},
                     navigateToDetail = {},
                     navigateToFilter = {},

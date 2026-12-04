@@ -233,6 +233,7 @@ class DDayHomeDeleteTest {
             DiaryTheme {
                 DDayHomeScreen(
                     navigateUp = {},
+                    navigateToSearch = {},
                     navigateToAdd = {},
                     navigateToDetail = {},
                     navigateToFilter = {},

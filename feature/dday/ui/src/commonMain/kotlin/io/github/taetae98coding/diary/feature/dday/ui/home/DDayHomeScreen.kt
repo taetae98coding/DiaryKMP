@@ -17,6 +17,7 @@ import kotlin.uuid.Uuid
 @Composable
 internal fun DDayHomeScreen(
     navigateUp: () -> Unit,
+    navigateToSearch: () -> Unit,
     navigateToAdd: () -> Unit,
     navigateToDetail: (Uuid) -> Unit,
     navigateToFilter: () -> Unit,
@@ -43,6 +44,7 @@ internal fun DDayHomeScreen(
         onEvent = { event ->
             when (event) {
                 is DDayHomeScaffoldEvent.ClickNavigateUp -> navigateUp()
+                is DDayHomeScaffoldEvent.ClickSearch -> navigateToSearch()
                 is DDayHomeScaffoldEvent.ClickAdd -> navigateToAdd()
                 is DDayHomeScaffoldEvent.ClickFilter -> navigateToFilter()
                 is DDayHomeScaffoldEvent.Refresh -> syncViewModel.refresh()

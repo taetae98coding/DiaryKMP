@@ -24,6 +24,7 @@ import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishe
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.FINISHED_TEXT
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.RESTART_DESCRIPTION
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
 import io.kotest.matchers.shouldBe
 import io.mockk.verify
 import kotlinx.datetime.LocalDate
@@ -250,7 +251,7 @@ class RoutineFinishedListNavigationTest {
         composeRule.waitUntilRoutineFinishedListExists(routineFinishedListCard(LATER_TITLE))
         composeRule.onAllNodes(routineFinishedListCard(FIRST_OF_MANY_TITLE)).assertCountEquals(0)
         composeRule.onAllNodes(hasText(RoutineFinishedListRobot.FINISHED_LIST_TITLE)).assertCountEquals(1)
-        composeRule.onAllNodes(hasContentDescription(RoutineFinishedListRobot.SHOW_CALENDAR_DESCRIPTION)).assertCountEquals(0)
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
     }
 
     private companion object {

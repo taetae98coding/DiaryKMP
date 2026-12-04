@@ -25,6 +25,7 @@ import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.routine.usecase.GetRoutineFilterTagIdUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.GetRoutineFilterUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.PageViewScopeRoutineUseCase
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeCalendarViewModel
@@ -288,6 +289,7 @@ class RoutineHomeEmptyTest {
                 RoutineHomeScreen(
                     navigateToAdd = {},
                     navigateToDetail = {},
+                    navigateToSearch = {},
                     navigateToFilter = {},
                     navigateToFinishedList = {},
                     componentVisibleProvider = { RoutineHomeScaffoldComponentVisible() },
@@ -342,7 +344,7 @@ class RoutineHomeEmptyTest {
     ) {
         setRoutineHomeScaffold(pagingData = pagingData, filterUiState = filterUiState)
 
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(DEFAULT_TODAY_DESCRIPTION).assertExists()

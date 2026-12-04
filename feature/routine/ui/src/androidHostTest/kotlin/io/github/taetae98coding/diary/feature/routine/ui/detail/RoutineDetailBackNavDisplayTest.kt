@@ -45,6 +45,7 @@ import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
 import io.github.taetae98coding.diary.feature.routine.ui.RoutineTestTheme
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordEffect
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordUiState
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordViewModel
@@ -55,10 +56,12 @@ import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatche
 import io.github.taetae98coding.diary.feature.routine.ui.routineEntry
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeCalendarViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeHolidayViewModel
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.routineSyncRefreshViewModel
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -122,7 +125,7 @@ class RoutineDetailBackNavDisplayTest {
         clickNavigateUp()
 
         backStack.toList() shouldBe listOf(RoutineHomeNavKey)
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_CALENDAR_VIEW_MODE
         assertNothingSaved()
     }
 
@@ -130,7 +133,7 @@ class RoutineDetailBackNavDisplayTest {
     fun `TC-7d5c9e5d-b0e0-4f07-842f-1951b847dbe2 RoutineHome 달력 보기에서 진입해 뒤로가면 RoutineHome으로 돌아가고 저장하지 않는다`() {
         backStack.add(RoutineHomeNavKey)
         setNavDisplay()
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE)
         composeRule.waitForIdle()
         // 달력 보기의 루틴 기록 아이템을 누르면 그 루틴의 RoutineDetail로 이동한다.
         composeRule.runOnIdle { backStack.add(RoutineDetailNavKey(id = routineId)) }
@@ -140,7 +143,7 @@ class RoutineDetailBackNavDisplayTest {
         clickNavigateUp()
 
         backStack.toList() shouldBe listOf(RoutineHomeNavKey)
-        composeRule.onNodeWithContentDescription(DEFAULT_LIST_VIEW_MODE).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_LIST_VIEW_MODE
         assertNothingSaved()
     }
 

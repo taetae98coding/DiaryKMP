@@ -12,6 +12,7 @@ import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate
@@ -222,8 +223,7 @@ class RoutineHomeTodayTest {
             }
 
     private fun toggleViewMode(description: String) {
-        composeRule.onNodeWithContentDescription(description).performClick()
-        composeRule.waitForIdle()
+        composeRule.clickRoutineHomeMoreMenuItem(description)
     }
 
     private fun pressBack() {

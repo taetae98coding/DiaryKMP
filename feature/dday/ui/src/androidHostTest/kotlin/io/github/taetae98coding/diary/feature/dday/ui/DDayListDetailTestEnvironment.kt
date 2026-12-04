@@ -66,6 +66,7 @@ import io.github.taetae98coding.diary.feature.dday.ui.home.DDayHomeScaffoldFilte
 import io.github.taetae98coding.diary.feature.dday.ui.home.DDayHomeViewModel
 import io.github.taetae98coding.diary.feature.dday.ui.home.filter.DDayHomeFilterUiState
 import io.github.taetae98coding.diary.feature.dday.ui.home.filter.DDayHomeFilterViewModel
+import io.github.taetae98coding.diary.feature.search.api.SearchHomeNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -195,6 +196,7 @@ internal class DDayListDetailTestEnvironment(
                             entryProvider {
                                 entry<DDayListDetailMoreNavKey> { Text(text = DDAY_LIST_DETAIL_MORE_CONTENT) }
                                 entry<TagAddNavKey> { Text(text = DDAY_LIST_DETAIL_TAG_ADD_CONTENT) }
+                                entry<SearchHomeNavKey> { Text(text = DDAY_LIST_DETAIL_SEARCH_CONTENT) }
                                 dDayEntry(backStack = navBackStack)
                             },
                     )
@@ -302,6 +304,9 @@ internal data object DDayListDetailMoreNavKey : ScreenNavKey {
 }
 
 internal const val DDAY_LIST_DETAIL_MORE_CONTENT: String = "MoreContent"
+
+// SearchHome 화면은 이 모듈의 의존이 아니므로 대역을 사용한다.
+internal const val DDAY_LIST_DETAIL_SEARCH_CONTENT: String = "SearchContent"
 internal const val DDAY_LIST_DETAIL_TAG_ADD_CONTENT: String = "TagAddContent"
 
 internal fun listDetailViewModelStoreOwner(): ViewModelStoreOwner =

@@ -25,6 +25,7 @@ import io.github.taetae98coding.diary.core.model.routine.RoutineDetail
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
 import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
@@ -654,8 +655,7 @@ class RoutineHomeViewScopeTest {
     }
 
     private fun switchViewMode(description: String) {
-        composeRule.onNodeWithContentDescription(description).performClick()
-        composeRule.waitForIdle()
+        composeRule.clickRoutineHomeMoreMenuItem(description)
     }
 
     private fun displayedEmptyTitleList(): List<String> =

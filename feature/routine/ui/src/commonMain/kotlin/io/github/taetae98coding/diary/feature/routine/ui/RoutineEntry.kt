@@ -41,6 +41,8 @@ import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishe
 import io.github.taetae98coding.diary.feature.routine.ui.home.RoutineHomeScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.routine.ui.home.RoutineHomeScreen
 import io.github.taetae98coding.diary.feature.routine.ui.home.filter.RoutineHomeFilterContent
+import io.github.taetae98coding.diary.feature.search.api.SearchHomeNavKey
+import io.github.taetae98coding.diary.feature.search.api.SearchHomeType
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagRoutineFinishedListNavKey
@@ -74,6 +76,7 @@ private fun EntryProviderScope<ScreenNavKey>.routineHomeEntry(
         RoutineHomeScreen(
             navigateToAdd = dropUnlessResumed(block = backStack::navigateToRoutineAddFromHome),
             navigateToDetail = { id -> backStack.navigateToRoutineDetail(id = id) },
+            navigateToSearch = dropUnlessResumed { backStack.add(SearchHomeNavKey(initialType = SearchHomeType.ROUTINE)) },
             navigateToFilter = dropUnlessResumed { backStack.add(RoutineHomeFilterNavKey) },
             navigateToFinishedList = dropUnlessResumed { backStack.add(RoutineFinishedListNavKey) },
             componentVisibleProvider = { RoutineHomeScaffoldComponentVisible(isAddButtonVisible = !isDetailPaneVisible || !backStack.isRoutineAddOnDetailPane()) },

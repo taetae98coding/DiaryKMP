@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -98,6 +99,28 @@ class DDayListDetailNavigationTest {
         backStack.toList() shouldBe listOf(DDayListDetailMoreNavKey, DDayHomeNavKey)
         composeRule.onNode(listDetailCard(dday.detail.title)).assertExists()
         assertAddOnDetailPane()
+    }
+
+    @Test
+    fun `TC-6818327d-506d-4d12-9449-ee4757d51065 목록과 함께 표시되어도 목록의 검색 수단을 제공한다`() {
+        setNavDisplay(ddayList = listOf(dday(title = FIRST_TITLE)))
+        assertAddOnDetailPane()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_DESCRIPTION).assertHasClickAction()
+    }
+
+    @Test
+    fun `TC-29a8a19c-5bac-44c1-a82a-75ffc630714b 목록에서 검색으로 이동하면 검색 화면을 단독으로 표시한다`() {
+        val dday = dday(title = FIRST_TITLE)
+        setNavDisplay(ddayList = listOf(dday))
+        assertAddOnDetailPane()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(DDAY_LIST_DETAIL_SEARCH_CONTENT).assertExists()
+        composeRule.onNode(listDetailCard(dday.detail.title)).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertDoesNotExist()
     }
 
     @Test
@@ -904,6 +927,7 @@ class DDayListDetailNavigationTest {
         const val TYPED_ADD_TITLE = "typed-add-title"
         const val DEFAULT_ADD_TITLE = "Add D-Day"
         const val DEFAULT_ADD_DESCRIPTION = "Add D-Day"
+        const val DEFAULT_SEARCH_DESCRIPTION = "Search"
         const val DEFAULT_UPDATE_DESCRIPTION = "Update D-Day"
         const val DEFAULT_DELETE_DESCRIPTION = "Delete D-Day"
         const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"

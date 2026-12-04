@@ -149,6 +149,36 @@ class SearchHomeScreenTest {
     }
 
     @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 디데이 시작 유형이면 디데이 결과를 먼저 본다`() {
+        val memo = resultMemo()
+        val dday = resultDDay()
+
+        composeRule.setSearchHomeScreen(
+            memoList = listOf(memo),
+            ddayList = listOf(dday),
+            initialType = SearchHomeType.DDAY,
+        )
+
+        composeRule.onNodeWithText(dday.detail.title).assertIsDisplayed()
+        composeRule.onNodeWithText(memo.detail.title).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 루틴 시작 유형이면 루틴 결과를 먼저 본다`() {
+        val memo = resultMemo()
+        val routine = resultRoutine()
+
+        composeRule.setSearchHomeScreen(
+            memoList = listOf(memo),
+            routineList = listOf(routine),
+            initialType = SearchHomeType.ROUTINE,
+        )
+
+        composeRule.onNodeWithText(routine.routine.detail.title).assertIsDisplayed()
+        composeRule.onNodeWithText(memo.detail.title).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-81dbea76-4318-43e8-a5b1-c48cd824b574 시작 유형이 아니어도 다른 유형의 결과를 채운다`() {
         val memo = resultMemo()
         val tag = resultTag()

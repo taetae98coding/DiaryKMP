@@ -280,6 +280,7 @@ class RoutineHomeHolidayFetchTest {
                             RoutineHomeScreen(
                                 navigateToAdd = {},
                                 navigateToDetail = {},
+                                navigateToSearch = {},
                                 navigateToFilter = {},
                                 navigateToFinishedList = {},
                                 componentVisibleProvider = { RoutineHomeScaffoldComponentVisible() },

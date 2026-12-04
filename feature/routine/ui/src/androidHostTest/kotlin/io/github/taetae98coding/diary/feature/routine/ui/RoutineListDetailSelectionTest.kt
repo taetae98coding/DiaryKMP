@@ -347,7 +347,7 @@ class RoutineListDetailSelectionTest {
 
         backStack.toList() shouldBe listOf(RoutineListDetailDefaultNavKey)
         composeRule.onNodeWithText(ROUTINE_LIST_DETAIL_DEFAULT_CONTENT).assertExists()
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertDoesNotExist()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertCountEquals(0)
         composeRule.onNodeWithText(ADD_TITLE).assertDoesNotExist()
     }
@@ -388,7 +388,7 @@ class RoutineListDetailSelectionTest {
 
         composeRule.onNodeWithText(ADD_TITLE).assertExists()
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertCountEquals(0)
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertDoesNotExist()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onNodeWithContentDescription(NAVIGATE_UP_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
@@ -448,7 +448,7 @@ class RoutineListDetailSelectionTest {
     private fun assertStandalone(title: String) {
         robot.assertDetailOnDetailPane(title = title)
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertCountEquals(0)
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertDoesNotExist()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onNodeWithContentDescription(NAVIGATE_UP_DESCRIPTION).performClick()
         composeRule.waitForIdle()
     }

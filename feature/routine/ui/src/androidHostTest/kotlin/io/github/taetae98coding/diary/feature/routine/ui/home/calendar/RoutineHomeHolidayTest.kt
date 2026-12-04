@@ -34,8 +34,10 @@ import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHo
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.RoutineHomeHolidayUiState
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.RoutineHomeHolidayViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
 import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.nonBlankString
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -153,7 +155,7 @@ class RoutineHomeHolidayTest {
         composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.RESUMED }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(KOREAN_LIST_VIEW_MODE_DESCRIPTION).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain KOREAN_LIST_VIEW_MODE_DESCRIPTION
         composeRule.onNodeWithText(koreanTitle(october)).assertIsDisplayed()
         composeRule.routineHomeCalendarItemBoundsOn(text = HANGUL_DAY_NAME, date = LocalDate(year = 2026, month = Month.OCTOBER, day = 9), yearMonth = october) shouldHaveSize 1
     }
@@ -172,7 +174,7 @@ class RoutineHomeHolidayTest {
         composeRule.onNodeWithText(CONSTITUTION_DAY_NAME).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(KOREAN_LIST_VIEW_MODE_DESCRIPTION).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain KOREAN_LIST_VIEW_MODE_DESCRIPTION
         composeRule.onNodeWithText(koreanTitle(JULY_2026)).assertIsDisplayed()
         composeRule.onNodeWithText(CONSTITUTION_DAY_NAME).assertIsDisplayed()
         composeRule.onAllNodes(isDialog()).assertCountEquals(0)

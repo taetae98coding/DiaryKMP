@@ -40,6 +40,8 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.routineSelectCycle
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineSelectedCycle
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.record.ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate
 
@@ -106,27 +108,29 @@ internal class RoutineListDetailRobot(
     }
 
     fun showCalendar() {
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(SHOW_CALENDAR_DESCRIPTION)
         composeRule.waitForIdle()
         assertCalendarView()
     }
 
     fun showList() {
-        composeRule.onNodeWithContentDescription(SHOW_LIST_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(SHOW_LIST_DESCRIPTION)
         composeRule.waitForIdle()
         assertListView()
     }
 
     // 달력 보기에는 목록 보기로 바꾸는 동작이, 목록 보기에는 달력 보기로 바꾸는 동작이 놓인다.
     fun assertCalendarView() {
-        composeRule.onNodeWithContentDescription(SHOW_LIST_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertDoesNotExist()
+        val menuItemNameList = composeRule.routineHomeMoreMenuItemNameList()
+        menuItemNameList shouldContain SHOW_LIST_DESCRIPTION
+        menuItemNameList shouldNotContain SHOW_CALENDAR_DESCRIPTION
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).fetchSemanticsNodes().size shouldBe 0
     }
 
     fun assertListView() {
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(SHOW_LIST_DESCRIPTION).assertDoesNotExist()
+        val menuItemNameList = composeRule.routineHomeMoreMenuItemNameList()
+        menuItemNameList shouldContain SHOW_CALENDAR_DESCRIPTION
+        menuItemNameList shouldNotContain SHOW_LIST_DESCRIPTION
         composeRule.onAllNodes(hasTestTag(ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG)).fetchSemanticsNodes().size shouldBe 0
     }
 

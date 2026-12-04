@@ -50,11 +50,14 @@ import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.R
 import io.github.taetae98coding.diary.feature.routine.ui.home.viewmode.RoutineHomeViewMode
 import io.github.taetae98coding.diary.feature.routine.ui.loadedRoutinePagingData
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.routineSyncRefreshViewModel
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -360,15 +363,17 @@ class RoutineHomeViewModeRetentionTest {
     }
 
     private fun assertCalendarShown(yearMonth: YearMonth) {
-        composeRule.onNodeWithContentDescription(KOREAN_LIST_VIEW_MODE_DESCRIPTION).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(KOREAN_CALENDAR_VIEW_MODE_DESCRIPTION).assertDoesNotExist()
+        val menuItemNameList = composeRule.routineHomeMoreMenuItemNameList()
+        menuItemNameList shouldContain KOREAN_LIST_VIEW_MODE_DESCRIPTION
+        menuItemNameList shouldNotContain KOREAN_CALENDAR_VIEW_MODE_DESCRIPTION
         composeRule.onNodeWithText(koreanTitle(yearMonth)).assertIsDisplayed()
         composeRule.routineHomeCalendarDateTexts() shouldHaveSize RoutineHomeCalendarTestFixture.DAYS_PER_CALENDAR
     }
 
     private fun assertListShown() {
-        composeRule.onNodeWithContentDescription(KOREAN_CALENDAR_VIEW_MODE_DESCRIPTION).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(KOREAN_LIST_VIEW_MODE_DESCRIPTION).assertDoesNotExist()
+        val menuItemNameList = composeRule.routineHomeMoreMenuItemNameList()
+        menuItemNameList shouldContain KOREAN_CALENDAR_VIEW_MODE_DESCRIPTION
+        menuItemNameList shouldNotContain KOREAN_LIST_VIEW_MODE_DESCRIPTION
         composeRule.onNodeWithText(ROUTINE_HOME_TITLE).assertIsDisplayed()
         composeRule.routineHomeCalendarDateTexts() shouldHaveSize 0
     }

@@ -53,6 +53,7 @@ import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
 import io.github.taetae98coding.diary.feature.routine.ui.RoutineTestTheme
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordEffect
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordUiState
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordViewModel
@@ -66,7 +67,9 @@ import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.R
 import io.github.taetae98coding.diary.feature.routine.ui.loadedRoutinePagingData
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.routineEntry
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -143,7 +146,7 @@ class RoutineDetailNavDisplayTest {
         clickDelete()
 
         backStack.toList() shouldBe listOf(RoutineHomeNavKey)
-        composeRule.onNodeWithContentDescription(DEFAULT_LIST_VIEW_MODE).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_LIST_VIEW_MODE
     }
 
     @Test
@@ -261,7 +264,7 @@ class RoutineDetailNavDisplayTest {
         calendarUiState.value = RoutineHomeCalendarUiState(recordList = calendarRecordList)
         backStack.add(RoutineHomeNavKey)
         setNavDisplay()
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE)
         composeRule.waitForIdle()
     }
 

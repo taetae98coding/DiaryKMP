@@ -35,6 +35,8 @@ import io.github.taetae98coding.diary.feature.dday.ui.detail.DDayDetailViewModel
 import io.github.taetae98coding.diary.feature.dday.ui.home.DDayHomeScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.dday.ui.home.DDayHomeScreen
 import io.github.taetae98coding.diary.feature.dday.ui.home.filter.DDayHomeFilterContent
+import io.github.taetae98coding.diary.feature.search.api.SearchHomeNavKey
+import io.github.taetae98coding.diary.feature.search.api.SearchHomeType
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
 import io.github.taetae98coding.diary.feature.tag.api.navigateToTagAddFromFilter
@@ -55,6 +57,7 @@ private fun EntryProviderScope<ScreenNavKey>.dDayHomeEntry(backStack: NavBackSta
 
         DDayHomeScreen(
             navigateUp = backStack::navigateUpFromDDayHome,
+            navigateToSearch = dropUnlessResumed { backStack.add(SearchHomeNavKey(initialType = SearchHomeType.DDAY)) },
             navigateToAdd = dropUnlessResumed(block = backStack::navigateToDDayAddFromHome),
             navigateToDetail = { id -> backStack.navigateToDDayDetail(id = id) },
             navigateToFilter = dropUnlessResumed { backStack.add(DDayHomeFilterNavKey) },

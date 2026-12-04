@@ -26,6 +26,7 @@ import io.github.taetae98coding.diary.domain.routine.usecase.DeleteRoutineUseCas
 import io.github.taetae98coding.diary.domain.routine.usecase.GetRoutineFilterTagIdUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.GetRoutineFilterUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.PageViewScopeRoutineUseCase
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarUiState
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarViewModel
@@ -275,7 +276,7 @@ class RoutineHomeDeleteTest {
     }
 
     private fun showCalendar() {
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_TODAY_DESCRIPTION).assertExists()
     }
@@ -363,6 +364,7 @@ class RoutineHomeDeleteTest {
                 RoutineHomeScreen(
                     navigateToAdd = {},
                     navigateToDetail = {},
+                    navigateToSearch = {},
                     navigateToFilter = {},
                     navigateToFinishedList = {},
                     componentVisibleProvider = { RoutineHomeScaffoldComponentVisible() },

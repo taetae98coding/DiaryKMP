@@ -182,8 +182,7 @@ class RoutineListDetailFinishTest {
         composeRule.onNodeWithText(FINISHED_LIST_TITLE).assertExists()
         composeRule.onNode(robot.card(FIRST_TITLE)).assertDoesNotExist()
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).fetchSemanticsNodes() shouldHaveSize 1
-        composeRule.onAllNodes(hasContentDescription(SHOW_CALENDAR_DESCRIPTION)).fetchSemanticsNodes() shouldHaveSize 0
-        composeRule.onAllNodes(hasContentDescription(SHOW_LIST_DESCRIPTION)).fetchSemanticsNodes() shouldHaveSize 0
+        composeRule.onAllNodes(routineHomeMoreButton()).fetchSemanticsNodes() shouldHaveSize 0
     }
 
     @Test

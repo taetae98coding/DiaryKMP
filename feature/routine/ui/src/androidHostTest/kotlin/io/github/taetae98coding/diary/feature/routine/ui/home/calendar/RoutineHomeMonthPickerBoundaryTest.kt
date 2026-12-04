@@ -37,6 +37,8 @@ import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHo
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.RoutineHomeHolidayUiState
 import io.github.taetae98coding.diary.feature.routine.ui.home.viewmode.RoutineHomeViewMode
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
+import io.kotest.matchers.collections.shouldContain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
@@ -172,11 +174,10 @@ class RoutineHomeMonthPickerBoundaryTest {
     private fun assertMonthPickerOpenOnJuly() {
         composeRule.onNodeWithText(DEFAULT_CONFIRM).assertExists()
         composeRule.onNode(hasText(englishTitle(JULY_2026)) and hasContentDescription(DROP_UP_DESCRIPTION)).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_LIST_VIEW_MODE_DESCRIPTION).assertExists()
     }
 
     private fun assertListShownAndMonthPickerClosedAfterShowingCalendar() {
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION
         composeRule.onNodeWithText(DEFAULT_CONFIRM).assertDoesNotExist()
         composeRule.onAllNodes(isDialog()).assertCountEquals(0)
 

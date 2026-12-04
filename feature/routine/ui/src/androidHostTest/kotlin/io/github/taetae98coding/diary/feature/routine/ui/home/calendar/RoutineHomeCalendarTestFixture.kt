@@ -35,6 +35,7 @@ import io.github.taetae98coding.diary.core.model.routine.CalendarRoutineRecord
 import io.github.taetae98coding.diary.core.testing.routine.calendarRoutineRecord
 import io.github.taetae98coding.diary.feature.core.routine.UpdateRoutineTodayEffect
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.FetchCalendarRecordEffect
 import io.github.taetae98coding.diary.feature.routine.ui.home.FetchHolidayEffect
 import io.github.taetae98coding.diary.feature.routine.ui.home.RoutineHomeScaffold
@@ -204,6 +205,8 @@ internal fun RoutineHomeCalendarTestScreen(
 
                     is RoutineHomeScaffoldEvent.ClickFinishedList -> Unit
 
+                    is RoutineHomeScaffoldEvent.ClickSearch -> Unit
+
                     is RoutineHomeScaffoldEvent.Refresh -> {
                         syncViewModel.refresh()
                         if (state.viewMode == RoutineHomeViewMode.CALENDAR) {
@@ -257,8 +260,7 @@ internal fun ComposeTestRule.routineHomeCalendarMoveToPreviousMonth() {
 }
 
 internal fun ComposeTestRule.routineHomeCalendarToggleViewMode(description: String) {
-    onNodeWithContentDescription(description).performClick()
-    waitForIdle()
+    clickRoutineHomeMoreMenuItem(description)
 }
 
 // 상단 바의 오늘 버튼도 일 숫자를 표시하므로 빼고, 달력에 놓인 날짜 숫자만 화면 순서대로 모은다.

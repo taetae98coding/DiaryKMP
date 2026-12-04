@@ -58,6 +58,7 @@ class DDayHomeListRestorationTest {
             DiaryTheme {
                 DDayHomeScreen(
                     navigateUp = {},
+                    navigateToSearch = {},
                     navigateToAdd = {},
                     navigateToDetail = {},
                     navigateToFilter = {},

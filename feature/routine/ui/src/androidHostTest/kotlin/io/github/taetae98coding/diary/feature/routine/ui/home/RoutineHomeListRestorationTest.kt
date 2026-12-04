@@ -62,6 +62,7 @@ class RoutineHomeListRestorationTest {
                 RoutineHomeScreen(
                     navigateToAdd = {},
                     navigateToDetail = {},
+                    navigateToSearch = {},
                     navigateToFilter = {},
                     navigateToFinishedList = {},
                     componentVisibleProvider = { RoutineHomeScaffoldComponentVisible() },

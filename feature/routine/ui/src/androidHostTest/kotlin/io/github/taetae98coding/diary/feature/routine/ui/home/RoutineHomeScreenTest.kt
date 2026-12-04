@@ -78,6 +78,7 @@ class RoutineHomeScreenTest {
                 RoutineHomeScreen(
                     navigateToAdd = navigateToAdd,
                     navigateToDetail = {},
+                    navigateToSearch = {},
                     navigateToFilter = {},
                     navigateToFinishedList = {},
                     componentVisibleProvider = { componentVisible },

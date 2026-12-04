@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.holiday.Holiday
 import io.github.taetae98coding.diary.core.model.routine.CalendarRoutineRecord
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarUiState
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarViewModel
@@ -87,6 +88,7 @@ class RoutineHomeFilterHolidayTest {
                 RoutineHomeScreen(
                     navigateToAdd = {},
                     navigateToDetail = {},
+                    navigateToSearch = {},
                     navigateToFilter = {},
                     navigateToFinishedList = {},
                     componentVisibleProvider = { RoutineHomeScaffoldComponentVisible() },
@@ -98,7 +100,7 @@ class RoutineHomeFilterHolidayTest {
                 )
             }
         }
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
         composeRule.onAllNodes(recordMatcher).fetchSemanticsNodes().isNotEmpty() shouldBe true
         composeRule.onAllNodesWithText(HOLIDAY_NAME).fetchSemanticsNodes().isNotEmpty() shouldBe true

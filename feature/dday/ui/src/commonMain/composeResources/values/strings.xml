@@ -16,6 +16,7 @@
     <string name="dday_home_empty_description">Use the add button to create a D-Day.</string>
     <string name="dday_home_empty_title">No D-Days yet</string>
     <string name="dday_home_filter_action_content_description">Filter by tag</string>
+    <string name="dday_home_search_action_content_description">Search</string>
     <string name="dday_home_filter_applied_state_description">Tag filter applied</string>
     <string name="dday_home_filter_title">Tag Filter</string>
     <string name="dday_home_filtered_empty_description">Change the filter to see other D-Days.</string>

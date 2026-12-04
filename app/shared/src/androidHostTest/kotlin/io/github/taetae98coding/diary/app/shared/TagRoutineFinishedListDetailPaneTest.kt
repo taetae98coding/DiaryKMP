@@ -260,8 +260,8 @@ class TagRoutineFinishedListDetailPaneTest {
         assertDetail(title = WATER_TITLE)
         cardTextList() shouldBe listOf(listOf(WATER_TITLE, FINISHED_TEXT))
         composeRule.onNode(card(UNFINISHED_TITLE)).assertDoesNotExist()
-        composeRule.onAllNodes(hasContentDescription(SHOW_CALENDAR_DESCRIPTION)).assertCountEquals(0)
-        composeRule.onAllNodes(hasContentDescription(SHOW_LIST_DESCRIPTION)).assertCountEquals(0)
+        // 더보기 버튼은 RoutineHome 상단 바에만 있으므로, 없으면 RoutineHome이 놓이지 않은 것이다.
+        composeRule.onAllNodes(hasContentDescription(ROUTINE_HOME_MORE_DESCRIPTION)).assertCountEquals(0)
     }
 
     private fun setNavDisplay(routineList: List<Routine>) {
@@ -425,8 +425,7 @@ class TagRoutineFinishedListDetailPaneTest {
         const val RESTART_DESCRIPTION = "Restart routine"
         const val RECORD_ADD_DESCRIPTION = "Add record"
         const val RECORD_REMOVE_DESCRIPTION = "Remove record, Mar 20, 2026 250ml"
-        const val SHOW_CALENDAR_DESCRIPTION = "Show calendar"
-        const val SHOW_LIST_DESCRIPTION = "Show list"
+        const val ROUTINE_HOME_MORE_DESCRIPTION = "More options"
         const val SWITCH_TO_INPUT_DESCRIPTION = "Switch to text input mode"
         const val CONFIRM = "OK"
         const val TITLE_INDEX = 0

@@ -77,6 +77,22 @@ class SearchHomeScaffoldTest {
     }
 
     @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 디데이 시작 유형이면 디데이 유형이 선택된다`() {
+        setSearchHomeScaffold(initialType = SearchHomeType.DDAY)
+
+        composeRule.onNodeWithText(DEFAULT_DDAY_TAB_LABEL).assertIsSelected()
+        composeRule.onNodeWithText(DEFAULT_MEMO_TAB_LABEL).assertIsNotSelected()
+    }
+
+    @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 루틴 시작 유형이면 루틴 유형이 선택된다`() {
+        setSearchHomeScaffold(initialType = SearchHomeType.ROUTINE)
+
+        composeRule.onNodeWithText(DEFAULT_ROUTINE_TAB_LABEL).assertIsSelected()
+        composeRule.onNodeWithText(DEFAULT_MEMO_TAB_LABEL).assertIsNotSelected()
+    }
+
+    @Test
     fun `TC-2293da84-b04b-4a4e-8235-49d8370b94e2 태그 유형으로 바꾸면 태그 유형을 본다`() {
         setSearchHomeScaffold()
 

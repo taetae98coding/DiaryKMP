@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -34,6 +35,8 @@ import io.github.taetae98coding.diary.feature.routine.ui.add.RoutineAddViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.home.RoutineHomeViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.RoutineHomeHolidayViewModel
+import io.github.taetae98coding.diary.feature.search.api.SearchHomeNavKey
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Before
@@ -65,6 +68,36 @@ class RoutineListDetailNavigationTest {
         composeRule.onNodeWithText(DEFAULT_EMPTY_TITLE).assertExists()
         composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertExists()
         backStack.toList() shouldBe listOf(NavigationTestTopLevelNavKey, RoutineHomeNavKey)
+    }
+
+    @Test
+    fun `TC-fd6849ee-e7b4-4b5c-9e43-3e5aa5218b62 목록과 함께 표시되어도 두 보기에서 검색을 제공한다`() {
+        setRoutineNavDisplay()
+        composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertExists()
+
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_SEARCH_NAME
+
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_SHOW_CALENDAR_NAME)
+        composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertExists()
+
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_SEARCH_NAME
+    }
+
+    @Test
+    fun `TC-2c788af9-54c9-4024-8756-1398ed3529ce 목록 보기에서 검색으로 이동하면 검색 화면을 단독으로 표시한다`() {
+        setRoutineNavDisplay()
+        composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertExists()
+
+        assertSearchShownAlone()
+    }
+
+    @Test
+    fun `TC-2c788af9-54c9-4024-8756-1398ed3529ce 달력 보기에서 검색으로 이동하면 검색 화면을 단독으로 표시한다`() {
+        setRoutineNavDisplay()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_SHOW_CALENDAR_NAME)
+        composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertExists()
+
+        assertSearchShownAlone()
     }
 
     @Test
@@ -114,6 +147,14 @@ class RoutineListDetailNavigationTest {
         composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertDoesNotExist()
     }
 
+    private fun assertSearchShownAlone() {
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_SEARCH_NAME)
+
+        composeRule.onNodeWithText(SEARCH_CONTENT).assertExists()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
+        composeRule.onNodeWithText(DEFAULT_ADD_TITLE).assertDoesNotExist()
+    }
+
     private fun setRoutineNavDisplay() {
         val viewModelFactory =
             TestViewModelFactory(
@@ -152,6 +193,8 @@ class RoutineListDetailNavigationTest {
                             entryProvider =
                                 entryProvider {
                                     entry<NavigationTestTopLevelNavKey> { Text(text = TOP_LEVEL_CONTENT) }
+                                    // SearchHome 화면은 이 모듈의 의존이 아니므로 대역을 사용한다.
+                                    entry<SearchHomeNavKey> { Text(text = SEARCH_CONTENT) }
                                     routineEntry(backStack = backStack, homeReselectEvent = emptyFlow())
                                 },
                         )
@@ -164,11 +207,14 @@ class RoutineListDetailNavigationTest {
 
     private companion object {
         const val TOP_LEVEL_CONTENT = "TopLevelContent"
+        const val SEARCH_CONTENT = "SearchContent"
         const val DEFAULT_HOME_TITLE = "Routine"
         const val DEFAULT_ADD_TITLE = "Add Routine"
         const val DEFAULT_EMPTY_TITLE = "No routines yet"
         const val DEFAULT_ADD_BUTTON_DESCRIPTION = "Add routine"
         const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"
+        const val DEFAULT_SEARCH_NAME = "Search"
+        const val DEFAULT_SHOW_CALENDAR_NAME = "Show calendar"
     }
 }
 

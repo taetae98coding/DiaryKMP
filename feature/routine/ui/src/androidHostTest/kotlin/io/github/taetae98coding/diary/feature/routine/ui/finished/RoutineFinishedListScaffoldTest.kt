@@ -30,6 +30,7 @@ import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.record.ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.Flow
@@ -123,8 +124,7 @@ class RoutineFinishedListScaffoldTest {
         setScaffold(pagingData = flowOf(routineFinishedListPagingDataOf(listOf(summary(title = ROUTINE_TITLE, startDate = LocalDate(2026, 7, 1), cycleAmount = 3)))))
         composeRule.waitUntilRoutineFinishedListExists(routineFinishedListCard(ROUTINE_TITLE))
 
-        composeRule.onAllNodesWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertCountEquals(0)
-        composeRule.onAllNodesWithContentDescription(SHOW_LIST_DESCRIPTION).assertCountEquals(0)
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onAllNodes(hasTestTag(ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG), useUnmergedTree = true).assertCountEquals(0)
         composeRule.onNode(routineFinishedListCard(ROUTINE_TITLE)).assertExists()
         assertOnlyNavigateUpAndCardsAreClickable(cardCount = 1)
