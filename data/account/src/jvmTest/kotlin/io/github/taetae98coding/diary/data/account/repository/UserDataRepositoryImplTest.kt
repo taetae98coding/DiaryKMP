@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.io.Buffer
 import kotlinx.io.RawSource
+import kotlinx.io.buffered
 import kotlinx.io.readByteArray
 
 class UserDataRepositoryImplTest :
@@ -296,10 +297,7 @@ class UserDataRepositoryImplTest :
                 } throws IllegalStateException("Profile image upload failed.")
             }
 
-        private fun RawSource.readBytes(): ByteArray =
-            use { source ->
-                Buffer().apply { source.readAtMostTo(this, Long.MAX_VALUE) }.readByteArray()
-            }
+        private fun RawSource.readBytes(): ByteArray = buffered().use { source -> source.readByteArray() }
 
         private fun repository(
             supabaseAuth: SupabaseAuth = supabaseAuth(),

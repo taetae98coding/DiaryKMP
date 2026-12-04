@@ -57,13 +57,13 @@ internal fun SettingGeminiScreen(
                     }
                 }
 
+                is SettingGeminiScaffoldEvent.ClickModel if formState.apiKey.isBlank() -> {
+                    coroutineScope.launch { formState.snackbarHostState.showImmediate(message = apiKeyBlankMessage) }
+                }
+
                 is SettingGeminiScaffoldEvent.ClickModel -> {
-                    if (formState.apiKey.isBlank()) {
-                        coroutineScope.launch { formState.snackbarHostState.showImmediate(message = apiKeyBlankMessage) }
-                    } else {
-                        modelViewModel.fetch(apiKey = formState.apiKey)
-                        formState.modelDialogState.show()
-                    }
+                    modelViewModel.fetch(apiKey = formState.apiKey)
+                    formState.modelDialogState.show()
                 }
 
                 is SettingGeminiScaffoldEvent.ClickSave -> {

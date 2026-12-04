@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.library.kotlin.text
 
+import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -37,7 +38,14 @@ public fun StructuredLines.Property.iCalendarTimeZoneOrNull(): TimeZone? =
             .firstOrNull { parameter -> parameter.startsWith(TZID_PARAMETER, ignoreCase = true) }
             ?.drop(TZID_PARAMETER.length)
             ?.trim('"')
-            ?.let { zoneId -> runCatching { TimeZone.of(zoneId) }.getOrNull() }
+            ?.toTimeZoneOrNull()
+    }
+
+private fun String.toTimeZoneOrNull(): TimeZone? =
+    try {
+        TimeZone.of(this)
+    } catch (_: IllegalTimeZoneException) {
+        null
     }
 
 private fun String.toICalendarDate(): LocalDate? =

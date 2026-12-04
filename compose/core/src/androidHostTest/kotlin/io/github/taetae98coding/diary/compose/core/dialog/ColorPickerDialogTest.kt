@@ -39,7 +39,7 @@ class ColorPickerDialogTest {
         ).forEachIndexed { index, (expectedHex, expectedColor) ->
             composeRule
                 .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))[index]
-                .performSemanticsAction(SemanticsActions.SetProgress) { it(CHANNEL_MAX) }
+                .performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(CHANNEL_MAX) }
             composeRule.waitForIdle()
 
             composeRule.onNode(hasSetTextAction()).assert(hasText(expectedHex))

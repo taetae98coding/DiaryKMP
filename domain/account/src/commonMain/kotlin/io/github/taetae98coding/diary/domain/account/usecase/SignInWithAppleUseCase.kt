@@ -19,11 +19,13 @@ public class SignInWithAppleUseCase internal constructor(
     override suspend fun execute(parameter: AppleCredential) {
         sessionRepository.create(credential = parameter)
         // 세션 설정까지 끝난 로그인은 수단 기록에 실패해도 성공으로 처리한다.
-        runCatching { loginProviderRepository.set(provider = LoginProvider.APPLE) }
-            .onFailure { throwable ->
-                if (throwable is CancellationException) throw throwable
-                DiaryLogger.log(log = ConsoleLog(tag = "SignInWithAppleUseCase", message = "로그인 수단 기록 실패", throwable = throwable))
-            }
+        try {
+            loginProviderRepository.set(provider = LoginProvider.APPLE)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (throwable: Throwable) {
+            DiaryLogger.log(log = ConsoleLog(tag = "SignInWithAppleUseCase", message = "로그인 수단 기록 실패", throwable = throwable))
+        }
     }
 
     override fun onFailure(throwable: Throwable) {

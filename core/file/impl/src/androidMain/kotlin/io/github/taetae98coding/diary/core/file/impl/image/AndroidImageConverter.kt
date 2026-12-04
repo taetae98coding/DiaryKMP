@@ -47,14 +47,16 @@ internal class AndroidImageConverter(
                 }
             val file = File(context.cacheDir, "converted-image-${UUID.randomUUID()}.${format.extension()}")
 
-            runCatching {
+            try {
                 FileOutputStream(file).use { stream ->
                     check(bitmap.compress(format.toCompressFormat(), quality, stream)) {
                         "Image cannot be converted. uri=$source, format=$format"
                     }
                 }
-            }.onFailure { file.delete() }
-                .getOrThrow()
+            } catch (throwable: Throwable) {
+                file.delete()
+                throw throwable
+            }
 
             file.toFileUri()
         }

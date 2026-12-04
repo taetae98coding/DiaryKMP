@@ -227,7 +227,7 @@ class CalendarColorUiTest {
     private fun SemanticsNodeInteraction.textColor(): Color {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action ->
-            action(textLayoutResults)
+            val _ = action(textLayoutResults)
         }
 
         return textLayoutResults

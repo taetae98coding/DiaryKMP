@@ -34,7 +34,12 @@ internal class ExifOrientedSkiaImageDecoder(
     override suspend fun decode(): DecodeResult? {
         // 기본 디코더에 넘길 수 있도록 소스를 소비하거나 닫지 않고 미리 보기로 읽는다.
         val bytes = source.source().peek().readByteArray()
-        val codec = runCatching { Codec.makeFromData(Data.makeFromBytes(bytes)) }.getOrElse { return null }
+        val codec =
+            try {
+                Codec.makeFromData(Data.makeFromBytes(bytes))
+            } catch (_: IllegalArgumentException) {
+                return null
+            }
 
         return codec.useManaged { decodeOriented(codec = codec) }
     }

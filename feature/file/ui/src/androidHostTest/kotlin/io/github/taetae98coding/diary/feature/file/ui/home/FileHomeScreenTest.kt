@@ -61,6 +61,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -123,7 +124,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(file.name).assertExists()
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
     }
 
     @Test
@@ -141,7 +142,7 @@ class FileHomeScreenTest {
 
             (top < nextTop) shouldBe true
         }
-        coVerify(exactly = 1) { server(1) }
+        coVerify(exactly = 1) { val _ = server(1) }
     }
 
     @Test
@@ -179,7 +180,7 @@ class FileHomeScreenTest {
         scrollListTo(index = fileList.lastIndex)
 
         composeRule.onNodeWithText(fileList.last().name).assertExists()
-        coVerify(exactly = 2) { server(1) }
+        coVerify(exactly = 2) { val _ = server(1) }
     }
 
     @Test
@@ -254,7 +255,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { isFileHomeVisible = true }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
         composeRule.onNodeWithText(fileList[PAGE_SIZE - 1].name).assertIsDisplayed()
         composeRule.onNodeWithText(fileList.first().name).assertDoesNotExist()
     }
@@ -275,7 +276,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
 
         screen.navigateToDetailIdList shouldBe listOf(fileList[PAGE_SIZE - 1].id)
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
         composeRule.onNodeWithText(fileList[PAGE_SIZE - 1].name).assertIsDisplayed()
         composeRule.onNodeWithText(fileList.first().name).assertDoesNotExist()
     }
@@ -299,7 +300,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { upload.finish(event = FileUploadEvent.Succeeded(fileId = uploaded.id)) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         composeRule.onNodeWithText(fileList.first().name).assertExists()
         composeRule.onNodeWithContentDescription(REFRESHING, useUnmergedTree = true).assertExists()
 
@@ -344,7 +345,7 @@ class FileHomeScreenTest {
 
         clickAdd()
         screen.navigateToAddCount shouldBe 1
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
         composeRule.onNodeWithText(file.name).assertExists()
         uploadProgress().assertDoesNotExist()
     }
@@ -409,7 +410,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(added.name).assertExists()
-        coVerify(exactly = 3) { server(0) }
+        coVerify(exactly = 3) { val _ = server(0) }
     }
 
     @Test
@@ -478,7 +479,7 @@ class FileHomeScreenTest {
         setFileHomeScreen(server = server)
         pull()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         composeRule.onNodeWithText(fileList.first().name).assertExists()
         composeRule.onNodeWithContentDescription(REFRESHING, useUnmergedTree = true).assertExists()
 
@@ -515,7 +516,7 @@ class FileHomeScreenTest {
         setFileHomeScreen(server = server)
         pull()
 
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
         bodyProgress().assertExists()
     }
 
@@ -528,7 +529,7 @@ class FileHomeScreenTest {
         pull()
         pull()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
     }
 
     @Test
@@ -575,7 +576,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { upload.finish(event = FileUploadEvent.Succeeded(fileId = Arb.kotlinUuid().next())) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         cancelledCount shouldBe 1
         bodyProgress().assertExists()
     }
@@ -617,7 +618,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { updated.value = mapOf(target.id to target.copy(title = NEW_TITLE, name = NEW_NAME)) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
         composeRule.onNodeWithText(NEW_TITLE).assertExists()
         composeRule.onNodeWithText(NEW_NAME).assertExists()
         composeRule.onNodeWithText(OLD_TITLE).assertDoesNotExist()
@@ -679,7 +680,7 @@ class FileHomeScreenTest {
 
         setFileHomeScreen(server = server, upload = upload)
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         composeRule.onNodeWithText(uploaded.name).assertIsDisplayed()
         assertAbove(upper = uploaded, lower = fileList.first())
         composeRule.onNodeWithText(UPLOAD_FAILED_MESSAGE).assertDoesNotExist()
@@ -713,7 +714,7 @@ class FileHomeScreenTest {
         responseB.complete(fileListB)
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { serverB(0) }
+        coVerify(exactly = 1) { val _ = serverB(0) }
         composeRule.onNodeWithText(fileListB.first().name).assertExists()
     }
 
@@ -752,7 +753,7 @@ class FileHomeScreenTest {
 
         composeRule.onNodeWithText(fileList[PAGE_SIZE - 1].name).assertExists()
         composeRule.onNodeWithText(fileList.first().name).assertDoesNotExist()
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
     }
 
     @Test
@@ -775,7 +776,7 @@ class FileHomeScreenTest {
 
         composeRule.onNodeWithText(fileList[PAGE_SIZE - 1].name).assertExists()
         composeRule.onNodeWithText(fileList.first().name).assertDoesNotExist()
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
     }
 
     @Test
@@ -809,7 +810,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { launchCount += 1 }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { relaunchedServer(0) }
+        coVerify(exactly = 1) { val _ = relaunchedServer(0) }
         composeRule.onNodeWithText(fileList.first().name).assertIsDisplayed()
     }
 
@@ -833,7 +834,7 @@ class FileHomeScreenTest {
 
         uploadProgress().assertDoesNotExist()
         composeRule.onNodeWithText(uploaded.name).assertExists()
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
     }
 
     @Test
@@ -896,7 +897,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(file.name).assertExists()
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
     }
 
     @Test
@@ -908,7 +909,7 @@ class FileHomeScreenTest {
 
         setFileHomeScreen(accountFlow = accountFlow, paging = paging)
         composeRule.onNodeWithText(GUEST_TITLE).assertExists()
-        coVerify(exactly = 0) { server(any()) }
+        coVerify(exactly = 0) { val _ = server(any()) }
         composeRule.runOnIdle {
             accountFlow.value = Result.success(Arb.accountUser().next())
             paging.value = pagerFlow(server = server)
@@ -918,7 +919,7 @@ class FileHomeScreenTest {
         composeRule.onNodeWithText(GUEST_TITLE).assertDoesNotExist()
         composeRule.onNodeWithText(file.name).assertExists()
         composeRule.onNodeWithContentDescription(ADD_BUTTON_DESCRIPTION).assertExists()
-        coVerify(exactly = 1) { server(0) }
+        coVerify(exactly = 1) { val _ = server(0) }
     }
 
     @Test
@@ -982,7 +983,7 @@ class FileHomeScreenTest {
         tester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { restoredServer(0) }
+        coVerify(exactly = 1) { val _ = restoredServer(0) }
         composeRule.onNodeWithText(fileList[10].name).getUnclippedBoundsInRoot().top shouldBe topBeforeRestore
         composeRule.onNodeWithText(fileList[8].name).assertDoesNotExist()
     }
@@ -1002,8 +1003,8 @@ class FileHomeScreenTest {
         tester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { restoredServer(0) }
-        coVerify(exactly = 1) { restoredServer(1) }
+        coVerify(exactly = 1) { val _ = restoredServer(0) }
+        coVerify(exactly = 1) { val _ = restoredServer(1) }
         composeRule.onNodeWithText(fileList[PAGE_SIZE - 1].name).assertExists()
         composeRule.onNodeWithText(fileList.first().name).assertDoesNotExist()
     }
@@ -1027,7 +1028,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { upload.finish(event = FileUploadEvent.Succeeded(fileId = uploaded.id)) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         uploadProgress().assertDoesNotExist()
         bodyProgress().assertDoesNotExist()
         composeRule.onNodeWithContentDescription(REFRESHING, useUnmergedTree = true).assertExists()
@@ -1070,7 +1071,7 @@ class FileHomeScreenTest {
         server: suspend (Int) -> List<DiaryFile>,
         fileList: List<DiaryFile>,
     ) {
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         composeRule.onAllNodesWithText(LOAD_FAILED_MESSAGE).fetchSemanticsNodes().size shouldBe 1
         composeRule.onNodeWithText(RETRY).assertExists()
         fileList.forEach { file -> composeRule.onNodeWithText(file.name).assertDoesNotExist() }
@@ -1096,7 +1097,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { isFileHomeVisible = true }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         composeRule.onNodeWithText(uploaded.name).assertIsDisplayed()
         assertAbove(upper = uploaded, lower = fileList.first())
         composeRule.onNodeWithText(UPLOAD_FAILED_MESSAGE).assertDoesNotExist()
@@ -1131,7 +1132,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { screen = fileHomeScreen(server = secondServer, upload = upload) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { secondServer(0) }
+        coVerify(exactly = 1) { val _ = secondServer(0) }
         composeRule.onNodeWithText(fileList.first().name).assertExists()
         if (isUploading) uploadProgress().assertExists() else uploadProgress().assertDoesNotExist()
     }
@@ -1155,7 +1156,7 @@ class FileHomeScreenTest {
         composeRule.onNodeWithText(blankText).assertExists()
         pull()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         bodyProgress().assertExists()
         composeRule.onNodeWithText(blankText).assertDoesNotExist()
 
@@ -1184,7 +1185,7 @@ class FileHomeScreenTest {
         composeRule.runOnIdle { upload.finish(event = FileUploadEvent.Succeeded(fileId = Arb.kotlinUuid().next())) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 3) { server(0) }
+        coVerify(exactly = 3) { val _ = server(0) }
         cancelledCount shouldBe 1
     }
 
@@ -1210,7 +1211,7 @@ class FileHomeScreenTest {
         }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { secondServer(0) }
+        coVerify(exactly = 1) { val _ = secondServer(0) }
         composeRule.onNodeWithText(fileList.first().name).assertIsDisplayed()
     }
 
@@ -1283,7 +1284,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
         composeRule.runOnIdle { upload.finish(event = FileUploadEvent.Succeeded(fileId = uploaded.id)) }
         composeRule.waitForIdle()
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
         composeRule.onNodeWithText(uploaded.name).assertDoesNotExist()
         composeRule.runOnIdle { accountFlow.value = Result.success(account) }
         composeRule.waitForIdle()
@@ -1333,7 +1334,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
         pull()
 
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
     }
 
     @Test
@@ -1368,7 +1369,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
 
         bodyProgress().assertExists()
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
     }
 
     @Test
@@ -1416,7 +1417,7 @@ class FileHomeScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(uploaded.name).assertIsDisplayed()
-        coVerify(exactly = 2) { server(0) }
+        coVerify(exactly = 2) { val _ = server(0) }
     }
 
     private fun setFileHomeScreen(
@@ -1668,16 +1669,19 @@ private fun pagingSource(server: suspend (Int) -> List<DiaryFile>): PagingSource
     coEvery { pagingSource.load(any()) } coAnswers {
         val page = firstArg<PagingSource.LoadParams<Int>>().key ?: 0
 
-        runCatching { server(page) }.fold(
-            onSuccess = { fileList ->
-                PagingSource.LoadResult.Page(
-                    data = fileList,
-                    prevKey = null,
-                    nextKey = if (fileList.size < PAGE_SIZE) null else page + 1,
-                )
-            },
-            onFailure = { throwable -> PagingSource.LoadResult.Error(throwable) },
-        )
+        try {
+            val fileList = server(page)
+
+            PagingSource.LoadResult.Page(
+                data = fileList,
+                prevKey = null,
+                nextKey = if (fileList.size < PAGE_SIZE) null else page + 1,
+            )
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (throwable: Throwable) {
+            PagingSource.LoadResult.Error(throwable)
+        }
     }
     return pagingSource
 }

@@ -282,7 +282,7 @@ class RoutineHomeCalendarRecordTest {
             )
 
         gestureByName.forEach { (name, gesture) ->
-            gesture()
+            val _ = gesture()
             composeRule.waitForIdle()
 
             withClue(name) {

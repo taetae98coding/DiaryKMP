@@ -56,7 +56,7 @@ class HolidayHomeScaffoldInsetTest {
 
         // 지그재그 격자는 마지막 항목으로 이동해도 끝까지 내려가지 않을 수 있어 남은 거리보다 크게 더 스크롤한다.
         goldenHolidayList().performScrollToIndex(GROUP_COUNT - 1)
-        goldenHolidayList().performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0F, Float.MAX_VALUE) }
+        goldenHolidayList().performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> val _ = scrollBy(0F, Float.MAX_VALUE) }
 
         val lastCardBottom =
             goldenHolidayList()

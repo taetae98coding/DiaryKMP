@@ -103,7 +103,7 @@ class MemoDetailScaffoldTest {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         composeRule
             .onNodeWithText(text = LONG_MEMO_TITLE, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(textLayoutResults) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> val _ = action(textLayoutResults) }
         val textLayoutResult = textLayoutResults.single()
 
         textLayoutResult.lineCount shouldBe 1

@@ -42,13 +42,15 @@ internal class JvmImageConverter(
             val image = checkNotNull(ImageIO.read(sourceFile)) { "Image cannot be read. uri=$source" }
             val file = Files.createTempFile("converted-image", ".${format.extension()}").toFile()
 
-            runCatching {
+            try {
                 image
                     .applyExifOrientation(sourceFile.readExifOrientation())
                     .cropScaled(cropRegion = cropRegion, maxSideLength = maxSideLength)
                     .write(file = file, format = format, quality = quality)
-            }.onFailure { file.delete() }
-                .getOrThrow()
+            } catch (throwable: Throwable) {
+                file.delete()
+                throw throwable
+            }
 
             file.toFileUri()
         }

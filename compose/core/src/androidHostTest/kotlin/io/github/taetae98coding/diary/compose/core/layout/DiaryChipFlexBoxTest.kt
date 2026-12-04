@@ -105,7 +105,7 @@ class DiaryChipFlexBoxTest {
     fun `스크롤하는 칩 영역은 끝까지 스크롤하면 마지막 칩 아래에 화면 세로 여백이 남는다`() {
         setScrollableContent(itemCount = MANY_ITEM_COUNT)
 
-        composeRule.onNodeWithTag(CHIP_FLEX_BOX_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { it(0F, SCROLL_TO_END) }
+        composeRule.onNodeWithTag(CHIP_FLEX_BOX_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0F, SCROLL_TO_END) }
 
         bottom(tag = CHIP_FLEX_BOX_TAG) - bottom(tag = itemTag(index = MANY_ITEM_COUNT - 1)) shouldBe SCREEN_VERTICAL_PADDING
     }

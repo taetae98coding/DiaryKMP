@@ -15,13 +15,8 @@ internal fun TagHomeFilterContent(modifier: Modifier = Modifier) {
         uiStateProvider = { uiState },
         onEvent = { event ->
             when (event) {
-                is TagHomeFilterBottomSheetEvent.SetTopLevelOnly -> {
-                    if (event.isTopLevelOnly) {
-                        viewModel.enableTopLevelOnly()
-                    } else {
-                        viewModel.disableTopLevelOnly()
-                    }
-                }
+                is TagHomeFilterBottomSheetEvent.SetTopLevelOnly if event.isTopLevelOnly -> viewModel.enableTopLevelOnly()
+                is TagHomeFilterBottomSheetEvent.SetTopLevelOnly -> viewModel.disableTopLevelOnly()
             }
         },
         modifier = modifier,

@@ -585,7 +585,7 @@ internal fun ComposeTestRule.routineHomeQuickRecordPrimaryDateCount(
 
     return List(nodes.fetchSemanticsNodes().size) { index ->
         val textLayoutResults = mutableListOf<TextLayoutResult>()
-        nodes[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(textLayoutResults) }
+        nodes[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> val _ = action(textLayoutResults) }
         textLayoutResults
             .single()
             .layoutInput.style.color

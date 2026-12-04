@@ -263,7 +263,7 @@ internal fun ComposeContentTestRule.changeColor() {
     onNodeWithText(SAVED_COLOR_HEX).performScrollTo().performClick()
     waitForIdle()
     onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))[0]
-        .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(COLOR_CHANNEL_MAX) }
+        .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> val _ = setProgress(COLOR_CHANNEL_MAX) }
     waitForIdle()
     onNodeWithText(COLOR_CONFIRM_TEXT).performClick()
     waitForIdle()

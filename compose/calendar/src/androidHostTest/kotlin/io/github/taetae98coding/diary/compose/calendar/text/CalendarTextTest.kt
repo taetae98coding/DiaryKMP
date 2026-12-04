@@ -146,7 +146,7 @@ class CalendarTextTest {
     private fun SemanticsNodeInteraction.textLayoutResult(): TextLayoutResult {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action ->
-            action(textLayoutResults)
+            val _ = action(textLayoutResults)
         }
 
         return textLayoutResults.single()

@@ -16,7 +16,7 @@ internal class McpToolArguments(
     fun stringOrNull(name: String): String? =
         when (val element = jsonObject[name]) {
             null, JsonNull -> null
-            is JsonPrimitive -> if (element.isString) element.content else invalid(name, "a string")
+            is JsonPrimitive if element.isString -> element.content
             else -> invalid(name, "a string")
         }
 

@@ -61,8 +61,8 @@ class TagPickerPagingStateTest : FunSpec() {
                 val itemList = flowOf(state.selectableTagPagingData.first()).asSnapshot()
 
                 itemList shouldBe tagList
-                verify(exactly = 1) { pageTag("") }
-                verify(exactly = 0) { pageTag(query) }
+                verify(exactly = 1) { val _ = pageTag("") }
+                verify(exactly = 0) { val _ = pageTag(query) }
             }
         }
 

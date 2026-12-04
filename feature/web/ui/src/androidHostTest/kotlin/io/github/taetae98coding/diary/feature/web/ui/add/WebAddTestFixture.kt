@@ -152,10 +152,11 @@ internal fun SemanticsNodeInteraction.inputHeight(): Int = fetchSemanticsNode().
 
 internal fun SemanticsNodeInteraction.inputLineCount(): Int {
     val layoutResultList = mutableListOf<TextLayoutResult>()
-    fetchSemanticsNode()
-        .config[SemanticsActions.GetTextLayoutResult]
-        .action
-        ?.invoke(layoutResultList)
+    val _ =
+        fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action
+            ?.invoke(layoutResultList)
 
     return layoutResultList.single().lineCount
 }

@@ -15,8 +15,12 @@ public object DiaryLogger {
     }
 
     public fun log(log: DiaryLog) {
+        // 한 기록 수단의 실패가 다른 기록 수단의 전달이나 호출한 쪽의 동작을 막지 않게 한다.
         delegateSet.load().forEach { delegate ->
-            runCatching { delegate.log(log) }
+            try {
+                delegate.log(log)
+            } catch (_: Throwable) {
+            }
         }
     }
 }

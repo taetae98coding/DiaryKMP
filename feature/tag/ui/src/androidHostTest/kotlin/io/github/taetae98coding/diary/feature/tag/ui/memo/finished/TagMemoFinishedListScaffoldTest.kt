@@ -84,7 +84,7 @@ class TagMemoFinishedListScaffoldTest {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         composeRule
             .onNodeWithText(text = LONG_EMOJI_WITH_TAG_TITLE, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(textLayoutResults) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> val _ = action(textLayoutResults) }
         val textLayoutResult = textLayoutResults.single()
 
         (textLayoutResult.size.width > rootWidth) shouldBe true

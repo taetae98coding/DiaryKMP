@@ -132,7 +132,7 @@ class TagCardTest {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         composeRule
             .onNodeWithText(text = emojiWithTitle, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(textLayoutResults) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> val _ = action(textLayoutResults) }
         val textLayoutResult = textLayoutResults.single()
 
         (textLayoutResult.size.width > cardWidth) shouldBe true

@@ -72,7 +72,7 @@ public class RoutineRecordAppAction internal constructor(
             if (parameter.amount !in ROUTINE_AMOUNT_RANGE) invalidArgument(message = "'$AMOUNT' must be between ${ROUTINE_AMOUNT_RANGE.first} and ${ROUTINE_AMOUNT_RANGE.last}.")
             if (!detail.canRecord(date = parameter.date)) invalidArgument(message = "'$DATE' must be on or after the start date of the routine.")
 
-            addRoutineRecordUseCase(parameter = parameter).getOrThrow()
+            val _ = addRoutineRecordUseCase(parameter = parameter).getOrThrow()
             1.toAppActionChangedCount()
         }
 
