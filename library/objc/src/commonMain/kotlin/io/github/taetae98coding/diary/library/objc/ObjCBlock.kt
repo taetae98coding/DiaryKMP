@@ -126,7 +126,7 @@ public object ObjCBlock {
             set(
                 ValueLayout.ADDRESS,
                 descriptorLayout.byteOffset(MemoryLayout.PathElement.groupElement(SIGNATURE_FIELD)),
-                Arena.global().allocateUtf8String(signature),
+                Arena.global().allocateFrom(signature),
             )
         }
 

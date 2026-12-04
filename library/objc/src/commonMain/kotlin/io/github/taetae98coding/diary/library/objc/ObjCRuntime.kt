@@ -128,14 +128,14 @@ public object ObjCRuntime {
     public fun objcClass(name: String): MemorySegment =
         classes.getOrPut(name) {
             Arena.ofConfined().use { arena ->
-                objcGetClass.invoke(arena.allocateUtf8String(name)) as MemorySegment
+                objcGetClass.invoke(arena.allocateFrom(name)) as MemorySegment
             }
         }
 
     public fun selector(name: String): MemorySegment =
         selectors.getOrPut(name) {
             Arena.ofConfined().use { arena ->
-                selRegisterName.invoke(arena.allocateUtf8String(name)) as MemorySegment
+                selRegisterName.invoke(arena.allocateFrom(name)) as MemorySegment
             }
         }
 
@@ -160,10 +160,10 @@ public object ObjCRuntime {
         // 클래스 이름과 타입 인코딩 문자열은 objc 런타임이 계속 참조하므로 해제하지 않는다.
         val arena = Arena.global()
         val objcClass =
-            objcAllocateClassPair.invoke(objcClass(superclassName), arena.allocateUtf8String(name), 0L) as MemorySegment
+            objcAllocateClassPair.invoke(objcClass(superclassName), arena.allocateFrom(name), 0L) as MemorySegment
 
         methodList.forEach { method ->
-            classAddMethod.invoke(objcClass, method.selector, method.implementation, arena.allocateUtf8String(method.typeEncoding))
+            classAddMethod.invoke(objcClass, method.selector, method.implementation, arena.allocateFrom(method.typeEncoding))
         }
         objcRegisterClassPair.invoke(objcClass)
 

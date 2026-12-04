@@ -88,10 +88,10 @@ public fun MemorySegment.sendDouble(selector: MemorySegment): Double = msgSendRe
 // stringWithUTF8String:은 autorelease된 객체를 반환하므로 withAutoreleasePool 안에서 쓴다.
 public fun nsString(value: String): MemorySegment =
     Arena.ofConfined().use { arena ->
-        ObjCRuntime.objcClass("NSString").send(ObjCRuntime.selector("stringWithUTF8String:"), arena.allocateUtf8String(value))
+        ObjCRuntime.objcClass("NSString").send(ObjCRuntime.selector("stringWithUTF8String:"), arena.allocateFrom(value))
     }
 
 public fun MemorySegment.utf8String(): String =
     send(ObjCRuntime.selector("UTF8String"))
         .reinterpret(Long.MAX_VALUE)
-        .getUtf8String(0L)
+        .getString(0L)

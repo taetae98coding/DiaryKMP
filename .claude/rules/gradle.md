@@ -26,6 +26,12 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 
 **Gradle과 Android Gradle Plugin은 쓰고 있는 Kotlin 버전이 [호환 표](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html#version-compatibility)에서 완전히 지원한다고 적은 범위 안에서 고른다.** 각 도구의 최신 안정 버전이 그 범위를 넘으면 올리지 않고, Kotlin을 올릴 때 표의 새 범위 안에서 함께 올린다. Kotlin이나 라이브러리를 올릴 때는 [docs/tech-debt](../../docs/tech-debt/README.md)의 `열림` 항목 중 해소 신호가 그 버전에 해당하는 것이 있는지 함께 확인한다. 범위를 넘겨 쓰면 Kotlin Gradle 플러그인이 아직 맞추지 않은 Gradle·AGP 동작에서 deprecation 경고가 나거나 일부 기능이 동작하지 않을 수 있다. 표의 상한과 major·minor가 같은 패치 버전은 회귀 수정만 담으므로 범위 안으로 보고 그 minor의 최신 패치를 쓴다. 예: Kotlin 2.5.0의 표 상한은 Gradle 9.8.1, AGP 9.4.1이므로 Gradle 9.8.x, AGP 9.4.x의 최신 패치까지 쓰고 Gradle 9.9, AGP 9.5로는 올리지 않는다.
 
+## JDK는 Gradle daemon 기준 하나로 둔다
+
+**JDK 버전은 `gradle/gradle-daemon-jvm.properties`의 `toolchainVersion` 하나로 정하고, 모듈이나 태스크마다 `jvmToolchain`·`javaHome`을 따로 두지 않는다.** 바꿀 때는 파일을 손으로 고치지 않고 `./gradlew updateDaemonJvm --jvm-version=<버전>`으로 다시 만든다. 컴파일, JVM 테스트, 데스크톱 앱의 실행과 패키징 런타임이 모두 이 JDK를 쓴다. 지금은 25다.
+
+- macOS 바인딩(`library:objc` 등)의 `java.lang.foreign`은 정식 API(`allocateFrom`, `getString`)를 쓴다. 컴파일 JDK와 런타임 JDK가 다르면 컴파일은 통과한 채 실행할 때 `NoSuchMethodError`가 난다.
+
 ## Compose Multiplatform이 짝지은 버전
 
 **Compose Multiplatform과 함께 쓰는 라이브러리는 각 저장소의 최신 버전이 아니라, 쓰고 있는 `jetbrainsCompose` 버전의 [GitHub 릴리즈](https://github.com/JetBrains/compose-multiplatform/releases) `Libraries` 표가 짝지은 버전을 쓴다.** 최신 버전은 다음 Compose Multiplatform과 짝일 수 있다. 예: `navigation3` 1.2.0은 Compose Multiplatform 1.13.0-beta와 짝이고, 1.12.2와 짝인 버전은 1.2.0-rc01이다.
