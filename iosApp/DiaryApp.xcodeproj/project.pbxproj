@@ -265,7 +265,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n    echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n    exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :app:ios:embedSwiftExportForXcode \"-Pbuildkonfig.flavor=$DIARY_FLAVOR\"\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n    echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n    exit 0\nfi\ncd \"$SRCROOT/..\"\nexport XCODE_XCCONFIG_FILE=\"$SRCROOT/Config/SwiftExportPackage.xcconfig\"\n./gradlew :app:ios:embedSwiftExportForXcode \"-Pbuildkonfig.flavor=$DIARY_FLAVOR\"\n";
 		};
 		F1B000000000000000000031 /* Copy GoogleService-Info.plist */ = {
 			isa = PBXShellScriptBuildPhase;

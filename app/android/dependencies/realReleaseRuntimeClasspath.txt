@@ -304,12 +304,12 @@ dev.whyoleg.cryptography:cryptography-serialization-asn1-modules:0.6.0
 dev.whyoleg.cryptography:cryptography-serialization-asn1:0.6.0
 dev.whyoleg.cryptography:cryptography-serialization-pem-jvm:0.6.0
 dev.whyoleg.cryptography:cryptography-serialization-pem:0.6.0
-dev.zacsweers.metro:metrox-viewmodel-compose-jvm:1.6.0
-dev.zacsweers.metro:metrox-viewmodel-compose:1.6.0
-dev.zacsweers.metro:metrox-viewmodel-jvm:1.6.0
-dev.zacsweers.metro:metrox-viewmodel:1.6.0
-dev.zacsweers.metro:runtime-jvm:1.6.0
-dev.zacsweers.metro:runtime:1.6.0
+dev.zacsweers.metro:metrox-viewmodel-compose-jvm:1.6.1
+dev.zacsweers.metro:metrox-viewmodel-compose:1.6.1
+dev.zacsweers.metro:metrox-viewmodel-jvm:1.6.1
+dev.zacsweers.metro:metrox-viewmodel:1.6.1
+dev.zacsweers.metro:runtime-jvm:1.6.1
+dev.zacsweers.metro:runtime:1.6.1
 io.coil-kt.coil3:coil-android:3.6.3
 io.coil-kt.coil3:coil-compose-android:3.6.3
 io.coil-kt.coil3:coil-compose-core-android:3.6.3
@@ -443,7 +443,7 @@ org.jetbrains.compose.ui:ui:1.13.0-rc01
 org.jetbrains.kotlin:kotlin-bom:1.8.22
 org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.20
 org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.20
-org.jetbrains.kotlin:kotlin-stdlib:2.4.21
+org.jetbrains.kotlin:kotlin-stdlib:2.5.0
 org.jetbrains.kotlinx:atomicfu-jvm:0.28.0
 org.jetbrains.kotlinx:atomicfu:0.28.0
 org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm:0.5.2
