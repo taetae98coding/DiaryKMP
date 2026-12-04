@@ -8,6 +8,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.invoke
 import org.jetbrains.compose.ComposeExtension
+import org.jetbrains.compose.DependencyCompatibilityExtension
 import org.jetbrains.compose.resources.ResourcesExtension
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -18,6 +19,7 @@ internal class ComposePrimitivePlugin : Plugin<Project> {
             configurePlugin()
             configureComposeCompiler()
             configureComposeResources()
+            configureDependencyCompatibility()
             configureMultiplatform()
             configureAndroidLibrary()
         }
@@ -46,6 +48,15 @@ internal class ComposePrimitivePlugin : Plugin<Project> {
             extensions.configure<ResourcesExtension>("resources") {
                 publicResClass = false
                 packageOfResClass = namespace()
+            }
+        }
+    }
+
+    // coil은 Compose Multiplatform보다 낮은 Skiko로 빌드되어 모든 Compose 모듈에서 버전 불일치 경고가 난다.
+    private fun Project.configureDependencyCompatibility() {
+        extensions.configure<ComposeExtension> {
+            extensions.configure<DependencyCompatibilityExtension>("dependencyCompatibility") {
+                exclude("io.coil-kt.coil3")
             }
         }
     }

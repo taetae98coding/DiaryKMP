@@ -59,6 +59,7 @@
 | [Swift export가 binaryTarget xcframework를 찾지 못함](swift-export-binary-target-search-path.md) | 우회 | Kotlin 2.5.0 | [KT-91226](https://youtrack.jetbrains.com/issue/KT-91226) 해결 |
 | [Kotlin 2.5 문법을 포맷·정적 분석 도구가 파싱하지 못함](kotlin-2-5-syntax-tooling-support.md) | 보류 | spotless 8.12.0(ktlint 1.8.0), detekt 2.0.0-alpha.7 | spotless의 ktlint 2.x 지원, detekt의 Kotlin 2.5 지원 |
 | [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.4.1, androidx.baselineprofile 1.5.0 | 각 플러그인의 새 버전 |
+| [coil의 Skiko 버전 불일치 경고 제외](coil-skiko-version-mismatch.md) | 수용한 경고 | Compose Multiplatform 1.13.0, coil 3.6.3 | Compose 1.13의 Skiko로 빌드한 coil 릴리스 |
 | [테스트의 `ExperimentalCoroutinesApi` opt-in 경고](test-coroutines-opt-in-warnings.md) | 수용한 경고 | kotlinx-coroutines 1.11.0 | 정리 작업을 요청받을 때 |
 
 ### 해소
