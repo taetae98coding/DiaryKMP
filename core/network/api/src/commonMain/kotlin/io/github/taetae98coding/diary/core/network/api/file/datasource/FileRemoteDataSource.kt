@@ -41,6 +41,8 @@ public interface FileRemoteDataSource {
         sink: RawSink,
     )
 
+    public fun restoreContinuedUpload()
+
     public fun getContinuedUpload(): Flow<ContinuedFileUploadRemoteEntity?>
 
     public fun getContinuedUploadResult(): Flow<ContinuedFileUploadResultRemoteEntity>

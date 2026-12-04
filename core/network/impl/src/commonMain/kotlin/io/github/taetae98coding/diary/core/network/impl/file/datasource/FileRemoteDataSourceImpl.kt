@@ -111,6 +111,10 @@ internal class FileRemoteDataSourceImpl(
         }
     }
 
+    override fun restoreContinuedUpload() {
+        fileUploadTransport.restoreContinuedUpload()
+    }
+
     override fun getContinuedUpload(): Flow<ContinuedFileUploadRemoteEntity?> = fileUploadTransport.getContinuedUpload()
 
     override fun getContinuedUploadResult(): Flow<ContinuedFileUploadResultRemoteEntity> = fileUploadTransport.getContinuedUploadResult()

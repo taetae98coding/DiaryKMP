@@ -107,6 +107,10 @@ internal class FileRepositoryImpl(
         fileLocalDataSource.deleteLeftoverCopies()
     }
 
+    override fun startContinuedUpload() {
+        fileRemoteDataSource.restoreContinuedUpload()
+    }
+
     override fun getContinuedUpload(): Flow<ContinuedFileUpload?> =
         fileRemoteDataSource
             .getContinuedUpload()

@@ -56,6 +56,8 @@ internal class SupabaseFunctionFileUploadTransport(
             throw exception
         }
 
+    override fun restoreContinuedUpload(): Unit = Unit
+
     override fun getContinuedUpload(): Flow<ContinuedFileUploadRemoteEntity?> = flowOf(null)
 
     override fun getContinuedUploadResult(): Flow<ContinuedFileUploadResultRemoteEntity> = emptyFlow()
