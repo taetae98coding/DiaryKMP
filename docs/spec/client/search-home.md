@@ -1,6 +1,6 @@
 # SearchHome 화면 스펙
 
-이 문서는 사용자가 `더보기`의 `검색` 메뉴와 목록 화면의 검색 동작으로 진입하는 SearchHome 화면의 내용과 행동을 다룬다. `더보기` 메뉴 영역의 표시와 선택은 [MoreHome 화면 스펙](./more-home.md)에서, 목록 화면에서 검색으로 이동하는 동작은 [MemoHome 목록 스펙](./memo-home.md), [TagHome 목록 스펙](./tag-home.md), [PlaceHome 화면 스펙](./place-home.md), [WebHome 화면 스펙](./web-home.md)에서, 세부 화면에서의 공통 내비게이션 노출 규칙은 [TopLevelNavigation 스펙](./top-level-navigation.md)에서, 결과 카드에서 완료·다시 시작·삭제를 실행하는 상호작용의 공통 규칙은 [SwipeToFinishAndDelete 컴포넌트 스펙](./swipe-to-finish-and-delete.md)에서, 결과를 선택해 이동하는 화면의 내용과 행동은 [MemoDetail 화면 스펙](./memo-detail.md), [TagDetail 화면 스펙](./tag-detail.md), [PlaceDetail 화면 스펙](./place-detail.md), [WebDetail 화면 스펙](./web-detail.md), [DDayDetail 화면 스펙](./dday-detail.md), [RoutineDetail 화면 스펙](./routine-detail.md)에서, 디데이의 카드 문구는 [디데이 앱 스펙](./dday.md)에서, 루틴의 카드 문구와 목록 순서는 [루틴 앱 스펙](./routine.md)에서, 웹 항목이 갖는 정보는 [WebAdd 화면 스펙](./web-add.md)에서, 결과가 하나도 없을 때의 안내는 [목록 빈 상태 스펙](./list-empty-state.md)에서, 목록이 나타나는 순서와 아직 준비되지 않은 자리의 처리는 [페이지 조회 목록의 자리 표시 스펙](./paged-list-placeholder.md)에서 다룬다.
+이 문서는 사용자가 `더보기`의 `검색` 메뉴와 목록 화면의 검색 동작으로 진입하는 SearchHome 화면의 내용과 행동을 다룬다. `더보기` 메뉴 영역의 표시와 선택은 [MoreHome 화면 스펙](./more-home.md)에서, 목록 화면에서 검색으로 이동하는 동작은 [MemoHome 목록 스펙](./memo-home.md), [TagHome 목록 스펙](./tag-home.md), [PlaceHome 화면 스펙](./place-home.md), [WebHome 화면 스펙](./web-home.md), [DDayHome 화면 스펙](./dday-home.md), [RoutineHome 화면 스펙](./routine-home.md)에서, 세부 화면에서의 공통 내비게이션 노출 규칙은 [TopLevelNavigation 스펙](./top-level-navigation.md)에서, 결과 카드에서 완료·다시 시작·삭제를 실행하는 상호작용의 공통 규칙은 [SwipeToFinishAndDelete 컴포넌트 스펙](./swipe-to-finish-and-delete.md)에서, 결과를 선택해 이동하는 화면의 내용과 행동은 [MemoDetail 화면 스펙](./memo-detail.md), [TagDetail 화면 스펙](./tag-detail.md), [PlaceDetail 화면 스펙](./place-detail.md), [WebDetail 화면 스펙](./web-detail.md), [DDayDetail 화면 스펙](./dday-detail.md), [RoutineDetail 화면 스펙](./routine-detail.md)에서, 디데이의 카드 문구는 [디데이 앱 스펙](./dday.md)에서, 루틴의 카드 문구와 목록 순서는 [루틴 앱 스펙](./routine.md)에서, 웹 항목이 갖는 정보는 [WebAdd 화면 스펙](./web-add.md)에서, 결과가 하나도 없을 때의 안내는 [목록 빈 상태 스펙](./list-empty-state.md)에서, 목록이 나타나는 순서와 아직 준비되지 않은 자리의 처리는 [페이지 조회 목록의 자리 표시 스펙](./paged-list-placeholder.md)에서 다룬다.
 
 디자인: [SearchHome 화면 디자인](../../design/search-home.md)
 
@@ -8,7 +8,7 @@
 
 ### 진입과 검색
 
-사용자는 `더보기` 화면의 메뉴 영역에서 `검색` 항목을 선택해 SearchHome 화면으로 이동한다. [MemoHome 목록](./memo-home.md), [TagHome 목록](./tag-home.md), [PlaceHome 화면](./place-home.md), [WebHome 화면](./web-home.md)에서 검색을 선택해서도 이동한다.
+사용자는 `더보기` 화면의 메뉴 영역에서 `검색` 항목을 선택해 SearchHome 화면으로 이동한다. [MemoHome 목록](./memo-home.md), [TagHome 목록](./tag-home.md), [PlaceHome 화면](./place-home.md), [WebHome 화면](./web-home.md), [DDayHome 화면](./dday-home.md), [RoutineHome 화면](./routine-home.md)에서 검색을 선택해서도 이동한다.
 
 어느 경로로 들어와도 SearchHome에서 할 수 있는 일은 같다. 사용자가 들어온 경로는 처음 보고 있는 유형만 정하며, 그 기준은 `domain`의 `진입 경로와 시작 유형`을 따른다.
 
@@ -96,7 +96,7 @@
 
 ### 뒤로가기
 
-사용자가 뒤로가기를 실행하면 SearchHome으로 들어온 화면으로 돌아간다. `더보기`에서 들어왔으면 `더보기`로, MemoHome·TagHome·PlaceHome·WebHome에서 들어왔으면 그 화면으로 돌아간다.
+사용자가 뒤로가기를 실행하면 SearchHome으로 들어온 화면으로 돌아간다. `더보기`에서 들어왔으면 `더보기`로, MemoHome·TagHome·PlaceHome·WebHome·DDayHome·RoutineHome에서 들어왔으면 그 화면으로 돌아간다.
 
 돌아간 화면은 사용자가 검색으로 떠나기 전 상태를 그대로 유지한다. 검색 결과에서 항목을 완료·다시 시작·삭제했거나 상세로 이동해 항목을 수정하거나 삭제했으면 그 결과만 반영된다.
 
@@ -207,10 +207,12 @@ flowchart TD
 | TagHome 목록의 검색 | 태그 |
 | PlaceHome 화면의 검색 | 장소 |
 | WebHome 화면의 검색 | 웹 |
+| DDayHome 화면의 검색 | 디데이 |
+| RoutineHome 화면의 검색 | 루틴 |
 
 시작 유형은 처음 보고 있는 유형만 정하고 검색 대상을 가르지 않는다. 어느 경로로 들어와도 여섯 유형에 같은 기준을 적용하며, 사용자는 곧바로 다른 유형으로 바꿔 그 유형의 결과를 확인할 수 있다.
 
-PlaceHome에서 들어올 때 보고 있던 보기 모드와 지도의 보이는 영역은 시작 유형과 결과에 영향을 주지 않는다. MemoHome에서 들어올 때 걸어 둔 유무 필터와 태그 필터도 검색 대상을 좁히지 않는다.
+PlaceHome에서 들어올 때 보고 있던 보기 모드와 지도의 보이는 영역은 시작 유형과 결과에 영향을 주지 않는다. MemoHome에서 들어올 때 걸어 둔 유무 필터와 태그 필터, DDayHome에서 들어올 때 걸어 둔 태그 필터, RoutineHome에서 들어올 때 걸어 둔 태그 필터와 보기 범위, 보고 있던 보기도 검색 대상을 좁히지 않는다.
 
 ### 질의와 유형 선택의 유지
 
