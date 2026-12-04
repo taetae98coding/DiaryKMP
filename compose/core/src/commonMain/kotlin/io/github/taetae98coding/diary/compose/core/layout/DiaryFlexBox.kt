@@ -47,7 +47,7 @@ private fun DiaryFlexBoxPreview() {
         Surface {
             DiaryFlexBox {
                 repeat(times = 3) { index ->
-                    Text(text = "항목 ${'$'}index")
+                    Text(text = "항목 $index")
                 }
             }
         }
