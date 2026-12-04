@@ -28,3 +28,4 @@ coil을 올릴 때 `coil-core-jvm` POM의 `skiko-awt` 버전이 카탈로그의 
 
 - [Compose Multiplatform 1.13.0 릴리스 노트](https://github.com/JetBrains/compose-multiplatform/releases): `Allow excluding libraries from the dependency compatibility check via compose { dependencyCompatibility { } } extension` ([#5694](https://github.com/JetBrains/compose-multiplatform/pull/5694))
 - `io.coil-kt.coil3:coil-core-jvm:3.6.3` POM의 `org.jetbrains.skiko:skiko-awt:0.150.1` 의존(2026-12-04 확인)
+- 2026-12-04 신호 점검: coil 최신 릴리스는 3.6.3이다. coil `main`은 2026-12-02 Compose Multiplatform 1.13.0·Skiko 0.156.1로 올렸으므로([coil-kt/coil#3579](https://github.com/coil-kt/coil/pull/3579)) 그다음 coil 릴리스가 해소 신호다.

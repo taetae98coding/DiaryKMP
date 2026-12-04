@@ -49,3 +49,4 @@ Compose Multiplatform 1.13.0이 데스크톱 앱 시작을 빠르게 하는 `aot
 - `compose-gradle-plugin-1.13.0.jar`의 `AotMode`(`-XX:AOTCacheOutput=$APPDIR/app.aot`, `-XX:ArchiveClassesAtExit=$APPDIR/app.jsa`, `-XX:SharedArchiveFile=$APPDIR/app.jsa -XX:+AutoCreateSharedArchive`)와 `AbstractJPackageTask`의 jar 내부 dylib 서명(`MacJarSignFileCopyingProcessor`)
 - 2026-12-04 ad-hoc 샌드박스 서명 재현: 세 모드의 오류 출력, JRE 아카이브 매핑 로그
 - [JEP 514](https://openjdk.org/jeps/514), [AppCDS](https://dev.java/learn/jvm/cds-appcds/)
+- 2026-12-04 신호 점검: [compose-multiplatform#5811](https://github.com/JetBrains/compose-multiplatform/pull/5811) "Sign package after AOT training run"이 2026-11-30 master에 머지되어 1.13.0에는 없고 1.14.0-alpha01 dev 빌드에만 있다. 학습 실행을 `AbstractJPackageTask.checkResult`에서 재서명(`modifyRuntimeOnMacOsIfNeeded`) 앞으로 옮겨 Developer ID 서명이 깨지지 않게 할 뿐, jpackage가 `--mac-sign --mac-entitlements`로 먼저 서명하므로 App Store 빌드의 학습 실행은 여전히 샌드박스 안에서 돌 것으로 보인다. 1.14로 올릴 때 위 3의 재현으로 확인한다.

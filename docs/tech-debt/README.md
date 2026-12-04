@@ -58,12 +58,30 @@
 | --- | --- | --- | --- |
 | [Swift export가 binaryTarget xcframework를 찾지 못함](swift-export-binary-target-search-path.md) | 우회 | Kotlin 2.5.0 | [KT-91226](https://youtrack.jetbrains.com/issue/KT-91226) 해결 |
 | [Kotlin 2.5 문법을 포맷·정적 분석 도구가 파싱하지 못함](kotlin-2-5-syntax-tooling-support.md) | 보류 | spotless 8.12.0(ktlint 1.8.0), detekt 2.0.0-alpha.7 | spotless의 ktlint 2.x 지원, detekt의 Kotlin 2.5 지원 |
-| [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.4.1, androidx.baselineprofile 1.5.0 | 각 플러그인의 새 버전 |
+| [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.5.3, androidx.baselineprofile 1.5.0 | 각 플러그인의 새 버전 |
 | [데스크톱 AOT·AppCDS가 Mac App Store 샌드박스 빌드에서 동작하지 않음](desktop-aot-sandbox.md) | 보류 | Compose Multiplatform 1.13.0 | Compose 플러그인이 샌드박스 서명 전 학습 실행이나 번들 밖 아카이브 위치를 지원 |
 | [coil의 Skiko 버전 불일치 경고 제외](coil-skiko-version-mismatch.md) | 수용한 경고 | Compose Multiplatform 1.13.0, coil 3.6.3 | Compose 1.13의 Skiko로 빌드한 coil 릴리스 |
-| [테스트의 `ExperimentalCoroutinesApi` opt-in 경고](test-coroutines-opt-in-warnings.md) | 수용한 경고 | kotlinx-coroutines 1.11.0 | 정리 작업을 요청받을 때 |
+| [Robolectric 테스트 사이에 `AndroidUiDispatcher` 예약 상태를 리플렉션으로 비움](robolectric-android-ui-dispatcher-reset.md) | 우회 | Compose UI 1.13.0, Robolectric 4.18.1 | 테스트 규칙이나 Robolectric이 예약 상태를 초기화 |
+| [Robolectric 테스트 사이에 `FileProvider` 경로 캐시를 리플렉션으로 비움](robolectric-file-provider-cache-reset.md) | 우회 | androidx.core(전이), Robolectric 4.18.1 | 공개 초기화 방법, 또는 `sCache` 필드 변경 |
+| [MockK agent가 남기는 CDS 경고를 클래스 공유를 꺼서 숨김](mockk-cds-sharing-warning.md) | 수용한 경고 | MockK 1.14.13, JDK 25 | 부트 classpath를 늘리지 않는 MockK 릴리스([mockk#1120](https://github.com/mockk/mockk/issues/1120)) |
+| [detekt 집계 태스크에 explicit API 모드를 직접 전달함](detekt-redundant-visibility-explicit-api.md) | 우회 | detekt 2.0.0-alpha.7 | detekt가 explicit API를 집계 태스크에도 전달([detekt#9063](https://github.com/detekt/detekt/issues/9063)은 NOT_PLANNED) |
+| [Kotlin Beta 기능 안내를 설정으로 숨김](kotlin-beta-feature-notices.md) | 수용한 경고 | Kotlin 2.5.0 | Swift export·expect/actual 클래스의 Stable 릴리스 |
+| [KMP Android 라이브러리가 KSP 리소스를 패키징하지 않아 직접 등록함](ksp-resources-kmp-android-library.md) | 우회 | AGP 9.5.3, KSP 2.3.15 | AGP나 KSP가 KSP 리소스를 자동 등록 |
+| [AppFunction 함수를 진입점 클래스 하나에 모아 detekt 크기 경고를 끔](appfunction-single-entry-point.md) | 수용한 경고 | androidx.appfunctions 1.0.0, Android 16 | 여러 클래스의 함수를 모아 주는 컴파일러, 또는 최소 버전 상향 |
+| [Swift export가 `Throwable`과 `description` 멤버를 내보내지 않음](swift-export-throwable-description.md) | 우회 | Kotlin 2.5.0 | [KT-90497](https://youtrack.jetbrains.com/issue/KT-90497) 해결. `Throwable`은 Kotlin을 올릴 때 `KotlinError.description` 형식 재확인 |
+| [supabase-kt의 내부 API `httpConfig`로 Ktor 플러그인을 설치함](supabase-internal-http-config.md) | 우회 | supabase-kt 3.9.0 | 공개 플러그인 API, 또는 `@SupabaseInternal` 제거 |
+| [coil의 Skia 디코더가 EXIF 방향을 무시함](coil-skia-exif-orientation.md) | 우회 | coil 3.6.3 | non-Android `SkiaImageDecoder`의 EXIF 반영 |
+| [목록·상세 배치의 상세 placeholder를 entry decorator가 감싸지 않음](list-detail-placeholder-decorator.md) | 우회 | adaptive-navigation3 1.4.0-alpha01 | placeholder가 decorator 범위를 받는 릴리스 |
+| [navigation3의 `rememberNavBackStack`이 요소 타입을 `NavKey`로 고정함](nav-back-stack-element-type.md) | 우회 | Navigation 3 1.2.0 | 요소 타입을 받는 오버로드 |
+| [Compose 1.13에서 다이얼로그 입력 칸을 처음 열 때 키보드가 간헐적으로 열리지 않음](compose-dialog-keyboard-intermittent.md) | 보류 | Compose Multiplatform 1.13.0 | 고쳐진 Compose foundation |
 
 ### 해소
 
 | 항목 | 종류 | 해소 |
 | --- | --- | --- |
+| [테스트의 `ExperimentalCoroutinesApi` opt-in 경고](test-coroutines-opt-in-warnings.md) | 수용한 경고 | 2026-12-04, updateTechDebt |
+| [Robolectric 테스트를 SDK 36으로 고정함](robolectric-sdk-36-pin.md) | 보류 | 2026-12-04, updateTechDebt |
+| [Robolectric의 SDK 37 FileDescriptor 흉내에 `jdk.internal.access`를 열어 줌](robolectric-jdk-internal-access.md) | 우회 | 2026-12-04, updateTechDebt |
+| [iOS 릴리스 archive를 공백 없는 스킴 사본으로 실행함](ios-archive-scheme-name-space.md) | 우회 | 2026-12-04, updateTechDebt |
+| [맨 위로 돌아간 뒤 첫 스크롤에서 목록이 한 번 튕김](lazy-list-scroll-to-top-placement-bounce.md) | 보류 | 2026-12-04, updateTechDebt |
+| [동기화 예약기 테스트가 WorkManager 내부 저장소를 리플렉션으로 읽음](workmanager-test-internal-work-spec.md) | 우회 | 2026-12-04, updateTechDebt |

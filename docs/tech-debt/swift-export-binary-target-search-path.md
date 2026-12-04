@@ -39,3 +39,4 @@ KGP가 내부 디렉터리 배치(`dd-o-files`, `dd-interfaces`)를 바꾸면 �
 - KGP 2.5.0 `BuildSPMSwiftExportPackage.kt`, `SwiftExport.kt`(`swiftPMImportHasDependencies`일 때 linked package 의존을 붙인다. 끄는 옵션은 `disableSwiftPMImport`뿐)
 - [Swift export 설정](https://kotlinlang.org/docs/native-swift-export-setup.html), [SwiftPM import](https://kotlinlang.org/docs/multiplatform/multiplatform-spm-import.html)
 - 2026-12-03 대조 빌드: Kotlin 2.4.21 + Maps 11.4.0 성공, 2.5.0 + 11.4.0 실패, 2.5.0 + 11.3.0 실패, 2.5.0 + 우회 성공. 시뮬레이터 실행과 `iosArm64` Release 빌드는 확인하지 않았다.
+- 2026-12-04 신호 점검: KT-91226은 Backlog(수정 버전 없음), Kotlin 최신 릴리스는 2.5.0이다.

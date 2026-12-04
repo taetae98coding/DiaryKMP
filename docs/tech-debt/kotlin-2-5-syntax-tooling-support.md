@@ -39,3 +39,4 @@
 
 - [ktlint 2.0.0-ALPHA-5](https://github.com/ktlint/ktlint/releases/tag/2.0.0-ALPHA-5): jar CLI로 두 문법을 위반 없이 파싱하는 것을 확인(2026-12-03)
 - [detekt/detekt#9614](https://github.com/detekt/detekt/issues/9614): 2.4.20을 건너뛰고 2.5.0으로 올린다는 메인테이너 답변
+- 2026-12-04 신호 점검: spotless 최신 8.12.0, diffplug/spotless#3207·#3156 열림, detekt 최신 2.0.0-alpha.7, detekt/detekt#9888·#9744 열림, ktlint 최신 2.0.0-ALPHA-5다.
