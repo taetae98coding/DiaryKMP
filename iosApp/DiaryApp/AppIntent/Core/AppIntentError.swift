@@ -19,11 +19,11 @@ nonisolated enum AppIntentError: Error, CustomLocalizedStringResourceConvertible
 
 // Kotlin suspend 함수는 Swift export에서 `async throws`가 되고 Kotlin 예외는 KotlinError(wrapped:)로 던져진다.
 // 실패 사유는 데스크톱 연결이 알리는 내용과 같은 Kotlin 예외의 message다.
+// Swift export는 kotlin.Throwable을 내보내지 않지만, KotlinError.description이 감싼 예외의 message를 돌려준다.
 nonisolated func appAction<T>(_ operation: () async throws -> T) async throws -> T {
     do {
         return try await operation()
     } catch let error as KotlinError {
-        let reason = DiaryAppActionFailure.shared.reason(error: error.wrapped) ?? error.description
-        throw AppIntentError.failure(reason: reason)
+        throw AppIntentError.failure(reason: error.description)
     }
 }
