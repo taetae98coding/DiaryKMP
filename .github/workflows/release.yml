@@ -299,12 +299,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/asc"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
 
-      # 스킴 이름의 공백이 archive 중간 경로를 가르면 Kotlin SPM 빌드가 modulemap을 찾지 못하므로 공백 없는 사본으로 archive한다.
-      - name: 📋 공백 없는 archive용 스킴 준비
-        run: |
-          cp "iosApp/DiaryApp.xcodeproj/xcshareddata/xcschemes/DiaryApp Real.xcscheme" \
-             iosApp/DiaryApp.xcodeproj/xcshareddata/xcschemes/DiaryAppRealCI.xcscheme
-
       # 러너의 로그인 키체인에 서명 인증서가 있다고 기대하지 않고 CI 전용 개발 인증서를 임시 키체인에 넣고 검색 목록을 그 키체인으로 바꾼다.
       # 배포 서명은 export에서 클라우드 서명을 받는다.
       - name: 🔑 임시 키체인에 CI 서명 인증서 준비
@@ -341,7 +335,7 @@ jobs:
           set -euo pipefail
           xcodebuild archive \
             -project iosApp/DiaryApp.xcodeproj \
-            -scheme DiaryAppRealCI \
+            -scheme "DiaryApp Real" \
             -configuration RealRelease \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
