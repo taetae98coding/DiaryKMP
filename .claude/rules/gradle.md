@@ -28,7 +28,9 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 
 ## JDK는 Gradle daemon 기준 하나로 둔다
 
-**JDK 버전은 `gradle/gradle-daemon-jvm.properties`의 `toolchainVersion` 하나로 정하고, 모듈이나 태스크마다 `jvmToolchain`·`javaHome`을 따로 두지 않는다.** 바꿀 때는 파일을 손으로 고치지 않고 `./gradlew updateDaemonJvm --jvm-version=<버전>`으로 다시 만든다. 컴파일, JVM 테스트, 데스크톱 앱의 실행과 패키징 런타임이 모두 이 JDK를 쓴다. 지금은 25다.
+**JDK 버전은 `gradle/gradle-daemon-jvm.properties`의 `toolchainVersion` 하나로 정하고, 모듈이나 태스크마다 `jvmToolchain`·`javaHome`을 따로 두지 않는다.** 바꿀 때는 파일을 손으로 고치지 않고 `./gradlew updateDaemonJvm --jvm-version=<버전> --jvm-vendor=<배포판>`으로 다시 만든다. 컴파일, JVM 테스트, 데스크톱 앱의 실행과 패키징 런타임이 모두 이 JDK를 쓴다. 지금은 Azul Zulu 25(`--jvm-vendor=AZUL`)다.
+
+- 배포판은 `jmods`를 함께 배포하는 것으로 고른다. 데스크톱 패키징이 `includeAllModules = true`로 `jdk.jlink`까지 런타임 이미지에 넣는데, jmods 없이 배포하는 JDK([JEP 493](https://openjdk.org/jeps/493), Temurin 24 이후)의 jlink는 `jdk.jlink`를 새 이미지에 넣지 못해 패키징이 실패한다. 배포판을 바꾸면 압축 파일에 `Contents/Home/jmods/jdk.jlink.jmod`가 있는지 먼저 확인한다.
 
 - 데스크톱 앱의 AOT 캐시(`buildTypes.release.aot`의 `AotPrebuild`)는 JDK 25가 필요하므로 25 아래로 내리지 않는다. Mac App Store 빌드에서 켜지 않는 이유는 [docs/tech-debt](../../docs/tech-debt/desktop-aot-sandbox.md)가 소유한다.
 - macOS 바인딩(`library:objc` 등)의 `java.lang.foreign`은 정식 API(`allocateFrom`, `getString`)를 쓴다. 컴파일 JDK와 런타임 JDK가 다르면 컴파일은 통과한 채 실행할 때 `NoSuchMethodError`가 난다.
