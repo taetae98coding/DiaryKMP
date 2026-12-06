@@ -3,8 +3,6 @@ import io.github.taetae98coding.diary.buildlogic.localProperties
 import org.gradle.api.tasks.JavaExec
 import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import java.lang.module.ModuleDescriptor
-import java.lang.module.ModuleFinder
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -40,25 +38,6 @@ private val runJvmArgs =
 private val isMacAppStore = providers.gradleProperty("diary.mac.appStore").map(String::toBoolean).orElse(false)
 private val macProvisioningProfile = providers.gradleProperty("diary.mac.provisioningProfile")
 private val macRuntimeProvisioningProfile = providers.gradleProperty("diary.mac.runtimeProvisioningProfile")
-
-// jmods 없이 실행 중인 런타임에서 이미지를 만드는 JDK(JEP 493)는 jdk.jlink를 새 이미지에 넣지 못하므로,
-// 패키징 런타임(Gradle daemon JDK)의 모듈 전체에서 jdk.jlink와 그것을 필요로 하는 모듈만 뺀다.
-private val runtimeModuleList: List<String> =
-    ModuleFinder
-        .ofSystem()
-        .findAll()
-        .map { reference -> reference.descriptor() }
-        .let { descriptorList ->
-            val requiresByName = descriptorList.associate { descriptor -> descriptor.name() to descriptor.requires().map(ModuleDescriptor.Requires::name) }
-            val excludedSet = mutableSetOf("jdk.jlink")
-            while (true) {
-                val dependentSet = requiresByName.filter { (name, requires) -> name !in excludedSet && requires.any(excludedSet::contains) }.keys
-                if (dependentSet.isEmpty()) break
-                excludedSet += dependentSet
-            }
-            requiresByName.keys.filterNot(excludedSet::contains).sorted()
-        }
-
 private val macAppResourcesDir = layout.buildDirectory.dir("macAppResources")
 
 // 샌드박스 앱은 번들 밖에 풀어 둔 네이티브 라이브러리를 불러올 수 없으므로, SQLite 드라이버의 라이브러리를 번들 resources로 옮긴다.
@@ -114,7 +93,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Pkg)
             packageName = appName.get()
             packageVersion = BuildLogic.VERSION_NAME
-            modules(*runtimeModuleList.toTypedArray())
+            includeAllModules = true
             appResourcesRootDir.set(macAppResourcesDir)
 
             macOS {
