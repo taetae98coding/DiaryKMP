@@ -60,6 +60,7 @@
 | [Kotlin 2.5 문법을 포맷·정적 분석 도구가 파싱하지 못함](kotlin-2-5-syntax-tooling-support.md) | 보류 | spotless 8.12.0(ktlint 1.8.0), detekt 2.0.0-alpha.7 | spotless의 ktlint 2.x 지원, detekt의 Kotlin 2.5 지원 |
 | [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.5.3, androidx.baselineprofile 1.5.0 | 각 플러그인의 새 버전 |
 | [데스크톱 AOT·AppCDS가 Mac App Store 샌드박스 빌드에서 동작하지 않음](desktop-aot-sandbox.md) | 보류 | Compose Multiplatform 1.13.0 | Compose 플러그인이 샌드박스 서명 전 학습 실행이나 번들 밖 아카이브 위치를 지원 |
+| [Guava가 참조하는 j2objc 주석이 없어 R8 경고를 끔](guava-j2objc-annotations-r8.md) | 수용한 경고 | Guava 33.2.1(CameraX 1.7.0 전이), AGP 9.5.3 | Guava Android 변형이 j2objc-annotations를 다시 포함 |
 | [coil의 Skiko 버전 불일치 경고 제외](coil-skiko-version-mismatch.md) | 수용한 경고 | Compose Multiplatform 1.13.0, coil 3.6.3 | Compose 1.13의 Skiko로 빌드한 coil 릴리스 |
 | [Robolectric 테스트 사이에 `AndroidUiDispatcher` 예약 상태를 리플렉션으로 비움](robolectric-android-ui-dispatcher-reset.md) | 우회 | Compose UI 1.13.0, Robolectric 4.18.1 | 테스트 규칙이나 Robolectric이 예약 상태를 초기화 |
 | [Robolectric 테스트 사이에 `FileProvider` 경로 캐시를 리플렉션으로 비움](robolectric-file-provider-cache-reset.md) | 우회 | androidx.core(전이), Robolectric 4.18.1 | 공개 초기화 방법, 또는 `sCache` 필드 변경 |
