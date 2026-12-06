@@ -75,7 +75,7 @@
 | [coil의 Skia 디코더가 EXIF 방향을 무시함](coil-skia-exif-orientation.md) | 우회 | coil 3.6.3 | non-Android `SkiaImageDecoder`의 EXIF 반영 |
 | [목록·상세 배치의 상세 placeholder를 entry decorator가 감싸지 않음](list-detail-placeholder-decorator.md) | 우회 | adaptive-navigation3 1.4.0-alpha01 | placeholder가 decorator 범위를 받는 릴리스 |
 | [navigation3의 `rememberNavBackStack`이 요소 타입을 `NavKey`로 고정함](nav-back-stack-element-type.md) | 우회 | Navigation 3 1.2.0 | 요소 타입을 받는 오버로드 |
-| [Robolectric SDK 37에서 `basicMarquee` 픽셀 테스트를 SDK 36으로 고정함](robolectric-sdk-37-marquee-capture.md) | 우회 | Robolectric 4.18.1, Compose foundation 1.13.0 | Robolectric이나 Compose foundation 업데이트 |
+| [Robolectric NATIVE 픽셀 테스트를 SDK 36으로 고정함](robolectric-sdk-37-marquee-capture.md) | 우회 | Robolectric 4.18.1, Compose foundation 1.13.0 | Robolectric이나 Compose foundation 업데이트 |
 | [Compose 1.13에서 다이얼로그 입력 칸을 처음 열 때 키보드가 간헐적으로 열리지 않음](compose-dialog-keyboard-intermittent.md) | 보류 | Compose Multiplatform 1.13.0 | 고쳐진 Compose foundation |
 
 ### 해소

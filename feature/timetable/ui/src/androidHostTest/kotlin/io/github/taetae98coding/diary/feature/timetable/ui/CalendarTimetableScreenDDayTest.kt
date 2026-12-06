@@ -159,6 +159,7 @@ class CalendarTimetableScreenDDayTest {
     // 눌림 효과의 잔상이 비교에 섞이지 않게 ripple을 끈다.
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `디데이를 길게 눌렀다 떼면 누르기 전과 같은 화면이다`() {
         setTimetableScreen(
             type = CalendarTimetableNavKey.Type.DAY,

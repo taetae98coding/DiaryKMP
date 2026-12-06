@@ -45,6 +45,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.roundToInt
 
@@ -93,6 +94,7 @@ class CalendarHomeScreenColorTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `공휴일 이름은 쉬는 날 여부에 따라 서로 다르게 표현된다`() {
         var holidayColor = Color.Unspecified
         var nonHolidayNameColor = Color.Unspecified
@@ -115,6 +117,7 @@ class CalendarHomeScreenColorTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `메모는 정해진 표시 색상으로 드러난다`() {
         setCalendarHomeScreen(
             memoListFlow =
@@ -132,6 +135,7 @@ class CalendarHomeScreenColorTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `하루 일정과 그 밖의 메모는 서로 다르게 표현된다`() {
         setCalendarHomeScreen(
             memoListFlow =
@@ -151,6 +155,7 @@ class CalendarHomeScreenColorTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `메모의 기간이 바뀌어 갈래가 달라지면 조작 없이 표현이 갱신된다`() {
         val memo = allDayMemo(title = TRIP_TITLE, color = RED, start = july(day = 14), endInclusive = july(day = 14))
         val memoListFlow = MutableStateFlow(listOf(memo))

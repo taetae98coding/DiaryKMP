@@ -65,6 +65,7 @@ class TagFinishedListScaffoldTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `목록의 태그 카드에 저장된 컬러를 표시한다`() {
         val colorArgb = Arb.int().next() or 0xFF000000.toInt()
         val tag = tag(title = FIRST_TITLE, emoji = EMOJI, color = colorArgb.toLong())

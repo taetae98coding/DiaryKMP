@@ -88,7 +88,7 @@ class CalendarTextTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(sdk = [MARQUEE_CAPTURE_SDK])
+    @Config(sdk = [36])
     fun `지정한 배경색 위에 글이 표시된다`() {
         composeRule.setContent {
             DiaryTheme {
@@ -109,7 +109,7 @@ class CalendarTextTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(sdk = [MARQUEE_CAPTURE_SDK])
+    @Config(sdk = [36])
     fun `배경색을 지정하지 않으면 화면 기본 글자색을 배경색으로 사용한다`() {
         composeRule.setContent {
             DiaryTheme {
@@ -156,8 +156,6 @@ class CalendarTextTest {
     private fun contrastCaseTestTag(index: Int): String = "$CALENDAR_TEXT_TEST_TAG$index"
 
     companion object {
-        // SDK 37의 NATIVE 그래픽은 같은 JVM의 두 번째 창부터 basicMarquee가 녹화한 GraphicsLayer를 빈 채로 그려 픽셀 비교가 실패한다.
-        private const val MARQUEE_CAPTURE_SDK = 36
         private const val SHORT_TEXT = "제헌절"
         private const val LONG_TEXT = "한 줄에 담기지 않을 만큼 아주 긴 캘린더 아이템 이름"
         private const val NARROW_WIDTH = 40

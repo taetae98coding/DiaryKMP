@@ -75,7 +75,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "ko-w480dp-h1200dp")
+@Config(sdk = [36], qualifiers = "ko-w480dp-h1200dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class QrDetailShareTest {
     @get:Rule
