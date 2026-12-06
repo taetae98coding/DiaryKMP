@@ -150,7 +150,8 @@ private const val SAVED_COLOR = 0xFF3A7BD5
 internal const val SAVED_ADDRESS = "Saved Address"
 
 internal fun placeDetail(
-    title: String = "title-${Arb.string().next()}",
+    // 앱은 제목의 앞뒤 공백을 지워 지도 주소와 공유 글을 만들므로, 제목 그대로 기대값을 만들 수 있게 다듬어 둔다.
+    title: String = "title-${Arb.string().next()}".trim(),
     description: String = "description-${Arb.string().next()}",
     // 컬러 입력이 다루는 값과 같은 표현을 쓰기 위해 앱이 저장하는 방식으로 만든다.
     color: Long = Color(SAVED_COLOR).toColorLong(),
