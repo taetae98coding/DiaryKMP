@@ -1,3 +1,124 @@
+## [2.4.1] - 2026-12-06
+
+### 🚀 Features
+
+- IPhone과 iPad에서 상태 표시줄을 누르면 화면 본문을 맨 위로 돌린다
+- Android와 iOS에서 다른 앱의 공유로 항목 추가 화면을 연다
+- 상세 화면에서 웹·곡·장소·연락처·메모·QR을 다른 앱으로 공유한다
+- 되풀이하는 일을 기록하는 루틴을 추가한다
+- 일일 알림에 오늘의 루틴과 디데이를 담고 이름을 일일 알림으로 바꾼다
+- 디데이에 대표 태그를 추가한다
+- QR 스캔 화면에서 카메라 모습을 확대하고 고른 곳에 초점을 맞춘다
+- 상세 화면 상단 바의 동작이 많으면 더보기 메뉴로 접는다
+- 데스크톱 앱도 파일 올리기 결과를 macOS 알림으로 알린다
+- 서버도 루틴 단위를 앞뒤 공백과 줄바꿈 없는 10자 이하로 검증한다
+- 앱이 사용자가 적은 글자를 앞뒤 공백을 지워 기록하고 비교한다
+- 서버도 동기화와 파일 정보의 글자를 앞뒤 공백을 지워 저장한다
+- DDayHome과 RoutineHome에서 검색 화면으로 이동한다
+- App Store가 아닌 데스크톱 빌드에 AOT 캐시를 넣어 시작을 빠르게 한다
+
+### 🐛 Bug Fixes
+
+- DDayHome 빈 상태 안내를 목록 영역의 세로 가운데에 놓는다
+- 앱이 백그라운드인 채 실행된 동기화가 세션 갱신을 끝없이 기다리지 않게 한다
+- 파일 서버 함수와 Supabase 설정을 전수 점검 지적에 맞게 고친다
+- 전수 점검에서 찾은 스펙·케이스·구현·테스트 불일치를 고친다
+- 상태 표시줄 신호용 스크롤 뷰를 탭 바가 따라가지 않게 한다
+- 디데이 대표 태그 마이그레이션의 버전이 일일 알림 마이그레이션과 겹치지 않게 한다
+- 생일 고르기와 표시 방식 선택 목록을 연 채 회전해도 열린 상태로 남긴다
+- QR을 읽은 뒤 화면이 재생성되어도 값을 다시 넘기지 않는다
+- 공휴일을 적용 국가별로 함께 받아 한 국가가 다른 국가를 기다리지 않게 한다
+- 너무 긴 공유를 iOS와 Android에서 같은 기준과 안내로 알린다
+- 화면 상태 유지 기준과 스펙에 맞춰 회전과 앱 복원 뒤 남는 상태를 정리한다
+- Google Maps iOS 11.4.0을 Xcode 패키지 해석 파일에도 맞춘다
+- 테스트 태그의 순번과 정렬 값이 글자 그대로 들어가지 않게 한다
+- Jmods 없는 JDK 25에서도 데스크톱 런타임 이미지를 만든다
+- Guava가 참조하는 j2objc 주석이 없어도 릴리스 R8이 끝나게 한다
+- App Store pkg의 최소 OS를 앱의 최소 OS와 맞춘다
+
+### 💼 Other
+
+- Gradle과 AGP를 Kotlin 호환 범위로 내린다
+- 외부 라이브러리와 Gradle·AGP 패치를 최신 안정 버전으로 올린다
+- 테스트 JVM의 클래스 공유 경고와 Koin 검증 생략 안내를 끈다
+- Compose Multiplatform을 1.13.0-rc01로 올린다
+- Kotlin을 2.5.0으로 올리고 실험 언어 기능을 켠다
+- Compose Multiplatform 1.13.0과 외부 라이브러리를 최신 안정 버전으로 올린다
+- Gradle daemon과 데스크톱 런타임을 JDK 25로 올린다
+- Android Gradle Plugin을 9.5.3으로 올린다
+- Detekt RedundantVisibilityModifier를 켠다
+- PL/pgSQL 검사 스크립트를 Supabase CLI v3로 실행한다
+- Supabase 설정 push helper를 CLI v3로 실행한다
+- Gradle daemon JDK를 jmods를 함께 배포하는 Zulu 25로 바꾼다
+
+### 🚜 Refactor
+
+- 빈 상태의 당김 새로고침 컨테이너를 DiaryRefreshableEmptyBox로 공통화한다
+- Feature 화면의 플랫폼 보조 class를 Koin 조회 대신 주입받는 팩토리로 바꾼다
+- 앱 루트가 AppDependencies를 받고 compose 모듈의 Koin 조회를 없앤다
+- Gemini 응답 줄 읽기를 Ktor의 deprecated되지 않은 readLine으로 바꾼다
+- 입력 없는 UseCase를 Unit 없이 호출한다
+- 규칙 위반과 구조적 중복을 정리하고 모듈 경계를 다시 나눈다
+- Edge Function이 새 Supabase API 키를 읽도록 옮긴다
+- BuildKonfig가 생성 코드의 Beta 경고를 직접 끄므로 app:shared의 expect/actual 플래그를 지운다
+- 제품·테스트 코드의 컴파일러 경고를 없앤다
+- 상단 바 액션과 떠 있는 버튼 메뉴가 아이콘 enum 대신 ImageVector를 받게 한다
+- DI를 Koin에서 Metro로 바꾼다
+- WasmJs 환경과 그 때문에 생긴 스펙·코드 분기를 제거한다
+- Compose 1.13에서 deprecated된 API를 새 API로 옮긴다
+- 파생 state를 computedStateOf와 derivedStateOf 기준으로 다시 고른다
+- 나타나고 사라지는 전환을 CapturedAnimatedVisibility로 그린다
+- 중단하지 않는 일회성 작업을 key 있는 SideEffect로 실행한다
+- Kotlin 2.5 기능으로 실패 처리와 분기, 글자 단위 처리를 정리한다
+- Data class를 위치 대신 프로퍼티로 읽는다
+- IOS 파일 업로드의 앞선 실행 이어받기를 명시적 시작 호출로 바꾼다
+- 값 읽기에 기대던 시작과 다시 그리기를 명시적 호출과 입력으로 바꾼다
+- IOS 앱 동작 실패 사유를 KotlinError.description으로 만든다
+
+### 📚 Documentation
+
+- Koin 조회 지점과 의존 주입 규칙을 di.md로 정리한다
+- JetBrains 멀티플랫폼 라이브러리는 Compose Multiplatform이 짝지은 버전을 쓰는 규칙을 추가한다
+- 룰·스킬 문서와 검증 스크립트를 전수 점검 결과에 맞게 다듬는다
+- 결정 보고서에서 선택지에 없는 답을 기타로 적게 한다
+- 상태 표시줄로 화면 본문을 맨 위로 돌리는 스펙·디자인·테스트 케이스를 추가한다
+- 공유로 항목 추가 스펙·디자인·테스트 케이스를 추가한다
+- @Composable 팩토리를 테스트가 직접 구현하는 예외를 테스트 규칙에 더한다
+- 상세 화면에서 항목을 다른 앱으로 공유하는 스펙·디자인·테스트 케이스를 추가한다
+- 루틴 스펙·디자인·테스트 케이스를 추가한다
+- Gradle 규칙을 rules/gradle.md로 모으고 Compose Multiplatform 버전 짝 기준을 정리한다
+- 저장소 전체 테스트를 종료 iterator의 test-wave로 옮긴다
+- Html-report에 자세한 설명 요청을 더하고 다이어그램과 선택지별 코드 예시를 기본으로 요구한다
+- 목록·상세 placeholder FIXME가 가리키는 라이브러리를 바로잡는다
+- 하네스를 .claude 단일 구조로 옮기고 검증·종료를 gate·ship으로 재구성한다
+- 상태 수명 규칙과 다이얼로그를 화면 키로 둘 기준을 정한다
+- 화면 상태 유지 기준과 3개 플랫폼 동일 스펙 원칙을 정한다
+- Kotlin 2.5 기능과 값 읽기 규칙, 기술 부채 기록을 정한다
+- 디데이·루틴 Home의 검색 진입을 정한다
+- 기존 코드의 기술 부채를 기록하고 해소한 항목을 정리한다
+
+### 🧪 Testing
+
+- WebDetail이 가려진 동안 바뀐 URL과 요청 헤더로 다시 불러오는 것을 확인한다
+- 디데이 필터 테스트가 Room의 중복 방출에 흔들리지 않게 한다
+- 화면에 없는지 확인하는 오류 문구가 화면의 다른 글과 겹치지 않게 만든다
+- Robolectric 테스트를 SDK 37로 돌리고 테스트 경고와 내부 API 의존을 정리한다
+- SDK 37에서 빈 화면을 캡처하는 marquee 픽셀 테스트를 SDK 36으로 돌린다
+- 장소 상세 fixture의 무작위 제목이 공백으로 끝나지 않게 한다
+- NATIVE 픽셀 테스트를 모두 Robolectric SDK 36으로 돌린다
+
+### ⚙️ Miscellaneous Tasks
+
+- 릴리스 워크플로에서 macOS 배포를 기본으로 켠다
+- Gradle과 외부 SDK를 현재 최신 안정 버전으로 올린다
+- IOS 릴리스 잡을 diary-macos 셀프호스트 러너에서 실행한다
+- 모든 워크플로 잡을 diary-macos 셀프호스트 러너에서 실행한다
+- Pages 배포를 GitHub 호스팅 Linux 러너로 되돌린다
+- 릴리스 마지막 버전 커밋·태그·Release 잡을 GitHub 호스팅 Linux 러너에서 실행한다
+- 라이브러리를 2026-11-30 기준 최신 버전으로 올린다
+- Detekt 2.0.0-alpha.7에 새로 생긴 규칙을 켠다
+- IOS release archive를 원래 스킴으로 실행한다
+- 앱을 2.4.0 (11) 버전으로 올린다
 ## [2.2.4] - 2026-11-08
 
 ### 🚀 Features
@@ -18,6 +139,10 @@
 - Android·iOS 앱 동작과 iOS Spotlight 스펙·디자인·테스트 케이스를 추가한다
 - 가로 시스템 영역을 내비게이션 루트가 한 번 피하는 규칙을 추가한다
 - 디데이 스펙·디자인·테스트 케이스를 추가한다
+
+### ⚙️ Miscellaneous Tasks
+
+- 앱을 2.2.4 (10) 버전으로 올린다
 ## [2.2.3] - 2026-11-07
 
 ### 🚀 Features

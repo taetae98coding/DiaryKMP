@@ -7,6 +7,6 @@ public data object BuildLogic {
     internal const val TARGET_SDK = 37
 
     public const val NAMESPACE: String = "io.github.taetae98coding.diary"
-    public const val VERSION_CODE: Int = 11
-    public const val VERSION_NAME: String = "2.4.0"
+    public const val VERSION_CODE: Int = 12
+    public const val VERSION_NAME: String = "2.4.1"
 }
