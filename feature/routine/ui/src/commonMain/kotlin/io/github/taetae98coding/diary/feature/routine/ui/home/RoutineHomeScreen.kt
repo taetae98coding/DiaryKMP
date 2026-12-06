@@ -22,6 +22,7 @@ import kotlin.uuid.Uuid
 internal fun RoutineHomeScreen(
     navigateToAdd: () -> Unit,
     navigateToDetail: (Uuid) -> Unit,
+    navigateToSearch: () -> Unit,
     navigateToFilter: () -> Unit,
     navigateToFinishedList: () -> Unit,
     componentVisibleProvider: () -> RoutineHomeScaffoldComponentVisible,
@@ -51,6 +52,8 @@ internal fun RoutineHomeScreen(
         onEvent = { event ->
             when (event) {
                 is RoutineHomeScaffoldEvent.ClickAdd -> navigateToAdd()
+
+                is RoutineHomeScaffoldEvent.ClickSearch -> navigateToSearch()
 
                 is RoutineHomeScaffoldEvent.ClickFilter -> navigateToFilter()
 

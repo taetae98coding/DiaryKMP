@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -43,6 +44,7 @@ import io.github.taetae98coding.diary.feature.routine.ui.home.filterCaseRoutineC
 import io.github.taetae98coding.diary.feature.routine.ui.home.hasFilterCaseStateDescription
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -53,13 +55,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 루틴 목록을 떠났다 돌아오거나 필터를 여닫는 경로는 제품 routineEntry로 NavDisplay를 구성해 지난다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeNavigationBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -73,14 +74,12 @@ class RoutineHomeNavigationBoundaryTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineListDetailToday(TODAY)
     }
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseRoutineListDetailToday()
     }
 
@@ -377,7 +376,7 @@ class RoutineHomeNavigationBoundaryTest {
 
         backStack.toList() shouldBe listOf(RoutineListDetailDefaultNavKey)
         composeRule.onNodeWithText(ROUTINE_LIST_DETAIL_DEFAULT_CONTENT).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).assertDoesNotExist()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onNode(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertDoesNotExist()
     }
 
@@ -539,16 +538,16 @@ class RoutineHomeNavigationBoundaryTest {
     }
 
     private fun showCalendar() {
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(DEFAULT_LIST_VIEW_MODE_DESCRIPTION).assertExists()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_LIST_VIEW_MODE_DESCRIPTION
         composeRule.onNode(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertDoesNotExist()
     }
 
     private fun showList() {
-        composeRule.onNodeWithContentDescription(DEFAULT_LIST_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_LIST_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).assertExists()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION
     }
 
     private fun moveToNextMonth() {

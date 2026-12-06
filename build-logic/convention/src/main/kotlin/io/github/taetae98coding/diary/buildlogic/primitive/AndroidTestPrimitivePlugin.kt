@@ -23,7 +23,9 @@ internal class AndroidTestPrimitivePlugin : Plugin<Project> {
     private fun Project.configureTest() {
         extensions.configure<TestExtension> {
             namespace = namespace()
-            compileSdk = BuildLogic.COMPILE_SDK
+            compileSdk {
+                version = release(BuildLogic.COMPILE_SDK) { minorApiLevel = BuildLogic.COMPILE_SDK_MINOR }
+            }
 
             defaultConfig {
                 minSdk = BuildLogic.MIN_SDK

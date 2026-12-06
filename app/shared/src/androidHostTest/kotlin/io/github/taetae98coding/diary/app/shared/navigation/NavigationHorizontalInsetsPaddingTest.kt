@@ -48,7 +48,7 @@ import org.robolectric.annotation.Config
 // AppNavigation은 Koin이 등록한 실제 화면과 ViewModel을 모두 띄워야 해서 여기서 구성할 수 없으므로,
 // 같은 배치 정보를 쓰는 NavDisplay에 AppNavigation이 붙이는 modifier를 직접 붙여 확인한다. AppNavigation이 그 modifier를 붙이는지는 이 테스트가 확인하지 않는다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h800dp")
+@Config(qualifiers = "w1280dp-h800dp")
 class NavigationHorizontalInsetsPaddingTest {
     @get:Rule
     val composeRule = createComposeRule()

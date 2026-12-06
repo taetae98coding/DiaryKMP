@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
@@ -55,7 +56,6 @@ import org.robolectric.annotation.Config
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoHomeSortTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -225,6 +225,7 @@ class MemoHomeSortTest {
         every { getMemoExistenceFilterUseCase() } returns flowOf(Result.success(existence))
 
         return MemoHomeViewModel(
+            savedStateHandle = SavedStateHandle(),
             getMemoFilterUseCase = getMemoFilterUseCase,
             getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
             getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,

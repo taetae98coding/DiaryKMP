@@ -28,13 +28,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /**
  * 지도 제공자의 실제 표시 요소는 만들 수 없으므로, 화면이 지도 기능에 지정하는 지점과 지도 위치로 반영 결과를 확인한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceAddMapReflectTest {
     @get:Rule
     val composeRule = createComposeRule()

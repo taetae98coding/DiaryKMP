@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.tag
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.compose.tag.list.TagListEffect
 import io.github.taetae98coding.diary.domain.tag.usecase.DeleteTagUseCase
@@ -165,6 +166,7 @@ class SearchHomeTagActionViewModelTest : FunSpec() {
 
         val viewModel: SearchHomeTagViewModel =
             SearchHomeTagViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchTagUseCase = mockk(),
                 finishTagUseCase = finishTagUseCase,
                 restartTagUseCase = restartTagUseCase,

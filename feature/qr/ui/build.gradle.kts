@@ -53,11 +53,5 @@ kotlin {
                 implementation(projects.library.avfoundation)
             }
         }
-
-        wasmJsMain {
-            dependencies {
-                implementation(npm("jsqr", libs.versions.jsqr.get()))
-            }
-        }
     }
 }

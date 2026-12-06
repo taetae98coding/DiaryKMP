@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.memo.usecase.AddMemoUseCase
@@ -65,7 +66,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenTagTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -284,7 +285,7 @@ class MemoAddScreenTagTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenTagPickerOpenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -392,6 +393,7 @@ class MemoAddScreenTagPickerOpenTest {
                 screenTestRealViewModel().copy(
                     tagViewModel =
                         MemoAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialPrimaryTagId = null,
                             pageTagUseCase = pageTagUseCase,
                             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -500,7 +502,6 @@ class MemoAddScreenTagPickerOpenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoAddScreenTagRequestTest {
     @get:Rule
     val composeRule = createComposeRule()

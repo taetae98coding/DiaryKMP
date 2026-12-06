@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.dday
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
 import androidx.paging.testing.asSnapshot
@@ -159,6 +160,7 @@ class SearchHomeDDayViewModelTest : FunSpec() {
 
         private fun viewModel(searchDDayUseCase: SearchDDayUseCase): SearchHomeDDayViewModel =
             SearchHomeDDayViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchDDayUseCase = searchDDayUseCase,
                 deleteDDayUseCase = mockk(),
                 restoreDDayUseCase = mockk(),

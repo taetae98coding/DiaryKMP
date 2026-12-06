@@ -6,6 +6,8 @@ import kotlin.uuid.Uuid
 internal sealed interface RoutineHomeScaffoldEvent {
     data object ClickAdd : RoutineHomeScaffoldEvent
 
+    data object ClickSearch : RoutineHomeScaffoldEvent
+
     data object ClickFilter : RoutineHomeScaffoldEvent
 
     data object ClickFinishedList : RoutineHomeScaffoldEvent

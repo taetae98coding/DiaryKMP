@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package io.github.taetae98coding.diary.domain.holiday.usecase
 
 import app.cash.turbine.test
@@ -23,11 +25,15 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateRange
@@ -91,6 +97,27 @@ class HolidayCountryApplyUseCaseTest :
                 Then("동기화는 실패하고 미국의 해당 연도 동기화는 수행된다") {
                     result.shouldBeFailure() shouldBeSameInstanceAs failure
                     coVerify(exactly = 1) { repository.fetch(country = HolidayCountry.UNITED_STATES, year = year) }
+                }
+            }
+        }
+
+        Given("TC-603276d1-1984-45c6-9cd1-9cd75d7934e5 한국 원격 조회는 끝나지 않는다") {
+            val year = Arb.int().next()
+            val koreaCompletion = CompletableDeferred<List<Holiday>>()
+            val repository = mockk<HolidayRepository>()
+            coEvery { repository.fetch(country = HolidayCountry.KOREA, year = year) } coAnswers { koreaCompletion.await() }
+            coEvery { repository.fetch(country = HolidayCountry.UNITED_STATES, year = year) } returns listOf(holiday(name = "united-states"))
+            val useCase = FetchHolidayUseCase(getHolidayCountrySettingUseCase = countrySettingUseCase(optionSet = BOTH_OPTION_SET), holidayRepository = repository)
+
+            When("해당 연도의 공휴일 동기화를 요청한다") {
+                Then("한국 원격 조회가 끝나기 전에 미국의 해당 연도 원격 조회가 시작된다") {
+                    runTest {
+                        backgroundScope.launch { useCase(parameter = year) }
+                        runCurrent()
+
+                        coVerify(exactly = 1) { repository.fetch(country = HolidayCountry.UNITED_STATES, year = year) }
+                        koreaCompletion.isCompleted shouldBe false
+                    }
                 }
             }
         }

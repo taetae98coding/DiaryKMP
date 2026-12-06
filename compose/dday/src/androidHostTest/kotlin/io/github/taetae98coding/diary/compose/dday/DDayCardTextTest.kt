@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 
 // 디데이 테스트 케이스의 카드 문구를 한국어 환경에서 카드가 쓰는 문구로 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko")
+@Config(qualifiers = "ko")
 class DDayCardTextTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -1,9 +1,17 @@
 package io.github.taetae98coding.diary.feature.tag.ui.memo.finished
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.domain.memo.usecase.DeleteMemoUseCase
@@ -25,13 +33,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.annotation.InjectedParam
-import org.koin.core.annotation.KoinViewModel
 import kotlin.uuid.Uuid
 
-@KoinViewModel
+@AssistedInject
 internal class TagMemoFinishedListViewModel(
-    @InjectedParam tagId: Uuid,
+    @Assisted tagId: Uuid,
+    @Assisted savedStateHandle: SavedStateHandle,
     pageFinishedTagMemoUseCase: PageFinishedTagMemoUseCase,
     findTagUseCase: FindTagUseCase,
     finishMemoUseCase: FinishMemoUseCase,
@@ -40,8 +47,19 @@ internal class TagMemoFinishedListViewModel(
     restoreMemoUseCase: RestoreMemoUseCase,
 ) : ViewModel(),
     EntityMemoFinishedListController {
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ManualViewModelAssistedFactory {
+        fun create(
+            tagId: Uuid,
+            savedStateHandle: SavedStateHandle,
+        ): TagMemoFinishedListViewModel
+    }
+
     private val memoListState =
         MemoListState(
+            savedStateHandle = savedStateHandle,
             pageMemo = { sort -> pageFinishedTagMemoUseCase(parameter = PageFinishedTagMemoUseCase.Parameter(tagId = tagId, sort = sort)) },
         )
 
@@ -68,7 +86,12 @@ internal class TagMemoFinishedListViewModel(
                 initialValue = EntityMemoFinishedListUiState(),
             )
 
-    override val sortUiState: StateFlow<ListSortUiState> = memoListState.sortUiState
+    override val sortUiState: StateFlow<ListSortUiState> =
+        memoListState.sortUiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileUiSubscribed,
+            initialValue = memoListState.currentSortUiState,
+        )
     override val memoPagingData: Flow<PagingData<MemoListItem>> = memoListState.memoPagingData.cachedIn(viewModelScope)
     override val effect: Flow<EntityMemoFinishedListEffect> = memoActions.effect
 

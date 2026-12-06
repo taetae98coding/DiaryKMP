@@ -34,11 +34,7 @@ class JvmDatabaseStorageTest :
             originalUserHome?.let { System.setProperty(USER_HOME_PROPERTY, it) }
         }
 
-        fun openDatabase(databaseDirectory: String): DiaryDatabase =
-            DatabaseModule().providesDiaryDatabase(
-                builder = JvmDatabaseModule().providesDiaryDatabaseBuilder(databaseDirectory = databaseDirectory),
-                driver = BundledSQLiteDriver(),
-            )
+        fun openDatabase(databaseDirectory: String): DiaryDatabase = DatabaseModule.providesDiaryDatabase(builder = JvmDatabaseModule.providesDiaryDatabaseBuilder(databaseDirectory = databaseDirectory))
 
         fun storageDirectory(databaseDirectory: String): Path = userHome.resolve("Library/Application Support").resolve(databaseDirectory)
 

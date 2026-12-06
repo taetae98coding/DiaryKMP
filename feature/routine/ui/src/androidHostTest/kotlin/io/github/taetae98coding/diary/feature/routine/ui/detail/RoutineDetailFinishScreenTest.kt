@@ -43,7 +43,7 @@ import kotlin.uuid.Uuid
 
 // 입력과 기록 내역이 한 화면에 모두 놓이도록 세로로 긴 창에서 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h2400dp")
+@Config(qualifiers = "w480dp-h2400dp")
 class RoutineDetailFinishScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -422,7 +422,7 @@ class RoutineDetailFinishScreenTest {
     }
 
     @Test
-    @Config(sdk = [36], qualifiers = "ko-w480dp-h2400dp")
+    @Config(qualifiers = "ko-w480dp-h2400dp")
     fun `TC-c1e19923-3022-4512-8d2a-25bb8636c352 완료된 루틴은 기록을 넣거나 빼도 카드 문구가 완료 그대로다`() {
         val routine =
             Arb

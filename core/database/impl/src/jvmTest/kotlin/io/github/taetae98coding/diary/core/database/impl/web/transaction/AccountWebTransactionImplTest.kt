@@ -100,7 +100,7 @@ class AccountWebTransactionImplTest :
             findAccountWebList() shouldBe pending
         }
 
-        test("TC-a5fc06fe-a481-403c-9f17-056a028e49b9 TC-4923195f-f274-4a60-aa56-53f9bef6cde9 제목, 설명, URL과 미삭제 상태, 추가 시각을 그대로 저장한다") {
+        test("TC-a5fc06fe-a481-403c-9f17-056a028e49b9 제목, 설명, URL과 미삭제 상태, 추가 시각을 그대로 저장한다") {
             val accountId = Arb.kotlinUuid().next()
             val now = Arb.secondPrecisionInstant().next()
             val web =

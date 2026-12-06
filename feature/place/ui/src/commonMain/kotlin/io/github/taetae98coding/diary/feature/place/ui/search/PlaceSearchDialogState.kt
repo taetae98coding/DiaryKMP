@@ -4,7 +4,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +27,7 @@ internal class PlaceSearchDialogState(
     val query: String
         get() = queryState.text.toString()
 
-    val hasQuery: Boolean by derivedStateOf { queryState.text.isNotBlank() }
+    val hasQuery: Boolean by computedStateOf { queryState.text.isNotBlank() }
 
     var searchBounds: DiaryMapBounds? by mutableStateOf(mapState.bounds)
         private set

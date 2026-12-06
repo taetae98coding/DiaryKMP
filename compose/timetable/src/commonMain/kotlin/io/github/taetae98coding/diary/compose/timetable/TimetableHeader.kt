@@ -18,7 +18,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -91,7 +91,7 @@ private fun TimetableHeaderDate(
     dateInfo: (@Composable () -> Unit)? = null,
 ) {
     val currentNowProvider by rememberUpdatedState(nowProvider)
-    val isPrimaryDate by remember(date) { derivedStateOf { currentNowProvider()?.date == date } }
+    val isPrimaryDate by remember(date) { computedStateOf { currentNowProvider()?.date == date } }
     val isHoliday = holidayProvider().any { date in it }
     val color = colors.dayOfWeekColor(dayOfWeek = date.dayOfWeek, defaultColor = defaultColor, isHoliday = isHoliday)
     val primaryColor = DiaryTheme.colorScheme.primary

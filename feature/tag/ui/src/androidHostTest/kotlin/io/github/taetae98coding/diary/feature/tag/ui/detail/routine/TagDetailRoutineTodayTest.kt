@@ -48,7 +48,7 @@ import kotlin.time.Clock
 // TagDetail은 루틴 탭의 오늘을 화면이 시작될 때마다 다시 정하는 Effect, 그 오늘을 목록 조회에 넘기는 Effect와 그 오늘로 카드 문구를 그리는 탭으로 구성한다.
 // 기기 날짜를 바꿀 수 없으므로 같은 구성을 날짜를 정할 수 있는 시계로 만들어 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class TagDetailRoutineTodayTest {
     @get:Rule
     val composeRule = createComposeRule()

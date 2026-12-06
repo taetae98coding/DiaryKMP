@@ -44,26 +44,17 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class HolidayHomeScreenBoundaryTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val targetYear = mutableStateOf<Int?>(null)
-
-    @After
-    fun tearDown() {
-        stopKoin()
-    }
 
     @Test
     fun `TC-32437aff-ed30-4cf0-8031-2929ddeb7672 연차 개수를 바꾸면 각 항목은 첫 번째 대안으로 돌아간다`() {
@@ -238,6 +229,72 @@ class HolidayHomeScreenBoundaryTest {
 
         composeRule.assertThisYearGoldenHolidayShown()
         composeRule.onAllNodesWithContentDescription(DEFAULT_LOADING_DESCRIPTION).fetchSemanticsNodes().isEmpty() shouldBe true
+    }
+
+    @Test
+    fun `TC-a851b79a-18ab-4811-aaaa-6c8716083d3f 시스템이 앱을 정리했다가 다시 만들어도 보던 년도와 연차 개수와 고른 대안이 복원된다`() {
+        var lifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        var processRestoreCount = 0
+        val restorationTester = StateRestorationTester(composeRule)
+        val getGoldenHolidayUseCase = mockk<GetGoldenHolidayUseCase>()
+        every { getGoldenHolidayUseCase(parameter = any()) } answers {
+            val parameter = firstArg<GetGoldenHolidayUseCase.Parameter>()
+            val groupList = if (parameter.year == YEAR + 1) listOf(twoOptionGroup(year = YEAR + 1, firstStartDay = 6)) else emptyList()
+
+            flowOf(Result.success(groupList))
+        }
+        composeRule.setHolidayHomeScreen(
+            targetYear = targetYear,
+            getGoldenHolidayUseCase = getGoldenHolidayUseCase,
+            lifecycleOwner = { lifecycleOwner },
+            restorationTester = restorationTester,
+            processRestoreCount = { processRestoreCount },
+        )
+        composeRule.onNodeWithContentDescription(DEFAULT_INCREASE_DESCRIPTION).performClick()
+        scrollTo(year = YEAR + 1)
+        composeRule.onNodeWithContentDescription(DEFAULT_NEXT_OPTION_DESCRIPTION).performClick()
+        composeRule.onNodeWithText(SECOND_OPTION_POSITION).assertExists()
+        // 복원 뒤 다시 이동하지 않도록 이동 요청을 비운다.
+        composeRule.runOnIdle { targetYear.value = null }
+
+        // 시스템이 앱을 정리하면 이전 화면은 수명을 끝내고, 다시 만든 화면은 저장된 화면 상태만 넘겨받아 새 수명과 새 소유자로 구성된다.
+        composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.DESTROYED }
+        lifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        processRestoreCount++
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("2027").assertExists()
+        composeRule.onNode(annualLeaveCount(count = 1)).assertExists()
+        composeRule.onNodeWithText(SECOND_OPTION_POSITION).assertExists()
+    }
+
+    @Test
+    fun `TC-b79b8c08-09c7-48ca-a45e-65f4dab0742e 시스템이 앱을 정리했다가 다시 만들면 년도별 준비 상태는 로딩 상태부터 다시 시작한다`() {
+        var lifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        var processRestoreCount = 0
+        val fetchHolidayUseCase = successfulFetchHolidayUseCase()
+        val restorationTester = StateRestorationTester(composeRule)
+        composeRule.setHolidayHomeScreen(
+            targetYear = targetYear,
+            fetchHolidayUseCase = fetchHolidayUseCase,
+            getGoldenHolidayUseCase = thisYearGetGoldenHolidayUseCase(),
+            lifecycleOwner = { lifecycleOwner },
+            restorationTester = restorationTester,
+            processRestoreCount = { processRestoreCount },
+        )
+        composeRule.assertThisYearGoldenHolidayShown()
+        val completion = CompletableDeferred<Result<List<Holiday>>>()
+        coEvery { fetchHolidayUseCase(parameter = any()) } coAnswers { completion.await() }
+
+        // 시스템이 앱을 정리하면 이전 화면은 수명을 끝내고, 다시 만든 화면은 저장된 화면 상태만 넘겨받아 새 수명과 새 소유자로 구성된다.
+        composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.DESTROYED }
+        lifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        processRestoreCount++
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_LOADING_DESCRIPTION).assertExists()
     }
 
     @Test

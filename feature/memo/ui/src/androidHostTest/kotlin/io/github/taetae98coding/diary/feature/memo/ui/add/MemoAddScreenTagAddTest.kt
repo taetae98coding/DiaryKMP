@@ -85,7 +85,7 @@ internal fun ComposeContentTestRule.setMemoAddScreenForTagAdd(
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenTagAddTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -166,7 +166,7 @@ class MemoAddScreenTagAddTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenTagAddedResultTest {
     @get:Rule
     val composeRule = createComposeRule()

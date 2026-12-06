@@ -25,6 +25,7 @@ import io.github.taetae98coding.diary.core.model.routine.RoutineDetail
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
 import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
@@ -36,14 +37,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 화면이 고른 보기 범위와 오늘로 목록을 조회하고 받은 목록을 그대로 보이는지를 제품 화면과 RoutineHomeViewModel로 확인한다.
 // 보기 범위와 오늘마다 조회가 돌려줄 목록은 테스트가 정해 둔다. 저장된 루틴을 좁히는 조회 자체는 RoutineHomeViewScopeDaoTest와 RoutineHomeViewScopeUseCaseTest가 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeViewScopeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -52,7 +52,6 @@ class RoutineHomeViewScopeTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(WEDNESDAY)
     }
@@ -656,8 +655,7 @@ class RoutineHomeViewScopeTest {
     }
 
     private fun switchViewMode(description: String) {
-        composeRule.onNodeWithContentDescription(description).performClick()
-        composeRule.waitForIdle()
+        composeRule.clickRoutineHomeMoreMenuItem(description)
     }
 
     private fun displayedEmptyTitleList(): List<String> =

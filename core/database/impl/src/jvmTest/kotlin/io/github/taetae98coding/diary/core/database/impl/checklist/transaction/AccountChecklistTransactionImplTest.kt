@@ -165,7 +165,7 @@ class AccountChecklistTransactionImplTest :
             database.findAccountChecklistList() shouldBe emptyList()
         }
 
-        test("TC-e391624f-ed92-4843-b2d5-08238c87bcc6 제목과 설명을 앞뒤 공백과 줄바꿈을 포함해 입력한 그대로 저장한다") {
+        test("제목과 설명을 앞뒤 공백과 줄바꿈을 포함해 입력한 그대로 저장한다") {
             val accountId = Arb.kotlinUuid().next()
             val detail = ChecklistDetailLocalEntity(title = " 여행 준비 ", description = "여름\n휴가 ")
             val checklist = Arb.localChecklist(isDeleted = false).next().copy(detail = detail)

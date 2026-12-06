@@ -29,6 +29,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.core.model.contact.ContactListItem
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
+import io.github.taetae98coding.diary.core.model.memo.trimmed
 import io.github.taetae98coding.diary.core.model.place.Place
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.web.Web
@@ -76,7 +77,6 @@ internal fun MemoDetailScaffold(
     geminiUiStateProvider: () -> MemoGeminiUiState = { MemoGeminiUiState() },
     componentVisibleProvider: () -> MemoDetailScaffoldComponentVisible = { MemoDetailScaffoldComponentVisible() },
     isStandalone: Boolean = true,
-    isShareSupported: Boolean = false,
     shareSheetState: DialogState = rememberDialogState(),
 ) {
     val placeMapState = rememberMemoPlaceMapState(uiState = placeCardUiStateProvider())
@@ -85,7 +85,7 @@ internal fun MemoDetailScaffold(
     Scaffold(
         modifier = modifier.submitShortcut(isEnabledProvider = { isChanged }) { onEvent(MemoDetailScaffoldEvent.ClickUpdate) },
         topBar = {
-            MemoDetailTopBar(onEvent = onEvent, uiStateProvider = uiStateProvider, componentVisibleProvider = componentVisibleProvider, geminiUiStateProvider = geminiUiStateProvider, isShareSupported = isShareSupported)
+            MemoDetailTopBar(onEvent = onEvent, uiStateProvider = uiStateProvider, componentVisibleProvider = componentVisibleProvider, geminiUiStateProvider = geminiUiStateProvider)
         },
         snackbarHost = { SnackbarHost(hostState = state.snackbarHostState) },
         floatingActionButton = {
@@ -146,7 +146,7 @@ private fun rememberMemoDetailChanged(
     remember(state) {
         derivedStateOf {
             val content = uiStateProvider() as? MemoDetailUiState.Content
-            content != null && state.detail != content.detail
+            content != null && state.detail.trimmed() != content.detail.trimmed()
         }
     }
 

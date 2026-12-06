@@ -4,7 +4,7 @@
 
 자리 표시 케이스와 조회 실패 케이스의 `근거`가 가리키는 절은 공통 규칙을 [페이지 조회 목록의 자리 표시 스펙](../spec/client/paged-list-placeholder.md)에, 결과 없음 안내 케이스의 `근거`가 가리키는 절은 [목록 빈 상태 스펙](../spec/client/list-empty-state.md)에 위임한다.
 
-`더보기`에서 `검색` 항목을 선택하는 케이스는 [MoreHome 테스트 케이스](./more-home.md)에서, 목록 화면에서 검색을 선택하는 케이스는 [MemoHome 목록 테스트 케이스](./memo-home.md), [TagHome 목록 테스트 케이스](./tag-home.md), [PlaceHome 테스트 케이스](./place-home.md), [WebHome 테스트 케이스](./web-home.md)에서 다룬다. 이동한 상세 화면의 내용과 수정·삭제 케이스는 [MemoDetail 테스트 케이스](./memo-detail.md), [TagDetail 테스트 케이스](./tag-detail.md), [PlaceDetail 테스트 케이스](./place-detail.md), [WebDetail 테스트 케이스](./web-detail.md)와 디데이 상세 화면, 루틴 상세 화면의 테스트 케이스에서 다룬다. 디데이 카드 문구의 계산 규칙은 [디데이 앱 스펙](../spec/client/dday.md)의 테스트 케이스가, 루틴 카드 문구와 목록 순서의 계산 규칙은 [루틴 앱 스펙](../spec/client/routine.md)의 테스트 케이스가 다루며, 이 문서는 그 문구와 순서가 결과에 표시되는 것과 오늘을 다시 정하는 시점만 다룬다.
+`더보기`에서 `검색` 항목을 선택하는 케이스는 [MoreHome 테스트 케이스](./more-home.md)에서, 목록 화면에서 검색을 선택하는 케이스는 [MemoHome 목록 테스트 케이스](./memo-home.md), [TagHome 목록 테스트 케이스](./tag-home.md), [PlaceHome 테스트 케이스](./place-home.md), [WebHome 테스트 케이스](./web-home.md), [DDayHome 테스트 케이스](./dday-home.md), [RoutineHome 테스트 케이스](./routine-home.md)에서 다룬다. 이동한 상세 화면의 내용과 수정·삭제 케이스는 [MemoDetail 테스트 케이스](./memo-detail.md), [TagDetail 테스트 케이스](./tag-detail.md), [PlaceDetail 테스트 케이스](./place-detail.md), [WebDetail 테스트 케이스](./web-detail.md)와 디데이 상세 화면, 루틴 상세 화면의 테스트 케이스에서 다룬다. 디데이 카드 문구의 계산 규칙은 [디데이 앱 스펙](../spec/client/dday.md)의 테스트 케이스가, 루틴 카드 문구와 목록 순서의 계산 규칙은 [루틴 앱 스펙](../spec/client/routine.md)의 테스트 케이스가 다루며, 이 문서는 그 문구와 순서가 결과에 표시되는 것과 오늘을 다시 정하는 시점만 다룬다.
 
 결과 카드를 미는 상호작용 자체의 케이스는 [SwipeToFinishAndDelete 테스트 케이스](./swipe-to-finish-and-delete.md)에서, 결과에서 실행한 완료·다시 시작·삭제와 실행 취소의 상태 전이와 저장 케이스는 그 기준을 소유한 [MemoHome 목록 테스트 케이스](./memo-home.md), [MemoFinishedList 테스트 케이스](./memo-finished-list.md), [TagHome 목록 테스트 케이스](./tag-home.md), [TagFinishedList 테스트 케이스](./tag-finished-list.md), [PlaceHome 테스트 케이스](./place-home.md), [WebHome 테스트 케이스](./web-home.md), [DDayHome 테스트 케이스](./dday-home.md), [RoutineHome 테스트 케이스](./routine-home.md)에서 다룬다.
 
@@ -98,7 +98,7 @@
 ### TC-a91b6b2d-d824-4dae-b830-f4b893849a0f: 시작 유형의 결과를 먼저 본다
 
 - 근거: `domain > 진입 경로와 시작 유형`
-- Given: 저장된 메모, 태그, 장소, 웹 항목이 있다.
+- Given: 저장된 메모, 태그, 장소, 웹 항목, 디데이, 루틴이 있다.
 - When: 사용자가 시작 유형이 테스트 데이터의 유형으로 정해진 SearchHome 화면에 진입한다.
 - Then: 보고 있는 유형이 그 유형이고 그 유형의 결과가 표시된다.
 - 테스트 데이터:
@@ -109,8 +109,10 @@
 | 태그 |
 | 장소 |
 | 웹 |
+| 디데이 |
+| 루틴 |
 
-각 진입 경로가 어느 시작 유형을 지정하는지는 [MoreHome 테스트 케이스](./more-home.md), [MemoHome 목록 테스트 케이스](./memo-home.md), [TagHome 목록 테스트 케이스](./tag-home.md), [PlaceHome 테스트 케이스](./place-home.md), [WebHome 테스트 케이스](./web-home.md)에서 다룬다.
+각 진입 경로가 어느 시작 유형을 지정하는지는 [MoreHome 테스트 케이스](./more-home.md), [MemoHome 목록 테스트 케이스](./memo-home.md), [TagHome 목록 테스트 케이스](./tag-home.md), [PlaceHome 테스트 케이스](./place-home.md), [WebHome 테스트 케이스](./web-home.md), [DDayHome 테스트 케이스](./dday-home.md), [RoutineHome 테스트 케이스](./routine-home.md)에서 다룬다.
 
 ### TC-81dbea76-4318-43e8-a5b1-c48cd824b574: 시작 유형과 관계없이 여섯 유형의 결과를 같은 기준으로 채운다
 
@@ -853,6 +855,20 @@
 - When: 사용자가 질의 `여행`으로 메모 결과를 확인한다.
 - Then: 필터를 만족하지 않는 메모도 결과에 나타난다.
 
+### TC-3050f895-0569-46b1-bc92-a64095d847f3: DDayHome과 RoutineHome에 걸어 둔 필터는 결과를 좁히지 않는다
+
+- 근거: `domain > 진입 경로와 시작 유형`
+- Given: 테스트 데이터의 화면에 테스트 데이터의 필터를 걸어 두어 그 화면의 목록에는 보이지 않는 항목이 있고, 그 항목과 필터를 만족하는 항목이 모두 질의 `여행`을 만족한다.
+- When: 사용자가 그 화면에서 SearchHome으로 들어와 질의 `여행`으로 그 유형의 결과를 확인한다.
+- Then: 필터를 만족하지 않는 항목도 결과에 나타난다.
+- 테스트 데이터:
+
+| 화면 | 필터 | 결과 유형 |
+| --- | --- | --- |
+| DDayHome | 태그 필터 | 디데이 |
+| RoutineHome | 태그 필터 | 루틴 |
+| RoutineHome | 보기 범위 `오늘 할 루틴`. 목록에 보이지 않는 항목은 시작 날짜가 오늘보다 뒤인 루틴 | 루틴 |
+
 ### TC-3675cf4a-13d8-4607-b7db-80f39b09fafb: PlaceHome에서 보던 지도 영역은 장소 결과를 좁히지 않는다
 
 - 근거: `domain > 진입 경로와 시작 유형`
@@ -894,12 +910,12 @@
 - When: 시스템이 앱을 메모리에서 정리한 뒤 화면을 복원하고, 입력 정지 대기 시간이 지난다.
 - Then: 검색어 입력에 `여행`이 남아 있고 보고 있는 유형이 `장소`로 유지되며, `여행` 기준의 장소 결과가 표시된다.
 
-### TC-21971de1-16bd-49cc-aec1-7b35f40b8bb7: 메모리 정리 뒤 복원하면 각 유형에서 고른 정렬이 처음 정렬로 돌아간다
+### TC-e735aeb6-7d91-4a34-b8e7-4c837f2eeb93: 메모리 정리 뒤 복원하면 각 유형에서 고른 정렬이 복원된다
 
 - 근거: `domain > 질의와 유형 선택의 유지`
 - Given: 질의 `여행`을 입력하고 테스트 데이터의 유형을 보면서 그 유형의 정렬을 최근 수정순으로 바꿔 두었다.
 - When: 시스템이 앱을 메모리에서 정리한 뒤 화면을 복원한다.
-- Then: 그 유형의 정렬이 처음 정렬인 제목순으로 표시되고, 결과도 제목순으로 다시 놓인다.
+- Then: 그 유형의 정렬이 최근 수정순으로 표시되고, 결과도 최근 수정순으로 놓인다.
 - 테스트 데이터:
 
 | 유형 |

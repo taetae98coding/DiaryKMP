@@ -62,7 +62,6 @@ import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoAddScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -351,7 +350,6 @@ class MemoAddScreenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoAddScreenInitialDateTimeTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -523,7 +521,6 @@ private fun InitialDateTimeMemoAddScreen(
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoAddScreenMessageTest {
     @get:Rule
     val composeRule = createComposeRule()

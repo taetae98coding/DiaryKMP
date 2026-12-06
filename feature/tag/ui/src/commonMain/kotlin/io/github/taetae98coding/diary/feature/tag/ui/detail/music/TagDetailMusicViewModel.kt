@@ -2,10 +2,18 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.music
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.music.MusicListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.playlist.Music
@@ -14,35 +22,54 @@ import io.github.taetae98coding.diary.domain.playlist.usecase.DeleteMusicUseCase
 import io.github.taetae98coding.diary.domain.playlist.usecase.PageTagMusicUseCase
 import io.github.taetae98coding.diary.domain.playlist.usecase.RestoreMusicUseCase
 import io.github.taetae98coding.diary.feature.core.list.ListItemDeleteActions
+import io.github.taetae98coding.diary.feature.core.list.ListSortState
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
+import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.annotation.InjectedParam
-import org.koin.core.annotation.KoinViewModel
 import kotlin.uuid.Uuid
 
-@KoinViewModel
+@AssistedInject
 internal class TagDetailMusicViewModel(
-    @InjectedParam tagId: Uuid,
+    @Assisted tagId: Uuid,
+    @Assisted savedStateHandle: SavedStateHandle,
     pageMusicUseCase: PageTagMusicUseCase,
     deleteMusicUseCase: DeleteMusicUseCase,
     restoreMusicUseCase: RestoreMusicUseCase,
 ) : ViewModel() {
-    val sortUiState: StateFlow<ListSortUiState>
-        field = MutableStateFlow(ListSortUiState(sort = ListSort.TITLE))
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ManualViewModelAssistedFactory {
+        fun create(
+            tagId: Uuid,
+            savedStateHandle: SavedStateHandle,
+        ): TagDetailMusicViewModel
+    }
+
+    private val sortState = ListSortState(savedStateHandle = savedStateHandle, initialSort = ListSort.TITLE)
+
+    val sortUiState: StateFlow<ListSortUiState> =
+        sortState.uiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileUiSubscribed,
+            initialValue = sortState.currentUiState,
+        )
 
     val scopeUiState: StateFlow<TagDetailScopeUiState>
         field = MutableStateFlow(TagDetailScopeUiState())
 
     val musicPagingData: Flow<PagingData<Music>> =
-        combine(sortUiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
+        combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
             .flatMapLatest { (sortValue, scopeValue) ->
                 pageMusicUseCase(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sortValue))
                     .map { result -> result.getOrElse { PagingData.empty() } }
@@ -58,7 +85,7 @@ internal class TagDetailMusicViewModel(
     val effect: Flow<MusicListEffect> = musicActions.effect
 
     fun select(sort: ListSort) {
-        sortUiState.value = ListSortUiState(sort = sort)
+        sortState.select(sort = sort)
     }
 
     fun select(scope: TagScope) {

@@ -28,10 +28,12 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.onQrFieldInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.onTitleInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.clickEntityTagInput
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.sendTagAddedResult
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
@@ -51,7 +53,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class QrDetailTagInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -135,7 +137,7 @@ class QrDetailTagInputTest {
         composeRule.selectFormat(formatLabel = FORMAT_LABEL, formatName = WIFI_FORMAT)
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).performTextInput(NETWORK_NAME)
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(DEFAULT_UNDO_DESCRIPTION).assertIsEnabled()
+        composeRule.onMoreMenuItem(DEFAULT_UNDO_DESCRIPTION).assertIsEnabled()
         composeRule.selectTab(INFO_TAB_INDEX)
         composeRule.waitForIdle()
         composeRule.onTitleInput().performTextInput(APPENDED_TEXT)
@@ -145,7 +147,7 @@ class QrDetailTagInputTest {
 
         composeRule.isTabSelected(INFO_TAB_INDEX) shouldBe true
         composeRule.titleInputText() shouldBe STORED_TITLE + APPENDED_TEXT
-        composeRule.onNodeWithContentDescription(DEFAULT_UNDO_DESCRIPTION).assertIsEnabled()
+        composeRule.onMoreMenuItem(DEFAULT_UNDO_DESCRIPTION).assertIsEnabled()
         composeRule.selectTab(QR_TAB_INDEX)
         composeRule.waitForIdle()
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).editableText() shouldBe NETWORK_NAME
@@ -272,6 +274,7 @@ class QrDetailTagInputTest {
 
         fun qrViewModel(uiState: QrDetailUiState): QrDetailViewModel =
             mockk<QrDetailViewModel>(relaxed = true).apply {
+                stubScanWaiting()
                 every { this@apply.uiState } returns MutableStateFlow(uiState)
                 every { effect } returns emptyFlow()
             }

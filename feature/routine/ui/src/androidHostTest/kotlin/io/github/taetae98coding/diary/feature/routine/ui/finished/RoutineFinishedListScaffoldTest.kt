@@ -30,6 +30,7 @@ import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.record.ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.Flow
@@ -45,7 +46,7 @@ import org.robolectric.annotation.Config
 
 // 완료된 루틴 목록 화면이 보여 주는 것과 제공하지 않는 동작을 한국어 환경의 문구로 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineFinishedListScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -123,8 +124,7 @@ class RoutineFinishedListScaffoldTest {
         setScaffold(pagingData = flowOf(routineFinishedListPagingDataOf(listOf(summary(title = ROUTINE_TITLE, startDate = LocalDate(2026, 7, 1), cycleAmount = 3)))))
         composeRule.waitUntilRoutineFinishedListExists(routineFinishedListCard(ROUTINE_TITLE))
 
-        composeRule.onAllNodesWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertCountEquals(0)
-        composeRule.onAllNodesWithContentDescription(SHOW_LIST_DESCRIPTION).assertCountEquals(0)
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onAllNodes(hasTestTag(ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG), useUnmergedTree = true).assertCountEquals(0)
         composeRule.onNode(routineFinishedListCard(ROUTINE_TITLE)).assertExists()
         assertOnlyNavigateUpAndCardsAreClickable(cardCount = 1)

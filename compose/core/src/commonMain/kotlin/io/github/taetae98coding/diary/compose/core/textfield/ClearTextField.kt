@@ -13,7 +13,7 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextFieldLabelScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -43,7 +43,7 @@ public fun ClearTextField(
     colors: TextFieldColors = TextFieldDefaults.colors().transparentIndicator(),
     clearButtonContentDescription: String = stringResource(Res.string.clear_text_field_button_content_description),
 ) {
-    val hasText by remember(state) { derivedStateOf { state.text.isNotEmpty() } }
+    val hasText by remember(state) { computedStateOf { state.text.isNotEmpty() } }
 
     TextField(
         state = state,

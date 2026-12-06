@@ -51,17 +51,17 @@ class RoutineDetailRoutineUseCaseTest :
                     val input =
                         Arb.routineInput().next().copy(
                             title = " 물 2L ",
-                            description = "매일\n꾸준히",
+                            description = listOf("", "매일", "꾸준히 ", "").joinToString(separator = "\n"),
                             color = color,
                             startDate = LocalDate(2026, 2, 1),
                             unit = "m",
                         )
                     val updatedCount = context.update(input = input).shouldBeSuccess()
 
-                    Then("TC-0ad47719-cf1c-40ff-923f-f53f466bd97f 입력한 그대로의 정보와 고정 시각으로 저장한다") {
+                    Then("TC-5043faf5-9378-47ba-91b8-9b7a08c82b62 앞뒤 공백을 지운 정보와 고정 시각으로 저장한다") {
                         updatedCount shouldBe 1
                         val saved = context.updatedDetailList.single()
-                        saved.title shouldBe " 물 2L "
+                        saved.title shouldBe "물 2L"
                         saved.description shouldBe "매일\n꾸준히"
                         saved.color shouldBe color
                         saved.startDate shouldBe LocalDate(2026, 2, 1)
@@ -146,7 +146,9 @@ class RoutineDetailRoutineUseCaseTest :
 
                     Then("TC-44303e74-098e-47f2-a3a7-8a1a452c3cbc 기존 제목을 유지하고 나머지 정보만 반영한다") {
                         val saved = context.updatedDetailList.single()
-                        saved.title shouldBe context.routine.detail.title
+                        saved.title shouldBe
+                            context.routine.detail.title
+                                .trim()
                         saved.description shouldBe input.description
                         saved.goalAmount shouldBe input.goalAmount
                         saved.amountPerRecord shouldBe input.amountPerRecord

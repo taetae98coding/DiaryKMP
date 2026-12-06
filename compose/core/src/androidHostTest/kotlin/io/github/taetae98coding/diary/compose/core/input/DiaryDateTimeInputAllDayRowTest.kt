@@ -6,7 +6,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
@@ -26,12 +26,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 private const val ANIMATION_SETTLE_MILLIS = 1_000L
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryDateTimeInputAllDayRowTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -60,17 +58,19 @@ class DiaryDateTimeInputAllDayRowTest {
     }
 
     @Test
-    fun `TC-0b587609-cc55-4329-af87-6a3e7106d8f4 종일 전환 중 시간은 비활성화되고 완료 후 사라진다`() {
+    fun `TC-0b587609-cc55-4329-af87-6a3e7106d8f4 종일로 전환하면 시간 표시가 즉시 버려진다`() {
         composeRule.mainClock.autoAdvance = false
         setDiaryDateTimeInput(initialValue = dateTimeValue())
+        composeRule.onNodeWithText(START_TIME_TEXT).assertIsEnabled()
+        composeRule.onNodeWithText(END_TIME_TEXT).assertIsEnabled()
 
         composeRule.onNode(hasRole(Role.Checkbox)).performTouchInput {
             click(center)
         }
         composeRule.mainClock.advanceTimeByFrame()
 
-        composeRule.onNodeWithText(START_TIME_TEXT).assertIsNotEnabled()
-        composeRule.onNodeWithText(END_TIME_TEXT).assertIsNotEnabled()
+        composeRule.onNodeWithText(START_TIME_TEXT).assertDoesNotExist()
+        composeRule.onNodeWithText(END_TIME_TEXT).assertDoesNotExist()
 
         composeRule.mainClock.advanceTimeBy(ANIMATION_SETTLE_MILLIS)
 

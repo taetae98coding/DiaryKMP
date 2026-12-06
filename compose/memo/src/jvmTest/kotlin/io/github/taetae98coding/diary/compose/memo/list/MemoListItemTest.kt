@@ -64,7 +64,7 @@ class MemoListItemTest :
         }
 
         listOf(ListSort.TITLE, ListSort.RECENTLY_UPDATED).forEach { sort ->
-            test("TC-86accd72-8a38-4e57-acc0-c863e6032631 ${'$'}sort 정렬에서는 날짜 헤더를 만들지 않는다") {
+            test("TC-86accd72-8a38-4e57-acc0-c863e6032631 $sort 정렬에서는 날짜 헤더를 만들지 않는다") {
                 val allDayMemo = memo(dateTime = allDay(day = 19))
                 val nextDateMemo = memo(dateTime = allDay(day = 21))
 

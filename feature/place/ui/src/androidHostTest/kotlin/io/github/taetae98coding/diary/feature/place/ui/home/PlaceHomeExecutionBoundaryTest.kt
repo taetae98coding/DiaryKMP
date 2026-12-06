@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.compose.map.DiaryMapState
 import io.github.taetae98coding.diary.compose.map.provider.DiaryMapProvider
@@ -50,7 +51,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class PlaceHomeExecutionBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -285,6 +286,7 @@ class PlaceHomeExecutionBoundaryTest {
             every { pagePlaceUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.empty<Place>()))
 
             return PlaceHomePlaceListViewModel(
+                savedStateHandle = SavedStateHandle(),
                 getPlaceListUseCase = getPlaceListUseCase,
                 pagePlaceUseCase = pagePlaceUseCase,
                 deletePlaceUseCase = mockk(),

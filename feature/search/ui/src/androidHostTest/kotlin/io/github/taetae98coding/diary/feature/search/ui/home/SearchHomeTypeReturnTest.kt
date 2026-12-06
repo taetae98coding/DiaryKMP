@@ -9,13 +9,18 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.paging.PagingData
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.memo.Memo
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.domain.search.usecase.SearchDDayUseCase
 import io.github.taetae98coding.diary.domain.search.usecase.SearchMemoUseCase
 import io.github.taetae98coding.diary.domain.search.usecase.SearchPlaceUseCase
@@ -34,16 +39,10 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.KoinApplication
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.context.stopKoin
-import org.koin.dsl.koinConfiguration
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
@@ -52,7 +51,7 @@ import java.util.concurrent.TimeUnit
 // 유형을 바꿨을 때 그 유형이 이미 현재 질의의 결과를 갖고 있는지는 실제 ViewModel과 화면이 함께 정하므로,
 // 조회만 대역으로 두고 제품 ViewModel로 화면을 띄운다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class SearchHomeTypeReturnTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -60,12 +59,6 @@ class SearchHomeTypeReturnTest {
     @Before
     fun setUp() {
         resetAndroidUiDispatcher()
-        stopKoin()
-    }
-
-    @After
-    fun tearDown() {
-        stopKoin()
     }
 
     @Test
@@ -125,6 +118,43 @@ class SearchHomeTypeReturnTest {
         otherQueryMemo: Memo = resultMemo(),
         queryTag: Tag = resultTag(),
     ) {
+        val viewModelFactory = searchHomeViewModelFactory(queryMemo = queryMemo, otherQueryMemo = otherQueryMemo, queryTag = queryTag)
+
+        composeRule.setContent {
+            val viewModelStoreOwner = rememberSearchHomeTestViewModelStoreOwner()
+
+            CompositionLocalProvider(
+                LocalViewModelStoreOwner provides viewModelStoreOwner,
+                LocalMetroViewModelFactory provides viewModelFactory,
+            ) {
+                DiaryTheme {
+                    SearchHomeScreen(
+                        navigateUp = {},
+                        navigateToMemoDetail = {},
+                        navigateToTagDetail = {},
+                        navigateToPlaceDetail = {},
+                        navigateToWebDetail = {},
+                        navigateToDDayDetail = {},
+                        navigateToRoutineDetail = {},
+                        initialType = SearchHomeType.MEMO,
+                        memoViewModel = metroViewModel(),
+                        tagViewModel = metroViewModel(),
+                        placeViewModel = metroViewModel(),
+                        webViewModel = metroViewModel(),
+                        ddayViewModel = metroViewModel(),
+                        routineViewModel = metroViewModel(),
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun searchHomeViewModelFactory(
+        queryMemo: Memo,
+        otherQueryMemo: Memo,
+        queryTag: Tag,
+    ): MetroViewModelFactory {
         val searchMemoUseCase =
             mockk<SearchMemoUseCase>().apply {
                 every { this@apply(any()) } answers {
@@ -146,43 +176,17 @@ class SearchHomeTypeReturnTest {
                 }
             }
         val searchPlaceUseCase = mockk<SearchPlaceUseCase>().apply { every { this@apply(any()) } returns flowOf(Result.success(PagingData.empty())) }
-        val viewModelModule =
-            module {
-                factory { SearchHomeMemoViewModel(searchMemoUseCase, mockk(), mockk(), mockk(), mockk()) }
-                factory { SearchHomeTagViewModel(searchTagUseCase, mockk(), mockk(), mockk(), mockk()) }
-                factory { SearchHomePlaceViewModel(searchPlaceUseCase, mockk(), mockk()) }
-                factory { SearchHomeWebViewModel(emptySearchWebUseCase(), mockk(), mockk()) }
-                factory { SearchHomeDDayViewModel(emptySearchDDayUseCase(), mockk(), mockk()) }
-                factory { SearchHomeRoutineViewModel(emptySearchRoutineUseCase(), mockk(), mockk(), mockk(), mockk()) }
-            }
-
-        composeRule.setContent {
-            val viewModelStoreOwner = rememberSearchHomeTestViewModelStoreOwner()
-
-            CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-                KoinApplication(configuration = koinConfiguration { modules(viewModelModule) }) {
-                    DiaryTheme {
-                        SearchHomeScreen(
-                            navigateUp = {},
-                            navigateToMemoDetail = {},
-                            navigateToTagDetail = {},
-                            navigateToPlaceDetail = {},
-                            navigateToWebDetail = {},
-                            navigateToDDayDetail = {},
-                            navigateToRoutineDetail = {},
-                            initialType = SearchHomeType.MEMO,
-                            memoViewModel = koinViewModel(),
-                            tagViewModel = koinViewModel(),
-                            placeViewModel = koinViewModel(),
-                            webViewModel = koinViewModel(),
-                            ddayViewModel = koinViewModel(),
-                            routineViewModel = koinViewModel(),
-                        )
-                    }
-                }
-            }
-        }
-        composeRule.waitForIdle()
+        return TestViewModelFactory(
+            viewModelProviders =
+                mapOf(
+                    SearchHomeMemoViewModel::class to { SearchHomeMemoViewModel(savedStateHandle = SavedStateHandle(), searchMemoUseCase, mockk(), mockk(), mockk(), mockk()) },
+                    SearchHomeTagViewModel::class to { SearchHomeTagViewModel(savedStateHandle = SavedStateHandle(), searchTagUseCase, mockk(), mockk(), mockk(), mockk()) },
+                    SearchHomePlaceViewModel::class to { SearchHomePlaceViewModel(savedStateHandle = SavedStateHandle(), searchPlaceUseCase, mockk(), mockk()) },
+                    SearchHomeWebViewModel::class to { SearchHomeWebViewModel(savedStateHandle = SavedStateHandle(), emptySearchWebUseCase(), mockk(), mockk()) },
+                    SearchHomeDDayViewModel::class to { SearchHomeDDayViewModel(savedStateHandle = SavedStateHandle(), emptySearchDDayUseCase(), mockk(), mockk()) },
+                    SearchHomeRoutineViewModel::class to { SearchHomeRoutineViewModel(savedStateHandle = SavedStateHandle(), emptySearchRoutineUseCase(), mockk(), mockk(), mockk(), mockk()) },
+                ),
+        )
     }
 
     private companion object {

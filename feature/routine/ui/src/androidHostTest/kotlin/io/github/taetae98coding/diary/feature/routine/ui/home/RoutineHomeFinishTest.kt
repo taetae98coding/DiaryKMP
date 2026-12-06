@@ -18,9 +18,13 @@ import io.github.taetae98coding.diary.core.model.routine.CalendarRoutineRecord
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
 import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -30,13 +34,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 완료와 그 실행 취소는 제품 RoutineHomeScreen과 RoutineHomeViewModel로 실행하고, 저장은 UseCase mock이 흉내 낸다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeFinishTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -45,7 +48,6 @@ class RoutineHomeFinishTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(TODAY)
     }
@@ -345,7 +347,7 @@ class RoutineHomeFinishTest {
         composeRule.waitUntilRoutineHomeQuickRecordNode(routineHomeQuickRecordCard(scrolledTitle))
         composeRule.onNode(routineHomeQuickRecordCard(scrolledTitle)).assertIsDisplayed()
         composeRule.onNode(routineHomeQuickRecordCard(firstTitle)).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION).assertExists()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION
         composeRule.onNode(appliedFilterButton()).assertExists()
     }
 
@@ -493,7 +495,7 @@ class RoutineHomeFinishTest {
         composeRule.runOnIdle { environment.setFinished(id = exercise.routine.id, isFinished = !isFinished) }
         back()
 
-        composeRule.waitUntilRoutineHomeQuickRecordNode(hasContentDescription(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION))
+        composeRule.waitUntilRoutineHomeQuickRecordNode(routineHomeMoreButton())
         composeRule.onAllNodes(calendarRecord(EXERCISE_JULY_10_DESCRIPTION)).fetchSemanticsNodes().isNotEmpty() shouldBe true
         composeRule.onAllNodes(hasText(EXERCISE_JULY_10_TEXT)).fetchSemanticsNodes().isNotEmpty() shouldBe true
     }
@@ -554,12 +556,12 @@ class RoutineHomeFinishTest {
     }
 
     private fun switchToCalendar() {
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION)
         composeRule.waitForIdle()
     }
 
     private fun switchToList() {
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION)
         composeRule.waitForIdle()
     }
 

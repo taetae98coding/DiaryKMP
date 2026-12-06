@@ -218,25 +218,29 @@ class RoutineAddRoutineUseCaseTest :
             }
         }
 
-        Given("앞뒤 공백이 있는 제목과 줄바꿈이 있는 설명을 입력했다") {
-            listOf(LocalDate(2026, 3, 20), LocalDate(2020, 5, 1), LocalDate(2030, 12, 31)).forEach { startDate ->
-                When("시작 날짜 ${startDate}로 루틴 추가를 요청한다") {
+        Given("제목과 설명에 앞뒤 공백이 있는 글을 입력했다") {
+            listOf(
+                "  회의 " to "회의",
+                listOf("", " 첫째", "  둘째", "", "").joinToString(separator = "\n") to "첫째\n  둘째",
+            ).forEach { (text, recorded) ->
+                When("${text.length}자 입력으로 루틴 추가를 요청한다") {
                     val context = AddContext()
                     val color = Arb.long().next()
+                    val startDate = LocalDate(2026, 3, 1)
                     val input =
                         Arb.routineInput().next().copy(
-                            title = " 물 마시기 ",
-                            description = "하루\n2L",
+                            title = text,
+                            description = text,
                             color = color,
                             startDate = startDate,
                             unit = "ml",
                         )
                     context.useCase(parameter = parameter(input = input)).shouldBeSuccess()
 
-                    Then("TC-741671a6-e78c-45a2-a5ed-37e691694d54 입력한 그대로 저장한다") {
+                    Then("TC-186c70a7-50de-4ffb-848e-7ac147cd294b 제목과 설명은 앞뒤 공백을 지워 저장한다") {
                         val saved = context.savedList.single().detail
-                        saved.title shouldBe " 물 마시기 "
-                        saved.description shouldBe "하루\n2L"
+                        saved.title shouldBe recorded
+                        saved.description shouldBe recorded
                         saved.color shouldBe color
                         saved.startDate shouldBe startDate
                         saved.unit shouldBe "ml"

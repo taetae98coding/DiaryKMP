@@ -24,13 +24,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarDayOfWeekTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     @Test
-    @Config(sdk = [36], qualifiers = "ko")
+    @Config(qualifiers = "ko")
     fun `TC-05a8ff48-6922-48d8-9c2a-dcd92e0d9eeb 여섯 주 위에 일곱 요일이 한국어 표기로 순서대로 표시된다`() {
         composeRule.setContent {
             DiaryTheme {

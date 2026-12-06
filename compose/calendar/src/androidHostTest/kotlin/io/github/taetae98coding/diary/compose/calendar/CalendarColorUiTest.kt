@@ -28,10 +28,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarColorUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -227,7 +225,7 @@ class CalendarColorUiTest {
     private fun SemanticsNodeInteraction.textColor(): Color {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action ->
-            action(textLayoutResults)
+            val _ = action(textLayoutResults)
         }
 
         return textLayoutResults

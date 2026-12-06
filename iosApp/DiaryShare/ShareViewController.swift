@@ -16,7 +16,11 @@ final class ShareViewController: UIViewController {
         Task {
             switch await ShareContentReader.read(items: items) {
             case .content(let content) where !content.text.isEmpty:
-                openApp(content: content)
+                if Self.isTooLong(content: content) {
+                    showTooLongAlert()
+                } else {
+                    openApp(content: content)
+                }
             case .content, .unsupported, .unreadable:
                 extensionContext?.completeRequest(returningItems: nil)
             }
@@ -51,8 +55,15 @@ final class ShareViewController: UIViewController {
         )
     }
 
+    private func showTooLongAlert() {
+        showAlert(
+            title: String(localized: "The shared content is too long", comment: "Title of the alert shown when the shared content exceeds the size limit"),
+            message: nil
+        )
+    }
+
     // 공유 내용은 남기지 않으므로 다시 시도하는 버튼 없이 확인 버튼 하나만 두고, 누르면 경고와 공유 시트를 함께 닫는다.
-    private func showAlert(title: String, message: String) {
+    private func showAlert(title: String, message: String?) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         let confirm = UIAlertAction(
             title: String(localized: "OK", comment: "Button that closes the share alert and the share sheet"),
@@ -74,6 +85,11 @@ final class ShareViewController: UIViewController {
             current = next.next
         }
         return nil
+    }
+
+    // 앱이 받는 공유와 같은 한도다. domain/share의 MAX_SHARE_TEXT_BYTES와 같아야 한다.
+    private static func isTooLong(content: ShareContent) -> Bool {
+        content.text.utf8.count + (content.subject?.utf8.count ?? 0) > maxShareTextBytes
     }
 
     // 개발용과 운영용 앱을 함께 설치해도 자기를 담은 앱을 열도록, 앱이 자기 번들 식별자로 등록한 scheme을 쓴다. 앱은 scheme을 diary로 바꿔 연다.
@@ -101,6 +117,7 @@ final class ShareViewController: UIViewController {
     }
 
     private static let unreservedCharacters = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+    private static let maxShareTextBytes = 64 * 1024
     private static let extensionSuffix = ".share"
     private static let shareHost = "share"
     private static let kindKey = "kind"

@@ -20,10 +20,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class ColorPickerDialogTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -39,7 +37,7 @@ class ColorPickerDialogTest {
         ).forEachIndexed { index, (expectedHex, expectedColor) ->
             composeRule
                 .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))[index]
-                .performSemanticsAction(SemanticsActions.SetProgress) { it(CHANNEL_MAX) }
+                .performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(CHANNEL_MAX) }
             composeRule.waitForIdle()
 
             composeRule.onNode(hasSetTextAction()).assert(hasText(expectedHex))

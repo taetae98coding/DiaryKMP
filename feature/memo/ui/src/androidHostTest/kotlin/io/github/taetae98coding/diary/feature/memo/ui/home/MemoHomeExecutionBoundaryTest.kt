@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
@@ -57,7 +58,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoHomeExecutionBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -98,11 +99,12 @@ class MemoHomeExecutionBoundaryTest {
     }
 
     @Test
-    fun `TC-1b0b4202-239b-43d7-a956-7d8b4601da15 시스템이 앱을 정리한 뒤 다시 만들면 정렬은 처음으로 돌아가고 보던 위치는 다시 보인다`() {
+    fun `TC-7618a751-a446-4f00-9e92-d70f6033fb40 시스템이 앱을 정리한 뒤 다시 만들면 고른 정렬과 보던 위치가 복원된다`() {
         val memoList = memoList()
-        var nextViewModel = realViewModel(memoList = memoList, existence = MemoExistenceFilter())
+        val savedStateHandle = SavedStateHandle()
+        var nextViewModel = realViewModel(memoList = memoList, existence = MemoExistenceFilter(), savedStateHandle = savedStateHandle)
         val restorationTester = StateRestorationTester(composeRule)
-        // 시스템이 앱을 정리하면 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 새 ViewModel을 받게 한다.
+        // 시스템이 앱을 정리하면 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 저장된 값으로 만든 새 ViewModel을 받게 한다.
         restorationTester.setContent {
             val viewModel = remember { nextViewModel }
             Home(viewModel = viewModel)
@@ -114,16 +116,18 @@ class MemoHomeExecutionBoundaryTest {
             composeRule.onAllNodesWithText(DEFAULT_SORT_SHEET_TITLE).fetchSemanticsNodes().isEmpty()
         }
         scrollList(memoList)
-        nextViewModel = realViewModel(memoList = memoList, existence = MemoExistenceFilter())
+        val restoredRequestedSortList = mutableListOf<ListSort>()
+        nextViewModel = realViewModel(memoList = memoList, existence = MemoExistenceFilter(), savedStateHandle = savedStateHandle.restored(), requestedSortList = restoredRequestedSortList)
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitUntil(timeoutMillis = LIST_ITEM_TIMEOUT_MILLIS) {
             composeRule.onAllNodesWithText(memoList[SCROLLED_INDEX].detail.title).fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithText(DEFAULT_DEFAULT_SORT).assertExists()
-        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertExists()
+        composeRule.onNodeWithText(DEFAULT_DEFAULT_SORT).assertDoesNotExist()
         assertScrolledPosition(memoList)
+        restoredRequestedSortList.distinct() shouldBe listOf(ListSort.TITLE)
     }
 
     @Test
@@ -259,6 +263,8 @@ class MemoHomeExecutionBoundaryTest {
     private fun realViewModel(
         memoList: List<Memo>,
         existence: MemoExistenceFilter,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+        requestedSortList: MutableList<ListSort> = mutableListOf(),
     ): MemoHomeViewModel {
         val getMemoFilterUseCase = mockk<GetMemoFilterUseCase>()
         every { getMemoFilterUseCase() } returns flowOf(Result.success(emptyList()))
@@ -267,9 +273,13 @@ class MemoHomeExecutionBoundaryTest {
         val getMemoExistenceFilterUseCase = mockk<GetMemoExistenceFilterUseCase>()
         every { getMemoExistenceFilterUseCase() } returns flowOf(Result.success(existence))
         val pageMemoUseCase = mockk<PageMemoUseCase>()
-        every { pageMemoUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(memoList)))
+        every { pageMemoUseCase(parameter = any()) } answers {
+            requestedSortList += firstArg<ListSort>()
+            flowOf(Result.success(PagingData.from(memoList)))
+        }
 
         return MemoHomeViewModel(
+            savedStateHandle = savedStateHandle,
             getMemoFilterUseCase = getMemoFilterUseCase,
             getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
             getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,
@@ -280,6 +290,9 @@ class MemoHomeExecutionBoundaryTest {
             restoreMemoUseCase = mockk(),
         )
     }
+
+    // 시스템이 앱을 정리하면 SavedStateHandle도 저장된 값만 남긴 새 인스턴스로 다시 만들어진다.
+    private fun SavedStateHandle.restored(): SavedStateHandle = SavedStateHandle(keys().associateWith { key -> get<Any?>(key) })
 
     private fun screenTestViewModel(
         memoList: List<Memo>,

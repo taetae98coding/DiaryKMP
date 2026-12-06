@@ -8,10 +8,12 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,13 +36,12 @@ public fun DiarySearchInputField(
     focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
-    val hasText by remember(state) { derivedStateOf { state.text.isNotEmpty() } }
+    val hasText by remember(state) { computedStateOf { state.text.isNotEmpty() } }
 
     SearchBarDefaults.InputField(
-        state = state,
+        textFieldState = state,
+        searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         onSearch = { softwareKeyboardController?.hide() },
-        expanded = true,
-        onExpandedChange = {},
         modifier = modifier.focusRequester(focusRequester),
         textStyle = MaterialTheme.typography.bodyLarge,
         placeholder = { Text(text = placeholder) },

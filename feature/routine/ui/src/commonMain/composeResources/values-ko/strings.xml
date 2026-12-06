@@ -41,6 +41,7 @@
     <string name="routine_home_empty_description">추가 버튼으로 새 루틴을 만들 수 있습니다</string>
     <string name="routine_home_empty_title">아직 루틴이 없습니다</string>
     <string name="routine_home_filter_action_content_description">필터</string>
+    <string name="routine_home_search_action_content_description">검색</string>
     <string name="routine_home_filter_applied_state_description">태그 필터 적용됨</string>
     <string name="routine_home_filter_tag_title">태그 필터</string>
     <string name="routine_home_filter_title">필터</string>

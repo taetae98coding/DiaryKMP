@@ -149,6 +149,14 @@ class AddPlaceUseCaseTest :
                     placeSlot.captured.detail shouldBe expected
                 }
 
+                Then("TC-b2ac4c0a-eb11-48df-9dec-c3ab88f3221e 제목, 설명과 주소는 앞뒤 공백을 지워 저장한다") {
+                    useCase(parameter = AddPlaceUseCase.Parameter(detail = detail(title = " 카페 ", description = "  단골  ", address = " 서울 "), tagIdSet = emptySet())).shouldBeSuccess()
+
+                    placeSlot.captured.detail.title shouldBe "카페"
+                    placeSlot.captured.detail.description shouldBe "단골"
+                    placeSlot.captured.detail.address shouldBe "서울"
+                }
+
                 Then("TC-5a548f34-e80b-480e-a5d6-4d14e63aea09 미삭제 상태와 빈 주소, 추가 시각을 저장한다") {
                     useCase(parameter = AddPlaceUseCase.Parameter(detail = detail(address = ""), tagIdSet = emptySet())).shouldBeSuccess()
 
@@ -376,11 +384,11 @@ class AddPlaceUseCaseTest :
         private fun requestSyncUseCase(): RequestSyncUseCase = mockk(relaxed = true)
 
         private fun detail(
-            title: String = "title-${Arb.string().next()}",
-            description: String = Arb.string().next(),
+            title: String = "title-${Arb.string().next()}".trim(),
+            description: String = Arb.string().next().trim(),
             color: Long = Arb.long().next(),
             coordinate: Coordinate = Coordinate(latitude = 37.5, longitude = 127.0),
-            address: String = "address-${Arb.string().next()}",
+            address: String = "address-${Arb.string().next()}".trim(),
         ): PlaceDetail =
             PlaceDetail(
                 title = title,

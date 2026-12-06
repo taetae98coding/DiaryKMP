@@ -46,7 +46,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class QrAddScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -210,14 +210,14 @@ class QrAddScreenTest {
 
     @Test
     @Config(qualifiers = "ko")
-    fun `TC-3a429108-ae3c-4b70-a40f-43881638ddd7 권한 요청을 기다리는 동안 화면이 재생성되면 허용 응답을 반영하지 않는다`() {
-        assertResponseIgnoredAfterRestore(isGranted = true)
+    fun `TC-40660b80-8572-44d5-a597-1be94e438bb0 권한 요청을 기다리는 동안 화면이 재생성되어도 허용 응답을 반영한다`() {
+        assertResponseAppliedAfterRecreation(isGranted = true)
     }
 
     @Test
     @Config(qualifiers = "ko")
-    fun `TC-67d69155-c05f-4e4f-ab91-71640dd3b268 권한 요청을 기다리는 동안 화면이 재생성되면 거부 응답을 반영하지 않는다`() {
-        assertResponseIgnoredAfterRestore(isGranted = false)
+    fun `TC-40660b80-8572-44d5-a597-1be94e438bb0 권한 요청을 기다리는 동안 화면이 재생성되어도 거부 응답을 반영한다`() {
+        assertResponseAppliedAfterRecreation(isGranted = false)
     }
 
     @Test
@@ -288,15 +288,18 @@ class QrAddScreenTest {
             .config[SemanticsProperties.TextSelectionRange] shouldBe TextRange(value.length)
     }
 
-    private fun assertResponseIgnoredAfterRestore(isGranted: Boolean) {
+    // ViewModel은 화면 재생성보다 오래 남으므로 화면 밖에서 한 번 만든다.
+    private fun assertResponseAppliedAfterRecreation(isGranted: Boolean) {
         val requestCode = slot<Int>()
         val registry = pendingRegistry(requestCode = requestCode)
+        val viewModel = screenTestViewModel()
         var navigateToScanCount = 0
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
             QrAddScreenContent(
                 registry = registry,
                 navigateToScan = { navigateToScanCount += 1 },
+                viewModel = viewModel,
             )
         }
 
@@ -308,18 +311,13 @@ class QrAddScreenTest {
         composeRule.runOnIdle { registry.respond(requestCode = requestCode.captured, isGranted = isGranted) }
         composeRule.waitForIdle()
 
-        navigateToScanCount shouldBe 0
-        composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertDoesNotExist()
-
-        composeRule.onNodeWithContentDescription(KOREAN_SCAN_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
+        registry.verifyLaunchCount(count = 1)
         if (isGranted) {
-            registry.verifyLaunchCount(count = 1)
             navigateToScanCount shouldBe 1
+            composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertDoesNotExist()
         } else {
-            registry.verifyLaunchCount(count = 2)
             navigateToScanCount shouldBe 0
+            composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertExists()
         }
     }
 

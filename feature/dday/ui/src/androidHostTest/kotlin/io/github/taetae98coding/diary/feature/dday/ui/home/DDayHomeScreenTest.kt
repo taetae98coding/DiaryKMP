@@ -46,7 +46,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class DDayHomeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -141,6 +141,35 @@ class DDayHomeScreenTest {
     }
 
     @Test
+    fun `TC-fb342103-8203-4451-a740-dc1de82716c6 디데이가 있으면 검색으로 이동한다`() {
+        val navigation = setDDayHomeScreen(pagingData = homeDDayPagingDataOf(listOf(homeDDayOf(title = FIRST_TITLE))))
+        composeRule.onNodeWithText(FIRST_TITLE).assertExists()
+
+        assertSearchNavigated(navigation)
+    }
+
+    @Test
+    fun `TC-fb342103-8203-4451-a740-dc1de82716c6 아직 디데이가 없는 빈 상태에서도 검색으로 이동한다`() {
+        val navigation = setDDayHomeScreen(pagingData = homeDDayPagingDataOf(emptyList()))
+        composeRule.onNodeWithText(DEFAULT_EMPTY_TITLE).assertExists()
+
+        assertSearchNavigated(navigation)
+    }
+
+    @Test
+    fun `TC-fb342103-8203-4451-a740-dc1de82716c6 조건에 맞는 디데이가 없는 빈 상태에서도 검색으로 이동한다`() {
+        val tagId = Arb.kotlinUuid().next()
+        val navigation =
+            setDDayHomeScreen(
+                pagingData = homeDDayPagingDataOf(emptyList()),
+                filterUiState = DDayHomeScaffoldFilterUiState(selectedTagIdSet = setOf(tagId), storedTagIdSet = setOf(tagId)),
+            )
+        composeRule.onNodeWithText(DEFAULT_FILTERED_EMPTY_TITLE).assertExists()
+
+        assertSearchNavigated(navigation)
+    }
+
+    @Test
     fun `TC-569af3c7-cb86-4584-9c3a-f7bced46947d 아직 디데이가 없는 빈 상태에서도 추가, 필터 열기와 새로고침을 실행할 수 있다`() {
         assertEmptyActionsAvailable(filterUiState = DDayHomeScaffoldFilterUiState(), emptyTitle = DEFAULT_EMPTY_TITLE)
     }
@@ -194,6 +223,13 @@ class DDayHomeScreenTest {
         composeRule.waitForIdle()
 
         navigation.addCount shouldBe 1
+    }
+
+    private fun assertSearchNavigated(navigation: Navigation) {
+        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        navigation.searchCount shouldBe 1
     }
 
     private fun assertEmptyActionsAvailable(
@@ -258,6 +294,7 @@ class DDayHomeScreenTest {
             DiaryTheme {
                 DDayHomeScreen(
                     navigateUp = { navigation.navigateUpCount += 1 },
+                    navigateToSearch = { navigation.searchCount += 1 },
                     navigateToAdd = { navigation.addCount += 1 },
                     navigateToDetail = navigation.detailIdList::add,
                     navigateToFilter = { navigation.filterCount += 1 },
@@ -273,6 +310,7 @@ class DDayHomeScreenTest {
 
     private class Navigation {
         var navigateUpCount = 0
+        var searchCount = 0
         var addCount = 0
         var filterCount = 0
         val detailIdList = mutableListOf<Uuid>()
@@ -282,6 +320,7 @@ class DDayHomeScreenTest {
         const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"
         const val DEFAULT_ADD_DESCRIPTION = "Add D-Day"
         const val DEFAULT_FILTER_DESCRIPTION = "Filter by tag"
+        const val DEFAULT_SEARCH_DESCRIPTION = "Search"
         const val DEFAULT_REFRESHING_DESCRIPTION = "Refreshing"
         const val DEFAULT_EMPTY_TITLE = "No D-Days yet"
         const val DEFAULT_FILTERED_EMPTY_TITLE = "No D-Days match the filter"

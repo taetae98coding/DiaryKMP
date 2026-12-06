@@ -8,10 +8,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AndroidPermissionTest {
     @Test
     fun `알림 권한은 알림을 화면에 표시하는 권한만 요청한다`() {

@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.feature.routine.ui.home
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
@@ -21,13 +22,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 목록 보기의 카드는 제품 RoutineHomeScreen과 RoutineHomeViewModel로 표시하고, 저장된 루틴과 주기 합계는 UseCase mock이 돌려준다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeListTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -36,7 +36,6 @@ class RoutineHomeListTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(TODAY)
     }
@@ -73,7 +72,8 @@ class RoutineHomeListTest {
         )
 
         composeRule.routineHomeQuickRecordCardTextList(WATER_TITLE) shouldBe listOf(WATER_TITLE, "오늘 0ml")
-        composeRule.onNode(routineHomeQuickRecordButton(WATER_TITLE)).assertExists()
+        // 버튼의 라벨 글자는 의미 트리에서 지우고 같은 양을 담은 접근성 이름으로 전달하므로 그 이름으로 확인한다.
+        composeRule.onNode(routineHomeQuickRecordButton(WATER_TITLE)).assertContentDescriptionEquals("$WATER_TITLE 250ml 기록")
     }
 
     @Test

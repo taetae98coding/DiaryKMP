@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.qr.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -18,8 +19,10 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -75,6 +78,7 @@ class QrAddTagViewModelTest : FunSpec() {
                 val secondTag = tag()
                 val viewModel = viewModel(initialTagId = null, selectedTagList = listOf(firstTag, secondTag))
 
+                backgroundScope.launch { viewModel.selectionUiState.collect() }
                 viewModel.add(tagId = firstTag.id)
                 viewModel.add(tagId = secondTag.id)
                 advanceUntilIdle()
@@ -102,6 +106,7 @@ class QrAddTagViewModelTest : FunSpec() {
                     }
                     val viewModel =
                         EntityAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialTagId = tag.id,
                             pageTagUseCase = mockk<PageTagUseCase>(relaxed = true),
                             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -135,6 +140,7 @@ class QrAddTagViewModelTest : FunSpec() {
                     }
                     val viewModel =
                         EntityAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialTagId = null,
                             pageTagUseCase = mockk<PageTagUseCase>(relaxed = true),
                             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -167,6 +173,7 @@ class QrAddTagViewModelTest : FunSpec() {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.tag.usecase
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.model.tag.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.core.testing.tag.tagDetail
@@ -46,6 +47,7 @@ class UpdateTagUseCaseTest :
                     Arb
                         .tag()
                         .next()
+                        .let { tag -> tag.copy(detail = tag.detail.trimmed()) }
                         .copy(
                             updatedAt = Arb.secondPrecisionInstant().next(),
                             createdAt = Arb.secondPrecisionInstant().next(),
@@ -72,7 +74,12 @@ class UpdateTagUseCaseTest :
 
                 When("이모지, 설명, 컬러만 바꿔 수정한다") {
                     Then("TC-a214e230-45e0-4918-aa20-be9319bfc281 기존 제목을 유지하고 이모지, 설명, 컬러는 수정한 내용으로 저장한다") {
-                        val detail = Arb.tagDetail().next().copy(title = blankTitle)
+                        val detail =
+                            Arb
+                                .tagDetail()
+                                .next()
+                                .trimmed()
+                                .copy(title = blankTitle)
 
                         val result = useCase(parameter = UpdateTagUseCase.Parameter(id = tagId, detail = detail))
 
@@ -117,7 +124,12 @@ class UpdateTagUseCaseTest :
 
             When("공백이 아닌 제목으로 태그를 수정한다") {
                 Then("TC-04559128-3d87-4938-b162-ac671aa75a3e 이모지, 제목, 설명, 컬러와 저장 시각으로 현재 계정의 태그를 갱신한다") {
-                    val detail = Arb.tagDetail().next().copy(title = "title-${Arb.string().next()}")
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = "title-${Arb.string().next()}".trim())
 
                     val result = useCase(parameter = UpdateTagUseCase.Parameter(id = tagId, detail = detail))
 
@@ -129,12 +141,20 @@ class UpdateTagUseCaseTest :
                     updatedAtSlot.captured shouldBe now
                 }
 
+                Then("TC-641a32c5-377c-4844-a8cf-68120c24a59c 이모지, 제목과 설명은 앞뒤 공백을 지워 저장한다") {
+                    useCase(parameter = UpdateTagUseCase.Parameter(id = tagId, detail = Arb.tagDetail().next().copy(emoji = " 🎉 ", title = " 가족 여행 ", description = "  여름  "))).shouldBeSuccess(1)
+
+                    detailSlot.captured.emoji shouldBe "🎉"
+                    detailSlot.captured.title shouldBe "가족 여행"
+                    detailSlot.captured.description shouldBe "여름"
+                }
+
                 Then("TC-5f7c962f-a564-4c68-8680-a5ebf8e70e95 이모지를 비우면 빈 이모지로 갱신한다") {
                     val detail =
                         Arb
                             .tagDetail()
                             .next()
-                            .copy(emoji = "", title = "title-${Arb.string().next()}")
+                            .copy(emoji = "", title = "title-${Arb.string().next()}".trim())
 
                     val result = useCase(parameter = UpdateTagUseCase.Parameter(id = tagId, detail = detail))
 
@@ -164,7 +184,12 @@ class UpdateTagUseCaseTest :
                     val parameter =
                         UpdateTagUseCase.Parameter(
                             id = Arb.kotlinUuid().next(),
-                            detail = Arb.tagDetail().next().copy(title = "title-${Arb.string().next()}"),
+                            detail =
+                                Arb
+                                    .tagDetail()
+                                    .next()
+                                    .trimmed()
+                                    .copy(title = "title-${Arb.string().next()}".trim()),
                         )
 
                     val result = useCase(parameter = parameter)
@@ -201,7 +226,12 @@ class UpdateTagUseCaseTest :
 
             When("공백이 아닌 제목으로 태그를 수정한다") {
                 Then("TC-541e8b7e-a72b-4768-ae1e-8a46e49afb9c 태그 갱신 후 동기화를 한 번 요청한다") {
-                    val detail = Arb.tagDetail().next().copy(title = "title-${Arb.string().next()}")
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = "title-${Arb.string().next()}".trim())
 
                     val result = useCase(parameter = UpdateTagUseCase.Parameter(id = tagId, detail = detail))
 

@@ -22,6 +22,9 @@ internal interface FileUploadTransport {
         onSent: (sentBytes: Long) -> Unit,
     ): FileRemoteEntity
 
+    // 앞선 실행에서 시작해 시스템이 이어 보내는 전송을 다시 받기 시작한다. 여러 번 불러도 한 번만 복원한다.
+    fun restoreContinuedUpload()
+
     fun getContinuedUpload(): Flow<ContinuedFileUploadRemoteEntity?>
 
     fun getContinuedUploadResult(): Flow<ContinuedFileUploadResultRemoteEntity>

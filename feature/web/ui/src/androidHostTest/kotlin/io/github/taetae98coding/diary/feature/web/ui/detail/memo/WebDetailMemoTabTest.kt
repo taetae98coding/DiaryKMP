@@ -71,10 +71,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class WebDetailMemoTabTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -297,7 +295,7 @@ class WebDetailMemoTabTest {
         val windowInfo = mockk<WindowInfo>()
         every { windowInfo.containerSize } answers { containerSize.value }
         every { windowInfo.isWindowFocused } returns true
-        val scaffoldState = WebDetailScaffoldState(initialTab = WebDetailTab.MEMO, initialViewMode = WebDetailViewMode.URL)
+        val scaffoldState = WebDetailScaffoldState(viewModeSheetState = DialogState(), initialTab = WebDetailTab.MEMO, initialViewMode = WebDetailViewMode.URL)
         composeRule.setContent {
             CompositionLocalProvider(LocalWindowInfo provides windowInfo) {
                 DiaryTheme {

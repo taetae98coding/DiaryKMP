@@ -36,7 +36,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class WebDetailShareTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -70,15 +70,6 @@ class WebDetailShareTest {
         setWebDetailScreen(uiState = WebDetailUiState.Loading, contentSharer = webDetailContentSharer())
 
         composeRule.onNodeWithContentDescription(DEFAULT_SHARE_DESCRIPTION).assertDoesNotExist()
-    }
-
-    @Test
-    fun `TC-72c60f2e-37d1-494a-a211-31e671039f4d 공유를 제공하지 않으면 공유 버튼이 없다`() {
-        setWebDetailScreen(contentSharer = webDetailContentSharer(isTextSupported = false))
-
-        composeRule.onNodeWithContentDescription(DEFAULT_SHARE_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_DESCRIPTION).assertExists()
     }
 
     @Test

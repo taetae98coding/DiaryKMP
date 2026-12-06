@@ -1,10 +1,18 @@
 package io.github.taetae98coding.diary.core.file.impl
 
-import org.koin.core.annotation.ComponentScan
-import org.koin.core.annotation.Configuration
-import org.koin.core.annotation.Module
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import io.github.taetae98coding.diary.core.file.impl.di.FileDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
-@Module
-@ComponentScan
-@Configuration
-public class FileModule
+@BindingContainer
+@ContributesTo(AppScope::class)
+public object FileModule {
+    @Provides
+    @FileDispatcher
+    internal fun providesFileDispatcher(): CoroutineDispatcher = Dispatchers.IO
+}

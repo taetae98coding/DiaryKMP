@@ -55,7 +55,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class ContactDetailShareTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -285,7 +285,6 @@ class ContactDetailShareTest {
             result: ShareResult = ShareResult.COMPLETED,
         ): ContentSharer =
             mockk<ContentSharer> {
-                every { isTextSupported } returns isVCardSupported
                 every { isFileSupported(type = any()) } answers { isVCardSupported && firstArg<ShareFileType>() == ShareFileType.VCARD }
                 coEvery { share(content = any()) } returns result
             }

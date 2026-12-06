@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.web
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.compose.web.WebListEffect
 import io.github.taetae98coding.diary.domain.web.usecase.DeleteWebUseCase
@@ -89,6 +90,7 @@ class SearchHomeWebActionViewModelTest : FunSpec() {
 
         val viewModel: SearchHomeWebViewModel =
             SearchHomeWebViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchWebUseCase = mockk(),
                 deleteWebUseCase = deleteWebUseCase,
                 restoreWebUseCase = restoreWebUseCase,

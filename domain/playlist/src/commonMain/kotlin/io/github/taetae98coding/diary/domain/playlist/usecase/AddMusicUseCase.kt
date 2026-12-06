@@ -1,7 +1,9 @@
 package io.github.taetae98coding.diary.domain.playlist.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.playlist.Music
 import io.github.taetae98coding.diary.core.model.playlist.MusicDetail
+import io.github.taetae98coding.diary.core.model.playlist.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -10,11 +12,10 @@ import io.github.taetae98coding.diary.domain.playlist.link.toOptionalYoutubeVide
 import io.github.taetae98coding.diary.domain.playlist.repository.AccountMusicRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class AddMusicUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -22,7 +23,7 @@ public class AddMusicUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<AddMusicUseCase.Parameter, Uuid>() {
     override suspend fun execute(parameter: Parameter): Uuid {
-        val detail = parameter.detail.validated()
+        val detail = parameter.detail.trimmed().validated()
 
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()

@@ -31,7 +31,7 @@ class FileUploadManagerImplTest :
     BehaviorSpec({
         Given("올리는 중인 파일이 없다") {
             When("파일 올리기를 요청한다") {
-                Then("TC-7b857317-8b88-407f-b455-1e794c6f039b 고른 파일을 읽을 권한을 붙든 뒤 제목과 설명을 담아 올리기를 맡긴다") {
+                Then("고른 파일을 읽을 권한을 붙든 뒤 제목과 설명을 담아 올리기를 맡긴다") {
                     runTest {
                         val fixture = ManagerFixture(isUploading = false)
                         val content = Arb.fileUploadContent().next()

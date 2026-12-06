@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.web.ui.detail.memo
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -73,10 +74,12 @@ class WebDetailMemoViewModelTest : FunSpec() {
 
                     viewModel.select(sort = sort)
                     val itemList = flowOf(viewModel.memoPagingData.first()).asSnapshot()
+                    viewModel.sortUiState.test {
+                        advanceUntilIdle()
+                        expectMostRecentItem() shouldBe ListSortUiState(sort = sort)
+                    }
                     viewModel.viewModelScope.cancel()
                     advanceUntilIdle()
-
-                    viewModel.sortUiState.value shouldBe ListSortUiState(sort = sort)
                     itemList.filterIsInstance<MemoListItem.Content>().map { it.memo } shouldBe listOf(memo)
                     verify(exactly = 1) { pageWebMemoUseCase(parameter = PageWebMemoUseCase.Parameter(webId = webId, sort = sort)) }
                 }
@@ -265,6 +268,7 @@ class WebDetailMemoViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): WebDetailMemoViewModel =
         WebDetailMemoViewModel(
+            savedStateHandle = SavedStateHandle(),
             webId = webId,
             pageWebMemoUseCase = pageWebMemoUseCase,
             finishMemoUseCase = finishMemoUseCase,

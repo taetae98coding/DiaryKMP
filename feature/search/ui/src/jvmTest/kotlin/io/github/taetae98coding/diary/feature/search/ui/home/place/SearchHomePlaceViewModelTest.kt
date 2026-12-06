@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.place
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
 import androidx.paging.testing.asSnapshot
@@ -155,6 +156,7 @@ class SearchHomePlaceViewModelTest : FunSpec() {
     public companion object {
         private fun viewModel(searchPlaceUseCase: SearchPlaceUseCase): SearchHomePlaceViewModel =
             SearchHomePlaceViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchPlaceUseCase = searchPlaceUseCase,
                 deletePlaceUseCase = mockk(),
                 restorePlaceUseCase = mockk(),

@@ -28,7 +28,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.time.Clock
@@ -36,7 +35,7 @@ import kotlin.time.Duration.Companion.hours
 
 // 카드 문구의 오늘은 기기의 현재 시각에서 정해지므로, 시스템 시계를 대신해 날짜가 바뀌는 순간을 만든다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class SearchHomeDDayTodayTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -46,7 +45,6 @@ class SearchHomeDDayTodayTest {
     @Before
     fun setUp() {
         resetAndroidUiDispatcher()
-        stopKoin()
         mockkObject(Clock.System)
         every { Clock.System.now() } answers { today.atStartOfDayIn(TimeZone.currentSystemDefault()) + NOON_OFFSET }
     }
@@ -54,7 +52,6 @@ class SearchHomeDDayTodayTest {
     @After
     fun tearDown() {
         unmockkObject(Clock.System)
-        stopKoin()
     }
 
     @Test

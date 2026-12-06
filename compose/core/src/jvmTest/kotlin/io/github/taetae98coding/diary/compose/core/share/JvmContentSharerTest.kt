@@ -24,11 +24,10 @@ import java.awt.datatransfer.Transferable
 class JvmContentSharerTest :
     FunSpec({
         test("TC-b1822141-1c4e-474d-adb2-d1e47fff9352 데스크톱은 글만 복사로 제공한다") {
-            val sharer = JvmContentSharer(clipboard = mockk())
+            val sharer = JvmContentSharer(clipboard = mockk(relaxUnitFun = true))
 
-            sharer.isTextSupported shouldBe true
+            sharer.share(content = ShareContent.Text(text = Arb.nonBlankString().next())) shouldBe ShareResult.COPIED
             ShareFileType.entries.forEach { type -> sharer.isFileSupported(type = type) shouldBe false }
-            sharer.isSupported(content = ShareContent.Text(text = Arb.nonBlankString().next())) shouldBe true
         }
 
         test("TC-20ffa175-8b1c-4c31-8baf-df1271a3286c 데스크톱 글 공유는 제목 없이 복사한다") {

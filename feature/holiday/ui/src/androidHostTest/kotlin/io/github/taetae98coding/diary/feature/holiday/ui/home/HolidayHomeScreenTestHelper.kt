@@ -16,9 +16,12 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.holiday.GoldenHolidayGroup
 import io.github.taetae98coding.diary.core.model.holiday.Holiday
+import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.domain.holiday.usecase.FetchHolidayUseCase
 import io.github.taetae98coding.diary.domain.holiday.usecase.GetGoldenHolidayUseCase
 import io.github.taetae98coding.diary.feature.holiday.ui.home.HolidayHomeTestFixture.YEAR
@@ -36,10 +39,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateRange
 import kotlinx.datetime.Month
-import org.koin.compose.KoinApplication
-import org.koin.core.module.Module
-import org.koin.dsl.koinConfiguration
-import org.koin.dsl.module
 import kotlin.time.Clock
 
 internal const val THIS_YEAR_PERIOD: String = "Feb 6 ~ Feb 8"
@@ -133,21 +132,24 @@ internal fun nextYearGoldenHolidayGroup(): GoldenHolidayGroup {
     )
 }
 
-// 모듈이 호출마다 달라지는 UseCase를 붙잡아야 해 최상위 val로 둘 수 없고, 그래서 KOIN-W003(그래프 컴파일 타임 검증 불가)이 남는다.
-// 억제 수단은 compileSafety를 끄는 것뿐인데 이 모듈의 프로덕션 정의 검증까지 잃으므로 경고를 그대로 받아들인다.
-internal fun holidayHomeYearViewModelModule(
+internal fun holidayHomeYearViewModelFactory(
     fetchHolidayUseCase: FetchHolidayUseCase,
     getGoldenHolidayUseCase: GetGoldenHolidayUseCase,
-): Module =
-    module {
-        factory { parametersHolder ->
-            HolidayHomeYearViewModel(
-                year = parametersHolder.get(),
-                fetchHolidayUseCase = fetchHolidayUseCase,
-                getGoldenHolidayUseCase = getGoldenHolidayUseCase,
-            )
-        }
-    }
+): MetroViewModelFactory =
+    TestViewModelFactory(
+        manualAssistedFactoryProviders =
+            mapOf(
+                HolidayHomeYearViewModel.Factory::class to {
+                    HolidayHomeYearViewModel.Factory { year ->
+                        HolidayHomeYearViewModel(
+                            year = year,
+                            fetchHolidayUseCase = fetchHolidayUseCase,
+                            getGoldenHolidayUseCase = getGoldenHolidayUseCase,
+                        )
+                    }
+                },
+            ),
+    )
 
 internal fun ComposeContentTestRule.setHolidayHomeScreen(
     targetYear: State<Int?>,
@@ -158,18 +160,20 @@ internal fun ComposeContentTestRule.setHolidayHomeScreen(
     lifecycleOwner: () -> LifecycleOwner? = { null },
     restorationTester: StateRestorationTester? = null,
     launchCount: State<Int>? = null,
+    processRestoreCount: () -> Int? = { null },
     clock: Clock? = null,
 ) {
     val setContent: (@Composable () -> Unit) -> Unit = restorationTester?.let { tester -> tester::setContent } ?: this::setContent
     // 화면 재생성은 구성만 다시 만들고 소유자는 넘겨받으므로 구성 바깥에 두고, 다시 진입하거나 다시 실행한 화면만 새 소유자를 받는다.
-    val viewModelStoreOwnerMap = mutableMapOf<Int?, ViewModelStoreOwner>()
+    // 종료 뒤 복원은 저장된 화면 상태를 넘겨받지만 소유자는 새로 받으므로, processRestoreCount를 올린 뒤 복원하면 새 소유자로 다시 구성된다.
+    val viewModelStoreOwnerMap = mutableMapOf<Pair<Int?, Int?>, ViewModelStoreOwner>()
 
     // launchCount가 바뀌면 저장된 상태 없이 화면을 새로 구성해, 화면에 다시 진입하거나 앱을 다시 실행한 것처럼 만든다.
     setContent {
         key(launchCount?.value) {
             val viewModelStoreOwner =
                 remember {
-                    viewModelStoreOwnerMap.getOrPut(launchCount?.value) {
+                    viewModelStoreOwnerMap.getOrPut(launchCount?.value to processRestoreCount()) {
                         object : ViewModelStoreOwner {
                             override val viewModelStore: ViewModelStore = ViewModelStore()
                         }
@@ -179,31 +183,25 @@ internal fun ComposeContentTestRule.setHolidayHomeScreen(
             CompositionLocalProvider(
                 LocalViewModelStoreOwner provides viewModelStoreOwner,
                 LocalLifecycleOwner provides (lifecycleOwner() ?: LocalLifecycleOwner.current),
+                LocalMetroViewModelFactory provides holidayHomeYearViewModelFactory(fetchHolidayUseCase, getGoldenHolidayUseCase),
             ) {
-                KoinApplication(
-                    configuration =
-                        koinConfiguration {
-                            modules(holidayHomeYearViewModelModule(fetchHolidayUseCase, getGoldenHolidayUseCase))
-                        },
-                ) {
-                    val state =
-                        if (clock == null) {
-                            rememberHolidayHomeScaffoldState(initialYear = YEAR)
-                        } else {
-                            rememberHolidayHomeScaffoldState(clock = clock)
-                        }
-
-                    ScrollToYearEffect(
-                        state = state,
-                        targetYear = targetYear,
-                    )
-                    DiaryTheme {
-                        HolidayHomeScreen(
-                            navigateUp = navigateUp,
-                            navigateToMemoAdd = navigateToMemoAdd,
-                            state = state,
-                        )
+                val state =
+                    if (clock == null) {
+                        rememberHolidayHomeScaffoldState(initialYear = YEAR)
+                    } else {
+                        rememberHolidayHomeScaffoldState(clock = clock)
                     }
+
+                ScrollToYearEffect(
+                    state = state,
+                    targetYear = targetYear,
+                )
+                DiaryTheme {
+                    HolidayHomeScreen(
+                        navigateUp = navigateUp,
+                        navigateToMemoAdd = navigateToMemoAdd,
+                        state = state,
+                    )
                 }
             }
         }

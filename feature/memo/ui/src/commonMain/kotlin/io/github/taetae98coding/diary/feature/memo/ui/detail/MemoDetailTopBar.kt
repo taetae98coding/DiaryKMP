@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBar
 import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBarActionScope
+import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBarMenuItem
 import io.github.taetae98coding.diary.compose.core.share.ShareAction
 import io.github.taetae98coding.diary.compose.icon.AutoAwesome
 import io.github.taetae98coding.diary.compose.icon.ContentCopy
@@ -31,7 +32,6 @@ internal fun MemoDetailTopBar(
     uiStateProvider: () -> MemoDetailUiState = { MemoDetailUiState.Loading },
     componentVisibleProvider: () -> MemoDetailScaffoldComponentVisible = { MemoDetailScaffoldComponentVisible() },
     geminiUiStateProvider: () -> MemoGeminiUiState = { MemoGeminiUiState() },
-    isShareSupported: Boolean = false,
 ) {
     val uiState = uiStateProvider()
     val navigateUpContentDescription = stringResource(Res.string.memo_detail_navigate_up_button_content_description)
@@ -56,28 +56,38 @@ internal fun MemoDetailTopBar(
         },
         actions = {
             if (uiState is MemoDetailUiState.Content) {
-                if (isShareSupported) {
-                    ShareAction(onClick = { onEvent(MemoDetailScaffoldEvent.ClickShare) })
-                }
-                if (geminiUiStateProvider().isButtonVisible) {
-                    IconAction(
-                        icon = DiaryIcons.AutoAwesome,
-                        contentDescription = geminiContentDescription,
-                        onClick = { onEvent(MemoDetailScaffoldEvent.ClickGemini) },
-                    )
-                }
                 MemoDetailFinishAction(content = uiState, onEvent = onEvent)
-                IconAction(
-                    icon = DiaryIcons.ContentCopy,
-                    contentDescription = copyContentDescription,
-                    onClick = { onEvent(MemoDetailScaffoldEvent.ClickCopy) },
-                    isInProgress = uiState.isCopyInProgress,
-                )
-                IconAction(
-                    icon = DiaryIcons.Delete,
-                    contentDescription = deleteContentDescription,
-                    onClick = { onEvent(MemoDetailScaffoldEvent.ClickDelete) },
-                    isInProgress = uiState.isDeleteInProgress,
+                ShareAction(onClick = { onEvent(MemoDetailScaffoldEvent.ClickShare) })
+                MoreAction(
+                    items =
+                        buildList {
+                            if (geminiUiStateProvider().isButtonVisible) {
+                                add(
+                                    DiaryTopBarMenuItem(
+                                        icon = DiaryIcons.AutoAwesome,
+                                        text = geminiContentDescription,
+                                        onClick = { onEvent(MemoDetailScaffoldEvent.ClickGemini) },
+                                    ),
+                                )
+                            }
+                            add(
+                                DiaryTopBarMenuItem(
+                                    icon = DiaryIcons.ContentCopy,
+                                    text = copyContentDescription,
+                                    onClick = { onEvent(MemoDetailScaffoldEvent.ClickCopy) },
+                                    isInProgress = uiState.isCopyInProgress,
+                                ),
+                            )
+                            add(
+                                DiaryTopBarMenuItem(
+                                    icon = DiaryIcons.Delete,
+                                    text = deleteContentDescription,
+                                    onClick = { onEvent(MemoDetailScaffoldEvent.ClickDelete) },
+                                    isInProgress = uiState.isDeleteInProgress,
+                                    isDestructive = true,
+                                ),
+                            )
+                        },
                 )
             }
         },

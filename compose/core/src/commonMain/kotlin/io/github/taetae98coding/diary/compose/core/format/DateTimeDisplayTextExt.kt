@@ -18,8 +18,7 @@ private const val MINUTE_LENGTH = 2
 
 @Composable
 public fun LocalDate.toDisplayText(): String {
-    // 웹에서는 리소스를 비동기로 로드해 첫 컴포지션의 월 이름 배열이 비어 있다.
-    val monthName = stringArrayResource(Res.array.date_display_month_names).getOrNull(month.number - 1) ?: return ""
+    val monthName = stringArrayResource(Res.array.date_display_month_names)[month.number - 1]
 
     return stringResource(
         Res.string.date_display_format,

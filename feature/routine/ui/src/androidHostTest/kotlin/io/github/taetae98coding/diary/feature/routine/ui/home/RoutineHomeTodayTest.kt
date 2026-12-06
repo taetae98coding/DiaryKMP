@@ -12,6 +12,7 @@ import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate
@@ -20,14 +21,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 오늘은 기기의 날짜로 정해지므로 기기 시계만 테스트가 바꾸고, 화면과 RoutineHomeViewModel은 제품 코드를 쓴다.
 // 목록 순서는 저장소가 오늘을 받아 정하므로, 오늘마다 조회되는 순서를 테스트 데이터로 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeTodayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -36,7 +36,6 @@ class RoutineHomeTodayTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(BEFORE_MIDNIGHT)
     }
@@ -224,8 +223,7 @@ class RoutineHomeTodayTest {
             }
 
     private fun toggleViewMode(description: String) {
-        composeRule.onNodeWithContentDescription(description).performClick()
-        composeRule.waitForIdle()
+        composeRule.clickRoutineHomeMoreMenuItem(description)
     }
 
     private fun pressBack() {

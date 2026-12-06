@@ -18,7 +18,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SettingHomeScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -108,18 +107,6 @@ class SettingHomeScaffoldTest {
                 DEFAULT_FILE_ITEM_LABEL,
                 DEFAULT_MCP_ITEM_LABEL,
             )
-    }
-
-    @Test
-    fun `TC-b229f1d1-84b1-4b8c-9994-3e063807175a 파일과 MCP 항목을 제공하지 않는 환경에서는 그 항목을 표시하지 않는다`() {
-        setSettingHomeScaffold(
-            uiState = SettingHomeUiState.Content(itemList = settingHomeItemList - SettingHomeItem.FILE - SettingHomeItem.MCP),
-        )
-
-        composeRule.onNodeWithText(DEFAULT_FILE_ITEM_LABEL).assertDoesNotExist()
-        composeRule.onNodeWithText(DEFAULT_MCP_ITEM_LABEL).assertDoesNotExist()
-        displayedItemLabels() shouldBe
-            listOf(DEFAULT_HOLIDAY_ITEM_LABEL, DEFAULT_MAP_ITEM_LABEL, DEFAULT_GEMINI_ITEM_LABEL)
     }
 
     @Test

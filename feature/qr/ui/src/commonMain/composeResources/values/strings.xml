@@ -14,6 +14,7 @@
     <string name="qr_scan_button_content_description">Scan QR code</string>
     <string name="qr_camera_permission_denied_message">Allow camera access to scan QR codes.</string>
     <string name="qr_scan_title">Scan QR code</string>
+    <string name="qr_scan_zoom_ratio">%1$sx</string>
     <string name="qr_add_info_tab_content_description">Info</string>
     <string name="qr_add_qr_tab_content_description">QR</string>
     <string name="qr_format_label">Format</string>

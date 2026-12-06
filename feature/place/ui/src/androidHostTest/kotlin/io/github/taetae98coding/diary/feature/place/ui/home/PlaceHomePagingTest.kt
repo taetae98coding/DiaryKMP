@@ -32,7 +32,7 @@ import kotlin.uuid.Uuid
 // 기기에 저장된 장소를 한 번에 PAGE_SIZE씩 나누어 불러오는 목록을 실제 페이지 조회로 구성한다.
 // 첫 조회는 앞쪽 한 페이지만 불러오고 나머지 자리는 아직 준비되지 않은 자리로 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class PlaceHomePagingTest {
     @get:Rule
     val composeRule = createComposeRule()

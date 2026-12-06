@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.lifecycle.Lifecycle
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -23,13 +24,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 기록 안내와 실행 취소는 제품 RoutineHomeScreen과 RoutineHomeViewModel로 실행하고, 기록의 저장과 삭제는 UseCase mock이 흉내 낸다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeQuickRecordUndoTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -38,7 +38,6 @@ class RoutineHomeQuickRecordUndoTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(TODAY)
     }
@@ -291,9 +290,9 @@ class RoutineHomeQuickRecordUndoTest {
     }
 
     private fun switchToCalendarAndBack() {
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION)
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION)
         composeRule.waitForIdle()
     }
 

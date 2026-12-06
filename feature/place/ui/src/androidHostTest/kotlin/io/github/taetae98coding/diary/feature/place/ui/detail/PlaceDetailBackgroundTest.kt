@@ -22,6 +22,7 @@ import io.github.taetae98coding.diary.feature.place.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.place.ui.TestDiaryMap
 import io.github.taetae98coding.diary.feature.place.ui.add.placeTestTag
 import io.github.taetae98coding.diary.feature.place.ui.diaryMapCoordinateInFormPrecision
+import io.github.taetae98coding.diary.feature.place.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.place.ui.search.DEFAULT_QUERY_PLACEHOLDER
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -35,7 +36,7 @@ import org.robolectric.annotation.Config
 
 // 앱이 종료되지 않은 채 백그라운드에 갔다가 같은 화면으로 돌아오는 경계를 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class PlaceDetailBackgroundTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -80,7 +81,7 @@ class PlaceDetailBackgroundTest {
     fun `TC-971b64fb-beb3-4d6b-92c8-4097f2f4b37d 앱이 백그라운드에 다녀와도 열려 있던 장소 검색이 남는다`() {
         setPlaceDetailScreen(tagViewModel = detailTagScreenTestViewModel())
         composeRule.input(TITLE_INDEX).performTextReplacement(CHANGED_TITLE)
-        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_SEARCH_MENU_ITEM_TEXT).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText(DEFAULT_QUERY_PLACEHOLDER).performTextInput(SEARCH_QUERY)
         composeRule.waitForIdle()

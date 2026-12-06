@@ -32,7 +32,9 @@ internal class AndroidLibraryPrimitivePlugin : Plugin<Project> {
         extensions.configure<KotlinMultiplatformExtension> {
             extensions.configure<KotlinMultiplatformAndroidLibraryTarget> {
                 namespace = namespace()
-                compileSdk = BuildLogic.COMPILE_SDK
+                compileSdk {
+                    version = release(BuildLogic.COMPILE_SDK) { minorApiLevel = BuildLogic.COMPILE_SDK_MINOR }
+                }
                 minSdk = BuildLogic.MIN_SDK
             }
         }
@@ -49,36 +51,15 @@ internal class AndroidLibraryPrimitivePlugin : Plugin<Project> {
 
                     // iOS는 기본 템플릿의 ios 그룹을 다시 두어 iosMain이 이 그룹의 자식이 되게 한다.
                     // withIos()만 두면 타깃 소스셋만 자식이 되어 iosMain의 actual이 이 그룹의 expect를 보지 못한다.
-                    group("nonWasm") {
-                        withAndroidLibrary()
-                        withJvm()
-                        group("ios") {
-                            withIos()
-                        }
-                    }
-
-                    group("jvmWasm") {
-                        withJvm()
-                        withWasmJs()
-                    }
-
                     group("nonAndroid") {
                         withJvm()
-                        withWasmJs()
                         group("ios") {
                             withIos()
                         }
-                    }
-
-                    group("nonIos") {
-                        withAndroidLibrary()
-                        withJvm()
-                        withWasmJs()
                     }
 
                     group("nonJvm") {
                         withAndroidLibrary()
-                        withWasmJs()
                         group("ios") {
                             withIos()
                         }

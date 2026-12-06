@@ -29,6 +29,7 @@ import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineFinishedListNavKey
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineInputUnit
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineSelectCycle
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate
 
@@ -76,14 +77,14 @@ internal class RoutineFinishedListRobot(
 
     // RoutineHome의 목록 보기에는 달력 보기로 바꾸는 동작과 완료된 루틴 진입이 놓인다.
     fun assertHomeListView() {
-        composeRule.waitUntilRoutineFinishedListExists(hasContentDescription(SHOW_CALENDAR_DESCRIPTION))
+        composeRule.waitUntilRoutineFinishedListExists(routineHomeMoreButton())
         composeRule.onNodeWithText(HOME_FINISHED_LIST_LABEL).assertExists()
         composeRule.onAllNodesWithText(FINISHED_LIST_TITLE).assertCountEquals(0)
     }
 
     fun assertFinishedListShown() {
         composeRule.waitUntilRoutineFinishedListExists(hasText(FINISHED_LIST_TITLE))
-        composeRule.onAllNodesWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertCountEquals(0)
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
     }
 
     fun assertFinishedListNotShown() {

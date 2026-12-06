@@ -25,7 +25,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
@@ -33,13 +33,19 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.ui.NavDisplay
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import io.github.taetae98coding.diary.compose.qr.QR_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.qr.Qr
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
+import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshUiState
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
+import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagViewModel
+import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.qr.api.QrAddNavKey
 import io.github.taetae98coding.diary.feature.qr.api.QrDetailNavKey
 import io.github.taetae98coding.diary.feature.qr.api.QrHomeNavKey
@@ -59,6 +65,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.qrCodeValue
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.QrDetailEffect
 import io.github.taetae98coding.diary.feature.qr.ui.detail.QrDetailUiState
@@ -78,21 +85,15 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.KoinApplication
-import org.koin.core.context.stopKoin
-import org.koin.dsl.koinConfiguration
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class QrNavDisplayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -107,13 +108,7 @@ class QrNavDisplayTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
-    }
-
-    @After
-    fun tearDown() {
-        stopKoin()
     }
 
     @Test
@@ -259,7 +254,7 @@ class QrNavDisplayTest {
         composeRule.isTabSelected(INFO_TAB_INDEX) shouldBe true
         composeRule.titleInputText() shouldBe qr.detail.title
         composeRule.qrCodeValue() shouldBe qr.detail.value
-        composeRule.onNodeWithContentDescription(DEFAULT_UNDO_DESCRIPTION).assertIsNotEnabled()
+        composeRule.onMoreMenuItem(DEFAULT_UNDO_DESCRIPTION).assertIsNotEnabled()
         detailViewModelList.forEach { viewModel -> verify(exactly = 0) { viewModel.update(detail = any()) } }
     }
 
@@ -318,7 +313,7 @@ class QrNavDisplayTest {
         composeRule.onNode(qrCard(qr)).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(QrNavDisplayMoreNavKey, QrHomeNavKey)
@@ -430,58 +425,63 @@ class QrNavDisplayTest {
 
     @Composable
     private fun QrNavDisplayTestHost(content: @Composable () -> Unit) {
+        val savedStateRegistryOwner = LocalSavedStateRegistryOwner.current
         val viewModelStoreOwner =
-            remember {
-                object : ViewModelStoreOwner {
-                    override val viewModelStore: ViewModelStore = ViewModelStore()
-                }
-            }
+            remember(savedStateRegistryOwner) { ViewModelStoreOwner(viewModelStore = ViewModelStore(), savedStateRegistryOwner = savedStateRegistryOwner) }
 
         CompositionLocalProvider(
             LocalViewModelStoreOwner provides viewModelStoreOwner,
             LocalResultEventBus provides resultEventBus,
+            LocalMetroViewModelFactory provides remember { navDisplayViewModelFactory() },
         ) {
-            KoinApplication(configuration = koinConfiguration { modules(navDisplayViewModelModule()) }) {
-                DiaryTheme(content = content)
-            }
+            DiaryTheme(content = content)
         }
     }
 
     // 화면을 떠나면 ViewModel이 정리되므로 정리 호출에 답하는 relaxed mock을 쓴다.
-    private fun navDisplayViewModelModule() =
-        module {
-            factory { addTagScreenTestViewModel() }
-            factory { detailTagScreenTestViewModel() }
-            factory {
-                mockk<QrHomeViewModel>(relaxed = true).apply {
-                    every { qrPagingData } returns MutableStateFlow(qrPagingDataOf(homeQrList))
-                    every { effect } returns emptyFlow()
-                }
-            }
-            factory {
-                mockk<SyncRefreshViewModel>(relaxed = true).apply {
-                    every { uiState } returns MutableStateFlow(SyncRefreshUiState())
-                }
-            }
-            factory { parameters ->
-                val id = parameters.get<Uuid>()
-                val qr = homeQrList.first { qr -> qr.id == id }
-                mockk<QrDetailViewModel>(relaxed = true)
-                    .apply {
-                        val effectChannel = Channel<QrDetailEffect>(capacity = Channel.BUFFERED)
-                        every { uiState } returns MutableStateFlow(QrDetailUiState.Content(id = qr.id, detail = qr.detail))
-                        every { effect } returns effectChannel.receiveAsFlow()
-                        every { delete() } answers { detailEffect?.let(effectChannel::trySend) }
-                    }.also(detailViewModelList::add)
-            }
-            factory {
-                mockk<QrAddViewModel>(relaxed = true)
-                    .apply {
-                        every { uiState } returns MutableStateFlow(QrAddUiState())
-                        every { effect } returns emptyFlow()
-                    }.also(addViewModelList::add)
-            }
-        }
+    private fun navDisplayViewModelFactory(): MetroViewModelFactory =
+        TestViewModelFactory(
+            viewModelProviders =
+                mapOf(
+                    QrHomeViewModel::class to {
+                        mockk<QrHomeViewModel>(relaxed = true).apply {
+                            every { qrPagingData } returns MutableStateFlow(qrPagingDataOf(homeQrList))
+                            every { effect } returns emptyFlow()
+                        }
+                    },
+                    SyncRefreshViewModel::class to {
+                        mockk<SyncRefreshViewModel>(relaxed = true).apply {
+                            every { uiState } returns MutableStateFlow(SyncRefreshUiState())
+                        }
+                    },
+                    QrAddViewModel::class to {
+                        mockk<QrAddViewModel>(relaxed = true)
+                            .apply {
+                                stubScanWaiting()
+                                every { uiState } returns MutableStateFlow(QrAddUiState())
+                                every { effect } returns emptyFlow()
+                            }.also(addViewModelList::add)
+                    },
+                ),
+            manualAssistedFactoryProviders =
+                mapOf(
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
+                    EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
+                    QrDetailViewModel.Factory::class to {
+                        QrDetailViewModel.Factory { id ->
+                            val qr = homeQrList.first { qr -> qr.id == id }
+                            mockk<QrDetailViewModel>(relaxed = true)
+                                .apply {
+                                    stubScanWaiting()
+                                    val effectChannel = Channel<QrDetailEffect>(capacity = Channel.BUFFERED)
+                                    every { uiState } returns MutableStateFlow(QrDetailUiState.Content(id = qr.id, detail = qr.detail))
+                                    every { effect } returns effectChannel.receiveAsFlow()
+                                    every { delete() } answers { detailEffect?.let(effectChannel::trySend) }
+                                }.also(detailViewModelList::add)
+                        }
+                    },
+                ),
+        )
 
     public companion object {
         private const val DEFAULT_ADD_DESCRIPTION = "Add QR code"

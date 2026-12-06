@@ -28,6 +28,7 @@
         <item>11</item>
         <item>12</item>
     </string-array>
+    <string name="top_bar_more_button_content_description">더보기</string>
     <string name="clear_text_field_button_content_description">지우기</string>
     <string name="date_picker_dialog_cancel">취소</string>
     <string name="date_picker_dialog_confirm">확인</string>

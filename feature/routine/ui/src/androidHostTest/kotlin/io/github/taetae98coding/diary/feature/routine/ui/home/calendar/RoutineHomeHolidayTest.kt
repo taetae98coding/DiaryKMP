@@ -34,7 +34,10 @@ import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHo
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.RoutineHomeHolidayUiState
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.holiday.RoutineHomeHolidayViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.nonBlankString
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -59,7 +62,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h2000dp")
+@Config(qualifiers = "ko-w411dp-h2000dp")
 class RoutineHomeHolidayTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -152,7 +155,7 @@ class RoutineHomeHolidayTest {
         composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.RESUMED }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(KOREAN_LIST_VIEW_MODE_DESCRIPTION).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain KOREAN_LIST_VIEW_MODE_DESCRIPTION
         composeRule.onNodeWithText(koreanTitle(october)).assertIsDisplayed()
         composeRule.routineHomeCalendarItemBoundsOn(text = HANGUL_DAY_NAME, date = LocalDate(year = 2026, month = Month.OCTOBER, day = 9), yearMonth = october) shouldHaveSize 1
     }
@@ -171,7 +174,7 @@ class RoutineHomeHolidayTest {
         composeRule.onNodeWithText(CONSTITUTION_DAY_NAME).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(KOREAN_LIST_VIEW_MODE_DESCRIPTION).assertIsDisplayed()
+        composeRule.routineHomeMoreMenuItemNameList() shouldContain KOREAN_LIST_VIEW_MODE_DESCRIPTION
         composeRule.onNodeWithText(koreanTitle(JULY_2026)).assertIsDisplayed()
         composeRule.onNodeWithText(CONSTITUTION_DAY_NAME).assertIsDisplayed()
         composeRule.onAllNodes(isDialog()).assertCountEquals(0)
@@ -223,7 +226,7 @@ class RoutineHomeHolidayTest {
 
     @Test
     fun `TC-83a0068c-783e-4745-bf07-e2136d93ef45 대상 연도의 공휴일 조회에 실패하면 공휴일 없이 달력을 표시한다`() {
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "HolidayFetchError").next()
         setRoutineHomeScreen(
             recordList = listOf(record(title = WORKOUT_TITLE, date = july(day = 10))),
             holidayViewModel = holidayViewModel(getCalendarHolidayUseCase = getCalendarHolidayUseCase(result = Result.failure(IllegalStateException(errorMessage)))),
@@ -236,7 +239,7 @@ class RoutineHomeHolidayTest {
     fun `TC-90d5f4db-fa74-483b-9b4b-988d84dc6669 공휴일 동기화가 실패해도 알리지 않고 다른 대상 연도의 동기화와 달력 표시를 계속한다`() {
         val december = YearMonth(year = 2026, month = Month.DECEMBER)
         val recordDate = LocalDate(year = 2026, month = Month.DECEMBER, day = 10)
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "HolidayFetchError").next()
         val fetchHolidayUseCase = mockk<FetchHolidayUseCase>()
         coEvery { fetchHolidayUseCase(parameter = 2026) } returns Result.failure(IllegalStateException(errorMessage))
         coEvery { fetchHolidayUseCase(parameter = 2027) } returns Result.success(emptyList())

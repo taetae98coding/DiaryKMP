@@ -4,11 +4,13 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import io.github.taetae98coding.diary.domain.share.MAX_SHARE_TEXT_BYTES
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.io.InputStream
+import java.io.Reader
 import kotlin.coroutines.cancellation.CancellationException
 
 public class ShareStreamReader internal constructor(
@@ -30,16 +32,37 @@ public class ShareStreamReader internal constructor(
             provider?.packageName != context.packageName
         }
 
-    public suspend fun readText(uri: Uri): String =
+    public suspend fun readText(
+        uri: Uri,
+        consume: (Sequence<String>) -> String,
+    ): String =
         withContext(dispatcher) {
             runCatchingReadFailure {
-                context.contentResolver.openInputStream(uri)?.use { stream -> stream.readTextWithin(MAX_SHARE_TEXT_BYTES) }
+                context.contentResolver.openInputStream(uri)?.use { stream -> consume(stream.bufferedReader().pieces(job = coroutineContext.job)) }
             }.orEmpty()
         }
 }
 
-// 한도를 넘는 파일은 끝까지 읽지 않고, 넘는다는 것을 알 수 있는 길이까지만 읽는다.
-private fun InputStream.readTextWithin(maxBytes: Int): String = readNBytes(maxBytes + 1).decodeToString()
+// 줄바꿈 바로 뒤에서 조각을 나누고, 줄바꿈 없이 긴 줄도 메모리에 다 담지 않도록 일정 길이마다 나눈다. 두 글자로 이루어진 문자는 가르지 않는다.
+private fun Reader.pieces(job: Job): Sequence<String> =
+    sequence {
+        val builder = StringBuilder()
+        while (true) {
+            val code = read()
+            if (code < 0) break
+
+            val char = code.toChar()
+            builder.append(char)
+            if (char == '\n' || (builder.length >= MAX_PIECE_LENGTH && !char.isHighSurrogate())) {
+                job.ensureActive()
+                yield(builder.toString())
+                builder.clear()
+            }
+        }
+        if (builder.isNotEmpty()) yield(builder.toString())
+    }
+
+private const val MAX_PIECE_LENGTH = 8 * 1024
 
 // 보낸 앱이 권한을 주지 않았거나 파일이 사라진 주소는 열지 못한 것으로 다루고, 취소는 그대로 전달한다.
 private inline fun <T> runCatchingReadFailure(block: () -> T): T? =

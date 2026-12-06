@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.file.FileUploadEvent
@@ -97,13 +98,14 @@ internal class FileAddMocks {
         state.value = FileUploadState.Idle
     }
 
-    fun viewModel(): FileAddViewModel {
+    fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()): FileAddViewModel {
         val getStateUseCase = mockk<GetFileUploadStateUseCase>()
         every { getStateUseCase() } returns state.map { value -> Result.success(value) }
         val getEventUseCase = mockk<GetFileUploadEventUseCase>()
         every { getEventUseCase() } returns eventFlow.map { event -> Result.success(event) }
 
         return FileAddViewModel(
+            savedStateHandle = savedStateHandle,
             readFileUploadSourceUseCase = readUseCase,
             requestFileUploadUseCase = requestUseCase,
             getFileUploadStateUseCase = getStateUseCase,
@@ -121,7 +123,8 @@ internal class FileAddMocks {
 
 internal class FileAddTestScreen(
     val mocks: FileAddMocks = FileAddMocks(),
-    val viewModel: FileAddViewModel = mocks.viewModel(),
+    val savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    val viewModel: FileAddViewModel = mocks.viewModel(savedStateHandle = savedStateHandle),
     private val accountViewModel: FileAddAccountViewModel = mocks.accountViewModel(),
 ) {
     // 파일 선택 도구가 돌려줄 파일. null이면 고르지 않고 닫는다.
@@ -169,3 +172,6 @@ internal fun ComposeContentTestRule.clickChooseFile() {
 }
 
 internal fun ComposeContentTestRule.snackbarCount(message: String): Int = onAllNodesWithText(message).fetchSemanticsNodes().size
+
+// 시스템이 앱을 정리하면 ViewModel은 사라지고 저장 상태만 남으므로, 저장된 값으로 새 저장 상태를 만든다.
+internal fun SavedStateHandle.restored(): SavedStateHandle = SavedStateHandle(initialState = keys().associateWith { key -> get<Any?>(key) })

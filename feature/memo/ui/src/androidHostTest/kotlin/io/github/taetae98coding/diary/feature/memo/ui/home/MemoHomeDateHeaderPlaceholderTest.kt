@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
@@ -46,7 +47,7 @@ import org.robolectric.annotation.Config
 // 첫 조회는 앞쪽 메모만 돌려주고 뒤쪽은 아직 준비되지 않은 자리로 남긴다.
 // 이어지는 조회는 기본으로 끝나지 않게 두어 준비되지 않은 메모가 로딩 상태로 계속 표시되게 하고, 나중 메모를 주면 그 메모를 돌려준다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoHomeDateHeaderPlaceholderTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -159,6 +160,7 @@ class MemoHomeDateHeaderPlaceholderTest {
         }
 
         return MemoHomeViewModel(
+            savedStateHandle = SavedStateHandle(),
             getMemoFilterUseCase = getMemoFilterUseCase,
             getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
             getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,

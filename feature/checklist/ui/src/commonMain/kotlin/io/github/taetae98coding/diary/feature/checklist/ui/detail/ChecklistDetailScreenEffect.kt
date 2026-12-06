@@ -42,7 +42,6 @@ internal fun ChecklistDetailItemAddEffect(
         when (value) {
             is ChecklistDetailItemEffect.AddSucceeded -> {
                 state.itemInputState.clear()
-                state.bringItemInputIntoView()
             }
         }
     }

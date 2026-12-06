@@ -1,6 +1,6 @@
 # DDayHome 화면 디자인
 
-기준 스펙: [DDayHome 화면 스펙](../spec/client/dday-home.md), [디데이 앱 스펙](../spec/client/dday.md), [DDay 목록·상세 배치 스펙](../spec/client/dday-list-detail.md), [태그 필터 스펙](../spec/client/tag-filter.md), [목록 필터 반영 스펙](../spec/client/list-filter.md), [새로고침 스펙](../spec/client/sync-refresh.md), [페이지 조회 목록의 자리 표시 스펙](../spec/client/paged-list-placeholder.md), [목록 빈 상태 스펙](../spec/client/list-empty-state.md)
+기준 스펙: [DDayHome 화면 스펙](../spec/client/dday-home.md), [디데이 앱 스펙](../spec/client/dday.md), [DDay 목록·상세 배치 스펙](../spec/client/dday-list-detail.md), [태그 필터 스펙](../spec/client/tag-filter.md), [목록 필터 반영 스펙](../spec/client/list-filter.md), [새로고침 스펙](../spec/client/sync-refresh.md), [페이지 조회 목록의 자리 표시 스펙](../spec/client/paged-list-placeholder.md), [목록 빈 상태 스펙](../spec/client/list-empty-state.md), [SearchHome 화면 스펙](../spec/client/search-home.md)
 
 화면 구조, 추가 버튼, 카드 조작, 삭제 스와이프, 자리 표시·빈 상태·새로고침, 격자와 시스템 영역, 추가 단축키의 공통 표현은 [항목 목록 화면 공통 디자인](./entity-home.md)을 따른다. 이 문서는 DDayHome에서만 다른 표현과, 다른 화면이 함께 쓰는 `디데이 카드`를 다룬다.
 
@@ -8,13 +8,13 @@
 
 목록이 상세 영역과 자리를 나눠 쓰는 배치와 그 자리에서의 버튼 노출은 [DDay 목록·상세 배치 디자인](./dday-list-detail.md)을 따른다.
 
-상단 바 시작 쪽에 뒤로가기 동작을, 그 바로 뒤에 화면 이름을 제목으로 표시한다. 제목은 시작 쪽에 맞춘다. 상단 바의 끝 쪽에는 필터 아이콘 버튼 하나만 둔다. 디데이 검색은 이 화면의 범위 밖이므로 [MemoHome 목록 디자인](./memo-home.md)이 필터 버튼 앞에 두는 검색 버튼에 해당하는 자리를 비워 둔다. 기준 스펙이 정렬 선택을 제공하지 않으므로 정렬 줄은 두지 않는다.
+상단 바 시작 쪽에 뒤로가기 동작을, 그 바로 뒤에 화면 이름을 제목으로 표시한다. 제목은 시작 쪽에 맞춘다. 상단 바의 끝 쪽에는 검색 아이콘 버튼과 필터 아이콘 버튼을 이 순서로 나란히 둔다. 검색 버튼을 액션의 첫 자리에 두고 필터 버튼을 가장 끝에 두는 것은 [MemoHome 목록 디자인](./memo-home.md)과 [TagHome 목록 디자인](./tag-home.md)도 같으므로, 사용자는 어느 화면에서도 같은 자리에서 검색과 필터를 찾는다. 기준 스펙이 정렬 선택을 제공하지 않으므로 정렬 줄은 두지 않는다.
 
 본문 전체는 디데이 목록 영역 하나로 채운다.
 
 ```mermaid
 flowchart TB
-    top["상단 바<br/>뒤로가기 · 디데이 · 필터"]
+    top["상단 바<br/>뒤로가기 · 디데이 · 검색 · 필터"]
     grid["디데이 목록<br/>2열 고정 격자"]
     fab["떠 있는 디데이 추가 버튼<br/>오른쪽 아래"]
     top --> grid
@@ -26,6 +26,14 @@ flowchart TB
 버튼에는 추가를 뜻하는 Material Symbols `add` 아이콘만 표시하고 라벨은 두지 않는다. 버튼의 모양과 크기는 플랫폼 기본 플로팅 액션 버튼을 따르고, 플랫폼별 표현은 [떠 있는 동작 버튼 디자인](./floating-action-button.md)을 따른다. 버튼의 이름을 알려 주는 설명 표시는 [아이콘 버튼 설명 디자인](./icon-button-tooltip.md)을 따른다.
 
 버튼은 목록이 비어 있거나 필터를 적용해 두었어도 같은 자리에 같은 모양으로 표시하고, 비활성으로 표시하지 않는다. 버튼을 누르면 진행 표시 없이 바로 [DDayAdd 화면](./dday-add.md)으로 이동한다.
+
+## 검색 진입
+
+검색 아이콘 버튼에는 돋보기 아이콘만 표시하고 라벨, 배지, 숫자는 표시하지 않으며 기본 상단 바 아이콘 색을 사용한다. 버튼의 이름은 [아이콘 버튼 설명 디자인](./icon-button-tooltip.md)의 설명 표시와 접근성 이름으로 제공하고, iOS의 설명 표시는 [상단 바](./top-bar.md)를 따른다.
+
+목록이 비어 있어도, 필터를 적용해 두었어도 버튼은 같은 모양으로 표시하며 비활성 표현을 사용하지 않는다. 필터를 적용해 두었을 때 필터 버튼이 주요 색으로 바뀌는 것과 달리 검색 버튼의 색은 바뀌지 않는다.
+
+버튼을 누르면 진행 표시 없이 바로 [SearchHome 화면](./search-home.md)으로 이동하며, 디데이 탭이 선택된 상태로 시작한다. 넓은 창에서 목록과 상세 영역을 함께 표시하던 중이어도 SearchHome은 단독으로 표시한다.
 
 ## 필터 진입
 
@@ -107,7 +115,7 @@ flowchart TB
 
 목록을 불러오지 못했을 때는 별도 오류 안내나 다시 시도 버튼을 표시하지 않고 같은 빈 상태를 표시한다.
 
-빈 상태에서도 상단 바의 필터 아이콘 버튼과 떠 있는 디데이 추가 버튼은 같은 자리에 같은 모양으로 표시한다.
+빈 상태에서도 상단 바의 검색 버튼과 필터 아이콘 버튼, 떠 있는 디데이 추가 버튼은 같은 자리에 같은 모양으로 표시한다.
 
 ## 새로고침
 
@@ -126,6 +134,7 @@ flowchart TB
 | 항목 | 한국어 | 그 외 기본 |
 | --- | --- | --- |
 | 상단 바 제목 | `디데이` | `D-Day` |
+| 검색 버튼 접근성 이름 | `검색` | `Search` |
 | 디데이 추가 버튼 접근성 이름 | `디데이 추가` | `Add D-Day` |
 | 빈 상태 제목 문구 | `아직 디데이가 없습니다` | `No D-Days yet` |
 | 빈 상태 보조 문구 | `추가 버튼으로 새 디데이를 만들 수 있습니다` | `Use the add button to create a D-Day.` |

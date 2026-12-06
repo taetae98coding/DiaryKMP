@@ -15,43 +15,43 @@ import io.github.taetae98coding.diary.compose.credential.google.GoogleCredential
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.authentication.AppleCredential
 import io.github.taetae98coding.diary.core.model.authentication.GoogleCredential
+import io.github.taetae98coding.diary.core.testing.authentication.googleCredentialIdToken
 import io.github.taetae98coding.diary.logger.core.DiaryLog
 import io.github.taetae98coding.diary.logger.core.DiaryLogger
 import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
+import io.kotest.property.arbitrary.next
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.coroutines.cancellation.CancellationException
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class LoginHomeScreenBoundaryTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     @Test
-    fun `TC-bc91f0c6-4bba-4e54-b547-f3db93b94fbf 흐름 중 화면이 재생성되면 흐름을 중단하고 안내 없이 다시 선택할 수 있다`() {
+    fun `TC-bc91f0c6-4bba-4e54-b547-f3db93b94fbf 흐름 중 화면이 재생성되어도 흐름이 이어지고 받은 인증 결과로 로그인한다`() {
+        val credential = Arb.googleCredentialIdToken().next()
         val restorationTester = StateRestorationTester(composeRule)
-        val viewModel = screenTestViewModel()
+        val fixture = LoginHomeTestFixture()
         val googleCredentialsManager = mockGoogleCredentialsManager()
+        val platformResult = CompletableDeferred<GoogleCredential>()
         val cancelledList = mutableListOf<Throwable>()
         coEvery { googleCredentialsManager.signIn() } coAnswers {
             try {
-                awaitCancellation()
+                platformResult.await()
             } catch (exception: CancellationException) {
                 cancelledList += exception
                 throw exception
@@ -63,7 +63,7 @@ class LoginHomeScreenBoundaryTest {
                     navigateUp = {},
                     googleCredentialsManager = googleCredentialsManager,
                     appleCredentialsManager = mockk(),
-                    viewModel = viewModel,
+                    viewModel = fixture.viewModel,
                 )
             }
         }
@@ -72,16 +72,13 @@ class LoginHomeScreenBoundaryTest {
         composeRule.waitForIdle()
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
-
-        cancelledList.size shouldBe 1
-        composeRule.onNodeWithText(DEFAULT_SIGN_IN_FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertDoesNotExist()
-        verify(exactly = 0) { viewModel.signInWithGoogle(any()) }
-
-        composeRule.onNodeWithContentDescription(DEFAULT_GOOGLE_BUTTON_DESCRIPTION).performClick()
+        composeRule.runOnIdle { platformResult.complete(credential) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 2) { googleCredentialsManager.signIn() }
+        cancelledList.shouldBeEmpty()
+        coVerify(exactly = 1) { googleCredentialsManager.signIn() }
+        coVerify(exactly = 1) { fixture.googleUseCase(parameter = credential) }
+        composeRule.onNodeWithText(DEFAULT_SIGN_IN_FAILED_MESSAGE).assertDoesNotExist()
     }
 
     @Test
@@ -111,7 +108,7 @@ class LoginHomeScreenBoundaryTest {
     @Test
     fun `TC-0599fd8a-8e41-4262-869a-ae93c4a8b472 앱 로그인 전에 끝난 취소와 인증 결과 획득 실패는 오류 보고를 남기지 않는다`() {
         val logList = recordLog()
-        val viewModel = screenTestViewModel()
+        val viewModel = LoginHomeTestFixture().viewModel
         val googleCredentialsManager = mockGoogleCredentialsManager()
         val appleCredentialsManager = mockAppleCredentialsManager()
         coEvery { googleCredentialsManager.signIn() } throws GoogleCredentialsUserCancelException() andThenThrows GoogleCredentialsException()

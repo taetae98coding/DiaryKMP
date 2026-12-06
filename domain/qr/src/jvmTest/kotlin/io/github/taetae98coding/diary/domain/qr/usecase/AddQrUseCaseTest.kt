@@ -100,6 +100,32 @@ class AddQrUseCaseTest :
             }
         }
 
+        listOf(
+            " " to "공백 한 칸",
+            "\n" to "줄바꿈 하나",
+        ).forEach { (blankValue, label) ->
+            Given("제목 회사와 $label 인 값이 입력되어 있다") {
+                val getAccountUseCase = mockk<GetAccountUseCase>()
+                val accountQrRepository = mockk<AccountQrRepository>(relaxed = true)
+                val useCase =
+                    AddQrUseCase(
+                        getAccountUseCase = getAccountUseCase,
+                        requestSyncUseCase = requestSyncUseCase(),
+                        accountQrRepository = accountQrRepository,
+                        clock = Clock.System,
+                    )
+
+                When("QR을 추가한다") {
+                    Then("TC-2c698a82-a235-47a9-ba0e-0404823ef7ee QR 값 미입력 예외로 실패하고 QR을 저장하지 않는다") {
+                        val result = useCase(parameter = AddQrUseCase.Parameter(detail = Arb.qrDetail(title = "회사", value = blankValue).next(), tagIdSet = emptySet()))
+
+                        result.shouldBeFailure().shouldBeInstanceOf<QrValueEmptyException>()
+                        coVerify(exactly = 0) { accountQrRepository.upsert(account = any(), qr = any(), tagIdSet = any()) }
+                    }
+                }
+            }
+        }
+
         Given("현재 계정이 준비되어 있다") {
             val account = Arb.accountUser().next()
             val qrSlot = slot<Qr>()
@@ -172,29 +198,20 @@ class AddQrUseCaseTest :
                     firstId shouldNotBe secondId
                 }
 
-                Then("TC-aa007f02-aa4e-44be-92b8-1964418944c9 입력한 제목, 설명과 QR 값을 앞뒤 공백과 줄바꿈까지 그대로 저장한다") {
-                    val expected =
-                        Arb
-                            .qrDetail(
-                                title = "  title-${Arb.string().next()}  ",
-                                description = "  ${Arb.string().next()}\n${Arb.string().next()}  ",
-                                value = "  ${Arb.string().next()}\n${Arb.string().next()}  ",
-                            ).next()
+                Then("TC-062ac62c-0b8b-40ca-82d8-9fa4bf3a271d 제목, 설명과 값은 앞뒤 공백을 지우고 가운데 줄바꿈은 남긴다") {
+                    val detail = Arb.qrDetail(title = " 회사 ", description = "출입용  ", value = listOf(" ", "a", "b", " ").joinToString(separator = "\n")).next()
 
-                    useCase(parameter = AddQrUseCase.Parameter(detail = expected, tagIdSet = emptySet())).shouldBeSuccess()
+                    useCase(parameter = AddQrUseCase.Parameter(detail = detail, tagIdSet = emptySet())).shouldBeSuccess()
 
-                    qrSlot.captured.detail shouldBe expected
+                    qrSlot.captured.detail shouldBe detail.copy(title = "회사", description = "출입용", value = "a\nb")
                 }
 
-                listOf(
-                    Arb.qrDetail(description = "").next() to "빈 설명",
-                    Arb.qrDetail(value = " ").next() to "공백 한 칸뿐인 QR 값",
-                ).forEach { (expected, label) ->
-                    Then("TC-0d1466ab-6e5b-4972-b234-bf25bb3416cb ${label}이어도 QR을 저장하고 입력한 설명과 QR 값을 그대로 기록한다") {
-                        useCase(parameter = AddQrUseCase.Parameter(detail = expected, tagIdSet = emptySet())).shouldBeSuccess()
+                Then("TC-2f20ae8a-881f-4479-8990-b31b61d5c103 설명이 비어 있어도 QR을 저장한다") {
+                    val detail = Arb.qrDetail(title = "회사", description = "", value = "abc").next()
 
-                        qrSlot.captured.detail shouldBe expected
-                    }
+                    useCase(parameter = AddQrUseCase.Parameter(detail = detail, tagIdSet = emptySet())).shouldBeSuccess()
+
+                    qrSlot.captured.detail shouldBe detail
                 }
 
                 Then("TC-e84a4d1c-7428-4be5-9f6c-794e3791ac01 미삭제 상태와 추가 시각을 저장한다") {

@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.routine.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -53,6 +54,7 @@ class RoutineAddTargetTagStateTest : FunSpec() {
                     }
                     val viewModel =
                         EntityAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialTagId = tag.id,
                             pageTagUseCase = mockk<PageTagUseCase>(relaxed = true),
                             getSelectedTagUseCase = getSelectedTagUseCase,

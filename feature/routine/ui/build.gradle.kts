@@ -15,6 +15,7 @@ kotlin {
                 implementation(projects.domain.tag)
                 implementation(projects.feature.core)
                 implementation(projects.feature.routine.api)
+                implementation(projects.feature.search.api)
                 implementation(projects.feature.tag.api)
                 implementation(projects.library.composeUi)
             }

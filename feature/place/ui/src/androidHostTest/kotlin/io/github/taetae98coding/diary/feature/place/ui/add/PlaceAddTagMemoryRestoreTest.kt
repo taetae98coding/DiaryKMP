@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.compose.map.DiaryMapCoordinate
 import io.github.taetae98coding.diary.compose.map.provider.DiaryMapProvider
@@ -37,7 +38,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class PlaceAddTagMemoryRestoreTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -45,7 +46,7 @@ class PlaceAddTagMemoryRestoreTest {
     private lateinit var restorationTesterHolder: StateRestorationTester
 
     @Test
-    fun `TC-baeab7b1-e21d-42dd-b491-17b9fc0d4559 TagDetail 장소 탭에서 진입했으면 메모리 정리 뒤 복원할 때 대상 태그만 선택된다`() {
+    fun `TC-864fac96-d1d4-48bb-9bd0-fc845ab4ec8f TagDetail 장소 탭에서 진입했으면 메모리 정리 뒤 복원할 때 대상 태그와 더 고른 태그가 남는다`() {
         val targetTag = placeTestTag(title = TARGET_TAG_TITLE)
         val otherTag = placeTestTag(title = OTHER_TAG_TITLE)
         val viewModelList = setRestorablePlaceAddScreen(initialTagId = targetTag.id, tagList = listOf(targetTag, otherTag))
@@ -56,14 +57,14 @@ class PlaceAddTagMemoryRestoreTest {
         restore(viewModelList)
 
         composeRule.onNodeWithText(TARGET_TAG_TITLE).assertExists()
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
         viewModelList
             .last()
-            .selectionUiState.value.tagIdSet shouldBe setOf(targetTag.id)
+            .selectionUiState.value.tagIdSet shouldBe setOf(targetTag.id, otherTag.id)
     }
 
     @Test
-    fun `TC-baeab7b1-e21d-42dd-b491-17b9fc0d4559 그 밖의 경로로 진입했으면 메모리 정리 뒤 복원할 때 선택된 태그가 없다`() {
+    fun `TC-864fac96-d1d4-48bb-9bd0-fc845ab4ec8f 그 밖의 경로로 진입했으면 메모리 정리 뒤 복원할 때 고른 태그가 남는다`() {
         val tag = placeTestTag(title = OTHER_TAG_TITLE)
         val viewModelList = setRestorablePlaceAddScreen(initialTagId = null, tagList = listOf(tag))
         composeRule.runOnIdle { viewModelList.last().add(tagId = tag.id) }
@@ -72,14 +73,14 @@ class PlaceAddTagMemoryRestoreTest {
 
         restore(viewModelList)
 
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
         viewModelList
             .last()
-            .selectionUiState.value.tagIdSet shouldBe emptySet()
+            .selectionUiState.value.tagIdSet shouldBe setOf(tag.id)
     }
 
     @Test
-    fun `TC-baeab7b1-e21d-42dd-b491-17b9fc0d4559 메모리 정리 뒤 복원하면 입력 내용과 컬러, 기본 지도를 다시 확인한 뒤의 지도 제공자와 위치가 복원된다`() {
+    fun `TC-864fac96-d1d4-48bb-9bd0-fc845ab4ec8f 메모리 정리 뒤 복원하면 입력 내용과 컬러, 기본 지도를 다시 확인한 뒤의 지도 제공자와 위치가 복원된다`() {
         val coordinate = Arb.coordinate().next().toDiaryMapCoordinate()
         val restorationTester = StateRestorationTester(composeRule)
         val defaultProviderHistory = mutableListOf<MapProvider?>()
@@ -121,16 +122,17 @@ class PlaceAddTagMemoryRestoreTest {
         }
     }
 
-    // 메모리 정리 뒤에는 태그 선택을 들고 있던 상태 객체도 새로 만들어지므로, 복원할 때마다 같은 진입 경로의 새 인스턴스를 쓴다.
+    // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로, 앞선 객체의 저장 상태로 같은 진입 경로의 새 인스턴스를 만든다.
     private fun setRestorablePlaceAddScreen(
         initialTagId: Uuid?,
         tagList: List<Tag>,
     ): List<EntityAddTagViewModel> {
         val viewModelList = mutableListOf<EntityAddTagViewModel>()
+        val savedStateHandleList = mutableListOf<SavedStateHandle>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTesterHolder = restorationTester
         restorationTester.setContent {
-            val tagViewModel = remember { tagViewModel(initialTagId = initialTagId, tagList = tagList).also(viewModelList::add) }
+            val tagViewModel = remember { tagViewModel(initialTagId = initialTagId, tagList = tagList, savedStateHandle = restoredSavedStateHandle(savedStateHandleList)).also(viewModelList::add) }
 
             PlaceAddScreenTestTheme {
                 PlaceAddScreen(
@@ -161,6 +163,7 @@ class PlaceAddTagMemoryRestoreTest {
     private fun tagViewModel(
         initialTagId: Uuid?,
         tagList: List<Tag>,
+        savedStateHandle: SavedStateHandle,
     ): EntityAddTagViewModel {
         val pageTagUseCase = mockk<PageTagUseCase>()
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(tagList)))
@@ -171,10 +174,19 @@ class PlaceAddTagMemoryRestoreTest {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = savedStateHandle,
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,
         )
+    }
+
+    // 시스템이 저장해 둔 값으로 새 저장 상태를 만들어, 복원된 객체가 앞선 객체의 값을 이어받게 한다.
+    private fun restoredSavedStateHandle(savedStateHandleList: MutableList<SavedStateHandle>): SavedStateHandle {
+        val savedStateHandle = savedStateHandleList.lastOrNull()?.let { previous -> SavedStateHandle(initialState = previous.keys().associateWith { key -> previous.get<Any?>(key) }) } ?: SavedStateHandle()
+        savedStateHandleList += savedStateHandle
+
+        return savedStateHandle
     }
 
     private companion object {

@@ -27,7 +27,7 @@ flowchart TD
 
 ### 확인하는 기기
 
-판정 확인은 Android에서만 한다. Play Integrity는 Google Play가 제공하는 Android 전용 수단이기 때문이다. iOS, 데스크톱 앱, 웹에서는 확인하지 않으며, 확인하지 않는다는 안내도 표시하지 않는다.
+판정 확인은 Android에서만 한다. Play Integrity는 Google Play가 제공하는 Android 전용 수단이기 때문이다. iOS와 데스크톱 앱에서는 확인하지 않으며, 확인하지 않는다는 안내도 표시하지 않는다.
 
 확인은 로그인 여부와 무관하다. 게스트도 사용자도 같은 계기에 같은 방식으로 확인한다.
 

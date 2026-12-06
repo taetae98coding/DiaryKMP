@@ -44,7 +44,7 @@ import kotlin.uuid.Uuid
 
 // 연결 입력은 칩 영역 안에서만 스크롤되므로, 바깥 본문을 스크롤하지 않고도 칩이 보이는 창 크기로 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class TagAddScreenLinkTest {
     @get:Rule
     val composeRule = createComposeRule()

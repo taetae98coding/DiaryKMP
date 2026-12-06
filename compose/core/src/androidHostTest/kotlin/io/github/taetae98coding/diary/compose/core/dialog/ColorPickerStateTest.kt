@@ -15,10 +15,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class ColorPickerStateTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -43,9 +41,9 @@ class ColorPickerStateTest {
             val argb = initialColor.toArgb()
 
             return ColorPickerState(
-                redSliderState = SliderState(value = (argb shr 16 and 0xFF).toFloat(), valueRange = 0F..255F),
-                greenSliderState = SliderState(value = (argb shr 8 and 0xFF).toFloat(), valueRange = 0F..255F),
-                blueSliderState = SliderState(value = (argb and 0xFF).toFloat(), valueRange = 0F..255F),
+                redSliderState = SliderState(value = (argb shr 16 and 0xFF).toFloat(), trackRange = 0F..255F),
+                greenSliderState = SliderState(value = (argb shr 8 and 0xFF).toFloat(), trackRange = 0F..255F),
+                blueSliderState = SliderState(value = (argb and 0xFF).toFloat(), trackRange = 0F..255F),
                 hexTextFieldState = TextFieldState(initialText = initialColor.toHexString()),
             )
         }

@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeListRestorationTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -62,6 +62,7 @@ class RoutineHomeListRestorationTest {
                 RoutineHomeScreen(
                     navigateToAdd = {},
                     navigateToDetail = {},
+                    navigateToSearch = {},
                     navigateToFilter = {},
                     navigateToFinishedList = {},
                     componentVisibleProvider = { RoutineHomeScaffoldComponentVisible() },

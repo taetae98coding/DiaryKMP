@@ -50,7 +50,7 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class DDayHomeDeleteTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -233,6 +233,7 @@ class DDayHomeDeleteTest {
             DiaryTheme {
                 DDayHomeScreen(
                     navigateUp = {},
+                    navigateToSearch = {},
                     navigateToAdd = {},
                     navigateToDetail = {},
                     navigateToFilter = {},

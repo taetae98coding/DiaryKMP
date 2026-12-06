@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.web.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -25,9 +26,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -55,7 +58,7 @@ class WebAddTagViewModelTest : FunSpec() {
                 val item = tag()
                 val useCase = mockk<PageTagUseCase>()
                 every { useCase(parameter = "") } returns flowOf(Result.success(PagingData.from(listOf(item))))
-                val viewModel = EntityAddTagViewModel(initialTagId = null, pageTagUseCase = useCase, getSelectedTagUseCase = mockk(relaxed = true))
+                val viewModel = EntityAddTagViewModel(savedStateHandle = SavedStateHandle(), initialTagId = null, pageTagUseCase = useCase, getSelectedTagUseCase = mockk(relaxed = true))
 
                 val itemList = flowOf(viewModel.selectableTagPagingData.first()).asSnapshot()
                 viewModel.viewModelScope.cancel()
@@ -80,6 +83,7 @@ class WebAddTagViewModelTest : FunSpec() {
                 val tag = tag()
                 val viewModel = viewModel(initialTagId = null, selectedTagList = listOf(tag))
 
+                backgroundScope.launch { viewModel.selectionUiState.collect() }
                 viewModel.add(tagId = tag.id)
                 advanceUntilIdle()
 
@@ -98,6 +102,7 @@ class WebAddTagViewModelTest : FunSpec() {
                 val secondTag = tag()
                 val viewModel = viewModel(initialTagId = null)
 
+                backgroundScope.launch { viewModel.selectionUiState.collect() }
                 viewModel.add(tagId = firstTag.id)
                 viewModel.add(tagId = secondTag.id)
                 viewModel.remove(tagId = firstTag.id)
@@ -112,6 +117,7 @@ class WebAddTagViewModelTest : FunSpec() {
                 val tag = tag()
                 val viewModel = viewModel(initialTagId = tag.id, selectedTagList = listOf(tag))
 
+                backgroundScope.launch { viewModel.selectionUiState.collect() }
                 viewModel.selectionUiState.value.tagIdSet shouldBe setOf(tag.id)
 
                 viewModel.uiState.test {
@@ -122,9 +128,11 @@ class WebAddTagViewModelTest : FunSpec() {
 
                 val otherTag = tag()
                 viewModel.add(tagId = otherTag.id)
+                advanceUntilIdle()
                 viewModel.selectionUiState.value.tagIdSet shouldBe setOf(tag.id, otherTag.id)
 
                 viewModel.remove(tagId = tag.id)
+                advanceUntilIdle()
                 viewModel.selectionUiState.value.tagIdSet shouldBe setOf(otherTag.id)
             }
         }
@@ -161,6 +169,7 @@ class WebAddTagViewModelTest : FunSpec() {
                     }
                     val viewModel =
                         EntityAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialTagId = null,
                             pageTagUseCase = mockk(relaxed = true),
                             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -192,6 +201,7 @@ class WebAddTagViewModelTest : FunSpec() {
                 every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Tag>())))
                 val viewModel =
                     EntityAddTagViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         initialTagId = tag.id,
                         pageTagUseCase = pageTagUseCase,
                         getSelectedTagUseCase = getSelectedTagUseCase,
@@ -221,6 +231,7 @@ class WebAddTagViewModelTest : FunSpec() {
                 every { getSelectedTagUseCase(parameter = any()) } returns selectedTagFlow
                 val viewModel =
                     EntityAddTagViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         initialTagId = tag.id,
                         pageTagUseCase = pageTagUseCase,
                         getSelectedTagUseCase = getSelectedTagUseCase,
@@ -250,6 +261,7 @@ class WebAddTagViewModelTest : FunSpec() {
                 every { pageTagUseCase(parameter = query) } returns flowOf(Result.success(PagingData.from(matchedTagList)))
                 val viewModel =
                     EntityAddTagViewModel(
+                        savedStateHandle = SavedStateHandle(),
                         initialTagId = null,
                         pageTagUseCase = pageTagUseCase,
                         getSelectedTagUseCase = mockk(relaxed = true),
@@ -282,6 +294,7 @@ class WebAddTagViewModelTest : FunSpec() {
         every { getSelectedTagUseCase(parameter = any()) } returns flowOf(Result.success(selectedTagList))
 
         return EntityAddTagViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

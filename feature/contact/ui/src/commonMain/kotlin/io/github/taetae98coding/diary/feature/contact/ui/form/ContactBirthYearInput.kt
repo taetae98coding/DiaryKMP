@@ -1,6 +1,10 @@
 package io.github.taetae98coding.diary.feature.contact.ui.form
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,7 +48,11 @@ internal fun ContactBirthYearInput(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 inputTransformation = ContactBirthYearInputTransformation,
             )
-            AnimatedVisibility(visible = state.birthday != null) {
+            CapturedAnimatedVisibility(
+                visible = state.birthday != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
                 Text(
                     text = stringResource(Res.string.contact_birth_year_from_birthday),
                     modifier =

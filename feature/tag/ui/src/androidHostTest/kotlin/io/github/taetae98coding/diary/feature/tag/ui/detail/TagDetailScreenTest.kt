@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -44,14 +45,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.viewmodel.koinViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -143,7 +142,7 @@ class TagDetailScreenTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
-                    placeMapViewModel = koinViewModel(),
+                    placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
                     navigateToPlaceAdd = {},
@@ -243,7 +242,7 @@ class TagDetailScreenTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
-                    placeMapViewModel = koinViewModel(),
+                    placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
                     navigateToPlaceAdd = {},
@@ -278,7 +277,6 @@ class TagDetailScreenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenUpdateTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -327,6 +325,17 @@ class TagDetailScreenUpdateTest {
 
             composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun `TC-643e14f7-0fe3-4f86-b506-394b20785f21 제목 앞에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        setTagDetailScreen(storedLoadedViewModel())
+        composeRule.waitForIdle()
+
+        composeRule.titleInput().performTextReplacement(" $TAG_TITLE")
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
     }
 
     @Test
@@ -425,7 +434,7 @@ class TagDetailScreenUpdateTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
-                    placeMapViewModel = koinViewModel(),
+                    placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
                     navigateToPlaceAdd = {},
@@ -454,7 +463,6 @@ class TagDetailScreenUpdateTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -663,7 +671,7 @@ class TagDetailScreenActionTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
-                    placeMapViewModel = koinViewModel(),
+                    placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
                     navigateToPlaceAdd = {},
@@ -688,7 +696,6 @@ class TagDetailScreenActionTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScreenMessageTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -729,7 +736,7 @@ class TagDetailScreenMessageTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = titleLoadedViewModel(),
-                    placeMapViewModel = koinViewModel(),
+                    placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
                     navigateToPlaceAdd = {},
@@ -782,7 +789,7 @@ class TagDetailScreenMessageTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
-                    placeMapViewModel = koinViewModel(),
+                    placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
                     navigateToPlaceAdd = {},

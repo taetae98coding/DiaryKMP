@@ -83,7 +83,6 @@ internal fun WebDetailScreen(
             onTagPickerEvent = { event -> handleEntityTagPickerEvent(event = event, tagViewModel = tagViewModel, navigateToTagAdd = navigateToTagAdd) },
             webViewContent = webViewContent,
             modifier = modifier,
-            isShareVisible = contentSharer.isTextSupported,
             state = scaffoldState,
             formState = formState,
             tagPagingItems = tagPagingItems,

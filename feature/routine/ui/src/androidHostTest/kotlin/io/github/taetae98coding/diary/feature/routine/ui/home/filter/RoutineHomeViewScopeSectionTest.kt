@@ -42,7 +42,6 @@ import kotlin.uuid.Uuid
 
 // 필터의 보기 범위 영역을 확인한다. 고른 값의 저장과 목록 반영은 ViewModel과 조회 테스트가 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class RoutineHomeViewScopeSectionTest {
     @get:Rule
     val composeRule = createComposeRule()

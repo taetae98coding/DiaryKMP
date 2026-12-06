@@ -21,7 +21,9 @@ internal class AndroidApplicationPrimitivePlugin : Plugin<Project> {
 
     private fun Project.configureApplication() {
         extensions.configure<ApplicationExtension> {
-            compileSdk = BuildLogic.COMPILE_SDK
+            compileSdk {
+                version = release(BuildLogic.COMPILE_SDK) { minorApiLevel = BuildLogic.COMPILE_SDK_MINOR }
+            }
 
             defaultConfig {
                 minSdk = BuildLogic.MIN_SDK

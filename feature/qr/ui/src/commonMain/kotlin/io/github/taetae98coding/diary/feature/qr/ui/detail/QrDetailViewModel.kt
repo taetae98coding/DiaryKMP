@@ -2,6 +2,13 @@ package io.github.taetae98coding.diary.feature.qr.ui.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
@@ -9,6 +16,7 @@ import io.github.taetae98coding.diary.domain.qr.usecase.DeleteQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.FindQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.UpdateQrUseCase
 import io.github.taetae98coding.diary.domain.setting.usecase.GetDefaultMapProviderUseCase
+import io.github.taetae98coding.diary.feature.qr.ui.add.QrScanWaitingOwner
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -19,18 +27,27 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.annotation.InjectedParam
-import org.koin.core.annotation.KoinViewModel
 import kotlin.uuid.Uuid
 
-@KoinViewModel
+@AssistedInject
 internal class QrDetailViewModel(
-    @InjectedParam private val id: Uuid,
+    @Assisted private val id: Uuid,
     private val updateQrUseCase: UpdateQrUseCase,
     private val deleteQrUseCase: DeleteQrUseCase,
     findQrUseCase: FindQrUseCase,
     getDefaultMapProviderUseCase: GetDefaultMapProviderUseCase,
-) : ViewModel() {
+) : ViewModel(),
+    QrScanWaitingOwner {
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ManualViewModelAssistedFactory {
+        fun create(id: Uuid): QrDetailViewModel
+    }
+
+    override val isScanWaiting: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+
     private val isUpdateInProgress = MutableStateFlow(false)
     private val isDeleteInProgress = MutableStateFlow(false)
 
@@ -90,5 +107,13 @@ internal class QrDetailViewModel(
                 isDeleteInProgress.value = false
             }
         }
+    }
+
+    override fun markScanWaiting() {
+        isScanWaiting.value = true
+    }
+
+    override fun clearScanWaiting() {
+        isScanWaiting.value = false
     }
 }

@@ -131,7 +131,6 @@ internal fun MemoDetailScreen(
             geminiUiStateProvider = { geminiUiState },
             componentVisibleProvider = componentVisibleProvider,
             isStandalone = isStandalone,
-            isShareSupported = shareHandler.isSupported,
             shareSheetState = shareHandler.sheetState,
         )
     }
@@ -139,7 +138,6 @@ internal fun MemoDetailScreen(
 
 @Stable
 private class MemoDetailShareHandler(
-    val isSupported: Boolean,
     val sheetState: DialogState,
     val onEvent: (MemoDetailScaffoldEvent.Share) -> Unit,
 )
@@ -158,7 +156,6 @@ private fun rememberMemoDetailShareHandler(
 
     return remember(sheetState, sharer, scaffoldState, coroutineScope) {
         MemoDetailShareHandler(
-            isSupported = sharer.support.isTextSupported,
             sheetState = sheetState,
             onEvent = { event ->
                 handleMemoDetailShareEvent(
@@ -196,7 +193,7 @@ private fun rememberShownMemoDetailContent(uiState: MemoDetailUiState): MemoDeta
     val content = uiState as? MemoDetailUiState.Content
     val lastContent = remember { mutableStateOf<MemoDetailUiState.Content?>(null) }
 
-    SideEffect {
+    SideEffect(content) {
         if (content != null) lastContent.value = content
     }
 

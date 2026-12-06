@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 
 // 입력과 기록 내역이 한 화면에 모두 놓이도록 세로로 긴 창에서 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h2400dp")
+@Config(qualifiers = "w480dp-h2400dp")
 class RoutineDetailRestorationTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -24,7 +24,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SearchHomeScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -74,6 +73,22 @@ class SearchHomeScaffoldTest {
         composeRule.onNodeWithText(DEFAULT_MEMO_TAB_LABEL).assertIsNotSelected()
         composeRule.onNodeWithText(DEFAULT_TAG_TAB_LABEL).assertIsNotSelected()
         composeRule.onNodeWithText(DEFAULT_PLACE_TAB_LABEL).assertIsNotSelected()
+    }
+
+    @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 디데이 시작 유형이면 디데이 유형이 선택된다`() {
+        setSearchHomeScaffold(initialType = SearchHomeType.DDAY)
+
+        composeRule.onNodeWithText(DEFAULT_DDAY_TAB_LABEL).assertIsSelected()
+        composeRule.onNodeWithText(DEFAULT_MEMO_TAB_LABEL).assertIsNotSelected()
+    }
+
+    @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 루틴 시작 유형이면 루틴 유형이 선택된다`() {
+        setSearchHomeScaffold(initialType = SearchHomeType.ROUTINE)
+
+        composeRule.onNodeWithText(DEFAULT_ROUTINE_TAB_LABEL).assertIsSelected()
+        composeRule.onNodeWithText(DEFAULT_MEMO_TAB_LABEL).assertIsNotSelected()
     }
 
     @Test

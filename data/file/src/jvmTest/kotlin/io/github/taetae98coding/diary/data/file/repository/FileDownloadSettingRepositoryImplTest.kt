@@ -127,13 +127,4 @@ class FileDownloadSettingRepositoryImplTest :
             }
             coVerify(exactly = 0) { downloadDataSource.releaseDirectory(directory = any()) }
         }
-
-        test("폴더를 고를 수 있는지는 플랫폼의 저장 위치가 정한다") {
-            listOf(true, false).forEach { isSelectable ->
-                val downloadDataSource = mockk<FileDownloadLocalDataSource>()
-                every { downloadDataSource.isDirectorySelectable } returns isSelectable
-
-                FileDownloadSettingRepositoryImpl(fileDownloadSettingLocalDataSource = mockk(), fileDownloadLocalDataSource = downloadDataSource).isDirectorySelectable() shouldBe isSelectable
-            }
-        }
     })

@@ -13,3 +13,10 @@ public data class TagDetail(
         public val EMPTY: TagDetail = TagDetail(emoji = "", title = "", description = "", color = 0L)
     }
 }
+
+public fun TagDetail.trimmed(): TagDetail =
+    copy(
+        emoji = emoji.trim(),
+        title = title.trim(),
+        description = description.trim(),
+    )

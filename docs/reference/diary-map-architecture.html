@@ -211,7 +211,7 @@
 
   <h1>DiaryMap 구조 · State 관리와 naver-map / google-map 연동</h1>
   <p class="sub">
-    하나의 <code>DiaryMapState</code>가 네 플랫폼 × 두 제공자에 어떻게 이어지는지, 그리고 각 SDK가 어디서 어떻게 붙는지를 코드에서 역산해 적는다.
+    하나의 <code>DiaryMapState</code>가 세 플랫폼 × 두 제공자에 어떻게 이어지는지, 그리고 각 SDK가 어디서 어떻게 붙는지를 코드에서 역산해 적는다.
   </p>
   <div class="meta">
     <span><b>기준</b> 저장소 <code>compose:map</code> · 커밋 <code>4c2b4569</code></span>
@@ -232,7 +232,7 @@
         <li><a href="#state">State 관리 — <code>DiaryMapState</code></a></li>
         <li><a href="#identity">지도 인스턴스를 지키는 두 장치 — <code>movableContentOf</code>와 콜백 신원</a></li>
         <li><a href="#layout">제공자 전환 컨트롤과 배치</a></li>
-        <li><a href="#platform">플랫폼별 연동 (Android / iOS / JVM / wasmJs)</a></li>
+        <li><a href="#platform">플랫폼별 연동 (Android / iOS / JVM)</a></li>
         <li><a href="#contrast">같은 동작을 두 SDK에서 얻는 방법 대조</a></li>
         <li><a href="#pin">핀 마커 — 한 모양을 네 방식으로 그린다</a></li>
         <li><a href="#auth">인증 키 배선</a></li>
@@ -268,7 +268,7 @@
         <div class="v">
           <span class="tag naver">naver</span> <span class="tag google">google</span>
           <code>internal expect fun NaverMap(...)</code> · <code>internal expect fun GoogleMap(...)</code><br>
-          <span class="note">두 <code>expect</code>는 각각 <code>naver</code>·<code>google</code> 하위 패키지에 있고, androidMain · iosMain · jvmMain · wasmJsMain이 같은 하위 패키지에 <code>actual</code>을 낸다. 시그니처는 넷 모두 같다 — <code>modifier</code>, <code>state</code>, <code>onSpotClick</code>, <code>onPinClick</code>.</span>
+          <span class="note">두 <code>expect</code>는 각각 <code>naver</code>·<code>google</code> 하위 패키지에 있고, androidMain · iosMain · jvmMain이 같은 하위 패키지에 <code>actual</code>을 낸다. 시그니처는 셋 모두 같다 — <code>modifier</code>, <code>state</code>, <code>onSpotClick</code>, <code>onPinClick</code>.</span>
         </div>
       </div>
     </div>
@@ -317,20 +317,9 @@
           </tr>
           <tr>
             <td><code>jvmMain</code></td>
-            <td><code>DiaryMapLayout.jvm.kt</code> → <code>CARD</code><br><span class="path">web/</span> <code>MapWebView</code>, <code>MapHttpServer</code>, <code>MapMessage</code>, <code>MapScript</code>, <code>MapWebViewDrainMessageEffect</code>, <code>MapWebViewSpotMarkerEffect</code>, <code>MapWebViewPinMarkersEffect</code>, <code>MapWebViewMoveCameraEffect</code></td>
+            <td><code>DiaryMapLayout.jvm.kt</code> → <code>CARD</code><br><span class="path">web/</span> <code>MapWebView</code>, <code>MapHttpServer</code>, <code>MapMessage</code>, <code>MapScript</code>, <code>DiaryMapPinScript</code>, <code>MapWebViewDrainMessageEffect</code>, <code>MapWebViewSpotMarkerEffect</code>, <code>MapWebViewPinMarkersEffect</code>, <code>MapWebViewMoveCameraEffect</code></td>
             <td><code>NaverMap.jvm</code>, <code>NaverMapHttpServer</code>, <span class="path">resources/naver-map.html</span></td>
             <td><code>GoogleMap.jvm</code>, <code>GoogleMapHttpServer</code>, <span class="path">resources/google-map.html</span></td>
-          </tr>
-          <tr>
-            <td><code>wasmJsMain</code></td>
-            <td><code>DiaryMapLayout.wasmJs.kt</code> → <code>CARD</code><br><span class="path">web/</span> <code>MapOptions</code></td>
-            <td><code>NaverMap.wasmJs</code>, <code>NaverMapState</code></td>
-            <td><code>GoogleMap.wasmJs</code>, <code>GoogleMapState</code></td>
-          </tr>
-          <tr>
-            <td><code>jvmWasmMain</code></td>
-            <td><span class="path">web/</span> <code>DiaryMapPinScript</code> <span class="note">— 핀과 마커 모양을 JSON 문자열로 만드는 코드. JVM 웹뷰와 wasm이 같은 직렬화를 쓰기 위해 만든 중간 소스셋이다.</span></td>
-            <td colspan="2" class="note">제공자 구분 없음</td>
           </tr>
         </tbody>
       </table>
@@ -504,7 +493,7 @@
         </p>
       </div>
       <div class="card">
-        <h4><code>DiaryMapLayout.CARD</code> — JVM · wasmJs</h4>
+        <h4><code>DiaryMapLayout.CARD</code> — JVM</h4>
         <p class="note">
           <code>Card</code> 안에서 <code>PrimaryTabRow</code>가 위쪽에 붙고, 지도가 <code>weight(1F)</code>로 남은 영역을 채운다.
           겹치지 않는다.
@@ -513,7 +502,7 @@
     </div>
     <p>
       기본값은 <code>public expect val defaultDiaryMapLayout</code>으로 플랫폼이 정한다. Android·iOS는 <code>OVERLAY</code>,
-      JVM·wasmJs는 <code>CARD</code>다. <b>JVM과 웹의 지도는 Compose가 아닌 별도 표시 계층</b>(네이티브 웹뷰, DOM 요소)에 그려져
+      JVM은 <code>CARD</code>다. <b>JVM의 지도는 Compose가 아닌 별도 표시 계층</b>(네이티브 웹뷰)에 그려져
       Compose 컴포저블을 그 위에 겹칠 수 없기 때문이다. 배치한 화면이 <code>layout</code> 파라미터로 덮어쓸 수도 있다.
     </p>
     <p class="note">
@@ -528,13 +517,12 @@
     <p class="note">
       현재 위치 표시는 Android·iOS의 네 구현에만 있다. 넷 모두 <code>compose:permission</code>의 <code>rememberIsPermissionGranted(Permission.LOCATION)</code>로
       위치 권한 여부를 읽어 현재 위치 점과 현 위치 버튼을 켜고 끌 뿐, 지도가 권한을 요청하지는 않는다. 권한 여부는 화면이 다시 <code>RESUMED</code>가 될 때마다 새로 확인되므로
-      앱 밖에서 권한을 바꾸고 돌아와도 반영된다. JVM·wasmJs 지도에는 현재 위치 표시가 없다.
+      앱 밖에서 권한을 바꾸고 돌아와도 반영된다. JVM 지도에는 현재 위치 표시가 없다.
     </p>
     <div class="tabs" role="tablist">
       <button role="tab" data-panel="android" aria-selected="true">Android</button>
       <button role="tab" data-panel="ios" aria-selected="false">iOS</button>
       <button role="tab" data-panel="jvm" aria-selected="false">JVM 데스크톱</button>
-      <button role="tab" data-panel="wasm" aria-selected="false">wasmJs</button>
     </div>
 
     <div class="panel" id="panel-android">
@@ -726,50 +714,8 @@
           </p>
           <p class="note">
             초기 카메라가 없을 때의 확대 수준을 <code>Math.ceil(Math.log2(viewportSize / 256))</code>으로 계산해 세계 지도가 영역을 채우게 한다.
-            wasm 구현도 같은 식을 쓴다.
           </p>
         </div>
-      </div>
-    </div>
-
-    <div class="panel" id="panel-wasm" hidden>
-      <p>
-        웹에서는 SDK가 이미 페이지에 있다. <code>app/wasm</code>의 <code>index.html</code>이 두 SDK를 <code>async</code>로 불러오고,
-        준비 시점을 프라미스로 노출한다.
-      </p>
-      <pre><span class="c">// app/wasm/src/commonMain/resources/index.html</span>
-window.diaryNaverMapReady = <span class="f">new</span> <span class="v">Promise</span>((resolve) =&gt; { window.diaryNaverMapLoaded = resolve; });
-window.diaryGoogleMapReady = <span class="f">new</span> <span class="v">Promise</span>((resolve) =&gt; { window.diaryGoogleMapLoaded = resolve; });
-<span class="c">// …maps.js?ncpKeyId=${naverMapNcpKeyId}&amp;callback=diaryNaverMapLoaded</span>
-<span class="c">// …maps/api/js?key=${googleMapApiKey}&amp;loading=async&amp;callback=diaryGoogleMapLoaded</span></pre>
-      <p>
-        Kotlin 쪽은 지도 조작 객체를 <code>js("(() => { … })()")</code>로 만들고, 그것을 <code>external interface</code>로 타입만 붙여 다룬다.
-        JS 클로저가 지도·마커·옵저버를 들고 있고, Kotlin은 인터페이스의 여섯 함수만 부른다.
-      </p>
-      <pre><span class="c">// NaverMapState.kt / GoogleMapState.kt — 두 파일이 같은 모양이다</span>
-<span class="f">internal external interface</span> NaverMapState : JsAny {
-    <span class="f">fun</span> <span class="f">attach</span>(element: HTMLElement)
-    <span class="f">fun</span> <span class="f">release</span>(element: HTMLElement)
-    <span class="f">fun</span> <span class="f">showSpot</span>(latitude: Double, longitude: Double)
-    <span class="f">fun</span> <span class="f">clearSpot</span>()
-    <span class="f">fun</span> <span class="f">setPins</span>(pinsJson: String)
-    <span class="f">fun</span> <span class="f">moveTo</span>(latitude: Double, longitude: Double)
-}</pre>
-      <ul>
-        <li><b>DOM 부착</b> — <code>HtmlElementView</code>로 <code>div</code>(100% × 100%)를 만들고 <code>attach(element)</code>. <code>onRelease</code>에서 <code>release(element)</code>.</li>
-        <li><b>준비 대기</b> — <code>attach</code>는 <code>await window.diaryNaverMapReady</code>로 SDK를 기다린 뒤, <code>currentElement !== newElement</code>면 그동안 요소가 바뀐 것이므로 중단한다.</li>
-        <li><b>크기 0 회피</b> — <code>ResizeObserver</code>로 <code>clientWidth/Height</code>가 0이 아닐 때 지도를 만든다. 네이버는 이후 리사이즈마다 <code>map.autoResize()</code>를 부르고, Google은 지도가 이미 있으면 즉시 반환한다.</li>
-        <li><b>대기 상태</b> — 지도가 아직 없을 때 들어온 지점·핀·이동은 <code>pendingSpot</code>·<code>pendingPins</code>·<code>pendingCenter</code>에 쌓아 두고, 지도가 만들어지면 <code>applySpot</code>·<code>applyPins</code>·<code>applyCenter</code>로 한 번에 반영한다.</li>
-        <li><b>콜백</b> — Kotlin 람다(<code>onCamera</code>, <code>onSpot</code>, <code>onPin</code>)를 <code>js()</code> 인자로 넘겨 JS에서 직접 부른다. <code>@Suppress("UnusedParameter")</code>가 붙은 것은 컴파일러가 <code>js()</code> 본문의 참조를 보지 못하기 때문이다.</li>
-        <li><b>정리</b> — <code>dispose()</code>가 옵저버 해제, 마커 <code>setMap(null)</code>, 지도 정리를 한다. 네이버는 <code>map.destroy()</code>를 부르고 Google은 참조만 버린다(JS SDK에 파괴 API가 없다).</li>
-      </ul>
-      <div class="gotcha">
-        <h4><code>js()</code> 제약이 구조를 정했다</h4>
-        <p>
-          Kotlin/Wasm의 <code>js()</code>는 <b>톱레벨 함수의 본문 전체</b>여야 하고 문자열 보간을 쓸 수 없다.
-          그래서 지도 객체 전체를 하나의 IIFE 표현식으로 만들고, 값은 인자(<code>options: JsAny</code>, <code>pinsJson: String</code>)로만 건넨다.
-          옵션에 카메라를 합치는 것도 보간 대신 <code>MapOptions.kt</code>의 <code>Object.assign</code> 헬퍼로 한다.
-        </p>
       </div>
     </div>
   </section>
@@ -784,38 +730,37 @@ window.diaryGoogleMapReady = <span class="f">new</span> <span class="v">Promise<
         </thead>
         <tbody>
           <tr>
-            <td rowspan="4">카메라 정지 보고<br><span class="note">→ <code>moveCamera</code></span></td>
+            <td rowspan="3">카메라 정지 보고<br><span class="note">→ <code>moveCamera</code></span></td>
             <td>Android</td><td><code>addOnCameraIdleListener</code> + <code>contentBounds</code></td><td><code>snapshotFlow { position }</code> + <code>projection?.visibleRegion</code></td>
           </tr>
           <tr><td>iOS</td><td><code>mapViewCameraIdle</code> + <code>contentBounds</code></td><td><code>idleAtCameraPosition</code> + <code>projection.visibleRegion()</code> 4점</td></tr>
           <tr><td>JVM</td><td><code>Event "idle"</code> + <code>Event.once "init"</code> → <code>ipc</code></td><td><code>addListener("idle")</code> → <code>ipc</code></td></tr>
-          <tr><td>wasmJs</td><td><code>Event "idle"</code> + <code>Event.once "init"</code></td><td><code>addListener("idle")</code></td></tr>
           <tr>
             <td rowspan="4">지점 선택<br><span class="note">→ <code>onSpotClick</code></span></td>
             <td>Android</td><td><code>setOnMapClickListener</code></td><td><code>onMapClick</code> + <code>onPOIClick</code></td>
           </tr>
           <tr><td>iOS</td><td><code>NMFMapViewTouchDelegateProtocol.didTapMap</code></td><td><code>didTapAtCoordinate</code> + <code>didTapPOIWithPlaceID</code></td></tr>
-          <tr><td>JVM · wasmJs</td><td><code>Event "click"</code> → <code>event.coord</code></td><td><code>"click"</code> → <code>event.latLng</code></td></tr>
+          <tr><td>JVM</td><td><code>Event "click"</code> → <code>event.coord</code></td><td><code>"click"</code> → <code>event.latLng</code></td></tr>
           <tr><td colspan="3" class="note"><code>onSpotClick == null</code>이면 리스너를 아예 달지 않는다. iOS Google만 예외로, 카메라 보고와 같은 delegate를 쓰므로 delegate는 붙어 있고 탭 콜백이 바로 빠진다. 웹 지도는 문서 생성 시점의 <code>{{DIARY_MAP_SPOT_SELECTABLE}}</code>로 결정된다.</td></tr>
           <tr>
             <td rowspan="4">핀 누르기<br><span class="note">→ <code>onPinClick(Uuid)</code></span></td>
             <td>Android</td><td><code>Overlay.OnClickListener</code> → <code>true</code></td><td><code>MarkerComposable(onClick)</code> → <code>true</code></td>
           </tr>
           <tr><td>iOS</td><td><code>NMFMarker.touchHandler</code> → <code>true</code></td><td><code>didTapMarker</code> + <code>userData</code> 문자열</td></tr>
-          <tr><td>JVM · wasmJs</td><td colspan="2"><code>"click"</code> 리스너 → <code>pinClick</code> 메시지 / <code>onPin(id)</code>. 식별 값은 문자열로 건네고 Kotlin이 <code>Uuid.parseOrNull</code>로 되돌린다. JVM은 그 식별 값이 현재 <code>state.pins</code>에 있을 때만 전달한다.</td></tr>
+          <tr><td>JVM</td><td colspan="2"><code>"click"</code> 리스너 → <code>pinClick</code> 메시지. 식별 값은 문자열로 건네고 Kotlin이 <code>Uuid.parseOrNull</code>로 되돌린다. 그 식별 값이 현재 <code>state.pins</code>에 있을 때만 전달한다.</td></tr>
           <tr><td colspan="3" class="note">모두 <code>true</code>를 돌려주거나 이벤트를 소비해 제공자 기본 정보 창을 막는다. 정보 창 대신 배치한 화면의 동작이 일어나야 하기 때문이다.</td></tr>
           <tr>
             <td rowspan="3">카메라 이동<br><span class="note">← <code>moveCommand</code></span></td>
             <td>Android</td><td><code>CameraUpdate.scrollTo</code></td><td><code>CameraUpdateFactory.newLatLng</code></td>
           </tr>
           <tr><td>iOS</td><td><code>NMFCameraUpdate.cameraUpdateWithScrollTo</code></td><td><code>setCamera</code> + <b>현재</b> <code>mapView.camera.zoom</code> 유지</td></tr>
-          <tr><td>JVM · wasmJs</td><td colspan="2"><code>map.setCenter(...)</code> — 확대 수준을 건드리지 않는다</td></tr>
+          <tr><td>JVM</td><td colspan="2"><code>map.setCenter(...)</code> — 확대 수준을 건드리지 않는다</td></tr>
           <tr>
             <td rowspan="3">현재 위치 표시<br><span class="note">← 위치 권한 여부</span></td>
             <td>Android</td><td><code>FusedLocationSource</code> + <code>LocationTrackingMode.NoFollow</code> + <code>isLocationButtonEnabled</code></td><td><code>isMyLocationEnabled</code> + <code>myLocationButtonEnabled</code></td>
           </tr>
           <tr><td>iOS</td><td><code>positionMode = NMFMyPositionNormal</code> + <code>showLocationButton</code></td><td><code>myLocationEnabled</code> + <code>settings.myLocationButton</code></td></tr>
-          <tr><td>JVM · wasmJs</td><td colspan="2" class="note">없음</td></tr>
+          <tr><td>JVM</td><td colspan="2" class="note">없음</td></tr>
         </tbody>
       </table>
     </div>
@@ -823,8 +768,8 @@ window.diaryGoogleMapReady = <span class="f">new</span> <span class="v">Promise<
       <h4>네이버 웹 지도의 <code>idle</code>은 최초 로드에서 오지 않는다</h4>
       <p>
         네이버 지도의 <code>idle</code>은 이동·확대·축소가 <b>끝났을 때만</b> 발생한다. 그래서 지도를 처음 그린 직후에는 보이는 영역이 앱으로 오지 않는다.
-        JVM·wasm 두 구현 모두 <code>Event.once(map, "init", postCamera)</code>로 초기화 직후 한 번 직접 알리고,
-        JVM 문서는 <code>autoResize()</code> 뒤에도 <code>autoResize</code>가 <code>idle</code>을 발생시키지 않으므로 다시 한 번 알린다.
+        JVM 문서는 <code>Event.once(map, "init", postCamera)</code>로 초기화 직후 한 번 직접 알리고,
+        <code>autoResize()</code> 뒤에도 <code>autoResize</code>가 <code>idle</code>을 발생시키지 않으므로 다시 한 번 알린다.
         이것은 <code>bounds</code>로 목록을 조회하는 PlaceHome에서 <b>첫 화면이 비는</b> 문제로 드러났던 부분이다.
       </p>
     </div>
@@ -844,14 +789,14 @@ window.diaryGoogleMapReady = <span class="f">new</span> <span class="v">Promise<
         <tbody>
           <tr><td>Android <span class="tag google">google</span></td><td><code>PinMarkerImageVector</code>(<code>ImageVector.Builder</code> + <code>addPathNodes</code>)를 <code>Icon(tint = pin.color)</code>으로. 라벨은 <code>Text</code>. <code>MarkerComposable</code>이 이 컴포저블을 마커 비트맵으로 굽는다.</td></tr>
           <tr><td>iOS <span class="tag google">google</span></td><td><code>createPinMarkerImage</code>가 <code>CanvasDrawScope</code>로 <code>ImageBitmap</code>에 그리고 Skia로 PNG 인코딩 → <code>UIImage</code>. 라벨은 <code>UILabel</code>, 둘을 <code>UIView</code>에 쌓아 <code>iconView</code>로.</td></tr>
-          <tr><td>JVM · wasmJs (양쪽 제공자)</td><td><code>pinMarkerToScriptValue()</code>가 경로·뷰포트·크기·라벨 높이와 라벨의 글꼴 크기·좌우 여백·모서리·배경 투명도를 JSON으로 넘긴다. 네이버는 <code>&lt;svg&gt;</code> DOM을 만들어 마커 <code>icon.content</code>로, Google은 <code>google.maps.Symbol</code>의 <code>path</code>·<code>scale</code>·<code>labelOrigin</code>으로 쓴다.</td></tr>
+          <tr><td>JVM (양쪽 제공자)</td><td><code>pinMarkerToScriptValue()</code>가 경로·뷰포트·크기·라벨 높이와 라벨의 글꼴 크기·좌우 여백·모서리·배경 투명도를 JSON으로 넘긴다. 네이버는 <code>&lt;svg&gt;</code> DOM을 만들어 마커 <code>icon.content</code>로, Google은 <code>google.maps.Symbol</code>의 <code>path</code>·<code>scale</code>·<code>labelOrigin</code>으로 쓴다.</td></tr>
           <tr><td>Android · iOS <span class="tag naver">naver</span></td><td><b>예외.</b> 공용 모양을 쓰지 않고 제공자 기본 마커(<code>MarkerIcons.BLACK</code> / <code>NMF_MARKER_IMAGE_BLACK</code>)에 <code>iconTintColor</code>로 색을 입힌다. 네이버 SDK의 마커 표현을 그대로 유지한 결정이다.</td></tr>
         </tbody>
       </table>
     </div>
     <h3>문자열 경계의 이스케이프</h3>
     <p>
-      JVM과 wasm은 핀을 <b>JSON 문자열</b>로 건넨다(<code>jvmWasmMain</code>의 <code>web/DiaryMapPinScript.kt</code>). 라벨은 사용자 입력이므로
+      JVM은 핀을 <b>JSON 문자열</b>로 건넨다(<code>jvmMain</code>의 <code>web/DiaryMapPinScript.kt</code>). 라벨은 사용자 입력이므로
       <code>\</code>, <code>"</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, <code>U+2028</code>, <code>U+2029</code>,
       ISO 제어 문자를 모두 <code>\uXXXX</code>로 바꾼다. 색은 <code>#RRGGBB</code>로, 식별 값은 <code>Uuid</code> 문자열로 나간다.
     </p>
@@ -887,13 +832,6 @@ window.diaryGoogleMapReady = <span class="f">new</span> <span class="v">Promise<
               실행 인자 <code>-Dio.github.taetae98coding.diary.naverMapNcpKeyId=…</code> / <code>…googleMapApiKey=…</code> →
               각 <code>HttpServer</code>가 <code>System.getProperty</code>로 읽어 문서에 넣는다.
               <span class="note">키 형식이 맞지 않으면 문서도 서버도 만들지 않는다 → 지도 영역이 빈 <code>Box</code>로 남는다.</span>
-            </td>
-          </tr>
-          <tr>
-            <td>wasmJs</td>
-            <td colspan="2">
-              <code>index.html</code> 템플릿의 <code>${naverMapNcpKeyId}</code> / <code>${googleMapApiKey}</code>를 Gradle이 치환한다.
-              <span class="note"><code>local.properties</code>에 값이 없으면 <code>requireNotNull</code>로 <b>빌드가 실패</b>한다.</span>
             </td>
           </tr>
         </tbody>
@@ -972,8 +910,8 @@ window.diaryGoogleMapReady = <span class="f">new</span> <span class="v">Promise<
     <div class="gotcha">
       <h4>검증되지 않는 영역</h4>
       <p>
-        SDK 연동 층(<code>androidMain</code>·<code>iosMain</code>·<code>wasmJsMain</code>의 <code>actual</code>과 효과들)에는 자동 테스트가 없다.
-        실제 지도는 Robolectric에서 <code>VerifyError</code>로 죽고, iOS·wasm은 이 저장소의 테스트 소스셋(<code>jvmTest</code>, <code>androidHostTest</code>) 대상이 아니다.
+        SDK 연동 층(<code>androidMain</code>·<code>iosMain</code>의 <code>actual</code>과 효과들)에는 자동 테스트가 없다.
+        실제 지도는 Robolectric에서 <code>VerifyError</code>로 죽고, iOS는 이 저장소의 테스트 소스셋(<code>jvmTest</code>, <code>androidHostTest</code>) 대상이 아니다.
         그래서 <b>공유 가능한 판단은 최대한 <code>commonMain</code>과 JVM 문서 생성 쪽으로 끌어내려</b> 테스트로 덮고,
         연동 층에는 SDK 호출만 남기는 방향으로 코드가 나뉘어 있다. 이 문서의 대조표가 그 남은 부분의 대조 검토용이다.
       </p>

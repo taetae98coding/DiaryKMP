@@ -14,3 +14,10 @@ public data class MusicDetail(
             )
     }
 }
+
+public fun MusicDetail.trimmed(): MusicDetail =
+    copy(
+        title = title.trim(),
+        artist = artist.trim(),
+        link = link.trim(),
+    )

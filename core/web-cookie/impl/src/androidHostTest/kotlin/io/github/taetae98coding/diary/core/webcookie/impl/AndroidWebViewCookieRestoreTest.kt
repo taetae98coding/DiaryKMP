@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // Set-Cookie 형식에 쓰이는 구분 문자가 이름과 값에 섞이면 다른 쿠키가 되므로, 이름과 값만 영문자로 고정한다.
 private fun testCookie(): WebViewCookieEntity =
@@ -21,7 +20,6 @@ private fun testCookie(): WebViewCookieEntity =
     )
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AndroidWebViewCookieRestoreTest {
     @Test
     fun `TC-a8c81333-f7af-4735-86ec-9a6a1a6e8c6d 되돌릴 때 같은 쿠키가 이미 있으면 보관해 둔 값으로 바꾼다`() {

@@ -1,9 +1,19 @@
 package io.github.taetae98coding.diary.feature.search.ui.home.web
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.web.WebListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.web.Web
@@ -20,17 +30,27 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.annotation.KoinViewModel
 import kotlin.uuid.Uuid
 
-@KoinViewModel
+@AssistedInject
 internal class SearchHomeWebViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     searchWebUseCase: SearchWebUseCase,
     private val deleteWebUseCase: DeleteWebUseCase,
     private val restoreWebUseCase: RestoreWebUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(SearchHomeWebViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): SearchHomeWebViewModel = create(savedStateHandle = extras.createSavedStateHandle())
+
+        fun create(savedStateHandle: SavedStateHandle): SearchHomeWebViewModel
+    }
+
     private val resultState =
         SearchHomeResultState(
+            savedStateHandle = savedStateHandle,
             search = { query, sort -> searchWebUseCase(parameter = SearchWebUseCase.Parameter(query = query, sort = sort)) },
         )
 
@@ -38,7 +58,7 @@ internal class SearchHomeWebViewModel(
         resultState.uiState.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileUiSubscribed,
-            initialValue = SearchHomeResultUiState(),
+            initialValue = resultState.currentUiState,
         )
     val pagingData: Flow<PagingData<Web>> = resultState.pagingData.cachedIn(viewModelScope)
 

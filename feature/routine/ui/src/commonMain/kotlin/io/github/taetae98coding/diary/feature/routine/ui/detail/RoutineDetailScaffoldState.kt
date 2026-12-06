@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.withFrameNanos
 import io.github.taetae98coding.diary.core.model.routine.RoutineDetail
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineRecordInputState
@@ -38,7 +39,7 @@ internal class RoutineDetailScaffoldState(
 @Composable
 internal fun rememberRoutineDetailScaffoldState(initialDetail: RoutineDetail? = null): RoutineDetailScaffoldState {
     val formState = rememberRoutineDetailFormState(initialDetail = initialDetail)
-    val currentDate = remember { today() }
+    val currentDate = retain { today() }
     val recordInputState =
         rememberRoutineRecordInputState(
             initialDate = initialDetail?.initialRecordDate(today = currentDate) ?: currentDate,

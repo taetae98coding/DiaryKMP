@@ -27,7 +27,7 @@ class LoopbackRedirectReceiverTest :
         test("TC-3b0309cb-52e6-4c3b-9873-659955f314c5 로컬 수신 주소로 돌아온 idToken과 이번 시도의 상태 값을 이번 시도의 인증 결과로 받고 결과 페이지를 표시한다") {
             val idToken = "id-token-${Arb.nonBlankString().next()}"
 
-            LoopbackRedirectReceiver(locale = Locale.KOREAN).use { receiver ->
+            LoopbackRedirectReceiver.start(locale = Locale.KOREAN).use { receiver ->
                 receiver.redirectUri shouldStartWith "http://127.0.0.1:"
 
                 val request = AppleWebSignInRequestFactory(config = appleCredentialsConfig()).create(returnUri = receiver.redirectUri)
@@ -46,7 +46,7 @@ class LoopbackRedirectReceiverTest :
             val code = "code-${Arb.nonBlankString().next()}"
             val clientId = "${Arb.long().next().toULong()}.apps.googleusercontent.com"
 
-            LoopbackRedirectReceiver(locale = Locale.KOREAN).use { receiver ->
+            LoopbackRedirectReceiver.start(locale = Locale.KOREAN).use { receiver ->
                 val attempt = GoogleAuthorizationCodeAttemptFactory(clientId = clientId).create(redirectUri = receiver.redirectUri)
                 val codeChallenge = attempt.authorizationUrl.queryParameter("code_challenge")
 
@@ -59,12 +59,12 @@ class LoopbackRedirectReceiverTest :
                 credential.code shouldBe code
                 credential.clientId shouldBe clientId
                 credential.redirectUri shouldBe receiver.redirectUri
-                s256CodeChallenge(credential.codeVerifier.orEmpty()) shouldBe codeChallenge
+                s256CodeChallenge(credential.codeVerifier) shouldBe codeChallenge
             }
         }
 
         test("TC-a0e45890-762c-4fa3-b70b-dc7f4f623d9e 응답을 받아 기다리기를 마친 로컬 수신 주소는 더 이상 요청을 받지 않는다") {
-            val receiver = LoopbackRedirectReceiver()
+            val receiver = LoopbackRedirectReceiver.start()
             val redirectUri = receiver.redirectUri
 
             receiver.use {
@@ -79,7 +79,7 @@ class LoopbackRedirectReceiverTest :
             val error = "error-${Arb.nonBlankString().next()}"
             val state = "state-${Arb.nonBlankString().next()}"
 
-            LoopbackRedirectReceiver(locale = Locale.ENGLISH).use { receiver ->
+            LoopbackRedirectReceiver.start(locale = Locale.ENGLISH).use { receiver ->
                 val page = get("${receiver.redirectUri}?error=${error.urlEncode()}&state=${state.urlEncode()}")
                 val parameters = receiver.waitForParameters()
 

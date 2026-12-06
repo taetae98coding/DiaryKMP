@@ -22,8 +22,6 @@ public object JvmContentSharerFactory : ContentSharerFactory {
 internal class JvmContentSharer(
     private val clipboard: Clipboard,
 ) : ContentSharer {
-    override val isTextSupported: Boolean = true
-
     override fun isFileSupported(type: ShareFileType): Boolean = false
 
     override suspend fun share(content: ShareContent): ShareResult =

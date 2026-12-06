@@ -13,3 +13,9 @@ public data class DDayDetail(
     val endDate: LocalDate?,
     val overflowPolicy: DDayOverflowPolicy,
 )
+
+public fun DDayDetail.trimmed(): DDayDetail =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+    )

@@ -28,6 +28,8 @@ public interface FileRepository {
 
     public suspend fun deleteLeftoverUploadSources()
 
+    public fun startContinuedUpload()
+
     public fun getContinuedUpload(): Flow<ContinuedFileUpload?>
 
     public fun getContinuedUploadResult(): Flow<ContinuedFileUploadResult>

@@ -172,7 +172,7 @@ class FileDetailRepositoryImplTest :
         test("TC-c8dace87-717c-4c9c-a6af-7c9edef184b1 내려받기는 고른 위치와 이름 후보를 저장 위치에 넘기고, 받는 내용은 그 파일의 식별자로 요청해 쓴다") {
             val id = Arb.kotlinUuid().next()
             val directory = Arb.fileDownloadDirectory().next()
-            val result = FileDownloadResult.Saved(name = Arb.string().next())
+            val result = FileDownloadResult(name = Arb.string().next())
             val sink = mockk<RawSink>()
             val nameCandidate: (Int) -> String = { index -> "name-$index" }
             val fileRemoteDataSource = mockk<FileRemoteDataSource>(relaxUnitFun = true)
@@ -208,7 +208,7 @@ class FileDetailRepositoryImplTest :
                 val write = slot<suspend (RawSink) -> Unit>()
                 coEvery { fileDownloadLocalDataSource.save(directory = any(), nameCandidate = any(), write = capture(write)) } coAnswers {
                     write.captured(mockk())
-                    FileDownloadResult.HandedToBrowser
+                    FileDownloadResult(name = Arb.string().next())
                 }
                 val repository = repository(fileRemoteDataSource = fileRemoteDataSource, fileDownloadLocalDataSource = fileDownloadLocalDataSource)
 

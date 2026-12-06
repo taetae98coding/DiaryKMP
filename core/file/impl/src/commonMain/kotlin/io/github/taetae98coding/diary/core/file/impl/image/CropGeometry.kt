@@ -3,7 +3,7 @@ package io.github.taetae98coding.diary.core.file.impl.image
 import io.github.taetae98coding.diary.core.model.image.ImageCropRegion
 import kotlin.math.roundToInt
 
-internal data class PixelRect(
+internal value class PixelRect(
     val left: Int,
     val top: Int,
     val width: Int,
@@ -16,7 +16,7 @@ internal data class PixelRect(
     val longestSide: Int get() = maxOf(width, height)
 }
 
-internal data class PixelSize(
+internal value class PixelSize(
     val width: Int,
     val height: Int,
 ) {

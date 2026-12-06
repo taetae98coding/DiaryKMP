@@ -45,6 +45,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.io.Buffer
 import kotlinx.io.RawSource
@@ -87,13 +88,16 @@ class FileRemoteDataSourceImplTest :
             actual shouldBe response
         }
 
-        test("앞선 실행에서 이어지는 올리기와 그 결과, 취소를 플랫폼의 전송 수단에 맡긴다") {
+        test("앞선 실행에서 이어지는 올리기의 복원과 진행, 결과, 취소를 플랫폼의 전송 수단에 맡긴다") {
             val upload = Arb.continuedFileUploadRemoteEntity().next()
             val result = ContinuedFileUploadResultRemoteEntity.Failed(name = Arb.string().next())
             val transport = mockk<FileUploadTransport>(relaxUnitFun = true)
             every { transport.getContinuedUpload() } returns flowOf(upload)
             every { transport.getContinuedUploadResult() } returns flowOf(result)
             val dataSource = FileRemoteDataSourceImpl(supabaseFunction = mockk(), fileUploadTransport = transport, httpClient = mockk())
+
+            dataSource.restoreContinuedUpload()
+            verify(exactly = 1) { transport.restoreContinuedUpload() }
 
             dataSource.getContinuedUpload().test {
                 awaitItem() shouldBe upload

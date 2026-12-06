@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +39,7 @@ import io.github.taetae98coding.diary.compose.core.button.NavigateUpButton
 import io.github.taetae98coding.diary.compose.core.button.buttonContentDescription
 import io.github.taetae98coding.diary.compose.core.textfield.DiarySearchInputField
 import io.github.taetae98coding.diary.compose.core.tooltip.DiaryTooltipBox
+import io.github.taetae98coding.diary.compose.icon.ContentCopy
 import io.github.taetae98coding.diary.compose.icon.Delete
 import io.github.taetae98coding.diary.compose.icon.DiaryIcons
 import io.github.taetae98coding.diary.compose.icon.DropDownIcon
@@ -166,6 +165,8 @@ private fun MaterialTopBarAction(action: DiaryTopBarAction) {
         is DiaryTopBarAction.Applied -> MaterialTopBarAppliedButton(action = action)
 
         is DiaryTopBarAction.Text -> MaterialTopBarTextButton(action = action)
+
+        is DiaryTopBarAction.More -> MaterialTopBarMoreButton(action = action)
     }
 }
 
@@ -238,29 +239,6 @@ private fun MaterialTopBarTextButton(action: DiaryTopBarAction.Text) {
     }
 }
 
-@Composable
-private fun MaterialTopBarActionIcon(
-    icon: ImageVector,
-    actionKey: String,
-    isInProgress: Boolean,
-) {
-    key(actionKey) {
-        // 진행 표시와 상태별 아이콘이 같은 자리에서 서로를 대체하므로 전환 대상을 하나로 묶어 한 번만 교차 전환한다.
-        DiaryCrossfade(targetState = MaterialTopBarActionIconContent(icon = icon, isInProgress = isInProgress)) { content ->
-            if (content.isInProgress) {
-                CircularWavyProgressIndicator(modifier = Modifier.size(DiaryTheme.dimens.inProgressIndicatorSize))
-            } else {
-                Icon(imageVector = content.icon, contentDescription = null)
-            }
-        }
-    }
-}
-
-private data class MaterialTopBarActionIconContent(
-    val icon: ImageVector,
-    val isInProgress: Boolean,
-)
-
 private class TopBarActionPreviewStatePreviewParameter : PreviewParameterProvider<TopBarActionPreviewState> {
     override val values: Sequence<TopBarActionPreviewState> =
         sequenceOf(
@@ -299,11 +277,18 @@ private fun MaterialDiaryTopBarPreview(
                     isChecked = state.isChecked,
                     onClick = {},
                 )
-                IconAction(
-                    icon = DiaryIcons.Delete,
-                    contentDescription = "삭제",
-                    onClick = {},
-                    isInProgress = state.isInProgress,
+                MoreAction(
+                    items =
+                        listOf(
+                            DiaryTopBarMenuItem(icon = DiaryIcons.ContentCopy, text = "복사", onClick = {}),
+                            DiaryTopBarMenuItem(
+                                icon = DiaryIcons.Delete,
+                                text = "삭제",
+                                onClick = {},
+                                isInProgress = state.isInProgress,
+                                isDestructive = true,
+                            ),
+                        ),
                 )
             },
         )

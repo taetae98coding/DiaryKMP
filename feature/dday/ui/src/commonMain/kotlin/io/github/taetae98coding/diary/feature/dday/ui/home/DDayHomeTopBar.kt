@@ -6,12 +6,14 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBar
 import io.github.taetae98coding.diary.compose.icon.DiaryIcons
 import io.github.taetae98coding.diary.compose.icon.FilterList
+import io.github.taetae98coding.diary.compose.icon.Search
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.BooleanPreviewParameter
 import io.github.taetae98coding.diary.compose.theme.preview.ComponentPreview
 import io.github.taetae98coding.diary.feature.dday.ui.Res
 import io.github.taetae98coding.diary.feature.dday.ui.dday_home_filter_action_content_description
 import io.github.taetae98coding.diary.feature.dday.ui.dday_home_filter_applied_state_description
+import io.github.taetae98coding.diary.feature.dday.ui.dday_home_search_action_content_description
 import io.github.taetae98coding.diary.feature.dday.ui.dday_home_title
 import io.github.taetae98coding.diary.feature.dday.ui.dday_navigate_up_button_content_description
 import org.jetbrains.compose.resources.stringResource
@@ -25,6 +27,7 @@ internal fun DDayHomeTopBar(
 ) {
     val title = stringResource(Res.string.dday_home_title)
     val navigateUpContentDescription = stringResource(Res.string.dday_navigate_up_button_content_description)
+    val searchContentDescription = stringResource(Res.string.dday_home_search_action_content_description)
     val filterContentDescription = stringResource(Res.string.dday_home_filter_action_content_description)
     val filterAppliedStateDescription = stringResource(Res.string.dday_home_filter_applied_state_description)
 
@@ -38,6 +41,11 @@ internal fun DDayHomeTopBar(
             )
         },
         actions = {
+            IconAction(
+                icon = DiaryIcons.Search,
+                contentDescription = searchContentDescription,
+                onClick = { onEvent(DDayHomeScaffoldEvent.ClickSearch) },
+            )
             AppliedAction(
                 icon = DiaryIcons.FilterList,
                 contentDescription = filterContentDescription,

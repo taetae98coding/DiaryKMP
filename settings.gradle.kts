@@ -33,7 +33,7 @@ dependencyResolutionManagement {
 
     versionCatalogs {
         create("ktorLibs") {
-            from("io.ktor:ktor-version-catalog:3.6.1") // https://github.com/ktorio/ktor/releases
+            from("io.ktor:ktor-version-catalog:3.6.2") // https://github.com/ktorio/ktor/releases
         }
     }
 }
@@ -52,7 +52,6 @@ include(":app:baselineprofile")
 include(":app:ios")
 include(":app:jvm")
 include(":app:shared")
-include(":app:wasm")
 include(":compose:calendar")
 include(":compose:checklist")
 include(":compose:contact")
@@ -208,6 +207,7 @@ include(":library:ktor")
 include(":library:locale")
 include(":library:objc")
 include(":library:room3")
+include(":library:usernotifications")
 include(":library:webkit")
 include(":logger:analytics:api")
 include(":logger:analytics:impl")

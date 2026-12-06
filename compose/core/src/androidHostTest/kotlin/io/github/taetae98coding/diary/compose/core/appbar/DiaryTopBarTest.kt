@@ -39,10 +39,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryTopBarTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -238,6 +236,93 @@ class DiaryTopBarTest {
     }
 
     @Test
+    fun `더보기 메뉴 항목을 누르면 메뉴를 닫고 동작을 한 번 실행한다`() {
+        val firstText = "첫 항목"
+        val secondText = "둘째 항목"
+        var clickCount = 0
+        composeRule.setContent {
+            DiaryTheme {
+                DiaryTopBar(
+                    title = {},
+                    actions = {
+                        MoreAction(
+                            items =
+                                listOf(
+                                    DiaryTopBarMenuItem(icon = DiaryIcons.Undo, text = firstText, onClick = { clickCount += 1 }),
+                                    DiaryTopBarMenuItem(icon = DiaryIcons.Delete, text = secondText, onClick = {}, isDestructive = true),
+                                ),
+                        )
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(firstText).assertDoesNotExist()
+
+        composeRule.onNodeWithContentDescription(MORE_BUTTON_DESCRIPTION).performClick()
+        composeRule.onNodeWithText(secondText).assertExists()
+        composeRule.onNodeWithText(firstText).performClick()
+        composeRule.waitForIdle()
+
+        clickCount shouldBe 1
+        composeRule.onNodeWithText(firstText).assertDoesNotExist()
+    }
+
+    @Test
+    fun `더보기 메뉴 항목이 처리 중이면 더보기 버튼이 진행 표시로 바뀌고 그 항목은 누를 수 없다`() {
+        val text = "처리 중 항목"
+        composeRule.setContent {
+            DiaryTheme {
+                DiaryTopBar(
+                    title = {},
+                    actions = {
+                        MoreAction(
+                            items = listOf(DiaryTopBarMenuItem(icon = DiaryIcons.Delete, text = text, onClick = {}, isInProgress = true)),
+                        )
+                    },
+                )
+            }
+        }
+
+        composeRule
+            .onNode(
+                hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate) and hasAnyAncestor(hasContentDescription(MORE_BUTTON_DESCRIPTION)),
+                useUnmergedTree = true,
+            ).assertExists()
+
+        composeRule.onNodeWithContentDescription(MORE_BUTTON_DESCRIPTION).performClick()
+        composeRule.onNodeWithText(text).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `비활성 더보기 메뉴 항목은 메뉴에 남고 누를 수 없다`() {
+        val text = "비활성 항목"
+        var clickCount = 0
+        composeRule.setContent {
+            DiaryTheme {
+                DiaryTopBar(
+                    title = {},
+                    actions = {
+                        MoreAction(
+                            items =
+                                listOf(
+                                    DiaryTopBarMenuItem(icon = DiaryIcons.Undo, text = text, onClick = { clickCount += 1 }, isEnabled = false),
+                                ),
+                        )
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(MORE_BUTTON_DESCRIPTION).performClick()
+        composeRule.onNodeWithText(text).assertIsNotEnabled()
+        composeRule.onNodeWithText(text).performClick()
+        composeRule.waitForIdle()
+
+        clickCount shouldBe 0
+    }
+
+    @Test
     fun `글자 제목은 보조 제목과 함께 표시한다`() {
         val title = Arb.nonBlankString().next()
         val subtitle = Arb.nonBlankString().next()
@@ -307,5 +392,9 @@ class DiaryTopBarTest {
         composeRule.waitForIdle()
 
         state.text.toString() shouldBe query
+    }
+
+    private companion object {
+        const val MORE_BUTTON_DESCRIPTION = "More options"
     }
 }

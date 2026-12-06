@@ -13,10 +13,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceSearchRestoreTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -24,7 +22,7 @@ class PlaceSearchRestoreTest {
     private val restorationTester = StateRestorationTester(composeRule)
 
     @Test
-    fun `TC-c9b949f7-ff1c-4327-a6c6-2dd50035e0e7 화면이 재생성되면 유지한 검색어로 다시 검색한다`() {
+    fun `TC-89e24b36-c412-43be-bd90-3960942f8d94 종료 뒤 복원하면 다시 나타난 검색어로 다시 검색을 요청한다`() {
         val query = randomText(prefix = QUERY_PREFIX)
         val searchList = setRestorablePlaceSearchEffect()
 
@@ -34,11 +32,18 @@ class PlaceSearchRestoreTest {
 
         composeRule.mainClock.autoAdvance = true
         restorationTester.emulateSavedInstanceStateRestore()
-        composeRule.waitForIdle()
-        composeRule.mainClock.advanceTimeBy(SEARCH_DELAY_MILLIS * 2)
+        composeRule.mainClock.autoAdvance = false
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(query).assertExists()
+        searchList.size shouldBe 1
+
+        composeRule.mainClock.advanceTimeBy(SEARCH_DELAY_MILLIS / 2)
+        composeRule.waitForIdle()
+        searchList.size shouldBe 1
+
+        composeRule.mainClock.advanceTimeBy(SEARCH_DELAY_MILLIS * 2)
+        composeRule.waitForIdle()
         searchList.size shouldBe 2
         searchList.last().query shouldBe query
     }

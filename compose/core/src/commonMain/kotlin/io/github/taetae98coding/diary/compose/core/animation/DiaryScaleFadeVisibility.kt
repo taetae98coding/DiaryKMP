@@ -1,7 +1,6 @@
 package io.github.taetae98coding.diary.compose.core.animation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -17,9 +16,9 @@ import io.github.taetae98coding.diary.compose.theme.preview.ComponentPreview
 public fun DiaryScaleFadeVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    content: @Composable AnimatedVisibilityScope.() -> Unit,
+    content: @Composable () -> Unit,
 ) {
-    AnimatedVisibility(
+    CapturedAnimatedVisibility(
         visible = visible,
         modifier = modifier,
         enter = fadeIn() + scaleIn(),

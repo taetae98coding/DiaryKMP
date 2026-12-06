@@ -20,11 +20,7 @@ internal class MemoDetailSharer(
     private val snackbarHostState: SnackbarHostState,
     private val resultMessageProvider: () -> ShareResultMessage,
 ) {
-    val support: MemoDetailShareSupport =
-        MemoDetailShareSupport(
-            isTextSupported = contentSharer.isTextSupported,
-            isCalendarFileSupported = contentSharer.isTextSupported && contentSharer.isFileSupported(type = ShareFileType.CALENDAR),
-        )
+    val isCalendarFileSupported: Boolean = contentSharer.isFileSupported(type = ShareFileType.CALENDAR)
 
     suspend fun share(content: ShareContent) {
         snackbarHostState.showShareResult(result = contentSharer.share(content = content), message = resultMessageProvider())

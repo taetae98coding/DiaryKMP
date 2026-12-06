@@ -40,7 +40,6 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoFinishedListScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -33,6 +33,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiStep
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiUiState
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.screenTestGeminiViewModel
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlacePickerMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceViewModel
@@ -53,10 +54,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenFormTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -134,6 +133,20 @@ class MemoDetailScreenFormTest {
     }
 
     @Test
+    fun `TC-2580ba77-d24a-47f6-9fe0-b891e4e6242c 제목 끝에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        val detail = MemoDetail.EMPTY.copy(title = MEETING, description = AGENDA)
+        val viewModel = screenTestViewModel(uiState = MutableStateFlow(memoDetailUiState(id = FIRST_MEMO_ID, detail = detail)))
+        composeRule.setContent { Detail(viewModel = viewModel) }
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("$MEETING ")
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assert(hasText("$MEETING "))
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-bd60cef5-db8c-45ef-832d-69584bb995b4 입력을 수정한 채 복사해도 수정 중이던 내용을 복사 요청에 싣지 않는다`() {
         val savedTitle = randomText(prefix = SAVED_PREFIX)
         val suffix = EDITED_PREFIX + Arb.int().next()
@@ -144,7 +157,7 @@ class MemoDetailScreenFormTest {
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(suffix)
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         // 복사 요청은 상세 대상만 가리키고, 저장된 내용은 복사하는 쪽이 원본에서 읽는다.
@@ -230,6 +243,8 @@ class MemoDetailScreenFormTest {
         private const val DRAFT_PREFIX = "draft-"
         private const val DESCRIPTION_PREFIX = "description-"
         private const val EDITED_PREFIX = "edited-"
+        private const val MEETING = "회의"
+        private const val AGENDA = "안건"
 
         private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
     }

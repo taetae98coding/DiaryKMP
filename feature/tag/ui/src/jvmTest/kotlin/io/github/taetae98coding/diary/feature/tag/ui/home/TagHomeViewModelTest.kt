@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -196,7 +197,10 @@ class TagHomeViewModelTest : FunSpec() {
                     viewModel.select(sort = ListSort.RECENTLY_UPDATED)
 
                     flowOf(awaitItem()).asSnapshot() shouldBe recentlyUpdatedTagList
-                    viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+                    viewModel.sortUiState.test {
+                        advanceUntilIdle()
+                        expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+                    }
                     cancelAndIgnoreRemainingEvents()
                 }
             }
@@ -217,7 +221,10 @@ class TagHomeViewModelTest : FunSpec() {
                     expectNoEvents()
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.TITLE)
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.TITLE)
+                }
                 coVerify(exactly = 1) { pageFilteredTagUseCase(parameter = ListSort.TITLE) }
             }
         }
@@ -350,6 +357,7 @@ class TagHomeViewModelTest : FunSpec() {
             restoreTagUseCase: RestoreTagUseCase = mockk(),
         ): TagHomeViewModel =
             TagHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 getTopLevelTagFilterUseCase = getTopLevelTagFilterUseCase,
                 pageFilteredTagUseCase = pageFilteredTagUseCase,
                 finishTagUseCase = finishTagUseCase,

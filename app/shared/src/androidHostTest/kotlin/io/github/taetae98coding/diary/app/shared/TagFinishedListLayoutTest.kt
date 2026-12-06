@@ -49,7 +49,6 @@ import kotlin.uuid.Uuid
 // 실제 배치 정보와 선택 전 상세를 그대로 쓰고, 화면 본문만 이름이 보이는 대역으로 바꿔 창 크기별로 검증한다.
 // 태그 목록과 메모 목록의 선택 전 상세는 실제 추가 화면이라 이 대역 환경에서 띄울 수 없으므로, 그 목록으로 돌아가는 경우에는 목록에 상세를 열어 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagFinishedListLayoutTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

@@ -15,6 +15,7 @@ kotlin {
         androidMain {
             dependencies {
                 implementation(libs.androidx.activity.compose)
+                implementation(libs.jetbrains.lifecycle.viewmodel.compose)
             }
         }
 

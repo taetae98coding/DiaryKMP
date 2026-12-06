@@ -37,13 +37,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 제품 entry의 배치 정보와 entry별 화면 상태를 그대로 쓰도록, 두 영역을 함께 표시하는 너비에서 제품 routineEntry로 NavDisplay를 구성한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class RoutineListDetailSelectionTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -55,14 +54,12 @@ class RoutineListDetailSelectionTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineListDetailToday(TODAY)
     }
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseRoutineListDetailToday()
     }
 
@@ -350,7 +347,7 @@ class RoutineListDetailSelectionTest {
 
         backStack.toList() shouldBe listOf(RoutineListDetailDefaultNavKey)
         composeRule.onNodeWithText(ROUTINE_LIST_DETAIL_DEFAULT_CONTENT).assertExists()
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertDoesNotExist()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertCountEquals(0)
         composeRule.onNodeWithText(ADD_TITLE).assertDoesNotExist()
     }
@@ -391,7 +388,7 @@ class RoutineListDetailSelectionTest {
 
         composeRule.onNodeWithText(ADD_TITLE).assertExists()
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertCountEquals(0)
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertDoesNotExist()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onNodeWithContentDescription(NAVIGATE_UP_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
@@ -451,7 +448,7 @@ class RoutineListDetailSelectionTest {
     private fun assertStandalone(title: String) {
         robot.assertDetailOnDetailPane(title = title)
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertCountEquals(0)
-        composeRule.onNodeWithContentDescription(SHOW_CALENDAR_DESCRIPTION).assertDoesNotExist()
+        composeRule.onAllNodes(routineHomeMoreButton()).assertCountEquals(0)
         composeRule.onNodeWithContentDescription(NAVIGATE_UP_DESCRIPTION).performClick()
         composeRule.waitForIdle()
     }

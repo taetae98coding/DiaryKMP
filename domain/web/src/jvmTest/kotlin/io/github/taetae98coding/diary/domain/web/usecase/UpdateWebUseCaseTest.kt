@@ -105,6 +105,28 @@ class UpdateWebUseCaseTest :
                 }
             }
 
+            When("제목, 설명, URL과 요청 헤더 앞뒤에 공백을 넣어 수정한다") {
+                Then("TC-5d5f3005-364a-44c7-b991-5419f492f8f0 앞뒤 공백을 지운 값으로 반영한다") {
+                    val input =
+                        WebDetail(
+                            title = " 뉴스 ",
+                            description = "오늘  ",
+                            url = " https://example.com ",
+                            headerList = listOf(WebHeader(name = " Accept ", value = " text/html ")),
+                        )
+
+                    useCase(parameter = UpdateWebUseCase.Parameter(id = stored.id, detail = input)).shouldBeSuccess(1)
+
+                    detailSlot.captured shouldBe
+                        WebDetail(
+                            title = "뉴스",
+                            description = "오늘",
+                            url = "https://example.com",
+                            headerList = listOf(WebHeader(name = "Accept", value = "text/html")),
+                        )
+                }
+            }
+
             When("제목이나 URL을 비운 채 수정한다") {
                 Then("TC-27705886-bde0-4657-b8ff-78b17b433fc0 저장된 기존 제목과 URL을 사용한다") {
                     listOf(
@@ -120,7 +142,7 @@ class UpdateWebUseCaseTest :
                     }
 
                     listOf("", "   ").forEach { url ->
-                        val title = "changed-${Arb.string().next()}"
+                        val title = "changed-${Arb.string().next()}".trim()
 
                         useCase(
                             parameter = UpdateWebUseCase.Parameter(id = stored.id, detail = detail(title = title, url = url)),
@@ -140,7 +162,7 @@ class UpdateWebUseCaseTest :
 
                 Then("TC-27705886-bde0-4657-b8ff-78b17b433fc0 설명과 요청 헤더는 입력한 대로 반영한다") {
                     val header = WebHeader(name = "Accept", value = "text/html")
-                    val description = "description-${Arb.string().next()}"
+                    val description = "description-${Arb.string().next()}".trim()
 
                     useCase(
                         parameter =
@@ -341,9 +363,9 @@ class UpdateWebUseCaseTest :
             )
 
         private fun detail(
-            title: String = "title-${Arb.string().next()}",
-            description: String = "description-${Arb.string().next()}",
-            url: String = "https://example.com/${Arb.string().next()}",
+            title: String = "title-${Arb.string().next()}".trim(),
+            description: String = "description-${Arb.string().next()}".trim(),
+            url: String = "https://example.com/${Arb.string().next()}".trim(),
             headerList: List<WebHeader> = emptyList(),
         ): WebDetail =
             WebDetail(

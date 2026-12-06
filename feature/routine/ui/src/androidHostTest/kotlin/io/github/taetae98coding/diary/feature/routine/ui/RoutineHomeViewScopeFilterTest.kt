@@ -21,14 +21,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 필터에서 고른 보기 범위가 목록에 적용되고 경계를 지나도 이어지는지를, 제품 routineEntry로 띄운 목록과 필터 화면에서 확인한다.
 // 보기 범위와 오늘마다 조회가 돌려줄 목록은 테스트가 정해 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeViewScopeFilterTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -44,7 +43,6 @@ class RoutineHomeViewScopeFilterTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineListDetailToday(TODAY)
         environment.setHomeTitleList(viewScope = RoutineViewScope.TODAY, today = TODAY, titleList = listOf(IN_PROGRESS_TITLE))
@@ -54,7 +52,6 @@ class RoutineHomeViewScopeFilterTest {
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseRoutineListDetailToday()
     }
 

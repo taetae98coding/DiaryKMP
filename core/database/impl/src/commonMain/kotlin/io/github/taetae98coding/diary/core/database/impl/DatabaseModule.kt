@@ -1,26 +1,24 @@
 package io.github.taetae98coding.diary.core.database.impl
 
 import androidx.room3.RoomDatabase
-import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 import io.github.taetae98coding.diary.core.database.impl.di.DiaryDatabaseBuilder
-import io.github.taetae98coding.diary.core.database.impl.di.DiaryDatabaseDriver
-import org.koin.core.annotation.ComponentScan
-import org.koin.core.annotation.Configuration
-import org.koin.core.annotation.Module
-import org.koin.core.annotation.Single
 
-@Module
-@ComponentScan
-@Configuration
-public class DatabaseModule {
-    @Single
+@BindingContainer
+@ContributesTo(AppScope::class)
+public object DatabaseModule {
+    @Provides
+    @SingleIn(AppScope::class)
     internal fun providesDiaryDatabase(
         @DiaryDatabaseBuilder
         builder: RoomDatabase.Builder<DiaryDatabase>,
-        @DiaryDatabaseDriver
-        driver: SQLiteDriver,
     ): DiaryDatabase =
         builder
-            .setDriver(driver)
+            .setDriver(BundledSQLiteDriver())
             .build()
 }

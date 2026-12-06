@@ -67,7 +67,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class ContactDetailScreenEditTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -111,7 +111,7 @@ class ContactDetailScreenEditTest {
     }
 
     @Test
-    fun `TC-78791b8f-d31d-4c12-8344-5429561913bc 재생성 직후 다시 조회하는 동안에도 바꾼 입력을 잃지 않는다`() {
+    fun `TC-2c2c6d65-b39d-41cb-9829-0b37799cee3d 종료 뒤 복원해 다시 조회해도 바꾼 입력을 잃지 않는다`() {
         val stored = storedDetail()
         val input = editedInput()
         val restoredUiState = MutableStateFlow<ContactDetailUiState>(ContactDetailUiState.Loading)

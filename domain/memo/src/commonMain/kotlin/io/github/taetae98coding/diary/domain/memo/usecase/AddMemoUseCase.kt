@@ -1,7 +1,9 @@
 package io.github.taetae98coding.diary.domain.memo.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.memo.Memo
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
+import io.github.taetae98coding.diary.core.model.memo.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -9,11 +11,10 @@ import io.github.taetae98coding.diary.domain.memo.exception.MemoTitleBlankExcept
 import io.github.taetae98coding.diary.domain.memo.repository.AccountMemoRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class AddMemoUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -21,7 +22,8 @@ public class AddMemoUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<AddMemoUseCase.Parameter, Uuid>() {
     override suspend fun execute(parameter: Parameter): Uuid {
-        if (parameter.detail.title.isBlank()) throw MemoTitleBlankException()
+        val detail = parameter.detail.trimmed()
+        if (detail.title.isBlank()) throw MemoTitleBlankException()
 
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()
@@ -29,7 +31,7 @@ public class AddMemoUseCase internal constructor(
         val memo =
             Memo(
                 id = Uuid.random(),
-                detail = parameter.detail,
+                detail = detail,
                 primaryTagId = parameter.primaryTagId,
                 isFinished = false,
                 isDeleted = false,

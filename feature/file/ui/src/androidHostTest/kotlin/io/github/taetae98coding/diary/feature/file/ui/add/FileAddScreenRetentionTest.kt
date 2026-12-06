@@ -29,7 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class FileAddScreenRetentionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -51,7 +51,7 @@ class FileAddScreenRetentionTest {
         tester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        assertFormKept(isFileKept = true)
+        assertFormKept()
     }
 
     @Test
@@ -71,11 +71,11 @@ class FileAddScreenRetentionTest {
         composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.RESUMED }
         composeRule.waitForIdle()
 
-        assertFormKept(isFileKept = true)
+        assertFormKept()
     }
 
     @Test
-    fun `TC-a9080c1a-48cd-482d-919f-5d6a329bfbda 시스템이 앱을 정리했다가 복원하면 제목과 설명만 되살린다`() {
+    fun `TC-186fbd1e-712c-4ac8-b484-1bfa7eaa1272 시스템이 앱을 정리했다가 복원하면 입력과 설명 미리보기 상태와 고른 파일을 모두 되살린다`() {
         var screen = FileAddTestScreen()
         val tester = StateRestorationTester(composeRule)
         screen.pick(source = Arb.fileUploadSource(name = FILE_NAME).next())
@@ -83,11 +83,11 @@ class FileAddScreenRetentionTest {
         tester.setContent { screen.Content() }
         composeRule.waitForIdle()
         fillForm()
-        screen = FileAddTestScreen()
+        screen = FileAddTestScreen(savedStateHandle = screen.savedStateHandle.restored())
         tester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        assertFormKept(isFileKept = false)
+        assertFormKept()
     }
 
     @Test
@@ -126,7 +126,7 @@ class FileAddScreenRetentionTest {
         composeRule.waitForIdle()
         composeRule.titleInput().performTextInput(TITLE)
         composeRule.clickChooseFile()
-        if (isProcessRecreated) screen = FileAddTestScreen(mocks = screen.mocks)
+        if (isProcessRecreated) screen = FileAddTestScreen(mocks = screen.mocks, savedStateHandle = screen.savedStateHandle.restored())
         tester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
         screen.pick(source = source)
@@ -145,15 +145,11 @@ class FileAddScreenRetentionTest {
         composeRule.waitForIdle()
     }
 
-    private fun assertFormKept(isFileKept: Boolean) {
+    private fun assertFormKept() {
         composeRule.titleInput().assert(hasText(TITLE))
         composeRule.descriptionInput().assert(hasText(DESCRIPTION))
         composeRule.onNodeWithContentDescription(PREVIEW_TAB_DESCRIPTION).assertIsSelected()
-        if (isFileKept) {
-            composeRule.onNodeWithText(FILE_NAME).assertExists()
-        } else {
-            composeRule.onNodeWithText(NO_FILE_SELECTED).assertExists()
-        }
+        composeRule.onNodeWithText(FILE_NAME).assertExists()
     }
 
     private companion object {

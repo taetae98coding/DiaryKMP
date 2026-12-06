@@ -52,6 +52,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
+import io.github.taetae98coding.diary.feature.qr.ui.KOREAN_MORE_BUTTON_DESCRIPTION
 import io.github.taetae98coding.diary.feature.qr.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.qr.ui.add.INFO_TAB_INDEX
 import io.github.taetae98coding.diary.feature.qr.ui.add.QR_TAB_INDEX
@@ -66,9 +67,12 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.qrCodeValue
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.moreMenuItemNameList
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannedResult
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
@@ -101,7 +105,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w480dp-h1200dp")
+@Config(qualifiers = "ko-w480dp-h1200dp")
 class QrDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -132,7 +136,7 @@ class QrDetailScreenTest {
             composeRule.titleInputText() shouldBe detail.title
             composeRule.descriptionInputText() shouldBe detail.description
             composeRule.qrCodeValue() shouldBe detail.value
-            composeRule.onNodeWithContentDescription(UNDO).assertIsNotEnabled()
+            composeRule.onMoreMenuItem(UNDO).assertIsNotEnabled()
             composeRule.selectTab(QR_TAB_INDEX)
             composeRule.waitForIdle()
             composeRule.selectedFormat() shouldBe fillCase.format
@@ -169,7 +173,8 @@ class QrDetailScreenTest {
 
         composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(2)
         // 태그 입력의 추가 칩은 내용 설명 대신 글자로 이름을 드러내므로 이름 없는 버튼 하나로 센다.
-        composeRule.buttonNameList() shouldContainExactlyInAnyOrder listOf(NAVIGATE_UP, SHARE, UNDO, SCAN, DELETE, UPDATE, INFO_TAB, QR_TAB, "") + INFO_INPUT_CONTROL_LIST
+        composeRule.buttonNameList() shouldContainExactlyInAnyOrder listOf(NAVIGATE_UP, SCAN, KOREAN_MORE_BUTTON_DESCRIPTION, UPDATE, INFO_TAB, QR_TAB, "") + INFO_INPUT_CONTROL_LIST
+        composeRule.moreMenuItemNameList() shouldBe listOf(SHARE, UNDO, DELETE)
         composeRule.onNodeWithText(TAG_INPUT_LABEL).assertExists()
         composeRule.selectTab(QR_TAB_INDEX)
         composeRule.waitForIdle()
@@ -177,7 +182,7 @@ class QrDetailScreenTest {
     }
 
     @Test
-    fun `TC-1707fd4b-403e-4afa-88c2-d5a581961b6c 입력이 저장된 내용과 다를 때만 수정 동작을 제공한다`() {
+    fun `TC-706b2755-da8f-4b96-ad1c-ac2f7734701b 입력이 저장된 내용과 다를 때만 수정 동작을 제공한다`() {
         val storedTitle = Arb.nonBlankString().next()
         val storedDescription = Arb.nonBlankString().next()
         val detail = QrDetail(title = storedTitle, description = storedDescription, value = HELLO)
@@ -185,7 +190,8 @@ class QrDetailScreenTest {
             listOf(
                 {} to false,
                 { composeRule.onTitleInput().performTextReplacement("${storedTitle}2") } to true,
-                { composeRule.onDescriptionInput().performTextReplacement("$storedDescription ") } to true,
+                { composeRule.onDescriptionInput().performTextReplacement("$storedDescription ") } to false,
+                { composeRule.onQrTextInput().performTextReplacement(" $HELLO") } to false,
                 { composeRule.onQrTextInput().performTextReplacement("hello!") } to true,
                 {
                     composeRule.onTitleInput().performTextReplacement("${storedTitle}2")
@@ -227,7 +233,7 @@ class QrDetailScreenTest {
         composeRule.onNode(screenTitle(editedTitle), useUnmergedTree = true).assertExists()
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).editableText() shouldBe "home"
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
         composeRule.qrTextInputText() shouldBe HELLO
     }
@@ -242,9 +248,9 @@ class QrDetailScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onAllNodes(progressIndicator(), useUnmergedTree = true).assertCountEquals(1)
-        composeRule.onNodeWithContentDescription(DELETE).performClick()
+        composeRule.onMoreMenuItem(DELETE).performClick()
         composeRule.onNodeWithContentDescription(SCAN).assertIsEnabled()
-        composeRule.onNodeWithContentDescription(UNDO).assertIsEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsEnabled()
         composeRule.selectTab(QR_TAB_INDEX)
         composeRule.waitForIdle()
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
@@ -383,7 +389,7 @@ class QrDetailScreenTest {
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
         composeRule.selectedFormat() shouldBe URL_LABEL
         composeRule.qrCodeValue() shouldBe EXAMPLE_URL
-        composeRule.onNodeWithContentDescription(UNDO).assertIsEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsEnabled()
         composeRule.onNode(updateButton()).assertExists()
         verify(exactly = 0) { fake.viewModel.update(detail = any()) }
     }
@@ -397,7 +403,7 @@ class QrDetailScreenTest {
         composeRule.waitForIdle()
         composeRule.onNode(updateButton()).assertExists()
 
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
@@ -420,7 +426,7 @@ class QrDetailScreenTest {
             composeRule.selectTab(tab)
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithContentDescription(DELETE).performClick()
+            composeRule.onMoreMenuItem(DELETE).performClick()
             composeRule.waitForIdle()
 
             composeRule.onAllNodes(isDialog()).assertCountEquals(0)
@@ -534,7 +540,7 @@ class QrDetailScreenTest {
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).editableText() shouldBe "home"
         composeRule.onNode(updateButton()).assertExists()
         composeRule.titleInputText() shouldBe editedTitle
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
         composeRule.selectedFormat() shouldBe TEXT_FORMAT
         composeRule.qrTextInputText() shouldBe HELLO
@@ -560,13 +566,13 @@ class QrDetailScreenTest {
         composeRule.waitForIdle()
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
         composeRule.qrCodeValue() shouldBe EXAMPLE_URL
-        composeRule.onNodeWithContentDescription(UNDO).assertIsEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsEnabled()
 
         composeRule.runOnIdle { launchCount += 1 }
         composeRule.waitForIdle()
 
         composeRule.isTabSelected(INFO_TAB_INDEX) shouldBe true
-        composeRule.onNodeWithContentDescription(UNDO).assertIsNotEnabled()
+        composeRule.onMoreMenuItem(UNDO).assertIsNotEnabled()
         composeRule.qrCodeValue() shouldBe HELLO
         composeRule.titleInputText() shouldBe stored.title
     }
@@ -681,13 +687,13 @@ class QrDetailScreenTest {
     }
 
     @Test
-    fun `TC-d5101d44-e1c3-4e0a-9e3b-1afa8d9190ab 권한 요청에 응답하기 전에 화면이 재생성되면 허용 응답을 반영하지 않는다`() {
-        assertResponseIgnoredAfterRestore(isGranted = true)
+    fun `TC-80e65f64-7c2a-4787-85a9-4455b469c611 권한 요청에 응답하기 전에 화면이 재생성되어도 허용 응답을 반영한다`() {
+        assertResponseAppliedAfterRecreation(isGranted = true)
     }
 
     @Test
-    fun `TC-d5101d44-e1c3-4e0a-9e3b-1afa8d9190ab 권한 요청에 응답하기 전에 화면이 재생성되면 거부 응답을 반영하지 않는다`() {
-        assertResponseIgnoredAfterRestore(isGranted = false)
+    fun `TC-80e65f64-7c2a-4787-85a9-4455b469c611 권한 요청에 응답하기 전에 화면이 재생성되어도 거부 응답을 반영한다`() {
+        assertResponseAppliedAfterRecreation(isGranted = false)
     }
 
     @Test
@@ -747,7 +753,7 @@ class QrDetailScreenTest {
         composeRule.onQrFieldInput(NETWORK_NAME_LABEL).editableText() shouldBe "home"
         composeRule.onNode(updateButton()).assertExists()
         composeRule.titleInputText() shouldBe editedTitle
-        composeRule.onNodeWithContentDescription(UNDO).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
         composeRule.qrTextInputText() shouldBe HELLO
     }
@@ -762,7 +768,7 @@ class QrDetailScreenTest {
                     .orEmpty()
             }
 
-    private fun assertResponseIgnoredAfterRestore(isGranted: Boolean) {
+    private fun assertResponseAppliedAfterRecreation(isGranted: Boolean) {
         val requestCode = slot<Int>()
         val registry = spyk<ActivityResultRegistry>()
         every { registry.onLaunch(capture(requestCode), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } just runs
@@ -781,12 +787,14 @@ class QrDetailScreenTest {
         }
         composeRule.waitForIdle()
 
-        navigateToScanCount shouldBe 0
-        composeRule.onNodeWithText(PERMISSION_DENIED).assertDoesNotExist()
-
-        composeRule.onNodeWithContentDescription(SCAN).performClick()
-        composeRule.waitForIdle()
-        if (isGranted) navigateToScanCount shouldBe 1 else verify(exactly = 2) { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) }
+        verify(exactly = 1) { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) }
+        if (isGranted) {
+            navigateToScanCount shouldBe 1
+            composeRule.onNodeWithText(PERMISSION_DENIED).assertDoesNotExist()
+        } else {
+            navigateToScanCount shouldBe 0
+            composeRule.onNodeWithText(PERMISSION_DENIED).assertExists()
+        }
     }
 
     private fun qrImageTop(): Float =
@@ -887,6 +895,7 @@ class QrDetailScreenTest {
             mockk<QrDetailViewModel>(relaxed = true).apply {
                 every { uiState } returns this@FakeViewModel.uiState
                 every { effect } returns this@FakeViewModel.effect.receiveAsFlow()
+                stubScanWaiting()
             }
 
         fun content(): QrDetailUiState.Content = uiState.value as QrDetailUiState.Content

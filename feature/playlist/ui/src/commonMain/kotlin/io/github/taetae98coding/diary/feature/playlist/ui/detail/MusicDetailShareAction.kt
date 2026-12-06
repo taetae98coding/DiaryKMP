@@ -20,9 +20,6 @@ internal class MusicDetailShareAction(
     private val contentSharer: ContentSharer,
     private val messages: Messages,
 ) {
-    val isSupported: Boolean
-        get() = contentSharer.isTextSupported
-
     suspend fun share(
         state: MusicFormState,
         storedTitle: String,

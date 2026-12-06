@@ -30,9 +30,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -40,6 +42,8 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.PagingData
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlaceholderStateHolder
 import io.github.taetae98coding.diary.compose.core.scene.rememberDiaryListDetailSceneStrategy
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderNavEntryDecorator
@@ -54,12 +58,14 @@ import io.github.taetae98coding.diary.core.model.web.Web
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.testing.memo.memo
 import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.memo.usecase.AddMemoUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.GetMemoExistenceFilterUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.GetMemoFilterTagIdUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.GetMemoFilterUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.PageMemoUseCase
+import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
 import io.github.taetae98coding.diary.feature.memo.api.MemoAddNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoDetailNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoFinishedListNavKey
@@ -67,6 +73,7 @@ import io.github.taetae98coding.diary.feature.memo.api.MemoHomeNavKey
 import io.github.taetae98coding.diary.feature.memo.ui.add.MemoAddContactViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.add.MemoAddPlaceViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.add.MemoAddTagViewModel
+import io.github.taetae98coding.diary.feature.memo.ui.add.MemoAddViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.add.MemoAddWebViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.add.colorHexText
 import io.github.taetae98coding.diary.feature.memo.ui.add.screenTestRealViewModel
@@ -103,22 +110,17 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.KoinApplication
-import org.koin.core.context.stopKoin
-import org.koin.dsl.koinConfiguration
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 // 선택한 메모가 없을 때의 메모 추가는 목록과 상세를 함께 표시할 때만 상세 영역에 놓이므로, 두 영역을 함께 표시하는 너비의 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class MemoListDetailPlaceholderTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -134,11 +136,6 @@ class MemoListDetailPlaceholderTest {
     @Before
     fun resetUiDispatcher() {
         resetAndroidUiDispatcher()
-    }
-
-    @After
-    fun tearDown() {
-        stopKoin()
     }
 
     @Test
@@ -327,6 +324,7 @@ class MemoListDetailPlaceholderTest {
                 NavDisplay(
                     backStack = backStack,
                     sceneStrategies = listOf(rememberDiaryListDetailSceneStrategy()),
+                    entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
                     entryProvider =
                         entryProvider {
                             memoEntry(backStack = backStack, homeReselectEvent = emptyFlow(), contentSharerFactory = screenTestContentSharerFactory())
@@ -425,26 +423,36 @@ class MemoListDetailPlaceholderTest {
         CompositionLocalProvider(
             LocalViewModelStoreOwner provides viewModelStoreOwner,
             LocalResultEventBus provides resultEventBus,
+            LocalMetroViewModelFactory provides remember { placeholderViewModelFactory() },
         ) {
-            KoinApplication(configuration = koinConfiguration { modules(placeholderViewModelModule()) }) {
-                DiaryTheme(content = content)
-            }
+            DiaryTheme(content = content)
         }
     }
 
-    private fun placeholderViewModelModule() =
-        module {
-            factory { screenTestRealViewModel(addMemoUseCase = addMemoUseCase).viewModel }
-            factory { realViewModels().tagViewModel.also { tagViewModelList += it } }
-            factory { realViewModels().webViewModel.also { webViewModelList += it } }
-            factory { realViewModels().contactViewModel.also { contactViewModelList += it } }
-            factory { realViewModels().placeViewModel.also { placeViewModelList += it } }
-            factory { relaxedPlaceMapViewModel() }
-            factory { relaxedPlacePickerMapViewModel() }
-            factory { relaxedGeminiViewModel() }
-            factory { memoHomeViewModel(storedMemoList = MutableStateFlow(emptyList())) }
-            factory { screenTestSyncViewModel() }
-        }
+    private fun placeholderViewModelFactory(): MetroViewModelFactory =
+        TestViewModelFactory(
+            viewModelProviders =
+                mapOf(
+                    MemoAddViewModel::class to { screenTestRealViewModel(addMemoUseCase = addMemoUseCase).viewModel },
+                    MemoPlaceMapViewModel::class to { relaxedPlaceMapViewModel() },
+                    MemoPlacePickerMapViewModel::class to { relaxedPlacePickerMapViewModel() },
+                    MemoHomeViewModel::class to { memoHomeViewModel(storedMemoList = MutableStateFlow(emptyList())) },
+                    SyncRefreshViewModel::class to { screenTestSyncViewModel() },
+                ),
+            assistedFactoryProviders =
+                mapOf(
+                    MemoGeminiViewModel::class to {
+                        MemoGeminiViewModel.Factory { relaxedGeminiViewModel() }
+                    },
+                ),
+            manualAssistedFactoryProviders =
+                mapOf(
+                    MemoAddTagViewModel.Factory::class to { MemoAddTagViewModel.Factory { _, _ -> realViewModels().tagViewModel.also { tagViewModelList += it } } },
+                    MemoAddWebViewModel.Factory::class to { MemoAddWebViewModel.Factory { _, _ -> realViewModels().webViewModel.also { webViewModelList += it } } },
+                    MemoAddContactViewModel.Factory::class to { MemoAddContactViewModel.Factory { _, _ -> realViewModels().contactViewModel.also { contactViewModelList += it } } },
+                    MemoAddPlaceViewModel.Factory::class to { MemoAddPlaceViewModel.Factory { _, _ -> realViewModels().placeViewModel.also { placeViewModelList += it } } },
+                ),
+        )
 
     private fun memoHomeViewModel(storedMemoList: MutableStateFlow<List<Memo>>): MemoHomeViewModel {
         val getMemoFilterUseCase = mockk<GetMemoFilterUseCase>()
@@ -457,6 +465,7 @@ class MemoListDetailPlaceholderTest {
         every { pageMemoUseCase(parameter = any()) } returns storedMemoList.map { memoList -> Result.success(PagingData.from(memoList)) }
 
         return MemoHomeViewModel(
+            savedStateHandle = SavedStateHandle(),
             getMemoFilterUseCase = getMemoFilterUseCase,
             getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
             getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,

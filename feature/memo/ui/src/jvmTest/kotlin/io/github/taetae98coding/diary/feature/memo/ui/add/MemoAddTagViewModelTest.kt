@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -62,7 +63,7 @@ class MemoAddTagViewModelTest : FunSpec() {
                 val item = tag()
                 val useCase = mockk<PageTagUseCase>()
                 every { useCase(parameter = "") } returns flowOf(Result.success(PagingData.from(listOf(item))))
-                val viewModel = MemoAddTagViewModel(initialPrimaryTagId = null, pageTagUseCase = useCase, getSelectedTagUseCase = mockk(relaxed = true))
+                val viewModel = MemoAddTagViewModel(savedStateHandle = SavedStateHandle(), initialPrimaryTagId = null, pageTagUseCase = useCase, getSelectedTagUseCase = mockk(relaxed = true))
 
                 val itemList = flowOf(viewModel.selectableTagPagingData.first()).asSnapshot()
                 viewModel.viewModelScope.cancel()
@@ -435,7 +436,7 @@ class MemoAddTagViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value shouldBe
+                viewModel.currentSelection() shouldBe
                     PrimaryTagSelectionUiState(
                         tagIdSet = setOf(targetTag.id),
                         primaryTagId = targetTag.id,
@@ -457,7 +458,7 @@ class MemoAddTagViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value shouldBe
+                viewModel.currentSelection() shouldBe
                     PrimaryTagSelectionUiState(
                         tagIdSet = setOf(selectableTag.id, unselectableTag.id),
                         primaryTagId = unselectableTag.id,
@@ -498,7 +499,7 @@ class MemoAddTagViewModelTest : FunSpec() {
                         cancelAndIgnoreRemainingEvents()
                     }
 
-                    viewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = expectedTagIdSet, primaryTagId = expectedPrimaryTagId)
+                    viewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = expectedTagIdSet, primaryTagId = expectedPrimaryTagId)
                 }
             }
         }
@@ -618,7 +619,7 @@ class MemoAddTagViewModelTest : FunSpec() {
                         uiState.primaryTagId shouldBe null
                         cancelAndIgnoreRemainingEvents()
                     }
-                    viewModel.selectionUiState.value shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(targetTag.id), primaryTagId = targetTag.id)
+                    viewModel.currentSelection() shouldBe PrimaryTagSelectionUiState(tagIdSet = setOf(targetTag.id), primaryTagId = targetTag.id)
                 }
             }
         }
@@ -749,6 +750,7 @@ class MemoAddTagViewModelTest : FunSpec() {
             }
 
             return MemoAddTagViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialPrimaryTagId = initialPrimaryTagId,
                 pageTagUseCase = pageTagUseCase,
                 getSelectedTagUseCase = getSelectedTagUseCase,

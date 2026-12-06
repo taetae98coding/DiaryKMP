@@ -81,7 +81,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarHomeScreenMoveTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -1012,7 +1011,7 @@ class CalendarHomeScreenMoveTest {
     }
 
     @Test
-    @Config(sdk = [36], qualifiers = "w411dp-h891dp")
+    @Config(qualifiers = "w411dp-h891dp")
     fun `TC-f7258c37-0aa6-4e8a-93e5-57141acb0444 날씨 위에서 길게 누르면 날짜 기간 선택이 시작되고 검색 결과는 열리지 않는다`() {
         val uriHandler = mockk<UriHandler>(relaxed = true)
         val memoAddList = mutableListOf<LocalDateRange>()

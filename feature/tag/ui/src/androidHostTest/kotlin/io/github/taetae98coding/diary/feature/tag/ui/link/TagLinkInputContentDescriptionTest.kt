@@ -9,7 +9,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko")
+@Config(qualifiers = "ko")
 class TagLinkInputKoreanTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -27,7 +27,6 @@ class TagLinkInputKoreanTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagLinkInputDefaultLocaleTest {
     @get:Rule
     val composeRule = createComposeRule()

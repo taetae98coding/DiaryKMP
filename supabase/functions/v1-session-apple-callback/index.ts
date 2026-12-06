@@ -6,16 +6,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const ANDROID_RETURN_URI_PATTERN = /^io\.github\.taetae98coding\.diary(\.dev)?:\/\/apple-sign-in$/;
 const DESKTOP_RETURN_URI_PATTERN = /^http:\/\/127\.0\.0\.1:\d{1,5}\/callback$/;
-const LOCAL_WEB_ORIGIN_PATTERN = /^http:\/\/(localhost|127\.0\.0\.1):\d{1,5}$/;
-const ALLOWED_WEB_ORIGINS = new Set(
-  (Deno.env.get("APPLE_SIGN_IN_WEB_ORIGINS") ?? "")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0),
-);
 const FORWARDED_FIELDS = ["id_token", "code", "state", "error"] as const;
-
-type ReturnTarget = { kind: "redirect"; uri: string } | { kind: "web"; origin: string };
 
 export function decodeReturnUri(state: string): string | null {
   const separator = state.indexOf(".");
@@ -31,14 +22,8 @@ export function decodeReturnUri(state: string): string | null {
   }
 }
 
-export function resolveReturnTarget(returnUri: string): ReturnTarget | null {
-  if (ANDROID_RETURN_URI_PATTERN.test(returnUri) || DESKTOP_RETURN_URI_PATTERN.test(returnUri)) {
-    return { kind: "redirect", uri: returnUri };
-  }
-  if (LOCAL_WEB_ORIGIN_PATTERN.test(returnUri) || ALLOWED_WEB_ORIGINS.has(returnUri)) {
-    return { kind: "web", origin: returnUri };
-  }
-  return null;
+export function isAllowedReturnUri(returnUri: string): boolean {
+  return ANDROID_RETURN_URI_PATTERN.test(returnUri) || DESKTOP_RETURN_URI_PATTERN.test(returnUri);
 }
 
 function forwardedParameters(form: FormData): URLSearchParams {
@@ -59,28 +44,6 @@ function redirectResponse(uri: string, parameters: URLSearchParams): Response {
   });
 }
 
-// 로그인 창을 연 앱 창으로 결과를 넘긴다. 결과 값은 script 문자열에 들어가므로 </script> 삽입을 막기 위해 <를 이스케이프한다.
-function webResponse(origin: string, parameters: URLSearchParams): Response {
-  const message = {
-    idToken: parameters.get("id_token"),
-    code: parameters.get("code"),
-    state: parameters.get("state"),
-    error: parameters.get("error"),
-  };
-  const script = `
-    if (window.opener) {
-      window.opener.postMessage(${JSON.stringify(message).replace(/</g, "\\u003c")}, ${JSON.stringify(origin)});
-    }
-    setTimeout(function () { window.close(); }, 100);
-  `;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Diary</title></head><body><script>${script}</script></body></html>`;
-
-  return new Response(html, {
-    status: 200,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
-  });
-}
-
 export async function handleAppleCallback(request: Request): Promise<Response> {
   if (request.method !== "POST") {
     return new Response("method_not_allowed", { status: 405 });
@@ -95,15 +58,13 @@ export async function handleAppleCallback(request: Request): Promise<Response> {
 
   const state = form.get("state");
   const returnUri = typeof state === "string" ? decodeReturnUri(state) : null;
-  const target = returnUri === null ? null : resolveReturnTarget(returnUri);
 
-  if (target === null) {
+  if (returnUri === null || !isAllowedReturnUri(returnUri)) {
     console.error("apple callback rejected: return uri not allowed");
     return new Response("invalid_state", { status: 400 });
   }
 
-  const parameters = forwardedParameters(form);
-  return target.kind === "redirect" ? redirectResponse(target.uri, parameters) : webResponse(target.origin, parameters);
+  return redirectResponse(returnUri, forwardedParameters(form));
 }
 
 if (import.meta.main) {

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.web.WebDetail
 import io.github.taetae98coding.diary.domain.tag.usecase.GetSelectedTagUseCase
@@ -31,7 +32,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class WebAddTagInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -96,6 +97,7 @@ class WebAddTagInputTest {
                     tagViewModel =
                         remember {
                             EntityAddTagViewModel(
+                                savedStateHandle = SavedStateHandle(),
                                 initialTagId = null,
                                 pageTagUseCase = pageTagUseCase,
                                 getSelectedTagUseCase = getSelectedTagUseCase,

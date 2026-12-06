@@ -1,0 +1,7 @@
+// Kotlin 2.5.0 Swift export가 SwiftPM import 패키지를 함께 빌드할 때만 쓰는 설정이다.
+// KGP는 TARGET_BUILD_DIR(dd-o-files)과 BUILT_PRODUCTS_DIR(dd-interfaces)을 나눠 넘기는데,
+// Xcode는 binaryTarget xcframework를 TARGET_BUILD_DIR에 풀고 검색 경로는 BUILT_PRODUCTS_DIR만 본다.
+// 그래서 GoogleMaps 같은 binaryTarget 모듈을 찾도록 TARGET_BUILD_DIR을 검색 경로에 더한다.
+// https://youtrack.jetbrains.com/issue/KT-91226 이 고쳐지면 이 파일과 run script의 export를 지운다.
+HEADER_SEARCH_PATHS = $(inherited) $(TARGET_BUILD_DIR)/include
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(TARGET_BUILD_DIR)

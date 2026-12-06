@@ -53,6 +53,7 @@ import io.github.taetae98coding.diary.domain.contact.usecase.GetCalendarContactB
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.lunar.usecase.FetchLunarUseCase
 import io.github.taetae98coding.diary.feature.timetable.api.CalendarTimetableNavKey
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.nonBlankString
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.comparables.shouldBeLessThan
@@ -79,7 +80,6 @@ import kotlin.math.abs
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarTimetableScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -442,7 +442,7 @@ class CalendarTimetableScreenTest {
 
     @Test
     fun `TC-2302faa8-0e50-44f8-8bcb-d637e6159ecc 브라우저를 열지 못하면 시간표를 유지하고 검색 결과를 열지 못했다고 알린다`() {
-        val errorMessage = Arb.nonBlankString().next()
+        val errorMessage = Arb.alphanumericString(prefix = "OpenUriError").next()
         val uriHandler = mockk<UriHandler>().also { every { it.openUri(any()) } throws IllegalStateException(errorMessage) }
         setTimetableScreen(
             type = CalendarTimetableNavKey.Type.DAY,

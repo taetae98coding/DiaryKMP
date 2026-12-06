@@ -36,8 +36,11 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.onQrTextInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
+import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
@@ -70,7 +73,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w480dp-h1200dp")
+@Config(qualifiers = "ko-w480dp-h1200dp")
 class QrDetailActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -118,6 +121,7 @@ class QrDetailActionTest {
                 fake.reload(detail = Arb.qrDetail(value = value).next())
 
                 composeRule.actionButtonNameList() shouldBe emptyList()
+                composeRule.openMoreMenu()
                 composeRule.actionNameList() shouldContainAll listOf(UNDO, SCAN, DELETE)
             }
         }
@@ -179,7 +183,7 @@ class QrDetailActionTest {
         composeRule.selectedFormat() shouldBe URL_LABEL
         composeRule.onQrFieldInput(URL_LABEL).editableText() shouldBe EXAMPLE_URL
 
-        composeRule.onNode(hasClickAction() and hasContentDescription(UNDO)).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.selectedFormat() shouldBe TEXT_FORMAT
@@ -214,7 +218,7 @@ class QrDetailActionTest {
         composeRule.actionNameList() shouldContainAll listOf(UPDATE)
         verify(exactly = 0) { fake.viewModel.update(detail = any()) }
 
-        composeRule.onNode(hasClickAction() and hasContentDescription(UNDO)).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.selectedFormat() shouldBe TEXT_FORMAT
@@ -317,6 +321,7 @@ class QrDetailActionTest {
         val effect = Channel<QrDetailEffect>(capacity = Channel.BUFFERED)
         val viewModel: QrDetailViewModel =
             mockk<QrDetailViewModel>(relaxed = true).apply {
+                stubScanWaiting()
                 every { uiState } returns this@FakeViewModel.uiState
                 every { effect } returns this@FakeViewModel.effect.receiveAsFlow()
             }

@@ -1,6 +1,7 @@
 import io.github.taetae98coding.diary.buildlogic.BuildLogic
 import io.github.taetae98coding.diary.buildlogic.localProperties
 import org.gradle.api.tasks.JavaExec
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -59,7 +60,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.app.shared)
-                implementation(compose.desktop.currentOs)
+                implementation(libs.jetbrains.compose.ui)
             }
         }
     }
@@ -78,6 +79,14 @@ compose.desktop {
         // 앱이 리플렉션과 java.lang.foreign 바인딩에 기대므로, ProGuard 규칙을 맞추는 대신 줄이기를 끈다.
         buildTypes.release.proguard {
             isEnabled.set(false)
+        }
+
+        // 패키징 중 학습 실행으로 시작에 쓰는 클래스를 미리 담아 첫 실행부터 시작 시간을 줄인다.
+        // App Store 빌드는 샌드박스로 서명된 뒤 학습 실행이 번들에 캐시를 쓰지 못해 켜지 않는다.
+        if (!isMacAppStore.get()) {
+            buildTypes.release.aot {
+                mode = AotMode.AotPrebuild
+            }
         }
 
         nativeDistributions {

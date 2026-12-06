@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,10 +48,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class RequestPermissionEffectTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -377,6 +376,41 @@ class RequestPermissionEffectTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(GRANTED_CONTENT + true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `요청에 응답하기 전에 화면이 다시 만들어지면 다시 기다리는 요청이 새로 요청하지 않고 그 응답을 받는다`() {
+        val requestCode = slot<Int>()
+        val registry = spyk<ActivityResultRegistry>()
+        every { registry.onLaunch(capture(requestCode), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } just runs
+        val resultList = mutableListOf<PermissionResult>()
+        val restorationTester = StateRestorationTester(composeRule)
+
+        restorationTester.setContent {
+            val registryOwner =
+                object : ActivityResultRegistryOwner {
+                    override val activityResultRegistry: ActivityResultRegistry = registry
+                }
+
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
+                val permissionManager = rememberPermissionManager()
+
+                LaunchedEffect(permissionManager) { resultList += permissionManager.request(Permission.CAMERA) }
+            }
+        }
+        composeRule.waitForIdle()
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.runOnIdle {
+            val result = cameraResult(isGranted = true)
+            shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(*result.keys.toTypedArray())
+            registry.dispatchResult(requestCode.captured, result)
+        }
+        composeRule.waitForIdle()
+
+        registry.launchedPermissionList shouldHaveSize 1
+        resultList shouldContainExactly listOf(PermissionResult.GRANTED)
     }
 
     // Android는 설정 변경 동안 저장 상태와 retain 값을 함께 보관한다.

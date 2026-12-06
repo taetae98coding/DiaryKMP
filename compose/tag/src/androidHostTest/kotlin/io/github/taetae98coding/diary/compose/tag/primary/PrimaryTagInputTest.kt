@@ -20,7 +20,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PrimaryTagInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -144,7 +143,6 @@ class PrimaryTagInputTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PrimaryTagInputAddChipTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -191,7 +189,6 @@ class PrimaryTagInputAddChipTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PrimaryTagInputNavigationTest {
     @get:Rule
     val composeRule = createComposeRule()

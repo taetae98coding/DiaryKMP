@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.core.model.contact.ContactListItem
 import io.github.taetae98coding.diary.domain.contact.usecase.GetSelectedContactUseCase
@@ -116,7 +117,7 @@ private fun ComposeContentTestRule.setMemoAddScreenForContact(
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenContactTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -197,6 +198,7 @@ class MemoAddScreenContactTest {
                 screenTestRealViewModel().copy(
                     contactViewModel =
                         MemoAddContactViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialContactId = null,
                             pageMemoSelectableContactUseCase = pageMemoSelectableContactUseCase,
                             getSelectedContactUseCase = getSelectedContactUseCase,
@@ -398,7 +400,7 @@ class MemoAddScreenContactTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenContactAddedResultTest {
     @get:Rule
     val composeRule = createComposeRule()

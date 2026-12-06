@@ -3,7 +3,7 @@ package io.github.taetae98coding.diary.feature.routine.ui.home.amount
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -28,7 +28,7 @@ internal class RoutineAmountDialogState(
     val isVisible: Boolean
         get() = target != null
 
-    val record: RoutineHomeRecord? by derivedStateOf {
+    val record: RoutineHomeRecord? by computedStateOf {
         val target = this.target
         val amount = amountState.text.toString().toIntOrNull()
 

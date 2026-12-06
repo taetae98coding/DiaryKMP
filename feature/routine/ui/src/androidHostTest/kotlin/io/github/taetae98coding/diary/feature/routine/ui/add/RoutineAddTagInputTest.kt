@@ -1,6 +1,8 @@
 package io.github.taetae98coding.diary.feature.routine.ui.add
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -50,7 +53,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class RoutineAddTagInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -113,6 +116,57 @@ class RoutineAddTagInputTest {
 
         tagViewModel.selectionUiState.value.tagIdSet shouldBe setOf(tagA.id)
         verify(exactly = 0) { viewModel.add(input = any(), tagIdSet = any()) }
+    }
+
+    @Test
+    fun `TC-81605f38-fa7d-45b9-b699-1b5dd544ea62 RoutineHome에서 진입했으면 메모리 정리 뒤 고른 태그가 남는다`() {
+        assertMemoryRestore(initialTag = null)
+    }
+
+    @Test
+    fun `TC-81605f38-fa7d-45b9-b699-1b5dd544ea62 TagDetail 루틴 탭에서 진입했으면 메모리 정리 뒤 그 탭의 태그와 더 고른 태그가 남는다`() {
+        assertMemoryRestore(initialTag = activeTag(Arb.tag(title = TAG_A_TITLE).next()))
+    }
+
+    private fun assertMemoryRestore(initialTag: Tag?) {
+        val tagB = activeTag(Arb.tag(title = TAG_B_TITLE).next())
+        val tagFlow = MutableStateFlow(listOfNotNull(initialTag, tagB))
+        val tagViewModelList = mutableListOf<EntityAddTagViewModel>()
+        val savedStateHandleList = mutableListOf<SavedStateHandle>()
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            val tagViewModel =
+                remember {
+                    val savedStateHandle = savedStateHandleList.lastOrNull()?.restored() ?: SavedStateHandle()
+                    savedStateHandleList += savedStateHandle
+                    tagViewModel(initialTagId = initialTag?.id, tagFlow = tagFlow, savedStateHandle = savedStateHandle).also(tagViewModelList::add)
+                }
+            RoutineTestTheme {
+                RoutineAddScreen(
+                    navigateUp = {},
+                    navigateToTagAdd = {},
+                    navigateToTagDetail = {},
+                    tagAddRequestKey = Uuid.NIL,
+                    componentVisibleProvider = { RoutineAddScaffoldComponentVisible() },
+                    addViewModel = remember { relaxedViewModel() },
+                    tagViewModel = tagViewModel,
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.runOnIdle { tagViewModelList.last().add(tagId = tagB.id) }
+        composeRule.waitForIdle()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        tagViewModelList.size shouldBe 2
+        tagFlow.value.forEach { tag -> composeRule.onNodeWithText(tag.detail.title).assertExists() }
+        composeRule.runOnIdle {
+            tagViewModelList
+                .last()
+                .selectionUiState.value.tagIdSet shouldBe tagFlow.value.map(Tag::id).toSet()
+        }
     }
 
     private fun assertInitialInput() {
@@ -183,6 +237,7 @@ class RoutineAddTagInputTest {
     private fun tagViewModel(
         initialTagId: Uuid?,
         tagFlow: MutableStateFlow<List<Tag>>,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): EntityAddTagViewModel {
         val pageTagUseCase = mockk<PageTagUseCase>()
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(tagFlow.value)))
@@ -193,6 +248,7 @@ class RoutineAddTagInputTest {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = savedStateHandle,
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -210,3 +266,5 @@ class RoutineAddTagInputTest {
         fun activeTag(tag: Tag): Tag = tag.copy(isFinished = false, isDeleted = false)
     }
 }
+
+private fun SavedStateHandle.restored(): SavedStateHandle = SavedStateHandle(keys().associateWith { key -> get<Any>(key) })

@@ -17,13 +17,9 @@ internal const val DEFAULT_SHARE_BUTTON_DESCRIPTION = "Share"
 internal const val DEFAULT_SHARE_FAILED_MESSAGE = "Couldn't share."
 internal const val DEFAULT_SHARE_COPIED_MESSAGE = "Copied to clipboard."
 
-internal fun testContentSharer(
-    isTextSupported: Boolean = true,
-    result: ShareResult = ShareResult.COMPLETED,
-): ContentSharer =
+internal fun testContentSharer(result: ShareResult = ShareResult.COMPLETED): ContentSharer =
     mockk<ContentSharer> {
-        every { this@mockk.isTextSupported } returns isTextSupported
-        every { isFileSupported(any()) } returns isTextSupported
+        every { isFileSupported(any()) } returns true
         coEvery { share(any()) } returns result
     }
 

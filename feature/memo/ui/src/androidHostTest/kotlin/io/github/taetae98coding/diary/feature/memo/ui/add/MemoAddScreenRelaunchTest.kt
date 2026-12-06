@@ -41,7 +41,7 @@ private const val RELAUNCH_ADDED_TITLE: String = "MemoAddRelaunchAdded"
  * 앱을 다시 실행해 새로 진입하는 것은 새 키, 새 결과 전달 경로, 새 인스턴스로 화면을 다시 구성하는 것으로 재현한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MemoAddScreenRelaunchTest {
     @get:Rule
     val composeRule = createComposeRule()

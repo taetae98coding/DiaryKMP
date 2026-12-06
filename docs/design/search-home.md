@@ -4,7 +4,7 @@
 
 ## 화면 구조
 
-SearchHome 화면은 `더보기`, MemoHome, TagHome, PlaceHome, WebHome에서 이어지는 세부 화면으로 단독 표시하며, 공통 내비게이션 영역은 숨긴다. 어느 화면에서 들어와도 화면 구조는 같다.
+SearchHome 화면은 `더보기`, MemoHome, TagHome, PlaceHome, WebHome, DDayHome, RoutineHome에서 이어지는 세부 화면으로 단독 표시하며, 공통 내비게이션 영역은 숨긴다. 어느 화면에서 들어와도 화면 구조는 같다.
 
 화면은 위에서 아래로 상단 바, 유형 탭 행, 결과 영역을 둔다. 세 영역은 서로 겹치지 않는다. 유형 탭 행 아래에는 탭 행 컴포넌트가 기본으로 두는 구분선을 그대로 둔다. 스낵바는 결과 영역 아래쪽에 겹쳐 표시하고 여섯 유형이 함께 쓴다.
 
@@ -12,7 +12,7 @@ SearchHome 화면은 `더보기`, MemoHome, TagHome, PlaceHome, WebHome에서 �
 
 유형 탭 행은 상단 바 바로 아래에 붙어 가로 폭 전체를 채우고, 결과 영역이 남은 높이를 모두 채운다. 결과 영역의 바깥 여백과 항목 사이 간격은 [화면 가로 여백](./dimens.md), [화면 세로 여백](./dimens.md), [항목 간격](./dimens.md)을 따른다.
 
-뒤로가기로 들어온 화면에 돌아가면 그 화면이 원래 두는 공통 내비게이션 영역을 다시 표시한다. `더보기`, MemoHome, TagHome에서 들어왔으면 공통 내비게이션 영역이 다시 나타나고, PlaceHome이나 WebHome에서 들어왔으면 그 화면도 세부 화면이므로 나타나지 않는다.
+뒤로가기로 들어온 화면에 돌아가면 그 화면이 원래 두는 공통 내비게이션 영역을 다시 표시한다. `더보기`, MemoHome, TagHome, RoutineHome에서 들어왔으면 공통 내비게이션 영역이 다시 나타나고, PlaceHome, WebHome, DDayHome에서 들어왔으면 그 화면도 세부 화면이므로 나타나지 않는다.
 
 ```mermaid
 flowchart TD

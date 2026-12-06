@@ -1,7 +1,9 @@
 package io.github.taetae98coding.diary.domain.contact.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.contact.Contact
 import io.github.taetae98coding.diary.core.model.contact.ContactDetail
+import io.github.taetae98coding.diary.core.model.contact.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.contact.exception.ContactNameBlankException
@@ -10,11 +12,10 @@ import io.github.taetae98coding.diary.domain.contact.repository.AccountContactRe
 import io.github.taetae98coding.diary.domain.core.UseCase
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class AddContactUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -22,14 +23,15 @@ public class AddContactUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<AddContactUseCase.Parameter, Uuid>() {
     override suspend fun execute(parameter: Parameter): Uuid {
-        parameter.detail.blankException()?.let { exception -> throw exception }
+        val inputDetail = parameter.detail.trimmed()
+        inputDetail.blankException()?.let { exception -> throw exception }
 
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()
         val contact =
             Contact(
                 id = Uuid.random(),
-                detail = parameter.detail.withTrimmedName().withBirthYearOfBirthday(),
+                detail = inputDetail.withBirthYearOfBirthday(),
                 isFavorite = false,
                 isDeleted = false,
                 updatedAt = now,

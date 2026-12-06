@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-internal fun itemContent(): String = "content-" + Arb.string().next()
+internal fun itemContent(): String = ("content-" + Arb.string().next()).trim()
 
 internal fun getAccountUseCase(account: Account): GetAccountUseCase {
     val useCase = mockk<GetAccountUseCase>()

@@ -20,13 +20,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 빠른 기록은 제품 RoutineHomeScreen과 RoutineHomeViewModel로 실행하고, 기록 저장은 UseCase mock이 흉내 낸다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeQuickRecordTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -35,7 +34,6 @@ class RoutineHomeQuickRecordTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(TODAY)
     }

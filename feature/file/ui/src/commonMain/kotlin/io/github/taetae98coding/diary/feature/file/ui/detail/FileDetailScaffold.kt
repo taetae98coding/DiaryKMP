@@ -21,6 +21,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
+import io.github.taetae98coding.diary.core.model.file.trimmed
 import io.github.taetae98coding.diary.feature.file.ui.Res
 import io.github.taetae98coding.diary.feature.file.ui.file.FileLoadFailed
 import io.github.taetae98coding.diary.feature.file.ui.file_detail_load_failed_message
@@ -40,7 +41,7 @@ internal fun FileDetailScaffold(
     val isChanged by remember(state) {
         derivedStateOf {
             val content = uiStateProvider() as? FileDetailUiState.Content
-            content != null && state.detail != content.file.toDetail()
+            content != null && state.detail.trimmed() != content.file.toDetail().trimmed()
         }
     }
 

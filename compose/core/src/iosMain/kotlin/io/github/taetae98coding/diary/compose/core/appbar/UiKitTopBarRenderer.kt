@@ -31,6 +31,20 @@ public class UiKitTopBarButton internal constructor(
     public val isHighlighted: Boolean,
     public val isToggle: Boolean,
     public val isVisible: Boolean,
+    public val menuItems: List<UiKitTopBarMenuItem>,
+    private val onClick: () -> Unit,
+) {
+    public fun click() {
+        onClick()
+    }
+}
+
+public class UiKitTopBarMenuItem internal constructor(
+    public val id: String,
+    public val text: String,
+    public val image: UIImage?,
+    public val isEnabled: Boolean,
+    public val isDestructive: Boolean,
     private val onClick: () -> Unit,
 ) {
     public fun click() {
@@ -43,15 +57,11 @@ public class UiKitTopBarSearch internal constructor(
     public val searchImage: UIImage?,
     public val clearImage: UIImage?,
     public val clearAccessibilityLabel: String,
-    private val textProvider: () -> String,
-    private val focusRequestCountProvider: () -> Int,
+    public val text: String,
+    // 공유 화면이 검색 입력에 초점을 요청할 때마다 1씩 커진다. SwiftUI는 값이 바뀌면 입력에 초점을 준다.
+    public val focusRequestCount: Int,
     private val onTextChange: (String) -> Unit,
 ) {
-    public val text: String get() = textProvider()
-
-    // 공유 화면이 검색 입력에 초점을 요청할 때마다 1씩 커진다. SwiftUI는 값이 바뀌면 입력에 초점을 준다.
-    public val focusRequestCount: Int get() = focusRequestCountProvider()
-
     public fun changeText(text: String) {
         onTextChange(text)
     }

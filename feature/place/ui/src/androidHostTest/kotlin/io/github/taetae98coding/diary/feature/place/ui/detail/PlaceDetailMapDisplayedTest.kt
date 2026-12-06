@@ -25,6 +25,7 @@ import io.github.taetae98coding.diary.core.model.place.PlaceDetail
 import io.github.taetae98coding.diary.feature.place.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.place.ui.TestDiaryMap
 import io.github.taetae98coding.diary.feature.place.ui.diaryMapCoordinateInFormPrecision
+import io.github.taetae98coding.diary.feature.place.ui.onMoreMenuItem
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -42,7 +43,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class PlaceDetailMapDisplayedTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -161,7 +162,7 @@ class PlaceDetailMapDisplayedTest {
         composeRule.onNodeWithContentDescription(DEFAULT_MAP_DESCRIPTION).assertExists()
         composeRule.onNode(isDialog()).assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_SEARCH_MENU_ITEM_TEXT).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(isDialog()).assertExists()
@@ -242,7 +243,6 @@ class PlaceDetailMapDisplayedTest {
 
     private companion object {
         private const val DEFAULT_GOOGLE_LABEL = "Google"
-        private const val DEFAULT_SEARCH_BUTTON_DESCRIPTION = "Search place"
         private const val DEFAULT_SEARCH_MAP_DESCRIPTION = "Place search map"
 
         // 지도가 처음 정하는 확대 수준과 구분되도록 다른 값으로 알려 온다.

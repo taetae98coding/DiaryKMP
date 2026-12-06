@@ -7,8 +7,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -52,10 +55,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class WebDetailScaffoldTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     @Test
     fun `TC-43a42162-c097-4b5c-923a-12c3dae536be TC-9fefbcc7-d4f5-4852-85ac-cfbb935982fe 조회 중에는 제목과 본문 영역을 표시하지 않고 탭 줄은 표시한다`() {
@@ -240,6 +243,17 @@ class WebDetailScaffoldTest {
 
         composeRule.addHeaderRow()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_DESCRIPTION).assertExists()
+    }
+
+    @Test
+    fun `TC-f57af3f2-2744-456e-bf00-af94b256d4a8 URL 앞에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        val detail = testWebDetail()
+
+        setWebDetailScaffold(uiState = testContentUiState(detail = detail), detail = detail, initialTab = WebDetailTab.FORM)
+        composeRule.urlInput().performTextReplacement(" ${detail.url}")
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_DESCRIPTION).assertDoesNotExist()
     }
 
     @Test
@@ -459,6 +473,30 @@ class WebDetailScaffoldTest {
         composeRule.onAllNodesWithText(DEFAULT_URL_VIEW_MODE_LABEL).onLast().assertIsSelected()
         composeRule.onNodeWithText(DEFAULT_RESPONSE_VIEW_MODE_LABEL).assertIsNotSelected()
         composeRule.onNodeWithText(DEFAULT_URL_VIEW_MODE_DESCRIPTION).assertExists()
+    }
+
+    @Test
+    fun `TC-d9bd3fc6-d11d-427c-a871-b1e76ed7bc5c 선택 목록을 연 채 재생성되어도 열린 상태로 남는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        val uiState = testContentUiState()
+        restorationTester.setContent {
+            WebDetailScaffoldUnderTest(
+                uiState = uiState,
+                pageUiState = WebDetailPageUiState.Loading,
+                detail = uiState.detail,
+                initialTab = WebDetailTab.PAGE,
+                initialViewMode = WebDetailViewMode.URL,
+                onEvent = {},
+            )
+        }
+        composeRule.openViewModeSheet()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(DEFAULT_VIEW_MODE_TITLE).assertExists()
+        composeRule.onAllNodesWithText(DEFAULT_URL_VIEW_MODE_LABEL).onLast().assertIsSelected()
+        composeRule.onNodeWithText(DEFAULT_RESPONSE_VIEW_MODE_LABEL).assertIsNotSelected()
     }
 
     @Test

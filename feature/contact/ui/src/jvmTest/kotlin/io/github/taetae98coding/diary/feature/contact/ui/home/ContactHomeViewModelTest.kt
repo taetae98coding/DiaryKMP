@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.contact.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
@@ -39,8 +40,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -135,6 +138,7 @@ class ContactHomeViewModelTest : FunSpec() {
                 every { pageContactUseCase(parameter = PageContactUseCase.Parameter(sort = ListSort.RECENTLY_UPDATED, filter = ContactFilter())) } returns
                     flowOf(Result.success(PagingData.from(recentlyUpdatedContactList)))
                 val viewModel = viewModel(pageContactUseCase = pageContactUseCase)
+                collectUiState(viewModel)
 
                 viewModel.contactPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe nameContactList
@@ -178,6 +182,7 @@ class ContactHomeViewModelTest : FunSpec() {
                 every { pageContactUseCase(parameter = PageContactUseCase.Parameter(sort = ListSort.NAME, filter = allAxisFilter)) } returns
                     flowOf(Result.success(PagingData.from(allAxisContactList)))
                 val viewModel = viewModel(pageContactUseCase = pageContactUseCase)
+                collectUiState(viewModel)
 
                 viewModel.contactPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe allContactList
@@ -229,6 +234,7 @@ class ContactHomeViewModelTest : FunSpec() {
                 every { pageContactUseCase(parameter = PageContactUseCase.Parameter(sort = ListSort.NAME, filter = filter)) } returns
                     accountContactListFlow.map { contactList -> Result.success(PagingData.from(contactList)) }
                 val viewModel = viewModel(pageContactUseCase = pageContactUseCase)
+                collectUiState(viewModel)
                 viewModel.setBirthdayExistence(existence = ContactFilterExistence.EXIST)
 
                 viewModel.contactPagingData.test {
@@ -246,18 +252,23 @@ class ContactHomeViewModelTest : FunSpec() {
         test("TC-3ad9d1cc-6efd-461c-b44e-d53ffc2d4c9b 축 중 하나라도 전체가 아니면 필터가 적용된 상태다") {
             runTest(mainDispatcher) {
                 val viewModel = viewModel(pageContactUseCase = pageContactUseCase(contactListFlow = flowOf(Result.success(emptyList()))))
+                collectUiState(viewModel)
 
                 viewModel.setBirthdayExistence(existence = ContactFilterExistence.EXIST)
+                runCurrent()
                 viewModel.filterUiState.value.isApplied shouldBe true
 
                 viewModel.setBirthdayExistence(existence = ContactFilterExistence.ALL)
+                runCurrent()
                 viewModel.filterUiState.value.isApplied shouldBe false
 
                 viewModel.setPhoneNumberExistence(existence = ContactFilterExistence.NOT_EXIST)
+                runCurrent()
                 viewModel.filterUiState.value.isApplied shouldBe true
 
                 viewModel.setPhoneNumberExistence(existence = ContactFilterExistence.ALL)
                 viewModel.setBirthYearExistence(existence = ContactFilterExistence.EXIST)
+                runCurrent()
                 viewModel.filterUiState.value.isApplied shouldBe true
                 viewModel.filterUiState.value.filter shouldBe ContactFilter(birthYear = ContactFilterExistence.EXIST)
             }
@@ -378,12 +389,19 @@ class ContactHomeViewModelTest : FunSpec() {
     }
 
     private companion object {
+        // UiState는 화면이 구독하는 동안만 갱신되므로, 화면처럼 구독해 둔 채로 값을 읽는다.
+        private fun TestScope.collectUiState(viewModel: ContactHomeViewModel) {
+            backgroundScope.launch { viewModel.sortUiState.collect {} }
+            backgroundScope.launch { viewModel.filterUiState.collect {} }
+        }
+
         private fun viewModel(
             pageContactUseCase: PageContactUseCase,
             deleteContactUseCase: DeleteContactUseCase = mockk(),
             restoreContactUseCase: RestoreContactUseCase = mockk(),
         ): ContactHomeViewModel =
             ContactHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageContactUseCase = pageContactUseCase,
                 deleteContactUseCase = deleteContactUseCase,
                 restoreContactUseCase = restoreContactUseCase,

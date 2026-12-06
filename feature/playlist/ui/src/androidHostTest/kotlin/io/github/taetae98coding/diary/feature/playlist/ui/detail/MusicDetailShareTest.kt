@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MusicDetailShareTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -63,14 +63,6 @@ class MusicDetailShareTest {
         setMusicDetailScreen(uiState = MutableStateFlow(MusicDetailUiState.Loading), sharer = testContentSharer())
 
         composeRule.nodeCount(DEFAULT_SHARE_DESCRIPTION) shouldBe 0
-    }
-
-    @Test
-    fun `TC-b4753de1-0490-4984-b02d-9bf17ab9f25e 글을 공유할 수 없는 환경에서는 공유를 제공하지 않는다`() {
-        setMusicDetailScreen(uiState = contentUiState(), sharer = testContentSharer(isTextSupported = false))
-
-        composeRule.nodeCount(DEFAULT_SHARE_DESCRIPTION) shouldBe 0
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertExists()
     }
 
     @Test

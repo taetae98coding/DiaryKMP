@@ -5,3 +5,9 @@ public data class FileUploadContent(
     val title: String,
     val description: String,
 )
+
+public fun FileUploadContent.trimmed(): FileUploadContent =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+    )

@@ -20,10 +20,12 @@ import io.github.taetae98coding.diary.core.model.routine.CalendarRoutineRecord
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshUiState
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarUiState
 import io.github.taetae98coding.diary.feature.routine.ui.home.record.ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -36,13 +38,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 보기 전환은 제품 RoutineHomeScreen에서 실행하고, 달력에 놓이는 기록은 달력 ViewModel 대역이 돌려준다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineHomeViewTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -51,7 +52,6 @@ class RoutineHomeViewTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(TODAY)
     }
@@ -71,7 +71,7 @@ class RoutineHomeViewTest {
     }
 
     @Test
-    fun `TC-62584258-fa41-4786-bd31-63fdb8274aff 목록 보기에는 루틴 목록을 두고 달력과 달 안내, 달 선택, 오늘로 이동은 두지 않는다`() {
+    fun `TC-b7103564-9983-4f9e-bdd7-f87dd41cacd9 목록 보기에는 루틴 목록을 두고 달력과 달 안내, 달 선택, 오늘로 이동은 두지 않는다`() {
         setRoutineHome(waterSummary())
 
         assertCommonActions()
@@ -79,7 +79,7 @@ class RoutineHomeViewTest {
     }
 
     @Test
-    fun `TC-62584258-fa41-4786-bd31-63fdb8274aff 달력 보기에는 달력과 달 안내, 달 선택, 오늘로 이동을 두고 루틴 목록은 두지 않는다`() {
+    fun `TC-b7103564-9983-4f9e-bdd7-f87dd41cacd9 달력 보기에는 달력과 달 안내, 달 선택, 오늘로 이동을 두고 루틴 목록은 두지 않는다`() {
         setRoutineHome(waterSummary())
 
         toggleViewMode(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION)
@@ -193,8 +193,7 @@ class RoutineHomeViewTest {
 
     private fun assertListView() {
         composeRule.onNode(routineHomeQuickRecordCard(WATER_TITLE)).assertExists()
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION).assertHasClickAction()
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION).assertDoesNotExist()
+        composeRule.routineHomeMoreMenuItemNameList() shouldBe listOf(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION, ROUTINE_HOME_QUICK_RECORD_SEARCH_NAME)
         composeRule.onNodeWithText(JULY_TITLE).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(TODAY_DESCRIPTION).assertDoesNotExist()
         // 달력의 날짜는 일 숫자로 놓이므로, 어느 달에나 놓이는 일 숫자가 없으면 달력이 없다.
@@ -204,15 +203,13 @@ class RoutineHomeViewTest {
     private fun assertCalendarView(title: String) {
         composeRule.onNodeWithText(title).assertExists()
         composeRule.onNodeWithContentDescription(TODAY_DESCRIPTION).assertHasClickAction()
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION).assertHasClickAction()
-        composeRule.onNodeWithContentDescription(ROUTINE_HOME_QUICK_RECORD_CALENDAR_VIEW_DESCRIPTION).assertDoesNotExist()
+        composeRule.routineHomeMoreMenuItemNameList() shouldBe listOf(ROUTINE_HOME_QUICK_RECORD_LIST_VIEW_DESCRIPTION, ROUTINE_HOME_QUICK_RECORD_SEARCH_NAME)
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).assertCountEquals(0)
         (composeRule.onAllNodesWithText(CALENDAR_DAY_TEXT).fetchSemanticsNodes().size > 0) shouldBe true
     }
 
     private fun toggleViewMode(description: String) {
-        composeRule.onNodeWithContentDescription(description).performClick()
-        composeRule.waitForIdle()
+        composeRule.clickRoutineHomeMoreMenuItem(description)
     }
 
     private fun setCalendarRecord() {

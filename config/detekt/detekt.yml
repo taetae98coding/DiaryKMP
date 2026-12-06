@@ -19,9 +19,11 @@ naming:
       - '**/src/androidHostTest/**'
 
 style:
-  AlsoCouldBeApply:
+  AvoidDollarLiteralInterpolation:
     active: true
   ClassOrdering:
+    active: true
+  CollapseAnnotationUseSiteTargets:
     active: true
   CollapsibleIfStatements:
     active: true
@@ -31,57 +33,36 @@ style:
     active: true
   DoubleNegativeLambda:
     active: true
-  ExplicitCollectionElementAccessMethod:
+  ForbiddenSuperclass:
     active: true
   MandatoryBracesLoops:
     active: true
-  MultilineRawStringIndentation:
-    active: true
   RangeUntilInsteadOfRangeTo:
     active: true
-  RedundantConstructorKeyword:
+  UnnecessaryChainedSafeCall:
     active: true
-#  detekt Gradle 플러그인은 explicitApi를 main 소스셋 태스크에만 전달하므로, main과 test를 함께 분석하는
-#  집계 태스크 detekt는 explicit API 모드를 알지 못하고 public 선언을 전부 오탐합니다.
-#  detekt가 고치지 않기로 했으므로(https://github.com/detekt/detekt/issues/9063) 소스셋별 태스크로 옮기기 전에는 켜지 않습니다.
-#  RedundantVisibilityModifier:
-#    active: true
+  UnnecessaryCompanionObjectAccess:
+    active: true
+  RedundantVisibilityModifier:
+    active: true
   SpacingAfterPackageAndImports:
-    active: true
-  StringShouldBeRawString:
     active: true
   UnderscoresInNumericLiterals:
     active: true
-  UnnecessaryAny:
-    active: true
   UnnecessaryBackticks:
-    active: true
-  UnnecessaryBracesAroundTrailingLambda:
     active: true
   UnnecessaryFullyQualifiedName:
     active: true
   UnnecessaryInnerClass:
     active: true
-  UnnecessaryLet:
-    active: true
   UnnecessaryParentheses:
     active: true
     allowForUnclearPrecedence: true
-  UnnecessaryReversed:
-    active: true
-  UnusedImport:
-    active: true
   UseDataClass:
-    active: true
-  UseEmptyCounterpart:
-    active: true
-  UseIfEmptyOrIfBlank:
     active: true
   UseIfInsteadOfWhen:
     active: true
     ignoreWhenContainingVariableDeclaration: true
-  UseLet:
-    active: true
 #  excludes는 기본값에 추가되지 않고 대체하므로 기본 항목을 함께 적습니다.
   MagicNumber:
     excludes:
@@ -104,8 +85,6 @@ complexity:
     active: true
     excludes:
       - '**/compose/icon/**'
-  NestedScopeFunctions:
-    active: true
   StringLiteralDuplication:
     active: true
   LargeClass:
@@ -127,6 +106,8 @@ coroutines:
     active: true
   GlobalCoroutineUsage:
     active: true
+  MissingStackTraceRecoverable:
+    active: true
   SuspendFunInFinallySection:
     active: true
   SuspendFunSwallowedCancellation:
@@ -138,23 +119,43 @@ coroutines:
       - '**/*Module.kt'
 
 exceptions:
-  ErrorUsageWithThrowable:
-    active: true
-  ObjectExtendsThrowable:
-    active: true
   ThrowingExceptionInMain:
     active: true
   TooGenericExceptionCaught:
     active: false
 
 performance:
-  CouldBeSequence:
-    active: true
   UnnecessaryInitOnArray:
     active: true
   UnnecessaryPartOfBinaryExpression:
     active: true
+  UnnecessarySubjectlessWhen:
+    active: true
   UnnecessaryTypeCasting:
+    active: true
+
+standard-library:
+  AlsoCouldBeApply:
+    active: true
+  CouldBeSequence:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  MissingUseCall:
+    active: true
+  MultilineRawStringIndentation:
+    active: true
+  NestedScopeFunctions:
+    active: true
+  UnnecessaryAny:
+    active: true
+  UnnecessaryLet:
+    active: true
+  UnnecessaryReversed:
+    active: true
+  UseIfEmptyOrIfBlank:
+    active: true
+  UseLet:
     active: true
 
 potential-bugs:
@@ -162,13 +163,13 @@ potential-bugs:
     active: true
   CastToNullableType:
     active: true
-  CharArrayToStringCall:
-    active: true
   Deprecation:
     active: true
-  DontDowncastCollectionTypes:
+  EqualsWithHashCodeUseSameFields:
     active: true
   ExitOutsideMain:
+    active: true
+  IgnoredJavaDefaultMethod:
     active: true
   ImplicitUnitReturnType:
     active: true
@@ -178,10 +179,6 @@ potential-bugs:
       - '**/src/jvmTest/**'
       - '**/src/androidHostTest/**'
   MissingPackageDeclaration:
-    active: true
-  MissingSuperCall:
-    active: true
-  MissingUseCall:
     active: true
   NullCheckOnMutableProperty:
     active: true

@@ -10,9 +10,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.lifecycle.SavedStateHandle
+import androidx.paging.PagingData
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
+import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.memo.Memo
+import io.github.taetae98coding.diary.domain.memo.usecase.PageFinishedTagMemoUseCase
+import io.github.taetae98coding.diary.domain.tag.usecase.FindTagUseCase
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
 import io.github.taetae98coding.diary.feature.core.memo.finished.EntityMemoFinishedListScreen
 import io.github.taetae98coding.diary.feature.core.memo.finished.EntityMemoFinishedListUiState
@@ -22,21 +27,22 @@ import io.github.taetae98coding.diary.feature.tag.ui.tagMemo
 import io.github.taetae98coding.diary.feature.tag.ui.tagMemoPagingData
 import io.github.taetae98coding.diary.feature.tag.ui.tag_memo_finished_list_empty_title
 import io.github.taetae98coding.diary.library.fixture.alphanumericString
+import io.github.taetae98coding.diary.library.fixture.kotlinUuid
+import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagMemoFinishedListRestorationTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -86,12 +92,13 @@ class TagMemoFinishedListRestorationTest {
     }
 
     @Test
-    fun `TC-959e4783-2edf-4d42-bec0-fa0b1c62c002 시스템이 앱을 정리한 뒤 다시 만들면 정렬은 처음으로 돌아가고 보던 위치는 다시 보인다`() {
+    fun `TC-6a7b7b62-e0b9-47be-b112-02fb41e4db78 시스템이 앱을 정리한 뒤 다시 만들면 고른 정렬과 보던 위치가 복원된다`() {
         val titlePrefix = Arb.alphanumericString(prefix = "FinishedMemo").next()
         val memoList = List(MEMO_COUNT) { index -> tagMemo(title = "${titlePrefix}Index$index") }
-        var nextViewModel = sortableViewModel(memoList = memoList)
+        val savedStateHandle = SavedStateHandle()
+        var nextViewModel = savedStateViewModel(memoList = memoList, savedStateHandle = savedStateHandle)
         val restorationTester = StateRestorationTester(composeRule)
-        // 시스템이 앱을 정리하면 정렬을 들고 있던 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 새 ViewModel을 받게 한다.
+        // 시스템이 앱을 정리하면 ViewModel도 사라지므로, 복원으로 컴포지션을 다시 만들 때만 저장된 값으로 만든 새 ViewModel을 받게 한다.
         restorationTester.setContent {
             val viewModel = remember { nextViewModel }
             DiaryTheme {
@@ -114,29 +121,46 @@ class TagMemoFinishedListRestorationTest {
         }
         composeRule.refreshableList().performScrollToIndex(SCROLL_INDEX)
         composeRule.onNodeWithText(memoList[SCROLL_INDEX].detail.title).assertIsDisplayed()
-        nextViewModel = sortableViewModel(memoList = memoList)
+        val restoredRequestedSortList = mutableListOf<ListSort>()
+        nextViewModel = savedStateViewModel(memoList = memoList, savedStateHandle = savedStateHandle.restored(), requestedSortList = restoredRequestedSortList)
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(DEFAULT_DEFAULT_SORT).assertExists()
-        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_TITLE_SORT).assertExists()
+        composeRule.onNodeWithText(DEFAULT_DEFAULT_SORT).assertDoesNotExist()
         composeRule.onNodeWithText(memoList[SCROLL_INDEX].detail.title).assertIsDisplayed()
         composeRule.onNodeWithText(memoList.first().detail.title).assertDoesNotExist()
+        restoredRequestedSortList.distinct() shouldBe listOf(ListSort.TITLE)
     }
 
-    private fun sortableViewModel(memoList: List<Memo>): TagMemoFinishedListViewModel {
-        val sortFlow = MutableStateFlow(ListSortUiState())
-        val viewModel = mockk<TagMemoFinishedListViewModel>(relaxed = true)
-        every { viewModel.uiState } returns MutableStateFlow(EntityMemoFinishedListUiState())
-        every { viewModel.sortUiState } returns sortFlow
-        every { viewModel.select(sort = any()) } answers { sortFlow.value = ListSortUiState(sort = firstArg()) }
-        every { viewModel.memoPagingData } returns
-            MutableStateFlow(tagMemoPagingData(itemList = memoList.map { memo -> MemoListItem.Content(memo = memo) }))
-        every { viewModel.effect } returns emptyFlow()
+    private fun savedStateViewModel(
+        memoList: List<Memo>,
+        savedStateHandle: SavedStateHandle,
+        requestedSortList: MutableList<ListSort> = mutableListOf(),
+    ): TagMemoFinishedListViewModel {
+        val pageFinishedTagMemoUseCase = mockk<PageFinishedTagMemoUseCase>()
+        every { pageFinishedTagMemoUseCase(parameter = any()) } answers {
+            requestedSortList += firstArg<PageFinishedTagMemoUseCase.Parameter>().sort
+            flowOf(Result.success(PagingData.from(memoList)))
+        }
+        val findTagUseCase = mockk<FindTagUseCase>()
+        every { findTagUseCase(parameter = any()) } returns emptyFlow()
 
-        return viewModel
+        return TagMemoFinishedListViewModel(
+            tagId = Arb.kotlinUuid().next(),
+            savedStateHandle = savedStateHandle,
+            pageFinishedTagMemoUseCase = pageFinishedTagMemoUseCase,
+            findTagUseCase = findTagUseCase,
+            finishMemoUseCase = mockk(relaxed = true),
+            restartMemoUseCase = mockk(relaxed = true),
+            deleteMemoUseCase = mockk(relaxed = true),
+            restoreMemoUseCase = mockk(relaxed = true),
+        )
     }
+
+    // 시스템이 앱을 정리하면 SavedStateHandle도 저장된 값만 남긴 새 인스턴스로 다시 만들어진다.
+    private fun SavedStateHandle.restored(): SavedStateHandle = SavedStateHandle(keys().associateWith { key -> get<Any?>(key) })
 
     private companion object {
         private const val LIST_ITEM_TIMEOUT_MILLIS = 5_000L

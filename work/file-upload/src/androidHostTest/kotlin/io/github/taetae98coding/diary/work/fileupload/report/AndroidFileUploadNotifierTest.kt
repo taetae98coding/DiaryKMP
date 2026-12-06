@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko")
+@Config(qualifiers = "ko")
 class AndroidFileUploadNotifierTest {
     private lateinit var context: Context
     private lateinit var notifier: AndroidFileUploadNotifier

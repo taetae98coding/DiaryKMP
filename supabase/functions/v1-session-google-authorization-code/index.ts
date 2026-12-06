@@ -11,8 +11,7 @@ const requestSchema = z.object({
     .string()
     .min(43)
     .max(128)
-    .regex(/^[A-Za-z0-9\-._~]+$/)
-    .optional(),
+    .regex(/^[A-Za-z0-9\-._~]+$/),
 });
 
 servePost(requestSchema, async ({ authorizationCode, clientId, redirectUri, codeVerifier }) => {

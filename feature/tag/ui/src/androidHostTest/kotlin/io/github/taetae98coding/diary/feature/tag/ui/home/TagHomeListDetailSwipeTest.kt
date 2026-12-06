@@ -53,7 +53,7 @@ import org.robolectric.annotation.Config
 
 // 목록에서 민 결과가 상세 영역에 놓인 화면을 바꾸는지는 두 영역을 함께 표시하는 너비의 NavDisplay 위에서 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class TagHomeListDetailSwipeTest {
     @get:Rule
     val composeRule = createComposeRule()

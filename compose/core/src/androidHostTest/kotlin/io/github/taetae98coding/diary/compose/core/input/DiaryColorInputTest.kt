@@ -27,7 +27,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryColorInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -232,7 +231,6 @@ class DiaryColorInputTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryColorInputTextTest {
     @get:Rule
     val composeRule = createComposeRule()

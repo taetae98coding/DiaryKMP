@@ -38,7 +38,7 @@ class JvmFileDownloadLocalDataSourceTest :
                     FileDownloadDirectory(uri = chosen.absolutePath, name = chosen.name) to chosen,
                     null to defaultDirectory,
                 ).forEach { (directory, expectedDirectory) ->
-                    val name = dataSource.save(directory = directory, nameCandidate = { "report.pdf" }, write = { sink -> sink.writeBytes(bytes) }).savedName()
+                    val name = dataSource.save(directory = directory, nameCandidate = { "report.pdf" }, write = { sink -> sink.writeBytes(bytes) }).name
 
                     name shouldBe "report.pdf"
                     expectedDirectory.resolve(name).readBytes() shouldBe bytes
@@ -64,7 +64,7 @@ class JvmFileDownloadLocalDataSourceTest :
                                 directory = FileDownloadDirectory(uri = directory.absolutePath, name = directory.name),
                                 nameCandidate = candidateList::get,
                                 write = { sink -> sink.writeBytes(byteArrayOf(1)) },
-                            ).savedName()
+                            ).name
 
                     name shouldBe expected
                     existingList.forEach { existing -> directory.resolve(existing).readText() shouldBe existing }
@@ -84,7 +84,7 @@ class JvmFileDownloadLocalDataSourceTest :
                             directory = FileDownloadDirectory(uri = directory.absolutePath, name = directory.name),
                             nameCandidate = candidateList::get,
                             write = { sink -> sink.writeBytes(byteArrayOf(1)) },
-                        ).savedName()
+                        ).name
 
                 name shouldBe "report (1).pdf"
                 existing.isDirectory shouldBe true
@@ -243,5 +243,3 @@ private fun RawSink.writeBytes(bytes: ByteArray) {
     write(buffer, buffer.size)
     flush()
 }
-
-private fun FileDownloadResult.savedName(): String = shouldBeInstanceOf<FileDownloadResult.Saved>().name

@@ -45,7 +45,6 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoFinishedListScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -20,7 +20,6 @@ internal class AndroidHostTestPrimitivePlugin : Plugin<Project> {
             configureHostTest()
             configureDependencies()
             configureTestHeap()
-            configureTestJvmArgs()
         }
     }
 
@@ -56,15 +55,6 @@ internal class AndroidHostTestPrimitivePlugin : Plugin<Project> {
             maxHeapSize = HOST_TEST_MAX_HEAP_SIZE
         }
     }
-
-    // Robolectric이 SDK 37의 FileDescriptor 내부 접근을 jdk.internal.access로 흉내 내므로 JDK 17 이상에서는 이 패키지를 열어 줘야 한다.
-    private fun Project.configureTestJvmArgs() {
-        tasks.withType<Test>().matching { it.name == HOST_TEST_TASK_NAME }.configureEach {
-            jvmArgs(HOST_TEST_JVM_ARG)
-        }
-    }
 }
 
 private const val HOST_TEST_MAX_HEAP_SIZE = "2g"
-private const val HOST_TEST_TASK_NAME = "testAndroidHostTest"
-private const val HOST_TEST_JVM_ARG = "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED"

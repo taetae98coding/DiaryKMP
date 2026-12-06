@@ -9,6 +9,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.taetae98coding.diary.compose.credential.apple.AppleCredentialsManager
 import io.github.taetae98coding.diary.compose.credential.apple.AppleCredentialsUserCancelException
 import io.github.taetae98coding.diary.compose.credential.apple.AppleSignInResult
@@ -24,19 +28,15 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.coroutines.cancellation.CancellationException
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class LoginHomePlatformSignInScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -45,7 +45,7 @@ class LoginHomePlatformSignInScreenTest {
     fun `TC-f0710c82-73ec-469f-b025-d677731d900a 흐름 중 같은 수단을 다시 선택하면 새 흐름을 연다`() {
         val googleCredentialsManager = mockGoogleCredentialsManager()
         coEvery { googleCredentialsManager.signIn() } coAnswers { CompletableDeferred<GoogleCredential>().await() }
-        composeRule.setLoginHomeScreen(viewModel = screenTestViewModel(), googleCredentialsManager = googleCredentialsManager)
+        composeRule.setLoginHomeScreen(viewModel = LoginHomeTestFixture().viewModel, googleCredentialsManager = googleCredentialsManager)
 
         composeRule.onNodeWithContentDescription(DEFAULT_GOOGLE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
@@ -64,7 +64,7 @@ class LoginHomePlatformSignInScreenTest {
         coEvery { googleCredentialsManager.signIn() } coAnswers { CompletableDeferred<GoogleCredential>().await() }
         coEvery { appleCredentialsManager.signIn() } coAnswers { CompletableDeferred<AppleSignInResult>().await() }
         composeRule.setLoginHomeScreen(
-            viewModel = screenTestViewModel(),
+            viewModel = LoginHomeTestFixture().viewModel,
             googleCredentialsManager = googleCredentialsManager,
             appleCredentialsManager = appleCredentialsManager,
         )
@@ -99,7 +99,13 @@ class LoginHomePlatformSignInScreenTest {
     @Test
     fun `TC-1950bb16-007e-49e7-8799-945c0c0f8f8a 흐름 중 뒤로가기를 실행하면 흐름의 결과를 받지 않는다`() {
         val credential = Arb.googleCredentialIdToken().next()
-        val viewModel = screenTestViewModel()
+        val fixture = LoginHomeTestFixture()
+        val viewModelStore = ViewModelStore()
+        val viewModel =
+            ViewModelProvider.create(
+                store = viewModelStore,
+                factory = viewModelFactory { initializer { fixture.viewModel } },
+            )[LoginHomeViewModel::class]
         val googleCredentialsManager = mockGoogleCredentialsManager()
         val platformResult = CompletableDeferred<GoogleCredential>()
         val cancelledList = mutableListOf<Throwable>()
@@ -116,7 +122,11 @@ class LoginHomePlatformSignInScreenTest {
             DiaryTheme {
                 if (isLoginShown) {
                     LoginHomeScreen(
-                        navigateUp = { isLoginShown = false },
+                        navigateUp = {
+                            isLoginShown = false
+                            // 화면을 떠나면 그 화면의 ViewModel이 정리된다.
+                            viewModelStore.clear()
+                        },
                         googleCredentialsManager = googleCredentialsManager,
                         appleCredentialsManager = mockAppleCredentialsManager(),
                         viewModel = viewModel,
@@ -134,40 +144,43 @@ class LoginHomePlatformSignInScreenTest {
 
         isLoginShown shouldBe false
         cancelledList.size shouldBe 1
-        verify(exactly = 0) { viewModel.signInWithGoogle(any()) }
+        coVerify(exactly = 0) { fixture.googleUseCase(parameter = any()) }
     }
 
     @Test
     fun `TC-bf35c0ee-ee31-4ebd-8b72-937d90ccccda 앱 로그인 처리가 시작된 뒤 전달된 로그인 수단 선택은 새 흐름을 열지 않는다`() {
-        val uiState = MutableStateFlow(LoginHomeUiState())
+        val credential = Arb.googleCredentialIdToken().next()
+        val fixture = LoginHomeTestFixture(googleResult = { CompletableDeferred<Result<Unit>>().await() })
         val googleCredentialsManager = mockGoogleCredentialsManager()
         val appleCredentialsManager = mockAppleCredentialsManager()
+        coEvery { googleCredentialsManager.signIn() } returns credential
         composeRule.setLoginHomeScreen(
-            viewModel = screenTestViewModel(uiState = uiState),
+            viewModel = fixture.viewModel,
             googleCredentialsManager = googleCredentialsManager,
             appleCredentialsManager = appleCredentialsManager,
         )
-
-        composeRule.mainClock.autoAdvance = false
-        uiState.value = LoginHomeUiState(isInProgress = true)
         composeRule.onNodeWithContentDescription(DEFAULT_GOOGLE_BUTTON_DESCRIPTION).performClick()
-        composeRule.onNodeWithContentDescription(DEFAULT_APPLE_BUTTON_DESCRIPTION).performClick()
-        composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
 
-        coVerify(exactly = 0) { googleCredentialsManager.signIn() }
+        composeRule.runOnIdle {
+            fixture.viewModel.signInWithGoogle(platformSignIn = googleCredentialsManager::signIn)
+            fixture.viewModel.signInWithApple(platformSignIn = { appleCredentialsManager.signIn().credential })
+        }
+        composeRule.waitForIdle()
+
+        coVerify(exactly = 1) { googleCredentialsManager.signIn() }
         coVerify(exactly = 0) { appleCredentialsManager.signIn() }
+        coVerify(exactly = 1) { fixture.googleUseCase(parameter = credential) }
     }
 
     private fun assertPreviousFlowResultIgnored(completePrevious: (CompletableDeferred<GoogleCredential>) -> Unit) {
         val newCredential = Arb.googleCredentialIdToken().next()
-        val viewModel = screenTestViewModel()
+        val fixture = LoginHomeTestFixture()
         val googleCredentialsManager = mockGoogleCredentialsManager()
         val platformResultList = List(size = 2) { CompletableDeferred<GoogleCredential>() }
         coEvery { googleCredentialsManager.signIn() } coAnswers { platformResultList[0].await() } coAndThen
             { platformResultList[1].await() }
-        every { viewModel.signInWithGoogle(any()) } returns Unit
-        composeRule.setLoginHomeScreen(viewModel = viewModel, googleCredentialsManager = googleCredentialsManager)
+        composeRule.setLoginHomeScreen(viewModel = fixture.viewModel, googleCredentialsManager = googleCredentialsManager)
 
         clickGoogleSignIn(times = 2)
         completePrevious(platformResultList[0])
@@ -176,8 +189,8 @@ class LoginHomePlatformSignInScreenTest {
         platformResultList[1].complete(newCredential)
         composeRule.waitForIdle()
 
-        verify(exactly = 1) { viewModel.signInWithGoogle(any()) }
-        verify(exactly = 1) { viewModel.signInWithGoogle(newCredential) }
+        coVerify(exactly = 1) { fixture.googleUseCase(parameter = any()) }
+        coVerify(exactly = 1) { fixture.googleUseCase(parameter = newCredential) }
         composeRule.onNodeWithText(DEFAULT_SIGN_IN_FAILED_MESSAGE).assertDoesNotExist()
     }
 

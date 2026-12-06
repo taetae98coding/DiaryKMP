@@ -7,6 +7,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
+import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -53,14 +55,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 private const val API_KEY_INDEX = 0
 private const val SYSTEM_PROMPT_INDEX = 1
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SettingGeminiScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -139,31 +139,6 @@ class SettingGeminiScreenTest {
 
         navigateUpCount shouldBe 0
         composeRule.onNodeWithText(DEFAULT_API_KEY_ISSUE_OPEN_FAILED_MESSAGE).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_SHOW_API_KEY_DESCRIPTION).performClick()
-        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].assert(hasText(editingApiKey))
-    }
-
-    @Test
-    fun `TC-6882d5f7-6a85-40cd-9751-aa47bd44e615 열지 못한 것을 실행 환경이 알려 주지 않으면 안내하지 않는다`() {
-        val editingApiKey = editingApiKey()
-        var navigateUpCount = 0
-        // 열지 못한 것을 알려 주지 않는 실행 환경에서는 여는 요청이 오류 없이 끝나므로, 정상 반환하는 처리기로 그 환경을 흉내 낸다.
-        val uriHandler =
-            mockk<UriHandler> {
-                every { openUri(any()) } returns Unit
-            }
-        setScreen(
-            settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = geminiSetting())),
-            navigateUp = { navigateUpCount += 1 },
-            uriHandler = uriHandler,
-        )
-        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].performTextReplacement(editingApiKey)
-
-        composeRule.onNodeWithContentDescription(DEFAULT_API_KEY_ISSUE_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        navigateUpCount shouldBe 0
-        composeRule.onNodeWithText(DEFAULT_API_KEY_ISSUE_OPEN_FAILED_MESSAGE).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(DEFAULT_SHOW_API_KEY_DESCRIPTION).performClick()
         composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].assert(hasText(editingApiKey))
     }
@@ -422,17 +397,7 @@ class SettingGeminiScreenTest {
     }
 
     @Test
-    fun `TC-abc5a5f7-d3f2-4b36-bbad-f592dd185ec1 인증 정보에 공백만 덧붙여도 저장 동작을 제공한다`() {
-        val setting = geminiSetting()
-        setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
-
-        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].performTextInput(" ")
-
-        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertExists()
-    }
-
-    @Test
-    fun `TC-4c96577b-90ce-4721-9710-b2b44125dbb8 인증 정보의 영문 대소문자만 바꿔도 저장 동작을 제공한다`() {
+    fun `TC-20d25d16-ab25-400f-8ec4-2a914d691a40 인증 정보의 영문 대소문자만 바꿔도 저장 동작을 제공한다`() {
         val setting = geminiSetting()
         setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
 
@@ -442,13 +407,23 @@ class SettingGeminiScreenTest {
     }
 
     @Test
-    fun `TC-4c96577b-90ce-4721-9710-b2b44125dbb8 시스템 프롬프트 앞에 공백만 더해도 저장 동작을 제공한다`() {
+    fun `TC-db8c4a64-b6e6-4896-bb3b-c2350748837b 시스템 프롬프트 앞에 공백만 더하면 저장 동작을 제공하지 않는다`() {
         val setting = geminiSetting()
         setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
 
         composeRule.onAllNodes(hasSetTextAction())[SYSTEM_PROMPT_INDEX].performTextReplacement(" ${setting.systemPrompt}")
 
-        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertExists()
+        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-db8c4a64-b6e6-4896-bb3b-c2350748837b 인증 정보 끝에 공백만 더하면 저장 동작을 제공하지 않는다`() {
+        val setting = geminiSetting()
+        setScreen(settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = setting)))
+
+        composeRule.onAllNodes(hasSetTextAction())[API_KEY_INDEX].performTextInput(" ")
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SAVE_DESCRIPTION).assertDoesNotExist()
     }
 
     @Test
@@ -617,23 +592,23 @@ class SettingGeminiScreenTest {
     }
 
     @Test
-    fun `TC-bdddedd2-c974-4c93-8fef-c8511fe74127 모델 선택을 연 채 재생성되면 닫힌 채로 돌아오고 다시 조회하지 않는다`() {
-        val modelViewModel = modelViewModel(SettingGeminiModelUiState(isLoaded = true, modelList = modelList()))
-
-        assertModelDialogClosedAfterRestore(modelViewModel = modelViewModel)
-    }
-
-    private fun assertModelDialogClosedAfterRestore(modelViewModel: SettingGeminiModelViewModel) {
+    fun `TC-bdddedd2-c974-4c93-8fef-c8511fe74127 모델 선택을 연 채 재생성되면 열린 채로 남고 다시 조회하지 않는다`() {
+        val modelList = modelList()
+        val modelViewModel = modelViewModel(SettingGeminiModelUiState(isLoaded = true, modelList = modelList))
         val settingViewModel = settingViewModel(SettingGeminiUiState.Content(setting = geminiSetting()))
         val restorationTester = StateRestorationTester(composeRule)
+        // 화면이 다시 만들어지는 동안에는 저장 상태와 retain 값이 함께 남는다.
+        val store = ManagedRetainedValuesStore()
         restorationTester.setContent {
-            DiaryTheme {
-                SettingGeminiScreen(
-                    navigateUp = {},
-                    componentVisibleProvider = { SettingGeminiScaffoldComponentVisible() },
-                    settingViewModel = settingViewModel,
-                    modelViewModel = modelViewModel,
-                )
+            LocalRetainedValuesStoreProvider(store = store) {
+                DiaryTheme {
+                    SettingGeminiScreen(
+                        navigateUp = {},
+                        componentVisibleProvider = { SettingGeminiScaffoldComponentVisible() },
+                        settingViewModel = settingViewModel,
+                        modelViewModel = modelViewModel,
+                    )
+                }
             }
         }
         composeRule.onNode(hasContentDescription(DEFAULT_MODEL_LABEL, substring = true)).performClick()
@@ -643,7 +618,8 @@ class SettingGeminiScreenTest {
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(DEFAULT_MODEL_PICKER_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_MODEL_PICKER_TITLE).assertExists()
+        composeRule.onNodeWithText(modelList.first().displayName).assertExists()
         verify(exactly = 1) { modelViewModel.fetch(any()) }
     }
 

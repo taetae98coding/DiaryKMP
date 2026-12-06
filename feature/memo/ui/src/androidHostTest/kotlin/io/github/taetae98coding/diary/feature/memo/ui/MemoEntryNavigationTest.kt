@@ -26,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -37,6 +38,8 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.PagingData
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlaceholderStateHolder
 import io.github.taetae98coding.diary.compose.core.scene.rememberDiaryListDetailSceneStrategy
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderNavEntryDecorator
@@ -55,6 +58,7 @@ import io.github.taetae98coding.diary.core.model.web.Web
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.testing.memo.memo
 import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.memo.usecase.GetMemoExistenceFilterUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.GetMemoFilterTagIdUseCase
@@ -139,16 +143,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.datetime.LocalDate
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.KoinApplication
-import org.koin.core.context.stopKoin
-import org.koin.core.module.Module
-import org.koin.dsl.koinConfiguration
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
@@ -156,7 +154,7 @@ import kotlin.uuid.Uuid
 // 제품 memoEntry로 메모 화면을 띄우고, 메모 상세와 메모 추가의 동작이 전환 이력과 화면에 남기는 결과를 본다.
 // 다른 기능 모듈의 진입 화면은 이 모듈의 의존이 아니므로 그 화면의 키에 대역 화면을 둔다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoEntryNavigationTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -175,13 +173,7 @@ class MemoEntryNavigationTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
-    }
-
-    @After
-    fun tearDown() {
-        stopKoin()
     }
 
     @Test
@@ -197,7 +189,7 @@ class MemoEntryNavigationTest {
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
         composeRule.waitForIdle()
 
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(MemoHomeNavKey, MemoDetailNavKey(id = copiedId))
@@ -224,7 +216,7 @@ class MemoEntryNavigationTest {
         composeRule.onNode(actionButton(DEFAULT_RESTART_BUTTON_DESCRIPTION)).assertExists()
         composeRule.onNode(actionButton(DEFAULT_FINISH_BUTTON_DESCRIPTION)).assertDoesNotExist()
 
-        composeRule.onNode(actionButton(DEFAULT_COPY_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(actionButton(DEFAULT_RESTART_BUTTON_DESCRIPTION)).assertDoesNotExist()
@@ -326,7 +318,7 @@ class MemoEntryNavigationTest {
             val detailKey = MemoDetailNavKey(id = Arb.kotlinUuid().next())
             showDetail(entryKey = entryKey, detailKey = detailKey)
 
-            composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+            composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
             composeRule.waitForIdle()
 
             assertEntryShown(entryKey = entryKey, leftDetailId = detailKey.id)
@@ -363,7 +355,7 @@ class MemoEntryNavigationTest {
         composeRule.waitForIdle()
         composeRule.onAllNodesWithText(detailContentOf(detailKey.id).title).onFirst().assertExists()
 
-        composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(MemoHomeNavKey)
@@ -452,7 +444,11 @@ class MemoEntryNavigationTest {
             val storedDescription = if (memoKey is MemoDetailNavKey) detailContentOf(memoKey.id).description else ""
             writtenTextList[DESCRIPTION_INPUT_INDEX] shouldBe storedDescription + EDIT_SUFFIX
 
-            composeRule.onNode(actionButton(DEFAULT_GEMINI_BUTTON_DESCRIPTION)).performClick()
+            if (memoKey is MemoDetailNavKey) {
+                composeRule.onMoreMenuItem(DEFAULT_GEMINI_BUTTON_DESCRIPTION).performClick()
+            } else {
+                composeRule.onNode(actionButton(DEFAULT_GEMINI_BUTTON_DESCRIPTION)).performClick()
+            }
             composeRule.waitForIdle()
 
             backStack.toList() shouldBe listOf(MemoHomeNavKey, memoKey, SettingGeminiNavKey)
@@ -503,7 +499,7 @@ class MemoEntryNavigationTest {
     }
 
     private fun deleteOnDetail() {
-        composeRule.onNode(actionButton(DEFAULT_DELETE_BUTTON_DESCRIPTION)).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
     }
 
@@ -534,57 +530,76 @@ class MemoEntryNavigationTest {
 
     private fun detailContentOf(id: Uuid): DetailContent = detailContentMap.getOrPut(id) { detailContent(prefix = "Detail${detailContentMap.size}", color = ORIGINAL_COLOR, dateTime = null) }
 
-    private fun viewModelModule(): Module =
-        module {
-            factory<MemoHomeViewModel> { memoHomeViewModel() }
-            factory<MemoFinishedListViewModel> {
-                mockk<MemoFinishedListViewModel>(relaxed = true) {
-                    every { sortUiState } returns MutableStateFlow(ListSortUiState())
-                    every { memoPagingData } returns finishedPagingData
-                    every { effect } returns emptyFlow()
-                }
-            }
-            factory<SyncRefreshViewModel> { screenTestSyncViewModel() }
-            factory<MemoDetailViewModel> { parameters -> detailViewModel(id = parameters.get<Uuid>()) }
-            factory<MemoTagViewModel> { parameters ->
-                screenTestTagViewModel(uiState = MutableStateFlow(PrimaryTagInputUiState(selectedTagList = listOf(detailContentOf(parameters.get<Uuid>()).tag))))
-            }
-            factory<MemoWebViewModel> { parameters ->
-                screenTestWebViewModel(uiState = MutableStateFlow(MemoWebInputUiState(selectedWebList = listOf(detailContentOf(parameters.get<Uuid>()).web))))
-            }
-            factory<MemoContactViewModel> { parameters ->
-                screenTestContactViewModel(uiState = MutableStateFlow(MemoContactInputUiState(selectedContactList = listOf(detailContentOf(parameters.get<Uuid>()).contact))))
-            }
-            factory<MemoPlaceViewModel> { parameters ->
-                screenTestPlaceViewModel(
-                    uiState = MutableStateFlow(MemoPlaceInputUiState(isSelectedPlaceLoaded = true, selectedPlaceList = listOf(detailContentOf(parameters.get<Uuid>()).place))),
-                )
-            }
-            factory<MemoAddViewModel> { screenTestRealViewModel().viewModel }
-            factory<MemoAddTagViewModel> { screenTestRealViewModel().tagViewModel }
-            factory<MemoAddWebViewModel> { screenTestRealViewModel(webList = addWebList).webViewModel }
-            factory<MemoAddContactViewModel> { screenTestRealViewModel(contactList = addContactList).contactViewModel }
-            factory<MemoAddPlaceViewModel> { screenTestRealViewModel().placeViewModel }
-            // 화면을 떠나면 ViewModel이 정리되므로 정리 호출에 답하는 mock을 쓴다.
-            factory<MemoPlaceMapViewModel> {
-                mockk<MemoPlaceMapViewModel>(relaxed = true) { every { uiState } returns MutableStateFlow(MemoPlaceMapUiState.Loading) }
-            }
-            factory<MemoPlacePickerMapViewModel> {
-                mockk<MemoPlacePickerMapViewModel>(relaxed = true) { every { uiState } returns MutableStateFlow(MemoPlacePickerMapUiState()) }
-            }
-            factory<MemoGeminiViewModel> {
-                val geminiEffectChannel = Channel<MemoGeminiEffect>(capacity = Channel.BUFFERED)
+    private fun geminiViewModel(): MemoGeminiViewModel {
+        val geminiEffectChannel = Channel<MemoGeminiEffect>(capacity = Channel.BUFFERED)
 
-                mockk<MemoGeminiViewModel>(relaxed = true) {
-                    every { uiState } returns MutableStateFlow(MemoGeminiUiState(isButtonVisible = isGeminiSettingMissing))
-                    every { effect } returns geminiEffectChannel.receiveAsFlow()
-                    every { open() } answers { geminiEffectChannel.trySend(MemoGeminiEffect.SettingRequired).getOrThrow() }
-                }
-            }
+        return mockk<MemoGeminiViewModel>(relaxed = true) {
+            every { uiState } returns MutableStateFlow(MemoGeminiUiState(isButtonVisible = isGeminiSettingMissing))
+            every { effect } returns geminiEffectChannel.receiveAsFlow()
+            every { open() } answers { geminiEffectChannel.trySend(MemoGeminiEffect.SettingRequired).getOrThrow() }
         }
+    }
+
+    private fun viewModelFactory(): MetroViewModelFactory =
+        TestViewModelFactory(
+            viewModelProviders =
+                mapOf(
+                    MemoHomeViewModel::class to { memoHomeViewModel() },
+                    MemoFinishedListViewModel::class to {
+                        mockk<MemoFinishedListViewModel>(relaxed = true) {
+                            every { sortUiState } returns MutableStateFlow(ListSortUiState())
+                            every { memoPagingData } returns finishedPagingData
+                            every { effect } returns emptyFlow()
+                        }
+                    },
+                    SyncRefreshViewModel::class to { screenTestSyncViewModel() },
+                    MemoAddViewModel::class to { screenTestRealViewModel().viewModel },
+                    // 화면을 떠나면 ViewModel이 정리되므로 정리 호출에 답하는 mock을 쓴다.
+                    MemoPlaceMapViewModel::class to {
+                        mockk<MemoPlaceMapViewModel>(relaxed = true) { every { uiState } returns MutableStateFlow(MemoPlaceMapUiState.Loading) }
+                    },
+                    MemoPlacePickerMapViewModel::class to {
+                        mockk<MemoPlacePickerMapViewModel>(relaxed = true) { every { uiState } returns MutableStateFlow(MemoPlacePickerMapUiState()) }
+                    },
+                ),
+            assistedFactoryProviders =
+                mapOf(
+                    MemoGeminiViewModel::class to { MemoGeminiViewModel.Factory { geminiViewModel() } },
+                ),
+            manualAssistedFactoryProviders =
+                mapOf(
+                    MemoDetailViewModel.Factory::class to { MemoDetailViewModel.Factory { id -> detailViewModel(id = id) } },
+                    MemoTagViewModel.Factory::class to {
+                        MemoTagViewModel.Factory { id ->
+                            screenTestTagViewModel(uiState = MutableStateFlow(PrimaryTagInputUiState(selectedTagList = listOf(detailContentOf(id).tag))))
+                        }
+                    },
+                    MemoWebViewModel.Factory::class to {
+                        MemoWebViewModel.Factory { id ->
+                            screenTestWebViewModel(uiState = MutableStateFlow(MemoWebInputUiState(selectedWebList = listOf(detailContentOf(id).web))))
+                        }
+                    },
+                    MemoContactViewModel.Factory::class to {
+                        MemoContactViewModel.Factory { id ->
+                            screenTestContactViewModel(uiState = MutableStateFlow(MemoContactInputUiState(selectedContactList = listOf(detailContentOf(id).contact))))
+                        }
+                    },
+                    MemoPlaceViewModel.Factory::class to {
+                        MemoPlaceViewModel.Factory { id ->
+                            screenTestPlaceViewModel(
+                                uiState = MutableStateFlow(MemoPlaceInputUiState(isSelectedPlaceLoaded = true, selectedPlaceList = listOf(detailContentOf(id).place))),
+                            )
+                        }
+                    },
+                    MemoAddTagViewModel.Factory::class to { MemoAddTagViewModel.Factory { _, _ -> screenTestRealViewModel().tagViewModel } },
+                    MemoAddWebViewModel.Factory::class to { MemoAddWebViewModel.Factory { _, _ -> screenTestRealViewModel(webList = addWebList).webViewModel } },
+                    MemoAddContactViewModel.Factory::class to { MemoAddContactViewModel.Factory { _, _ -> screenTestRealViewModel(contactList = addContactList).contactViewModel } },
+                    MemoAddPlaceViewModel.Factory::class to { MemoAddPlaceViewModel.Factory { _, _ -> screenTestRealViewModel().placeViewModel } },
+                ),
+        )
 
     private fun setMemoNavDisplay() {
-        val viewModelModule = viewModelModule()
+        val viewModelFactory = viewModelFactory()
 
         composeRule.setContent {
             val viewModelStoreOwner =
@@ -598,36 +613,35 @@ class MemoEntryNavigationTest {
             CompositionLocalProvider(
                 LocalViewModelStoreOwner provides viewModelStoreOwner,
                 LocalResultEventBus provides resultEventBus,
+                LocalMetroViewModelFactory provides viewModelFactory,
             ) {
-                KoinApplication(configuration = koinConfiguration { modules(viewModelModule) }) {
-                    DiaryTheme {
-                        val holder = rememberListDetailPlaceholderStateHolder()
+                DiaryTheme {
+                    val holder = rememberListDetailPlaceholderStateHolder()
 
-                        CompositionLocalProvider(LocalListDetailPlaceholderStateHolder provides holder) {
-                            NavDisplay(
-                                backStack = backStack,
-                                sceneStrategies = listOf(rememberDiaryListDetailSceneStrategy()),
-                                entryDecorators =
-                                    listOf(
-                                        rememberSaveableStateHolderNavEntryDecorator(),
-                                        rememberViewModelStoreNavEntryDecorator(),
-                                        rememberListDetailPlaceholderNavEntryDecorator(holder),
-                                    ),
-                                entryProvider =
-                                    entryProvider {
-                                        entry<TagDetailNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<TagMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<ContactDetailNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<ContactMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<PlaceDetailNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<PlaceMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<WebDetailNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<WebMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
-                                        entry<SettingGeminiNavKey> { key -> Text(text = entryContent(key)) }
-                                        memoEntry(backStack = backStack, homeReselectEvent = emptyFlow(), contentSharerFactory = screenTestContentSharerFactory())
-                                    },
-                            )
-                        }
+                    CompositionLocalProvider(LocalListDetailPlaceholderStateHolder provides holder) {
+                        NavDisplay(
+                            backStack = backStack,
+                            sceneStrategies = listOf(rememberDiaryListDetailSceneStrategy()),
+                            entryDecorators =
+                                listOf(
+                                    rememberSaveableStateHolderNavEntryDecorator(),
+                                    rememberViewModelStoreNavEntryDecorator(),
+                                    rememberListDetailPlaceholderNavEntryDecorator(holder),
+                                ),
+                            entryProvider =
+                                entryProvider {
+                                    entry<TagDetailNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<TagMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<ContactDetailNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<ContactMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<PlaceDetailNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<PlaceMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<WebDetailNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<WebMemoFinishedListNavKey> { key -> Text(text = entryContent(key)) }
+                                    entry<SettingGeminiNavKey> { key -> Text(text = entryContent(key)) }
+                                    memoEntry(backStack = backStack, homeReselectEvent = emptyFlow(), contentSharerFactory = screenTestContentSharerFactory())
+                                },
+                        )
                     }
                 }
             }
@@ -646,6 +660,7 @@ class MemoEntryNavigationTest {
         every { pageMemoUseCase(parameter = any()) } returns storedHomeMemoList.map { memoList -> Result.success(PagingData.from(memoList)) }
 
         return MemoHomeViewModel(
+            savedStateHandle = SavedStateHandle(),
             getMemoFilterUseCase = getMemoFilterUseCase,
             getMemoFilterTagIdUseCase = getMemoFilterTagIdUseCase,
             getMemoExistenceFilterUseCase = getMemoExistenceFilterUseCase,

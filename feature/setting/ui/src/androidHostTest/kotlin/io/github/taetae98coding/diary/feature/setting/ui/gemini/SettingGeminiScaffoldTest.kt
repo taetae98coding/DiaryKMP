@@ -44,7 +44,6 @@ private const val REMOVED_MODEL_ID = "models/removed"
 private const val STORED_SYSTEM_PROMPT = "저장해 둔 지시문"
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SettingGeminiScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()

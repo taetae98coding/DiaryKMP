@@ -79,9 +79,9 @@ public object ObjCBlock {
     private val booleanDescriptor: MemorySegment = descriptor(signature = BOOLEAN_SIGNATURE)
     private val objectDescriptor: MemorySegment = descriptor(signature = OBJECT_SIGNATURE)
 
-    public fun create(callback: () -> Unit): MemorySegment = create(invokeStub = voidInvokeStub, descriptor = voidDescriptor, callback = { _ -> callback() })
+    public fun create(callback: () -> Unit): MemorySegment = createBoolean(invokeStub = voidInvokeStub, descriptor = voidDescriptor, callback = { _ -> callback() })
 
-    public fun createBoolean(callback: (Boolean) -> Unit): MemorySegment = create(invokeStub = booleanInvokeStub, descriptor = booleanDescriptor, callback = callback)
+    public fun createBoolean(callback: (Boolean) -> Unit): MemorySegment = createBoolean(invokeStub = booleanInvokeStub, descriptor = booleanDescriptor, callback = callback)
 
     // 블록이 받은 객체는 블록이 끝나면 해제될 수 있으므로 콜백 안에서만 쓴다.
     public fun createObject(callback: (MemorySegment) -> Unit): MemorySegment {
@@ -98,17 +98,11 @@ public object ObjCBlock {
             .get(ValueLayout.ADDRESS, blockLayout.byteOffset(MemoryLayout.PathElement.groupElement(INVOKE_FIELD)))
 
     // 런타임이 블록을 마지막으로 읽는 시점을 알 수 없어 블록 메모리는 해제하지 않는다.
-    private fun create(
+    private fun createBoolean(
         invokeStub: MemorySegment,
         descriptor: MemorySegment,
         callback: (Boolean) -> Unit,
-    ): MemorySegment {
-        val block = allocateBlock(invokeStub = invokeStub, descriptor = descriptor)
-
-        callbacks[block.address()] = callback
-
-        return block
-    }
+    ): MemorySegment = allocateBlock(invokeStub = invokeStub, descriptor = descriptor).also { block -> callbacks[block.address()] = callback }
 
     private fun allocateBlock(
         invokeStub: MemorySegment,
@@ -132,7 +126,7 @@ public object ObjCBlock {
             set(
                 ValueLayout.ADDRESS,
                 descriptorLayout.byteOffset(MemoryLayout.PathElement.groupElement(SIGNATURE_FIELD)),
-                Arena.global().allocateUtf8String(signature),
+                Arena.global().allocateFrom(signature),
             )
         }
 

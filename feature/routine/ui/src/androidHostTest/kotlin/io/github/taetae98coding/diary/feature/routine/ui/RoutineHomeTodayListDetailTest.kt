@@ -21,13 +21,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 목록과 상세를 함께 쓰는 배치에서는 상세 영역의 화면이 바뀌어도 목록이 화면에 남아 있으므로, 제품 routineEntry로 구성한 배치에서 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class RoutineHomeTodayListDetailTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -37,14 +36,12 @@ class RoutineHomeTodayListDetailTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineListDetailToday(BEFORE_MIDNIGHT)
     }
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseRoutineListDetailToday()
     }
 
@@ -70,7 +67,7 @@ class RoutineHomeTodayListDetailTest {
 
     // 필터의 태그 추가로 TagAdd에 다녀오는 경로는 다른 화면이 목록을 가리는 한 영역 환경에서 지난다.
     @Test
-    @Config(sdk = [36], qualifiers = "w411dp-h891dp")
+    @Config(qualifiers = "w411dp-h891dp")
     fun `TC-115d314d-eb03-4b9a-85ed-643f736e6751 필터의 태그 추가로 TagAdd에 다녀오면 오늘을 다시 정한다`() {
         val started = routineListDetailRoutine(title = STARTED_TITLE, today = BEFORE_MIDNIGHT).let { routine -> routine.copy(detail = routine.detail.copy(startDate = STARTED_START_DATE)) }
         val starting = startingRoutine()

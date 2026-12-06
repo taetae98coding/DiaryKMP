@@ -1,13 +1,9 @@
 package io.github.taetae98coding.diary.app.shared.web
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.SideEffect
 
 @Composable
 internal fun RestoreWebLoginEffect(restore: () -> Unit) {
-    val currentRestore by rememberUpdatedState(restore)
-
-    LaunchedEffect(Unit) { currentRestore() }
+    SideEffect(Unit) { restore() }
 }

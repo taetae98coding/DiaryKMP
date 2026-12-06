@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.cash.turbine.test
+import io.github.taetae98coding.diary.compose.credential.apple.AppleCredentialsException
 import io.github.taetae98coding.diary.core.model.authentication.AppleAuthorization
 import io.github.taetae98coding.diary.core.testing.authentication.appleAuthorization
 import io.github.taetae98coding.diary.domain.account.usecase.CheckAppleReauthenticationRequiredUseCase
@@ -456,14 +457,14 @@ class ProfileDeleteViewModelTest : FunSpec() {
 
         test("TC-30f87464-4507-40d0-aafe-b02ec5314b62 TC-364abafa-b866-4902-b128-c8a3799b563f Apple 로그인 흐름이 오류로 끝나면 실패를 알리고 오류 보고를 남긴다") {
             runTest(mainDispatcher) {
-                val failure = IllegalStateException("no code")
+                val failure = AppleCredentialsException(message = "no code")
                 val reportList = recordCrashlyticsLog()
                 val deleteAccountUseCase = deleteAccountUseCase()
                 val viewModel = viewModel(deleteAccountUseCase = deleteAccountUseCase)
 
                 viewModel.effect.test {
                     viewModel.showConfirm()
-                    viewModel.failAppleAuthorization(throwable = failure)
+                    viewModel.authorizeApple { throw failure }
                     advanceUntilIdle()
 
                     awaitItem() shouldBe ProfileDeleteEffect.DeleteFailed

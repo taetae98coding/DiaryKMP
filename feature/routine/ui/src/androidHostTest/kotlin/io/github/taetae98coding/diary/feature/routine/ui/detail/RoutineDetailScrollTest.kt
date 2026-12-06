@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 
 // 기록이 한 화면에 다 들어가지 않는 창에서, 본문을 내려 본 기록의 자리가 그대로인지 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h891dp")
+@Config(qualifiers = "w480dp-h891dp")
 class RoutineDetailScrollTest {
     @get:Rule
     val composeRule = createComposeRule()

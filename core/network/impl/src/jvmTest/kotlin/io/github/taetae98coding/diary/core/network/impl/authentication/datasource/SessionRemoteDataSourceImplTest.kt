@@ -107,19 +107,6 @@ class SessionRemoteDataSourceImplTest :
                 JsonObject(mapOf("idToken" to JsonPrimitive(idToken), "nonce" to JsonPrimitive(nonce)))
             actual shouldBe response
         }
-
-        test("TC-e15946a0-04bc-498d-a34f-30ef35e7f825 코드 확인 값이 없는 authorization code 요청은 codeVerifier 필드를 생략한다") {
-            val request =
-                GoogleAuthorizationCodeRequestRemoteEntity(
-                    authorizationCode = Arb.string().next(),
-                    clientId = Arb.string().next(),
-                    redirectUri = Arb.string().next(),
-                )
-
-            val actual = Json.parseToJsonElement(Json.encodeToString(request)).jsonObject
-
-            actual.shouldNotContainKey("codeVerifier")
-        }
     })
 
 private suspend fun httpResponse(

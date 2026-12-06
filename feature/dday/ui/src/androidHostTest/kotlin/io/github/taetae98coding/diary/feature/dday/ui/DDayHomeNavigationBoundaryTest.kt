@@ -44,13 +44,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 디데이 목록을 떠났다 돌아오는 경로는 다른 화면이 목록을 가리는 한 영역 환경에서 제품 dDayEntry로 NavDisplay를 구성해 지난다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class DDayHomeNavigationBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -61,14 +60,12 @@ class DDayHomeNavigationBoundaryTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setListDetailToday(BEFORE_MIDNIGHT)
     }
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseListDetailToday()
     }
 
@@ -158,6 +155,20 @@ class DDayHomeNavigationBoundaryTest {
     }
 
     @Test
+    fun `TC-428c37a8-e16b-478f-bb5d-4dcf3f645280 검색에 다녀와도 보던 목록 위치를 유지한다`() {
+        val ddayList = positionDDayList()
+        setNavDisplay(ddayList = ddayList)
+        scrollToPosition(ddayList)
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(DDAY_LIST_DETAIL_SEARCH_CONTENT).assertExists()
+        pressBack()
+
+        assertPositionDisplayed(ddayList)
+    }
+
+    @Test
     fun `TC-428c37a8-e16b-478f-bb5d-4dcf3f645280 앱이 백그라운드에 다녀와도 보던 목록 위치를 유지한다`() {
         val ddayList = positionDDayList()
         setNavDisplay(ddayList = ddayList)
@@ -169,6 +180,24 @@ class DDayHomeNavigationBoundaryTest {
         composeRule.waitForIdle()
 
         assertPositionDisplayed(ddayList)
+    }
+
+    @Test
+    fun `TC-d566f3d0-5b79-4014-bb87-d90225c649da 검색에서 돌아오면 필터 선택과 보던 목록 위치가 그대로다`() {
+        val (tag, ddayList, untagged) = filteredPositionFixture()
+        setNavDisplay(ddayList = ddayList + untagged)
+        scrollToPosition(ddayList)
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(DDAY_LIST_DETAIL_SEARCH_CONTENT).assertExists()
+        pressBack()
+
+        assertPositionDisplayed(ddayList)
+        composeRule.onNode(listDetailCard(untagged.detail.title)).assertDoesNotExist()
+        composeRule.onNode(hasContentDescription(DEFAULT_FILTER_DESCRIPTION) and hasStateDescription(DEFAULT_FILTER_APPLIED)).assertExists()
+        openFilter()
+        composeRule.onNodeWithText(tag.detail.title).assertIsSelected()
     }
 
     @Test
@@ -378,6 +407,7 @@ class DDayHomeNavigationBoundaryTest {
         const val TAG_TITLE = "tag-a"
         const val ADDED_TAG_TITLE = "tag-added"
         const val DEFAULT_ADD_DESCRIPTION = "Add D-Day"
+        const val DEFAULT_SEARCH_DESCRIPTION = "Search"
         const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"
         const val DEFAULT_FILTER_DESCRIPTION = "Filter by tag"
         const val DEFAULT_FILTER_APPLIED = "Tag filter applied"

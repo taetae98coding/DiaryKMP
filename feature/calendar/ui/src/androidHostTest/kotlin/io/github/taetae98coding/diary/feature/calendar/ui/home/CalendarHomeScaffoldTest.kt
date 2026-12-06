@@ -36,7 +36,6 @@ import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarHomeScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -59,7 +58,7 @@ class CalendarHomeScaffoldTest {
     }
 
     @Test
-    @Config(sdk = [36], qualifiers = "ko")
+    @Config(qualifiers = "ko")
     fun `TC-78b355f9-d708-4136-b582-83c8a42d8fec 상단 바 중앙에 오늘이 속한 달의 년도와 월이 한국어 형식으로 표시된다`() {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
 

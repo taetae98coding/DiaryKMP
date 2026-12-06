@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -202,7 +203,7 @@ class MemoAddWebViewModelTest : FunSpec() {
                     expectMostRecentItem().selectedWebList.shouldBeEmpty()
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.selectionUiState.value shouldBe MemoAddWebSelectionUiState(webIdSet = setOf(deletedTarget.id))
+                viewModel.currentSelection() shouldBe MemoAddWebSelectionUiState(webIdSet = setOf(deletedTarget.id))
             }
         }
 
@@ -331,7 +332,7 @@ class MemoAddWebViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value.webIdSet shouldBe setOf(remainingWeb.id, deletedWeb.id)
+                viewModel.currentSelection().webIdSet shouldBe setOf(remainingWeb.id, deletedWeb.id)
             }
         }
 
@@ -350,7 +351,9 @@ class MemoAddWebViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value.webIdSet
+                viewModel
+                    .currentSelection()
+                    .webIdSet
                     .shouldBeEmpty()
             }
         }
@@ -431,6 +434,7 @@ class MemoAddWebViewModelTest : FunSpec() {
             }
 
             return MemoAddWebViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialWebId = initialWebId,
                 pageMemoSelectableWebUseCase = pageMemoSelectableWebUseCase,
                 getSelectedWebUseCase = getSelectedWebUseCase,

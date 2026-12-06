@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.checklist.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -106,6 +107,7 @@ class ChecklistAddTagViewModelTest : FunSpec() {
                     }
                     val viewModel =
                         EntityAddTagViewModel(
+                            savedStateHandle = SavedStateHandle(),
                             initialTagId = tag.id,
                             pageTagUseCase = mockk<PageTagUseCase>(relaxed = true),
                             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -135,6 +137,7 @@ class ChecklistAddTagViewModelTest : FunSpec() {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,

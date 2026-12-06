@@ -22,7 +22,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PrimaryTagPickerDialogTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -220,7 +219,6 @@ class PrimaryTagPickerDialogTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PrimaryTagPickerDialogAddTest {
     @get:Rule
     val composeRule = createComposeRule()

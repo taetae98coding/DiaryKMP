@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
@@ -50,6 +51,7 @@ internal fun addTagScreenTestViewModel(tagList: List<Tag> = emptyList()): Entity
 internal fun addTagViewModel(
     initialTagId: Uuid?,
     allTagList: List<Tag>,
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ): EntityAddTagViewModel {
     val pageTagUseCase = mockk<PageTagUseCase>()
     every { pageTagUseCase(parameter = any()) } returns MutableStateFlow(Result.success(PagingData.from(allTagList)))
@@ -59,7 +61,7 @@ internal fun addTagViewModel(
         MutableStateFlow(Result.success(allTagList.filter { tag -> tag.id in idSet }))
     }
 
-    return EntityAddTagViewModel(initialTagId = initialTagId, pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
+    return EntityAddTagViewModel(savedStateHandle = savedStateHandle, initialTagId = initialTagId, pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
 }
 
 internal fun detailTagScreenTestViewModel(

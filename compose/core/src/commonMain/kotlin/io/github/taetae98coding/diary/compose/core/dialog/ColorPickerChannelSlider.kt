@@ -32,6 +32,7 @@ internal fun ColorPickerChannelSlider(
         )
         Slider(
             state = state,
+            onValueChange = { state.value = it },
             modifier = Modifier.weight(1F),
         )
         Text(text = state.value.roundToInt().toString())

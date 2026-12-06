@@ -24,6 +24,7 @@ import io.github.taetae98coding.diary.compose.tag.entity.EntityTagPickerEvent
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.core.model.playlist.MusicDetail
+import io.github.taetae98coding.diary.core.model.playlist.trimmed
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.feature.core.tag.EntityTagInputEvent
 import io.github.taetae98coding.diary.feature.playlist.ui.Res
@@ -46,12 +47,11 @@ internal fun MusicDetailScaffold(
     uiStateProvider: () -> MusicDetailUiState = { MusicDetailUiState.Loading },
     tagUiStateProvider: () -> EntityTagInputUiState = { EntityTagInputUiState() },
     componentVisibleProvider: () -> MusicDetailScaffoldComponentVisible = { MusicDetailScaffoldComponentVisible() },
-    isShareSupported: Boolean = false,
 ) {
     val isChanged by remember(state) {
         derivedStateOf {
             val content = uiStateProvider() as? MusicDetailUiState.Content
-            content != null && state.detail != content.detail
+            content != null && state.detail.trimmed() != content.detail.trimmed()
         }
     }
 
@@ -62,7 +62,6 @@ internal fun MusicDetailScaffold(
                 onEvent = onEvent,
                 uiStateProvider = uiStateProvider,
                 componentVisibleProvider = componentVisibleProvider,
-                isShareSupported = isShareSupported,
             )
         },
         snackbarHost = { SnackbarHost(hostState = state.snackbarHostState) },

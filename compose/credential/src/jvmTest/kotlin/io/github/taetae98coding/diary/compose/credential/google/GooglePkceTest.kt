@@ -34,7 +34,7 @@ class GooglePkceTest :
             val credential = attempt.toCredential(parameters = mapOf("code" to authorizationCode))
 
             attempt.authorizationUrl.queryParameter("code_challenge_method") shouldBe "S256"
-            attempt.authorizationUrl.queryParameter("code_challenge") shouldBe s256CodeChallenge(credential.codeVerifier.orEmpty())
+            attempt.authorizationUrl.queryParameter("code_challenge") shouldBe s256CodeChallenge(credential.codeVerifier)
             credential.code shouldBe authorizationCode
             credential.clientId shouldBe clientId
             credential.redirectUri shouldBe redirectUri

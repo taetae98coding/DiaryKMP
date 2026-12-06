@@ -35,6 +35,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.Buffer
@@ -190,7 +191,7 @@ class FileRepositoryImplTest :
             coVerify(exactly = 1) { fileLocalDataSource.release(uri = uri) }
         }
 
-        test("앞선 실행에서 이어지는 올리기의 진행과 결과를 이름, 크기, 보낸 양과 결과 종류 그대로 전달한다") {
+        test("앞선 실행에서 이어지는 올리기를 복원하고 진행과 결과를 이름, 크기, 보낸 양과 결과 종류 그대로 전달한다") {
             val upload = Arb.continuedFileUploadRemoteEntity().next()
             val file = Arb.fileRemoteEntity().next()
             val name = Arb.string().next()
@@ -203,6 +204,9 @@ class FileRepositoryImplTest :
                     ContinuedFileUploadResultRemoteEntity.Failed(name = name),
                 )
             val repository = FileRepositoryImpl(fileLocalDataSource = mockk(), fileRemoteDataSource = fileRemoteDataSource, fileUpdateHolder = FileUpdateHolder())
+
+            repository.startContinuedUpload()
+            verify(exactly = 1) { fileRemoteDataSource.restoreContinuedUpload() }
 
             repository.getContinuedUpload().test {
                 awaitItem() shouldBe ContinuedFileUpload(name = upload.name, size = upload.contentLength, sentBytes = upload.sentBytes)

@@ -10,12 +10,10 @@ import io.mockk.every
 import io.mockk.mockk
 
 internal fun screenTestContentSharer(
-    isTextSupported: Boolean = false,
-    isCalendarFileSupported: Boolean = isTextSupported,
+    isCalendarFileSupported: Boolean = true,
     result: ShareResult = ShareResult.COMPLETED,
 ): ContentSharer {
     val sharer = mockk<ContentSharer>()
-    every { sharer.isTextSupported } returns isTextSupported
     every { sharer.isFileSupported(type = any()) } returns false
     every { sharer.isFileSupported(type = ShareFileType.CALENDAR) } returns isCalendarFileSupported
     coEvery { sharer.share(content = any()) } returns result

@@ -1,6 +1,8 @@
 package io.github.taetae98coding.diary.domain.routine.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.routine.Routine
+import io.github.taetae98coding.diary.core.model.routine.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -10,11 +12,10 @@ import io.github.taetae98coding.diary.domain.routine.repository.AccountRoutineRe
 import io.github.taetae98coding.diary.domain.routine.toDetail
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class AddRoutineUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -24,7 +25,7 @@ public class AddRoutineUseCase internal constructor(
     override suspend fun execute(parameter: Parameter): Uuid {
         if (parameter.input.title.isBlank()) throw RoutineTitleBlankException()
 
-        val detail = parameter.input.toDetail()
+        val detail = parameter.input.toDetail().trimmed()
         val account = getAccountUseCase.requireAccount()
         val now = clock.now()
         val routine =

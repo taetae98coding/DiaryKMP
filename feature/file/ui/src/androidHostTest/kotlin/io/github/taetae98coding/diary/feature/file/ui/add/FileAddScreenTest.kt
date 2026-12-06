@@ -50,7 +50,7 @@ private const val FILE_NAME_B = "b.txt"
 private const val ACCOUNT_FAILURE_MESSAGE = "account"
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class FileAddScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

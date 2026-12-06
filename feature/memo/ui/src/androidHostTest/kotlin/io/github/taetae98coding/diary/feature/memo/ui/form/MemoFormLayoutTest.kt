@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = WIDE_WINDOW_QUALIFIERS)
+@Config(qualifiers = WIDE_WINDOW_QUALIFIERS)
 class MemoFormWideLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -60,7 +60,7 @@ class MemoFormWideLayoutTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = COMPACT_WINDOW_QUALIFIERS)
+@Config(qualifiers = COMPACT_WINDOW_QUALIFIERS)
 class MemoFormCompactLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()

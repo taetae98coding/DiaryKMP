@@ -59,7 +59,7 @@ private const val LONGITUDE_TEXT = "127"
 private const val LOCATION_QR_VALUE = "geo:$LATITUDE_TEXT,$LONGITUDE_TEXT"
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class QrAddLocationTest {
     @get:Rule
     val composeRule = createComposeRule()

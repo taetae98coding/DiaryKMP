@@ -27,13 +27,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TagCardTest {
     @get:Rule
@@ -132,7 +130,7 @@ class TagCardTest {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         composeRule
             .onNodeWithText(text = emojiWithTitle, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(textLayoutResults) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> val _ = action(textLayoutResults) }
         val textLayoutResult = textLayoutResults.single()
 
         (textLayoutResult.size.width > cardWidth) shouldBe true

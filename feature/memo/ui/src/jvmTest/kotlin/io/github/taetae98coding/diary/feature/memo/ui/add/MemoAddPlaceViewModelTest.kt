@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -248,7 +249,7 @@ class MemoAddPlaceViewModelTest : FunSpec() {
                     expectMostRecentItem().selectedPlaceList.shouldBeEmpty()
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.selectionUiState.value shouldBe MemoAddPlaceSelectionUiState(placeIdSet = setOf(deletedTarget.id))
+                viewModel.currentSelection() shouldBe MemoAddPlaceSelectionUiState(placeIdSet = setOf(deletedTarget.id))
             }
         }
 
@@ -359,7 +360,7 @@ class MemoAddPlaceViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value.placeIdSet shouldBe setOf(remainingPlace.id, deletedPlace.id)
+                viewModel.currentSelection().placeIdSet shouldBe setOf(remainingPlace.id, deletedPlace.id)
             }
         }
 
@@ -377,7 +378,7 @@ class MemoAddPlaceViewModelTest : FunSpec() {
                     cancelAndIgnoreRemainingEvents()
                 }
 
-                viewModel.selectionUiState.value.placeIdSet shouldBe setOf(selectablePlace.id, unselectablePlace.id)
+                viewModel.currentSelection().placeIdSet shouldBe setOf(selectablePlace.id, unselectablePlace.id)
             }
         }
         searchTests()
@@ -460,6 +461,7 @@ class MemoAddPlaceViewModelTest : FunSpec() {
             }
 
             return MemoAddPlaceViewModel(
+                savedStateHandle = SavedStateHandle(),
                 initialPlaceId = initialPlaceId,
                 pagePlaceUseCase = pagePlaceUseCase,
                 getSelectedPlaceUseCase = getSelectedPlaceUseCase,

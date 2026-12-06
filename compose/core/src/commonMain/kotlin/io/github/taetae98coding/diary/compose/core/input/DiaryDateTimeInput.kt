@@ -1,6 +1,10 @@
 package io.github.taetae98coding.diary.compose.core.input
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,7 +48,11 @@ public fun DiaryDateTimeInput(
             onCheckedChange = { hasDateTime -> state.hasDateTime = hasDateTime },
             state = state,
         )
-        AnimatedVisibility(visible = state.hasDateTime) {
+        CapturedAnimatedVisibility(
+            visible = state.hasDateTime,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
             Column(
                 modifier =
                     Modifier

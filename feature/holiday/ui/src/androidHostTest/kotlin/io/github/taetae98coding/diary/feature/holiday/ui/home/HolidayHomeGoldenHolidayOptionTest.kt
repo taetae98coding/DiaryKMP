@@ -39,7 +39,6 @@ import org.robolectric.annotation.Config
 
 // 설날 2월 16일부터 18일까지에 연차 5일을 쓰면 앞으로 당긴 안과 뒤로 미룬 안이 함께 나온다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class HolidayHomeGoldenHolidayOptionTest {
     @get:Rule
     val composeRule = createComposeRule()

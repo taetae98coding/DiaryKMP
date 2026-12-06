@@ -11,8 +11,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -39,9 +37,13 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.onQrTextInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.onTitleInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
+import io.github.taetae98coding.diary.feature.qr.ui.add.stubScanWaiting
 import io.github.taetae98coding.diary.feature.qr.ui.add.titleInputText
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreButton
+import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
+import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
@@ -73,7 +75,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w480dp-h1200dp")
+@Config(qualifiers = "ko-w480dp-h1200dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class QrDetailShareTest {
     @get:Rule
@@ -103,19 +105,20 @@ class QrDetailShareTest {
         composeRule.setContent { ScreenContent(viewModel = fake.viewModel) }
         composeRule.waitForIdle()
 
-        composeRule.onNode(shareButton()).assertDoesNotExist()
+        composeRule.onMoreButton().assertDoesNotExist()
     }
 
     @Test
     fun `TC-61509433-21d2-463c-a7c6-c0c46f9b6b90 PNG 이미지를 공유할 수 없으면 공유 버튼을 두지 않는다`() {
         val sharer =
             mockk<ContentSharer> {
-                every { isTextSupported } returns true
                 every { isFileSupported(type = any()) } returns false
             }
         val sharerFactory = sharerFactoryOf(sharer = sharer)
 
         setScreen(detail = QrDetail(title = COMPANY, description = "", value = EXAMPLE_URL), sharerFactory = sharerFactory)
+
+        composeRule.openMoreMenu()
 
         composeRule.actionNameList() shouldNotContain SHARE
         composeRule.actionNameList() shouldContainAll listOf(OPEN_URL, UNDO, SCAN, DELETE)
@@ -141,7 +144,7 @@ class QrDetailShareTest {
                 composeRule.onQrTextInput().performTextReplacement(WIFI_VALUE)
                 composeRule.waitForIdle()
 
-                composeRule.onNode(shareButton()).performClick()
+                composeRule.onMoreMenuItem(SHARE).performClick()
                 composeRule.waitForIdle()
 
                 val send = nextSendIntent()
@@ -168,7 +171,7 @@ class QrDetailShareTest {
         composeRule.onTitleInput().performTextReplacement(EDITED_TITLE)
         composeRule.waitForIdle()
 
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
 
         shadowOf(application).nextStartedActivity.shouldBeNull()
@@ -186,7 +189,7 @@ class QrDetailShareTest {
         setScreen(detail = QrDetail(title = COMPANY, description = "", value = HELLO))
         editToUrl()
 
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(SHARE_FAILED).assertExists()
@@ -199,7 +202,7 @@ class QrDetailShareTest {
         val fake = setScreen(detail = QrDetail(title = COMPANY, description = "", value = HELLO))
         editToUrl()
 
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
 
         nextSendIntent()
@@ -220,7 +223,7 @@ class QrDetailShareTest {
             composeRule.runOnIdle { fake.uiState.value = inProgress(fake.uiState.value as QrDetailUiState.Content) }
             composeRule.waitForIdle()
 
-            composeRule.onNode(shareButton()).performClick()
+            composeRule.onMoreMenuItem(SHARE).performClick()
             composeRule.waitForIdle()
 
             nextSendIntent().type shouldBe PNG_MIME_TYPE
@@ -234,7 +237,7 @@ class QrDetailShareTest {
         val fake = FakeViewModel(detail = QrDetail(title = COMPANY, description = "", value = EXAMPLE_URL))
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent { ScreenContent(viewModel = fake.viewModel) }
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText(SHARE_FAILED).assertExists()
 
@@ -248,7 +251,6 @@ class QrDetailShareTest {
     fun `TC-cb8ac985-9c74-4322-835c-6b2fc431d9b6 재생성되어도 공유를 다시 시작하지 않는다`() {
         val sharer =
             mockk<ContentSharer> {
-                every { isTextSupported } returns true
                 every { isFileSupported(type = any()) } returns true
                 coEvery { share(content = any()) } coAnswers { awaitCancellation() }
             }
@@ -257,7 +259,7 @@ class QrDetailShareTest {
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent { ScreenContent(viewModel = fake.viewModel, sharerFactory = sharerFactory) }
         composeRule.waitForIdle()
-        composeRule.onNode(shareButton()).performClick()
+        composeRule.onMoreMenuItem(SHARE).performClick()
         composeRule.waitForIdle()
         coVerify(exactly = 1) { sharer.share(content = any()) }
 
@@ -265,7 +267,7 @@ class QrDetailShareTest {
         composeRule.waitForIdle()
 
         coVerify(exactly = 1) { sharer.share(content = any()) }
-        composeRule.onNode(shareButton()).assertIsEnabled()
+        composeRule.onMoreMenuItem(SHARE).assertIsEnabled()
     }
 
     private fun editToUrl() {
@@ -281,7 +283,7 @@ class QrDetailShareTest {
     }
 
     private fun assertUndoReturnsToHello() {
-        composeRule.onNode(hasClickAction() and hasContentDescription(UNDO)).performClick()
+        composeRule.onMoreMenuItem(UNDO).performClick()
         composeRule.waitForIdle()
 
         composeRule.selectedFormat() shouldBe TEXT_FORMAT
@@ -296,8 +298,6 @@ class QrDetailShareTest {
     }
 
     private fun SemanticsNodeInteractionsProvider.selectedFormat(): String = onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)).editableText()
-
-    private fun shareButton(): SemanticsMatcher = hasClickAction() and hasContentDescription(SHARE)
 
     private fun setScreen(
         detail: QrDetail,
@@ -347,6 +347,7 @@ class QrDetailShareTest {
         val effect = Channel<QrDetailEffect>(capacity = Channel.BUFFERED)
         val viewModel: QrDetailViewModel =
             mockk<QrDetailViewModel>(relaxed = true).apply {
+                stubScanWaiting()
                 every { uiState } returns this@FakeViewModel.uiState
                 every { effect } returns this@FakeViewModel.effect.receiveAsFlow()
             }

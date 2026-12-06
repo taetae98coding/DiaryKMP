@@ -1,7 +1,9 @@
 package io.github.taetae98coding.diary.domain.dday.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.dday.DDayDetail
+import io.github.taetae98coding.diary.core.model.dday.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -11,11 +13,10 @@ import io.github.taetae98coding.diary.domain.dday.toDetail
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
 import kotlinx.coroutines.flow.first
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class UpdateDDayUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -25,7 +26,7 @@ public class UpdateDDayUseCase internal constructor(
     override suspend fun execute(parameter: Parameter): Int {
         val inputDetail = parameter.input.toDetail()
         val account = getAccountUseCase.requireAccount()
-        val detail = inputDetail.withStoredTitleForBlank(account = account, id = parameter.id)
+        val detail = inputDetail.withStoredTitleForBlank(account = account, id = parameter.id).trimmed()
 
         val updatedCount =
             accountDDayRepository.updateDetail(

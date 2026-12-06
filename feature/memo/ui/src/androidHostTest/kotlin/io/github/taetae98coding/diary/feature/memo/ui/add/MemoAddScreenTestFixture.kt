@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.feature.memo.ui.add
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
@@ -78,25 +79,25 @@ internal fun screenTestViewModel(
 
     val tagViewModel = mockk<MemoAddTagViewModel>(relaxed = true)
     every { tagViewModel.uiState } returns MutableStateFlow(PrimaryTagInputUiState())
-    every { tagViewModel.selectionUiState } returns MutableStateFlow(PrimaryTagSelectionUiState())
+    every { tagViewModel.currentSelection() } returns PrimaryTagSelectionUiState()
     every { tagViewModel.tagPagingData } returns tagPagingData
     every { tagViewModel.selectableTagPagingData } returns tagPagingData
 
     val webViewModel = mockk<MemoAddWebViewModel>(relaxed = true)
     every { webViewModel.uiState } returns MutableStateFlow(MemoWebInputUiState())
-    every { webViewModel.selectionUiState } returns MutableStateFlow(MemoAddWebSelectionUiState())
+    every { webViewModel.currentSelection() } returns MemoAddWebSelectionUiState()
     every { webViewModel.webPagingData } returns webPagingData
     every { webViewModel.selectableWebPagingData } returns webPagingData
 
     val contactViewModel = mockk<MemoAddContactViewModel>(relaxed = true)
     every { contactViewModel.uiState } returns MutableStateFlow(MemoContactInputUiState())
-    every { contactViewModel.selectionUiState } returns MutableStateFlow(MemoAddContactSelectionUiState())
+    every { contactViewModel.currentSelection() } returns MemoAddContactSelectionUiState()
     every { contactViewModel.contactPagingData } returns contactPagingData
     every { contactViewModel.selectableContactPagingData } returns contactPagingData
 
     val placeViewModel = mockk<MemoAddPlaceViewModel>(relaxed = true)
     every { placeViewModel.uiState } returns MutableStateFlow(MemoPlaceInputUiState())
-    every { placeViewModel.selectionUiState } returns MutableStateFlow(MemoAddPlaceSelectionUiState())
+    every { placeViewModel.currentSelection() } returns MemoAddPlaceSelectionUiState()
     every { placeViewModel.placePagingData } returns placePagingData
     every { placeViewModel.selectablePlacePagingData } returns placePagingData
 
@@ -127,6 +128,7 @@ internal fun screenTestRealViewModel(
     contactPagingDataFlow: Flow<PagingData<ContactListItem>> = MutableStateFlow(contactPagingDataOf(contactList)),
     placePagingDataFlow: Flow<PagingData<Place>> = MutableStateFlow(placePagingDataOf(placeList)),
     addMemoUseCase: AddMemoUseCase = mockk(),
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ): MemoAddScreenViewModels {
     val pageTagUseCase = mockk<PageTagUseCase>()
     every { pageTagUseCase(parameter = any()) } returns tagPagingDataFlow.map { pagingData -> Result.success(pagingData) }
@@ -154,24 +156,28 @@ internal fun screenTestRealViewModel(
 
     val tagViewModel =
         MemoAddTagViewModel(
+            savedStateHandle = savedStateHandle,
             initialPrimaryTagId = initialPrimaryTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,
         )
     val webViewModel =
         MemoAddWebViewModel(
+            savedStateHandle = savedStateHandle,
             initialWebId = initialWebId,
             pageMemoSelectableWebUseCase = pageMemoSelectableWebUseCase,
             getSelectedWebUseCase = getSelectedWebUseCase,
         )
     val contactViewModel =
         MemoAddContactViewModel(
+            savedStateHandle = savedStateHandle,
             initialContactId = initialContactId,
             pageMemoSelectableContactUseCase = pageMemoSelectableContactUseCase,
             getSelectedContactUseCase = getSelectedContactUseCase,
         )
     val placeViewModel =
         MemoAddPlaceViewModel(
+            savedStateHandle = savedStateHandle,
             initialPlaceId = initialPlaceId,
             pagePlaceUseCase = pagePlaceUseCase,
             getSelectedPlaceUseCase = getSelectedPlaceUseCase,

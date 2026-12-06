@@ -12,3 +12,10 @@ public data class RoutineDetail(
     val goalAmount: Int?,
     val amountPerRecord: Int,
 )
+
+public fun RoutineDetail.trimmed(): RoutineDetail =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+        unit = unit.trim(),
+    )

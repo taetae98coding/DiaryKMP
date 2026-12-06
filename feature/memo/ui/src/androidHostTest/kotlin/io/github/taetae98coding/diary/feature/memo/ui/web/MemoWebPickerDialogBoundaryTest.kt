@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
@@ -34,10 +35,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoWebPickerDialogBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -158,6 +157,7 @@ class MemoWebPickerDialogBoundaryTest {
         every { getSelectedWebUseCase(parameter = any()) } returns flowOf(Result.success(emptyList()))
 
         return MemoAddWebViewModel(
+            savedStateHandle = SavedStateHandle(),
             initialWebId = null,
             pageMemoSelectableWebUseCase = pageMemoSelectableWebUseCase,
             getSelectedWebUseCase = getSelectedWebUseCase,

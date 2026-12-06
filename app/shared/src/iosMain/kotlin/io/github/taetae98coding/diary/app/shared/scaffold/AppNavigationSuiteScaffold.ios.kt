@@ -55,10 +55,19 @@ private fun TopLevelTabBarEffect(
         onDispose { tabBarController.onSelect = null }
     }
 
-    SideEffect {
+    SideEffect(tabBarController, titleList, imageList) {
         tabBarController.updateTabs(titleList = titleList, imageList = imageList)
+    }
+
+    SideEffect(tabBarController, tintColor) {
         tabBarController.view.tintColor = tintColor.toUIColor()
+    }
+
+    SideEffect(tabBarController, currentTopLevelNavigation) {
         currentTopLevelNavigation?.let(tabBarController::select)
+    }
+
+    SideEffect(tabBarController, isNavigationVisible) {
         tabBarController.setTabBarHidden(!isNavigationVisible, animated = true)
     }
 }

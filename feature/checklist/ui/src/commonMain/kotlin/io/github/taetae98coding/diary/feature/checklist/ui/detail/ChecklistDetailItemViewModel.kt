@@ -2,8 +2,16 @@
 
 package io.github.taetae98coding.diary.feature.checklist.ui.detail
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistItem
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistItemSort
 import io.github.taetae98coding.diary.domain.checklist.usecase.AddChecklistItemUseCase
@@ -25,13 +33,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.annotation.InjectedParam
-import org.koin.core.annotation.KoinViewModel
 import kotlin.uuid.Uuid
 
-@KoinViewModel
+@AssistedInject
 internal class ChecklistDetailItemViewModel(
-    @InjectedParam private val checklistId: Uuid,
+    @Assisted private val checklistId: Uuid,
+    @Assisted savedStateHandle: SavedStateHandle,
     private val addChecklistItemUseCase: AddChecklistItemUseCase,
     private val checkChecklistItemUseCase: CheckChecklistItemUseCase,
     private val uncheckChecklistItemUseCase: UncheckChecklistItemUseCase,
@@ -39,7 +46,18 @@ internal class ChecklistDetailItemViewModel(
     private val resetChecklistUseCase: ResetChecklistUseCase,
     getChecklistItemUseCase: GetChecklistItemUseCase,
 ) : ViewModel() {
-    private val sort = MutableStateFlow(ChecklistItemSort.ADDED)
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ManualViewModelAssistedFactory {
+        fun create(
+            checklistId: Uuid,
+            savedStateHandle: SavedStateHandle,
+        ): ChecklistDetailItemViewModel
+    }
+
+    private val sortName = savedStateHandle.getMutableStateFlow(key = KEY_SORT, initialValue = INITIAL_SORT.name)
+    private val sort: Flow<ChecklistItemSort> = sortName.map { name -> name.toChecklistItemSort() }
     private val isAddInProgress = MutableStateFlow(false)
     private val isResetInProgress = MutableStateFlow(false)
     private val checkInProgressIds = mutableSetOf<Uuid>()
@@ -68,14 +86,14 @@ internal class ChecklistDetailItemViewModel(
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileUiSubscribed,
-            initialValue = ChecklistDetailItemUiState(),
+            initialValue = ChecklistDetailItemUiState(sort = sortName.value.toChecklistItemSort()),
         )
 
     private val _effect = Channel<ChecklistDetailItemEffect>(Channel.BUFFERED)
     val effect: Flow<ChecklistDetailItemEffect> = _effect.receiveAsFlow()
 
     fun selectSort(sort: ChecklistItemSort) {
-        this.sort.value = sort
+        sortName.value = sort.name
     }
 
     fun add(content: String) {
@@ -134,5 +152,12 @@ internal class ChecklistDetailItemViewModel(
                 isResetInProgress.value = false
             }
         }
+    }
+
+    private fun String.toChecklistItemSort(): ChecklistItemSort = ChecklistItemSort.entries.firstOrNull { sort -> sort.name == this } ?: INITIAL_SORT
+
+    private companion object {
+        const val KEY_SORT = "checklistItemSort"
+        val INITIAL_SORT = ChecklistItemSort.ADDED
     }
 }

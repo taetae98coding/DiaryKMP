@@ -67,7 +67,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class ChecklistAddScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -262,6 +262,38 @@ class ChecklistAddScreenTest {
         gate.complete(Unit)
         composeRule.waitForIdle()
         composeRule.onNode(progressIndicator(), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-b8df6605-4118-4bc2-9fc5-9d0545d0b4ce 추가를 처리하는 동안 고친 입력과 넣거나 빼낸 항목도 추가에 성공하면 모두 비워진다`() {
+        val gate = CompletableDeferred<Unit>()
+        val useCase = mockk<AddChecklistUseCase>()
+        coEvery { useCase(parameter = any()) } coAnswers {
+            gate.await()
+            Result.success(Arb.kotlinUuid().next())
+        }
+        setScreen(viewModel = ChecklistAddViewModel(addChecklistUseCase = useCase))
+        titleInput().performTextInput(TRIP)
+        descriptionInput().performTextInput(WEEKEND)
+        addItem(PASSPORT)
+
+        clickAdd()
+        titleInput().performTextReplacement(SUMMER_TRIP)
+        descriptionInput().performTextReplacement(SATURDAY)
+        composeRule.onNode(removeButton(position = 1)).performClick()
+        addItem(UMBRELLA)
+        itemInput().performTextInput(HAT)
+        composeRule.waitForIdle()
+        itemTextList() shouldBe listOf(UMBRELLA)
+        gate.complete(Unit)
+        composeRule.waitForIdle()
+
+        titleInput().editableText() shouldBe ""
+        descriptionInput().editableText() shouldBe ""
+        itemInput().editableText() shouldBe ""
+        composeRule.onNode(removeButtonMatcher()).assertDoesNotExist()
+        titleInput().assertIsFocused()
+        composeRule.onNodeWithText(DEFAULT_ADD_SUCCEEDED).assertExists()
     }
 
     @Test
@@ -641,6 +673,9 @@ class ChecklistAddScreenTest {
         const val PASSPORT = "여권"
         const val CHARGER = "충전기"
         const val UMBRELLA = "우산"
+        const val SUMMER_TRIP = "여름 여행"
+        const val SATURDAY = "토요일"
+        const val HAT = "모자"
         val KOREAN_DESCRIPTION_TAB_LIST = listOf("입력", "미리보기")
         val ITEM_CANDIDATE_LIST = listOf(PASSPORT, CHARGER, UMBRELLA)
 

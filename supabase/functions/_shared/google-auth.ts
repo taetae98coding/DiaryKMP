@@ -8,7 +8,7 @@ export async function exchangeAuthorizationCode(
   code: string,
   clientId: string,
   redirectUri: string,
-  codeVerifier?: string,
+  codeVerifier: string,
 ): Promise<string> {
   const clientSecret = GOOGLE_CLIENT_SECRETS[clientId];
   if (!clientSecret) {
@@ -22,10 +22,8 @@ export async function exchangeAuthorizationCode(
     client_secret: clientSecret,
     redirect_uri: redirectUri,
     grant_type: "authorization_code",
+    code_verifier: codeVerifier,
   });
-  if (codeVerifier) {
-    parameters.set("code_verifier", codeVerifier);
-  }
 
   const response = await fetch(GOOGLE_TOKEN_ENDPOINT, {
     method: "POST",

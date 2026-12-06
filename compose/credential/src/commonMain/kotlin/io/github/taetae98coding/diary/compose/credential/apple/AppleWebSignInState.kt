@@ -15,8 +15,13 @@ internal object AppleWebSignInState {
     fun decodeReturnUri(state: String): String? {
         val encoded = state.substringAfter(SEPARATOR, missingDelimiterValue = "")
 
-        return runCatching { returnUriEncoder.decode(encoded).decodeToString() }
-            .getOrNull()
-            ?.takeIf { it.isNotEmpty() }
+        val returnUri =
+            try {
+                returnUriEncoder.decode(encoded).decodeToString()
+            } catch (_: IllegalArgumentException) {
+                return null
+            }
+
+        return returnUri.takeIf { it.isNotEmpty() }
     }
 }

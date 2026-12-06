@@ -51,7 +51,7 @@ private const val MESSAGE_TIMEOUT_MILLIS = 5_000L
 private const val DOWNLOAD_SUCCEEDED_PREFIX = "파일을 내려받았습니다"
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class FileDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -147,7 +147,7 @@ class FileDetailScreenTest {
     }
 
     @Test
-    fun `TC-a5102b2f-a852-4415-8fc0-bbc716924795 입력이 저장된 값과 다를 때만 수정 동작을 제공한다`() {
+    fun `TC-0ccee68a-109b-4295-af69-6a2f70f15cd3 입력이 저장된 값과 다를 때만 수정 동작을 제공한다`() {
         val file = Arb.nonBlankDiaryFile().next()
         val otherTitle = Arb.nonBlankString().next()
         val otherDescription = Arb.nonBlankString().next()
@@ -158,7 +158,7 @@ class FileDetailScreenTest {
                 { composeRule.titleInput().performTextReplacement(otherTitle) } to true,
                 { composeRule.descriptionInput().performTextReplacement(otherDescription) } to true,
                 { composeRule.nameInput().performTextReplacement(otherName) } to true,
-                { composeRule.titleInput().performTextReplacement("${file.title} ") } to true,
+                { composeRule.titleInput().performTextReplacement("${file.title} ") } to false,
                 {
                     composeRule.nameInput().performTextReplacement(otherName)
                     composeRule.nameInput().performTextReplacement(file.name)
@@ -209,7 +209,7 @@ class FileDetailScreenTest {
     }
 
     @Test
-    fun `TC-db88b169-9b4f-4e35-9d98-dd51a1069d81 입력한 값을 앞뒤 공백을 포함해 그대로 보내고 설명은 비워 둘 수 있다`() {
+    fun `입력한 값을 앞뒤 공백을 포함해 그대로 수정 UseCase에 넘기고 설명은 비워 둘 수 있다`() {
         val screen = FileDetailTestScreen()
 
         setScreen(screen = screen)
@@ -321,7 +321,7 @@ class FileDetailScreenTest {
     @Test
     fun `TC-b7301a82-d6ad-41f0-b36b-51306b263a7f 다운로드 결과를 알린다`() {
         listOf<Pair<Result<FileDownloadResult>, String>>(
-            Result.success<FileDownloadResult>(FileDownloadResult.Saved(name = "report (1).pdf")) to "파일을 내려받았습니다: report (1).pdf",
+            Result.success(FileDownloadResult(name = "report (1).pdf")) to "파일을 내려받았습니다: report (1).pdf",
             Result.failure<FileDownloadResult>(FileDownloadDirectoryUnavailableException()) to DOWNLOAD_DIRECTORY_UNAVAILABLE,
             Result.failure<FileDownloadResult>(IllegalStateException(FAILURE_MESSAGE)) to DOWNLOAD_FAILED,
         ).forEach { (result, message) ->
@@ -337,26 +337,6 @@ class FileDetailScreenTest {
             }
             composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertDoesNotExist()
         }
-    }
-
-    @Test
-    fun `TC-21540fda-5da1-47f7-bd56-38d1e054ba04 브라우저에 파일을 넘겨 내려받기에 성공하면 진행 중 표시만 사라지고 안내는 없다`() {
-        val screen = FileDetailTestScreen()
-        val response = CompletableDeferred<Unit>()
-        screen.mocks.downloadAnswer = {
-            response.await()
-            Result.success(FileDownloadResult.HandedToBrowser)
-        }
-
-        setScreen(screen = screen)
-        composeRule.clickDownload()
-        composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertExists()
-        composeRule.runOnIdle { response.complete(Unit) }
-        composeRule.waitForIdle()
-
-        composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertDoesNotExist()
-        listOf(DOWNLOAD_FAILED, DOWNLOAD_DIRECTORY_UNAVAILABLE).forEach { message -> composeRule.textCount(message) shouldBe 0 }
-        composeRule.onAllNodes(hasText(DOWNLOAD_SUCCEEDED_PREFIX, substring = true), useUnmergedTree = true).fetchSemanticsNodes().size shouldBe 0
     }
 
     @Test

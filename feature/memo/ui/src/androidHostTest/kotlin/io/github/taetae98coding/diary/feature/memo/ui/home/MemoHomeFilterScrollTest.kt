@@ -37,7 +37,7 @@ import kotlin.uuid.Uuid
 // 필터를 바꾸면 목록 조회를 새 조건으로 다시 하고, 좁힌 결과가 목록에 놓일 때 목록을 처음으로 되돌린다.
 // 필터 선택과 조회 결과는 저장소에서 오는 값이므로 그 흐름만 테스트가 바꾼다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoHomeFilterScrollTest {
     @get:Rule
     val composeRule = createComposeRule()

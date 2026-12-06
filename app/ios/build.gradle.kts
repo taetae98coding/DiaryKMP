@@ -1,3 +1,7 @@
+@file:OptIn(ExperimentalSwiftExportDsl::class)
+
+import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.primitive.kotlin)
@@ -8,9 +12,12 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    swiftExport {
-        moduleName = "DiaryIos"
-        flattenPackage = "io.github.taetae98coding.diary"
+    export {
+        swift {
+            moduleName = "DiaryIos"
+            rootPackage = "io.github.taetae98coding.diary"
+            xcodeIntegration {}
+        }
     }
 
     sourceSets {
@@ -21,7 +28,6 @@ kotlin {
                 implementation(projects.core.navigation)
                 implementation(projects.work.appaction)
                 implementation(libs.jetbrains.compose.ui)
-                implementation(libs.koin.core)
             }
         }
     }

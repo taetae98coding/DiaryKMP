@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.checklist.ui.detail
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistItem
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistItemSort
@@ -116,15 +117,11 @@ class ChecklistDetailItemViewModelTest : FunSpec() {
             }
         }
 
-        test("TC-a4312274-e3e0-4f1a-86d0-c510baefba8c TC-546a404f-b57e-4a88-9208-f2208d629640 정렬을 바꾼 뒤 새로 만든 화면 상태는 추가순으로 시작한다") {
+        test("TC-546a404f-b57e-4a88-9208-f2208d629640 정렬을 바꾼 뒤 새로 진입한 화면 상태는 추가순으로 시작한다") {
             runTest(mainDispatcher) {
                 val checklistId = Arb.kotlinUuid().next()
                 val addedList = itemList(checklistId = checklistId)
-                val itemListBySort =
-                    mapOf(
-                        ChecklistItemSort.ADDED to flowOf(Result.success(addedList)),
-                        ChecklistItemSort.UNCHECKED_FIRST to flowOf(Result.success(addedList.sortedBy(ChecklistItem::isChecked))),
-                    )
+                val itemListBySort = itemListBySort(addedList = addedList)
                 val before = viewModel(checklistId = checklistId, itemListBySort = itemListBySort)
                 before.uiState.test {
                     skipItems(1)
@@ -138,6 +135,31 @@ class ChecklistDetailItemViewModelTest : FunSpec() {
                 after.uiState.test {
                     skipItems(1)
                     awaitItem() shouldBe ChecklistDetailItemUiState(itemList = addedList, isLoaded = true, sort = ChecklistItemSort.ADDED)
+                }
+            }
+        }
+
+        test("TC-2cfcc6bd-a03b-4d91-9d01-56e9147153ef 시스템이 앱을 되살리면 고른 정렬을 복원한다") {
+            runTest(mainDispatcher) {
+                val checklistId = Arb.kotlinUuid().next()
+                val addedList = itemList(checklistId = checklistId)
+                val itemListBySort = itemListBySort(addedList = addedList)
+                val savedStateHandle = SavedStateHandle()
+                val before = viewModel(checklistId = checklistId, itemListBySort = itemListBySort, savedStateHandle = savedStateHandle)
+                before.uiState.test {
+                    skipItems(1)
+                    before.selectSort(sort = ChecklistItemSort.UNCHECKED_FIRST)
+                    advanceUntilIdle()
+                    expectMostRecentItem().sort shouldBe ChecklistItemSort.UNCHECKED_FIRST
+                }
+
+                val restored = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any>(key) })
+                val after = viewModel(checklistId = checklistId, itemListBySort = itemListBySort, savedStateHandle = restored)
+
+                after.uiState.value.sort shouldBe ChecklistItemSort.UNCHECKED_FIRST
+                after.uiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ChecklistDetailItemUiState(itemList = addedList.sortedBy(ChecklistItem::isChecked), isLoaded = true, sort = ChecklistItemSort.UNCHECKED_FIRST)
                 }
             }
         }
@@ -485,6 +507,12 @@ private fun itemList(checklistId: Uuid): List<ChecklistItem> =
         Arb.checklistItem(isChecked = true, isDeleted = false, checklistId = checklistId).next(),
     )
 
+private fun itemListBySort(addedList: List<ChecklistItem>): Map<ChecklistItemSort, Flow<Result<List<ChecklistItem>>>> =
+    mapOf(
+        ChecklistItemSort.ADDED to flowOf(Result.success(addedList)),
+        ChecklistItemSort.UNCHECKED_FIRST to flowOf(Result.success(addedList.sortedBy(ChecklistItem::isChecked))),
+    )
+
 private fun viewModel(
     checklistId: Uuid = Arb.kotlinUuid().next(),
     itemListBySort: Map<ChecklistItemSort, Flow<Result<List<ChecklistItem>>>> = emptyMap(),
@@ -493,6 +521,7 @@ private fun viewModel(
     uncheckChecklistItemUseCase: UncheckChecklistItemUseCase = mockk(),
     deleteChecklistItemUseCase: DeleteChecklistItemUseCase = mockk(),
     resetChecklistUseCase: ResetChecklistUseCase = mockk(),
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ): ChecklistDetailItemViewModel {
     val getChecklistItemUseCase = mockk<GetChecklistItemUseCase>()
     ChecklistItemSort.entries.forEach { sort ->
@@ -502,6 +531,7 @@ private fun viewModel(
 
     return ChecklistDetailItemViewModel(
         checklistId = checklistId,
+        savedStateHandle = savedStateHandle,
         addChecklistItemUseCase = addChecklistItemUseCase,
         checkChecklistItemUseCase = checkChecklistItemUseCase,
         uncheckChecklistItemUseCase = uncheckChecklistItemUseCase,

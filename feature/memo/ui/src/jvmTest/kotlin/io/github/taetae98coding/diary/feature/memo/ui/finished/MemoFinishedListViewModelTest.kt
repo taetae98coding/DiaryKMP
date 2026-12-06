@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.finished
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
 import androidx.paging.testing.asSnapshot
@@ -219,7 +220,10 @@ class MemoFinishedListViewModelTest : FunSpec() {
                         cancelAndIgnoreRemainingEvents()
                     }
 
-                    viewModel.sortUiState.value shouldBe ListSortUiState(sort = sort)
+                    viewModel.sortUiState.test {
+                        advanceUntilIdle()
+                        expectMostRecentItem() shouldBe ListSortUiState(sort = sort)
+                    }
                     verify(exactly = 1) { pageFinishedMemoUseCase(parameter = sort) }
                 }
             }
@@ -363,6 +367,7 @@ class MemoFinishedListViewModelTest : FunSpec() {
             restoreMemoUseCase: RestoreMemoUseCase = mockk(),
         ): MemoFinishedListViewModel =
             MemoFinishedListViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageFinishedMemoUseCase = pageFinishedMemoUseCase,
                 restartMemoUseCase = restartMemoUseCase,
                 finishMemoUseCase = finishMemoUseCase,

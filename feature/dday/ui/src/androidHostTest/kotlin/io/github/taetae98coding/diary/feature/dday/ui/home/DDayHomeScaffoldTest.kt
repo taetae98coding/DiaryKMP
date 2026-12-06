@@ -43,7 +43,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class DDayHomeScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -89,7 +89,7 @@ class DDayHomeScaffoldTest {
 
     @Test
     @Config(qualifiers = "ko")
-    fun `TC-dbfa3393-be4d-44ed-911f-494552f3182a 제목, 뒤로가기, 필터 열기, 목록과 추가 외의 정보와 동작이 없다`() {
+    fun `TC-23fc3037-cc88-4a57-ad36-0676d75bf6d8 제목, 뒤로가기, 검색, 필터 열기, 목록과 추가 외의 동작이 없다`() {
         val dday = homeDDayOf(title = WEDDING_TITLE) { detail -> detail.copy(baseDate = TODAY, countsBaseDay = false) }
         setDDayHomeScaffold(pagingData = homeDDayPagingDataOf(listOf(dday)))
 
@@ -97,6 +97,7 @@ class DDayHomeScaffoldTest {
         composeRule.homeActionNameList() shouldContainExactlyInAnyOrder
             listOf(
                 KOREAN_NAVIGATE_UP_DESCRIPTION,
+                KOREAN_SEARCH_DESCRIPTION,
                 KOREAN_FILTER_DESCRIPTION,
                 KOREAN_ADD_DESCRIPTION,
                 "$WEDDING_TITLE $TODAY_CARD_TEXT",
@@ -393,6 +394,7 @@ class DDayHomeScaffoldTest {
         const val CHARLIE_TITLE = "Charlie"
         const val DELTA_TITLE = "Delta"
         const val KOREAN_NAVIGATE_UP_DESCRIPTION = "뒤로가기"
+        const val KOREAN_SEARCH_DESCRIPTION = "검색"
         const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"
         const val KOREAN_FILTER_DESCRIPTION = "태그 필터"
         const val DEFAULT_FILTER_DESCRIPTION = "Filter by tag"

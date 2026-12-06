@@ -4,7 +4,9 @@ import io.github.taetae98coding.diary.compose.map.DiaryMapBounds
 import io.github.taetae98coding.diary.compose.map.DiaryMapCamera
 import io.github.taetae98coding.diary.compose.map.DiaryMapCoordinate
 import io.github.taetae98coding.diary.compose.map.isFinite
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -28,7 +30,7 @@ internal sealed interface MapMessage {
 }
 
 internal fun String.toMapMessageOrNull(): MapMessage? {
-    val json = runCatching { Json.parseToJsonElement(this) }.getOrNull() as? JsonObject ?: return null
+    val json = parseJsonElementOrNull() as? JsonObject ?: return null
 
     return when (json.stringOrNull(TYPE_KEY)) {
         READY_TYPE -> MapMessage.Ready
@@ -38,6 +40,13 @@ internal fun String.toMapMessageOrNull(): MapMessage? {
         else -> null
     }
 }
+
+private fun String.parseJsonElementOrNull(): JsonElement? =
+    try {
+        Json.parseToJsonElement(this)
+    } catch (_: SerializationException) {
+        null
+    }
 
 private fun JsonObject.toCameraMessageOrNull(): MapMessage.Camera? {
     val latitude = doubleOrNull(LATITUDE_KEY)

@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class ContactAddBirthdayTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -161,6 +161,55 @@ class ContactAddBirthdayTest {
         composeRule.onNodeWithText(todayDisplayText()).assertExists()
         composeRule.onNodeWithText(DEFAULT_BIRTHDAY_CALENDAR_LUNAR).assertIsSelected()
         composeRule.onNodeWithText(DEFAULT_BIRTHDAY_CALENDAR_SOLAR).assertIsNotSelected()
+    }
+
+    @Test
+    fun `TC-4406a87e-1013-4293-a6e1-704c979c259e 생일 고르기를 연 채 회전해도 열린 상태로 남는다`() {
+        val viewModel = screenTestViewModel()
+
+        assertBirthdayPickerRestored(viewModelProvider = { viewModel })
+    }
+
+    @Test
+    fun `TC-4406a87e-1013-4293-a6e1-704c979c259e 생일 고르기를 연 채 앱을 다시 만들어도 열린 상태로 남는다`() {
+        var viewModel = screenTestViewModel()
+
+        assertBirthdayPickerRestored(
+            viewModelProvider = { viewModel },
+            beforeRestore = { viewModel = screenTestViewModel() },
+        )
+    }
+
+    private fun assertBirthdayPickerRestored(
+        viewModelProvider: () -> ContactAddViewModel,
+        beforeRestore: () -> Unit = {},
+    ) {
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            ContactAddScreenTestTheme {
+                ContactAddScreen(
+                    addedResultRequestKey = null,
+                    initialDetail = ContactDetail.EMPTY,
+                    navigateUp = {},
+                    componentVisibleProvider = { ContactAddScaffoldComponentVisible() },
+                    addViewModel = viewModelProvider(),
+                    navigateToTagAdd = {},
+                    navigateToTagDetail = {},
+                    tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
+                    tagViewModel = addTagScreenTestViewModel(),
+                )
+            }
+        }
+        composeRule.onNodeWithText(DEFAULT_BIRTHDAY_NOT_SET).performClick()
+        composeRule.waitForIdle()
+
+        beforeRestore()
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(DEFAULT_DATE_PICKER_CANCEL).assertExists()
+        composeRule.onNodeWithText(DEFAULT_BIRTHDAY_NOT_SET).assertExists()
+        composeRule.onNodeWithContentDescription(DEFAULT_BIRTHDAY_CLEAR_DESCRIPTION).assertDoesNotExist()
     }
 
     @Test

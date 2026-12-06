@@ -10,6 +10,7 @@ import io.github.taetae98coding.diary.feature.memo.ui.detail.MemoDetailScaffoldE
 import io.github.taetae98coding.diary.feature.memo.ui.detail.MemoDetailTopBar
 import io.github.taetae98coding.diary.feature.memo.ui.detail.MemoDetailUiState
 import io.github.taetae98coding.diary.feature.memo.ui.memoDetailUiStateContent
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -17,10 +18,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoGeminiTopBarActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -61,14 +60,14 @@ class MemoGeminiTopBarActionTest {
     fun `TC-89a9d719-1f85-46a3-abb4-9d2edb552fb6 MemoDetail에서 설정을 확인하지 못하면 시작 동작을 표시하지 않는다`() {
         setDetailTopBar(isButtonVisible = false)
 
-        composeRule.onNodeWithContentDescription(DEFAULT_BUTTON_DESCRIPTION).assertDoesNotExist()
+        composeRule.onMoreMenuItem(DEFAULT_BUTTON_DESCRIPTION).assertDoesNotExist()
     }
 
     @Test
     fun `MemoDetail에서 설정을 확인하면 시작 동작을 표시한다`() {
         setDetailTopBar(isButtonVisible = true)
 
-        composeRule.onNodeWithContentDescription(DEFAULT_BUTTON_DESCRIPTION).assertExists()
+        composeRule.onMoreMenuItem(DEFAULT_BUTTON_DESCRIPTION).assertExists()
     }
 
     @Test
@@ -83,7 +82,7 @@ class MemoGeminiTopBarActionTest {
             },
         )
 
-        composeRule.onNodeWithContentDescription(DEFAULT_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         clickCount shouldBe 1

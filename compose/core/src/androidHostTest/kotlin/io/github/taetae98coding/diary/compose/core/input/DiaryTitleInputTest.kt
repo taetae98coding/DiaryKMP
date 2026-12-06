@@ -36,7 +36,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryTitleInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -89,12 +88,13 @@ class DiaryTitleInputTest {
 
     private fun titleInputLineCount(): Int {
         val layoutResultList = mutableListOf<TextLayoutResult>()
-        composeRule
-            .onNode(hasSetTextAction())
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action
-            ?.invoke(layoutResultList)
+        val _ =
+            composeRule
+                .onNode(hasSetTextAction())
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action
+                ?.invoke(layoutResultList)
 
         return layoutResultList.single().lineCount
     }

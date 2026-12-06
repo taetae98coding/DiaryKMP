@@ -196,13 +196,33 @@ class AddWebUseCaseTest :
                     coVerify(exactly = 2) { accountWebRepository.upsert(account = account, web = any(), tagIdSet = any()) }
                 }
 
-                Then("TC-11189620-33ae-445d-9656-dd423b06803a TC-4923195f-f274-4a60-aa56-53f9bef6cde9 입력한 제목, 설명, URL과 요청 헤더를 그대로 저장한다") {
+                Then("TC-11189620-33ae-445d-9656-dd423b06803a 입력한 제목, 설명, URL과 요청 헤더를 저장한다") {
                     val expected = detail(headerList = listOf(WebHeader(name = "Authorization", value = "Bearer token")))
 
                     val result = useCase(parameter = AddWebUseCase.Parameter(detail = expected, tagIdSet = emptySet()))
 
                     result.shouldBeSuccess(webSlot.captured.id)
                     webSlot.captured.detail shouldBe expected
+                }
+
+                Then("TC-a218fddc-f5b5-4c0e-a5b7-c79b7e066ea9 제목, 설명, URL과 요청 헤더는 앞뒤 공백을 지워 저장한다") {
+                    val input =
+                        WebDetail(
+                            title = " 뉴스 ",
+                            description = "오늘  ",
+                            url = " https://example.com ",
+                            headerList = listOf(WebHeader(name = " Accept ", value = " text/html ")),
+                        )
+
+                    useCase(parameter = AddWebUseCase.Parameter(detail = input, tagIdSet = emptySet())).shouldBeSuccess()
+
+                    webSlot.captured.detail shouldBe
+                        WebDetail(
+                            title = "뉴스",
+                            description = "오늘",
+                            url = "https://example.com",
+                            headerList = listOf(WebHeader(name = "Accept", value = "text/html")),
+                        )
                 }
 
                 Then("TC-a5fc06fe-a481-403c-9f17-056a028e49b9 미삭제 상태와 추가 시각을 저장한다") {
@@ -411,9 +431,9 @@ class AddWebUseCaseTest :
         private fun requestSyncUseCase(): RequestSyncUseCase = mockk(relaxed = true)
 
         private fun detail(
-            title: String = "title-${Arb.string().next()}",
-            description: String = Arb.string().next(),
-            url: String = "https://example.com/${Arb.string().next()}",
+            title: String = "title-${Arb.string().next()}".trim(),
+            description: String = Arb.string().next().trim(),
+            url: String = "https://example.com/${Arb.string().next()}".trim(),
             headerList: List<WebHeader> = emptyList(),
         ): WebDetail =
             WebDetail(

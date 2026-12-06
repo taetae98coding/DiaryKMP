@@ -72,7 +72,7 @@ internal class FileDetailMocks(
         }
     }
     var downloadAnswer: suspend (DiaryFile) -> Result<FileDownloadResult> = { target ->
-        if (accountFlow.value.isFailure) Result.failure(IllegalStateException("account")) else Result.success(FileDownloadResult.Saved(name = target.name))
+        if (accountFlow.value.isFailure) Result.failure(IllegalStateException("account")) else Result.success(FileDownloadResult(name = target.name))
     }
 
     val fetchUseCase: FetchFileUseCase =

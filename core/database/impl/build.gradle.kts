@@ -9,7 +9,9 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.library.room3)
+                implementation(libs.androidx.sqlite.bundled)
                 implementation(libs.androidx.room3.paging)
+                api(libs.androidx.room3.runtime)
                 implementation(libs.kotlinx.serialization.json)
             }
         }
@@ -37,12 +39,6 @@ kotlin {
         iosMain {
             dependencies {
                 implementation(projects.library.applicationSupport)
-            }
-        }
-
-        nonWasmMain {
-            dependencies {
-                implementation(libs.androidx.sqlite.bundled)
             }
         }
     }

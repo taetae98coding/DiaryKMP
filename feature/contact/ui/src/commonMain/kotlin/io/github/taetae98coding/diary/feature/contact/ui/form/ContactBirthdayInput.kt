@@ -1,6 +1,10 @@
 package io.github.taetae98coding.diary.feature.contact.ui.form
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +65,11 @@ internal fun ContactBirthdayInput(
                     )
                 }
             }
-            AnimatedVisibility(visible = state.birthday != null) {
+            CapturedAnimatedVisibility(
+                visible = state.birthday != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
                 Row(
                     modifier =
                         Modifier

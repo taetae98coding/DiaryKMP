@@ -48,7 +48,6 @@ import org.robolectric.shadows.ShadowDialog
 import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class ProfileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -461,7 +460,8 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun `TC-fe336a0c-9832-488a-901e-eade609d22e5 Apple 재인증 중 화면이 재생성되면 흐름을 중단하고 탈퇴 대기로 돌아간다`() {
+    fun `TC-fe336a0c-9832-488a-901e-eade609d22e5 Apple 재인증 중 화면이 재생성되어도 흐름이 이어지고 받은 인가 코드로 탈퇴를 요청한다`() {
+        val authorization = Arb.appleAuthorization().next()
         val pending = CompletableDeferred<AppleSignInResult>()
         val fixture = Fixture(isAppleReauthenticationRequired = true)
         coEvery { fixture.appleCredentialsManager.signIn() } coAnswers { pending.await() }
@@ -472,13 +472,14 @@ class ProfileScreenTest {
         coVerify(exactly = 1) { fixture.appleCredentialsManager.signIn() }
 
         restorationTester.emulateSavedInstanceStateRestore()
-        composeRule.runOnIdle { pending.complete(signInResult(authorization = Arb.appleAuthorization().next())) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(CONFIRM_TITLE).assertExists()
+        composeRule.runOnIdle { pending.complete(signInResult(authorization = authorization)) }
         composeRule.waitForIdle()
 
-        coVerify(exactly = 0) { fixture.deleteAccountUseCase(parameter = any()) }
-        composeRule.onNodeWithText(CONFIRM_TITLE).assertDoesNotExist()
+        coVerify(exactly = 1) { fixture.appleCredentialsManager.signIn() }
+        coVerify(exactly = 1) { fixture.deleteAccountUseCase(parameter = authorization) }
         composeRule.onNodeWithText(FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.onNodeWithText(DELETE_LABEL).assertIsEnabled()
     }
 
     @Test

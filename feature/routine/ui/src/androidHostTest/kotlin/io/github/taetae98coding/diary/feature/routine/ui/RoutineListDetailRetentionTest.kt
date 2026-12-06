@@ -33,13 +33,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 상세 선택과 상세 영역 루틴 추가의 작성 내용이 유지되고 초기화되는 경계를 제품 routineEntry로 구성한 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class RoutineListDetailRetentionTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -51,14 +50,12 @@ class RoutineListDetailRetentionTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineListDetailToday(TODAY)
     }
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseRoutineListDetailToday()
     }
 

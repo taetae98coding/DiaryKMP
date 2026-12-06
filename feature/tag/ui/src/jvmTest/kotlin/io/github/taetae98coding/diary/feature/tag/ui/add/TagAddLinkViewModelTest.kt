@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -54,7 +56,7 @@ class TagAddLinkViewModelTest : FunSpec() {
                 val item = tag()
                 val useCase = mockk<PageTagUseCase>()
                 every { useCase(parameter = "") } returns flowOf(Result.success(PagingData.from(listOf(item))))
-                val viewModel = TagAddLinkViewModel(pageTagUseCase = useCase, getSelectedTagUseCase = mockk(relaxed = true))
+                val viewModel = TagAddLinkViewModel(savedStateHandle = SavedStateHandle(), pageTagUseCase = useCase, getSelectedTagUseCase = mockk(relaxed = true))
 
                 val itemList = flowOf(viewModel.selectableTagPagingData.first()).asSnapshot()
                 viewModel.viewModelScope.cancel()
@@ -71,7 +73,7 @@ class TagAddLinkViewModelTest : FunSpec() {
 
                 viewModel.uiState.test {
                     awaitItem().linkedTagList.shouldBeEmpty()
-                    viewModel.selectionUiState.value.linkedTagIdSet
+                    awaitLinkedTagIdSet(viewModel)
                         .shouldBeEmpty()
                 }
             }
@@ -88,7 +90,7 @@ class TagAddLinkViewModelTest : FunSpec() {
                     viewModel.link(id = tag.id)
 
                     awaitItem().linkedTagList shouldBe listOf(tag)
-                    viewModel.selectionUiState.value.linkedTagIdSet shouldBe setOf(tag.id)
+                    awaitLinkedTagIdSet(viewModel) shouldBe setOf(tag.id)
                 }
             }
         }
@@ -111,7 +113,7 @@ class TagAddLinkViewModelTest : FunSpec() {
                     viewModel.unlink(id = firstTag.id)
 
                     awaitItem().linkedTagList shouldBe listOf(secondTag)
-                    viewModel.selectionUiState.value.linkedTagIdSet shouldBe setOf(secondTag.id)
+                    awaitLinkedTagIdSet(viewModel) shouldBe setOf(secondTag.id)
                 }
             }
         }
@@ -129,7 +131,7 @@ class TagAddLinkViewModelTest : FunSpec() {
                     viewModel.clear()
 
                     awaitItem().linkedTagList.shouldBeEmpty()
-                    viewModel.selectionUiState.value.linkedTagIdSet
+                    awaitLinkedTagIdSet(viewModel)
                         .shouldBeEmpty()
                 }
             }
@@ -202,7 +204,7 @@ class TagAddLinkViewModelTest : FunSpec() {
                     selectableTagList.value = emptyList()
 
                     awaitItem().linkedTagList.shouldBeEmpty()
-                    viewModel.selectionUiState.value.linkedTagIdSet shouldBe setOf(tag.id)
+                    awaitLinkedTagIdSet(viewModel) shouldBe setOf(tag.id)
                 }
             }
         }
@@ -283,7 +285,7 @@ class TagAddLinkViewModelTest : FunSpec() {
                 }
                 val pageTagUseCase = mockk<PageTagUseCase>()
                 every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.empty()))
-                val viewModel = TagAddLinkViewModel(pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
+                val viewModel = TagAddLinkViewModel(savedStateHandle = SavedStateHandle(), pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
                 tagList.forEach { tag -> viewModel.link(id = tag.id) }
 
                 viewModel.uiState.test {
@@ -313,9 +315,20 @@ class TagAddLinkViewModelTest : FunSpec() {
         }
 
         return TagAddLinkViewModel(
+            savedStateHandle = SavedStateHandle(),
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,
         )
+    }
+
+    // 선택은 구독하는 동안만 저장된 값을 따라가므로, 구독해 최신 값을 받는다.
+    private suspend fun TestScope.awaitLinkedTagIdSet(viewModel: TagAddLinkViewModel): Set<Uuid> {
+        lateinit var linkedTagIdSet: Set<Uuid>
+        viewModel.selectionUiState.test {
+            advanceUntilIdle()
+            linkedTagIdSet = expectMostRecentItem().linkedTagIdSet
+        }
+        return linkedTagIdSet
     }
 
     public companion object {

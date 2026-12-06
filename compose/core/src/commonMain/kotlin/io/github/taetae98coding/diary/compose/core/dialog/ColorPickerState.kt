@@ -74,9 +74,9 @@ private suspend fun SliderState.animateTo(target: Float) {
 @Composable
 internal fun rememberColorPickerState(initialColor: Color): ColorPickerState {
     val argb = initialColor.toArgb()
-    val redSliderState = rememberSliderState(value = (argb shr RED_SHIFT and CHANNEL_MASK).toFloat(), valueRange = 0F..CHANNEL_MAX.toFloat())
-    val greenSliderState = rememberSliderState(value = (argb shr GREEN_SHIFT and CHANNEL_MASK).toFloat(), valueRange = 0F..CHANNEL_MAX.toFloat())
-    val blueSliderState = rememberSliderState(value = (argb and CHANNEL_MASK).toFloat(), valueRange = 0F..CHANNEL_MAX.toFloat())
+    val redSliderState = rememberSliderState(value = (argb shr RED_SHIFT and CHANNEL_MASK).toFloat(), trackRange = 0F..CHANNEL_MAX.toFloat())
+    val greenSliderState = rememberSliderState(value = (argb shr GREEN_SHIFT and CHANNEL_MASK).toFloat(), trackRange = 0F..CHANNEL_MAX.toFloat())
+    val blueSliderState = rememberSliderState(value = (argb and CHANNEL_MASK).toFloat(), trackRange = 0F..CHANNEL_MAX.toFloat())
     val hexTextFieldState = rememberTextFieldState(initialText = initialColor.toHexString())
 
     return remember(redSliderState, greenSliderState, blueSliderState, hexTextFieldState) {

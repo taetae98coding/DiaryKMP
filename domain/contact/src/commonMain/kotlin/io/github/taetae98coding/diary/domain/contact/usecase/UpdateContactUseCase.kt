@@ -1,7 +1,9 @@
 package io.github.taetae98coding.diary.domain.contact.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.contact.ContactDetail
+import io.github.taetae98coding.diary.core.model.contact.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.contact.exception.ContactPhoneNumberBlankException
@@ -10,11 +12,10 @@ import io.github.taetae98coding.diary.domain.core.UseCase
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
 import kotlinx.coroutines.flow.first
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class UpdateContactUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -29,8 +30,8 @@ public class UpdateContactUseCase internal constructor(
         val account = getAccountUseCase.requireAccount()
         val detail =
             parameter.detail
-                .withTrimmedName()
                 .withStoredNameForBlank(account = account, id = parameter.id)
+                .trimmed()
                 .withBirthYearOfBirthday()
 
         val updatedCount =

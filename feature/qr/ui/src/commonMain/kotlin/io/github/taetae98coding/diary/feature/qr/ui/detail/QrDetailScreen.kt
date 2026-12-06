@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.feature.qr.ui.detail
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -60,7 +61,7 @@ internal fun QrDetailScreen(
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
     val content = uiState as? QrDetailUiState.Content
-    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager)
+    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager, waitingOwner = qrViewModel)
     val permissionDeniedMessage = stringResource(Res.string.qr_camera_permission_denied_message)
     val actionController = rememberQrActionController(launcherFactory = qrActionLauncherFactory)
     val shareController = rememberQrShareController(sharerFactory = contentSharerFactory, encoder = qrCodePngEncoder)
@@ -84,6 +85,8 @@ internal fun QrDetailScreen(
             derivedStateOf { actionController.actionOf(qrValue = state.contentState.qrValue) }
         }
         val showPermissionDenied: () -> Unit = { coroutineScope.launch { state.snackbarHostState.showImmediate(message = permissionDeniedMessage) } }
+
+        LaunchedEffect(scanStarter) { scanStarter.resumeIfWaiting(onGranted = navigateToScan, onDenied = showPermissionDenied) }
 
         ReflectQrCoordinateEffect(state = state.contentState)
         QrScannedResultEffect(

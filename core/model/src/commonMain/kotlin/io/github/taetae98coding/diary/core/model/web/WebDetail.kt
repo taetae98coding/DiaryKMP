@@ -16,3 +16,11 @@ public data class WebDetail(
             )
     }
 }
+
+public fun WebDetail.trimmed(): WebDetail =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+        url = url.trim(),
+        headerList = headerList.map { header -> header.trimmed() },
+    )

@@ -2,17 +2,17 @@ package io.github.taetae98coding.diary.feature.checklist.ui.detail
 
 import androidx.activity.ComponentDialog
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
 import androidx.compose.runtime.retain.ManagedRetainedValuesStore
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
@@ -68,7 +68,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class ChecklistDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -447,20 +447,48 @@ class ChecklistDetailScreenTest {
     }
 
     @Test
-    fun `항목을 넣으면 밀려난 항목 입력이 보이도록 스크롤한다`() {
+    fun `TC-09be81b8-e806-42c4-8c71-80af9399557d 항목을 넣어 항목 입력이 화면 아래로 밀려나도 화면을 옮기지 않고 이어서 적으면 다시 보인다`() {
         val itemList = scrollItemList()
         val environment = ChecklistDetailTestEnvironment(itemList = itemList)
         setScreen(environment)
+        // 맨 아래로 내리면 제목·설명 입력이 화면에서 빠져 항목 입력이 남은 글자 입력 가운데 마지막이 된다.
         composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(index = FORM_ITEM_COUNT + itemList.size)
-        composeRule.onAllNodes(hasSetTextAction()).onLast().performTextInput(UMBRELLA)
+        composeRule.lastTextInput().performTextInput(UMBRELLA)
         composeRule.waitForIdle()
+        composeRule.onNode(itemRow(itemList.last().content)).assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription(DEFAULT_ITEM_ADD).performClick()
         environment.itemUiState.value = environment.itemUiState.value.copy(itemList = itemList + List(ADDED_ITEM_COUNT) { index -> item("added-$index") })
         environment.itemEffect.trySend(ChecklistDetailItemEffect.AddSucceeded)
         composeRule.waitForIdle()
 
-        composeRule.onAllNodes(hasSetTextAction()).onLast().assertIsDisplayed()
+        composeRule.onNode(itemRow(itemList.last().content)).assertIsDisplayed()
+        composeRule.lastTextInput().assertIsNotDisplayed()
+        composeRule.lastTextInput().assertIsFocused()
+
+        composeRule.lastTextInput().performTextInput(HAT)
+        composeRule.waitForIdle()
+        composeRule.lastTextInput().assertIsDisplayed()
+    }
+
+    @Test
+    fun `TC-379b27e2-8f84-4107-9b17-277752dd45a4 항목 넣기를 처리하는 동안 고친 항목 입력도 넣기에 성공하면 비워진다`() {
+        val environment = ChecklistDetailTestEnvironment(itemList = listOf(item(PASSPORT)))
+        setScreen(environment)
+        composeRule.itemInput().performTextInput(UMBRELLA)
+        composeRule.onNodeWithContentDescription(DEFAULT_ITEM_ADD).performClick()
+        environment.itemUiState.value = environment.itemUiState.value.copy(isAddInProgress = true)
+        composeRule.waitForIdle()
+
+        composeRule.itemInput().performTextReplacement(UMBRELLA_AND_RAINCOAT)
+        composeRule.waitForIdle()
+        environment.itemUiState.value = environment.itemUiState.value.copy(itemList = environment.itemUiState.value.itemList + item(UMBRELLA), isAddInProgress = false)
+        environment.itemEffect.trySend(ChecklistDetailItemEffect.AddSucceeded)
+        composeRule.waitForIdle()
+
+        verify(exactly = 1) { environment.itemViewModel.add(content = UMBRELLA) }
+        composeRule.itemInput().editableText() shouldBe ""
+        composeRule.itemInput().assertIsFocused()
     }
 
     @Test
@@ -498,7 +526,7 @@ class ChecklistDetailScreenTest {
         setScreen(environment)
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
 
-        composeRule.titleInput().performTextReplacement("$TRIP ")
+        composeRule.titleInput().performTextReplacement(JEJU)
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertExists()
 
@@ -506,14 +534,19 @@ class ChecklistDetailScreenTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
 
-        composeRule.descriptionInput().performTextReplacement("$WEEKEND\n")
-        composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertExists()
-
-        composeRule.descriptionInput().performTextReplacement(WEEKEND)
         composeRule.itemInput().performTextInput(UMBRELLA)
         environment.itemUiState.value = environment.itemUiState.value.copy(sort = ChecklistItemSort.UNCHECKED_FIRST)
         composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-d2c12d64-db37-43a6-9f0c-ca7ef9e79d03 설명 끝에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        setScreen(ChecklistDetailTestEnvironment(detail = ChecklistDetail(title = TRIP, description = SUMMER)))
+
+        composeRule.descriptionInput().performTextReplacement("$SUMMER  ")
+        composeRule.waitForIdle()
+
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE).assertDoesNotExist()
     }
 
@@ -903,11 +936,12 @@ class ChecklistDetailScreenTest {
     }
 
     @Test
-    fun `TC-a4312274-e3e0-4f1a-86d0-c510baefba8c 시스템이 앱을 되살리면 입력은 복원하고 정렬은 처음으로, 리셋 확인은 닫힌 채 시작한다`() {
+    fun `TC-2cfcc6bd-a03b-4d91-9d01-56e9147153ef 시스템이 앱을 되살리면 입력을 복원하고 리셋 확인을 다시 연다`() {
         val before = ChecklistDetailTestEnvironment(itemList = listOf(item(PASSPORT, isChecked = true)))
-        before.itemUiState.value = before.itemUiState.value.copy(sort = ChecklistItemSort.UNCHECKED_FIRST)
         val after = ChecklistDetailTestEnvironment(itemList = listOf(item(PASSPORT, isChecked = true)), id = before.id)
-        var environment by mutableStateOf(before)
+        val loadedState = after.uiState.value
+        after.uiState.value = ChecklistDetailUiState.Loading
+        var environment = before
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent { ScreenContent(environment = environment) }
         composeRule.waitForIdle()
@@ -916,12 +950,33 @@ class ChecklistDetailScreenTest {
         environment = after
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
+        after.uiState.value = loadedState
+        composeRule.waitForIdle()
 
         composeRule.titleInput().editableText() shouldBe JEJU
         composeRule.descriptionInput().editableText() shouldBe SUMMER
         composeRule.itemInput().editableText() shouldBe UMBRELLA
-        composeRule.onNodeWithText(DEFAULT_ADDED_ORDER, useUnmergedTree = true).assertExists()
-        composeRule.onNodeWithText(DEFAULT_RESET_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_RESET_TITLE).assertIsDisplayed()
+    }
+
+    @Test
+    fun `TC-87db8289-3bab-4579-921c-97797d80ba47 정렬 선택 목록을 연 채 시스템이 앱을 되살리면 정렬 선택 목록이 다시 열린다`() {
+        val before = ChecklistDetailTestEnvironment(itemList = listOf(item(PASSPORT, isChecked = true)))
+        val after = ChecklistDetailTestEnvironment(itemList = listOf(item(PASSPORT, isChecked = true)), id = before.id)
+        var environment = before
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent { ScreenContent(environment = environment) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(DEFAULT_SORT).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(isSelectable() and hasText(DEFAULT_UNCHECKED_FIRST)).assertIsDisplayed()
+
+        environment = after
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(isSelectable() and hasText(DEFAULT_ADDED_ORDER)).assertIsDisplayed()
+        composeRule.onNode(isSelectable() and hasText(DEFAULT_UNCHECKED_FIRST)).assertIsDisplayed()
     }
 
     private fun assertCheckedItemOrder(
@@ -1045,6 +1100,8 @@ class ChecklistDetailScreenTest {
         composeRule.rowContentList() shouldBe listOf("B", "A")
     }
 
+    private fun SemanticsNodeInteractionsProvider.lastTextInput(): SemanticsNodeInteraction = onAllNodes(hasSetTextAction()).onLast()
+
     private fun assertItemAdded(add: () -> Unit) {
         val environment = ChecklistDetailTestEnvironment(itemList = listOf(item(PASSPORT)))
         setScreen(environment)
@@ -1150,6 +1207,8 @@ class ChecklistDetailScreenTest {
         const val SCROLL_TARGET_INDEX = 30
         const val ADDED_ITEM_COUNT = 10
         const val FORM_ITEM_COUNT = 3
+        const val UMBRELLA_AND_RAINCOAT = "우산과 우비"
+        const val HAT = "모자"
         val DEFAULT_DESCRIPTION_TAB_LIST = listOf("Input", "Preview")
     }
 }

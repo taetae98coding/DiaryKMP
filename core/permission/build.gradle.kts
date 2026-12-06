@@ -15,6 +15,7 @@ kotlin {
         jvmMain {
             dependencies {
                 implementation(projects.library.avfoundation)
+                implementation(projects.library.usernotifications)
             }
         }
     }

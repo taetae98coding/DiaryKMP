@@ -34,7 +34,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -42,7 +41,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AndroidFileUploadWorkSchedulerTest {
     private lateinit var context: Context
     private lateinit var fileUploadWork: FileUploadWork
@@ -67,7 +65,7 @@ class AndroidFileUploadWorkSchedulerTest {
     }
 
     @Test
-    fun `TC-7b857317-8b88-407f-b455-1e794c6f039b 맡긴 파일의 제목과 설명을 그대로 담아 올리기를 실행하고 끝나면 기기에 둔 제목과 설명을 지운다`() {
+    fun `맡긴 파일의 제목과 설명을 그대로 담아 올리기를 실행하고 끝나면 기기에 둔 제목과 설명을 지운다`() {
         runTest(testDispatcher) {
             val scheduler = AndroidFileUploadWorkScheduler(context = context, fileUploadTextStore = fileUploadTextStore(context = context, dispatcher = testDispatcher))
             val request = request()

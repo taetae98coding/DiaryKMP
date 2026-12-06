@@ -143,7 +143,7 @@ class RoutineDetailAccountRoutineTransactionImplTest :
             find(accountId = accountId, routineId = mine.id) shouldBe mine
         }
 
-        test("TC-0ad47719-cf1c-40ff-923f-f53f466bd97f TC-c20c094f-8b07-4373-aeff-5845f58e9f0b TC-26a743be-a098-43ca-a381-f17a6e065650 TC-8887ca96-806e-4958-b37c-6c7601913865 수정은 정보와 수정 시각만 바꾸고 업로드 대기로 기록한다") {
+        test("TC-c20c094f-8b07-4373-aeff-5845f58e9f0b TC-26a743be-a098-43ca-a381-f17a6e065650 TC-8887ca96-806e-4958-b37c-6c7601913865 수정은 정보와 수정 시각만 바꾸고 업로드 대기로 기록한다") {
             val accountId = Arb.kotlinUuid().next()
             val tag = Arb.localTag(isFinished = false, isDeleted = false).next()
             insertTag(accountId, tag)

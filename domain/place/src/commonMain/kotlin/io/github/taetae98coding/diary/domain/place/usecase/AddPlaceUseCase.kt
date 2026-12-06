@@ -1,8 +1,10 @@
 package io.github.taetae98coding.diary.domain.place.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.place.Place
 import io.github.taetae98coding.diary.core.model.place.PlaceDetail
 import io.github.taetae98coding.diary.core.model.place.toPlacePrecision
+import io.github.taetae98coding.diary.core.model.place.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -11,11 +13,10 @@ import io.github.taetae98coding.diary.domain.place.exception.PlaceTitleBlankExce
 import io.github.taetae98coding.diary.domain.place.repository.AccountPlaceRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class AddPlaceUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -23,7 +24,7 @@ public class AddPlaceUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<AddPlaceUseCase.Parameter, Uuid>() {
     override suspend fun execute(parameter: Parameter): Uuid {
-        val detail = parameter.detail.copy(coordinate = parameter.detail.coordinate.toPlacePrecision())
+        val detail = parameter.detail.trimmed().copy(coordinate = parameter.detail.coordinate.toPlacePrecision())
         if (detail.title.isBlank()) throw PlaceTitleBlankException()
         if (!detail.coordinate.isRepresentable) throw PlaceCoordinateInvalidException()
 

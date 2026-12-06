@@ -49,6 +49,8 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.PagingData
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import io.github.taetae98coding.diary.compose.contact.CONTACT_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.core.scene.ListDetailPlaceholderStateHolder
 import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlaceholderStateHolder
@@ -61,6 +63,7 @@ import io.github.taetae98coding.diary.core.model.contact.ContactFilterExistence
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.testing.contact.toListItem
+import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.feature.contact.api.ContactAddNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactDetailNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactHomeNavKey
@@ -102,6 +105,8 @@ import io.github.taetae98coding.diary.feature.contact.ui.home.testContact
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshUiState
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
+import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagViewModel
+import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.memo.api.MemoAddNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoDetailNavKey
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
@@ -120,22 +125,17 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.KoinApplication
-import org.koin.core.context.stopKoin
-import org.koin.dsl.koinConfiguration
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 // 선택한 연락처가 없을 때의 연락처 추가는 목록과 상세를 함께 표시할 때만 상세 영역에 놓이므로, 두 영역을 함께 표시하는 너비의 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class ContactListDetailPlaceholderTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -150,11 +150,6 @@ class ContactListDetailPlaceholderTest {
     @Before
     fun resetUiDispatcher() {
         resetAndroidUiDispatcher()
-    }
-
-    @After
-    fun tearDown() {
-        stopKoin()
     }
 
     @Test
@@ -568,7 +563,7 @@ class ContactListDetailPlaceholderTest {
 
     @Test
     @Config(qualifiers = "w400dp-h800dp")
-    fun `TC-aa5ba16e-90da-45c6-aeea-05b10ad39ada 앱을 다시 실행해 진입하면 유무 필터가 처음 상태다`() {
+    fun `TC-c5e2937c-de36-4763-9735-1b86dcea96ce 앱을 다시 실행해 진입하면 유무 필터가 처음 상태다`() {
         setContactNavDisplay(contactList = listOf(listedContact()))
         selectBirthdayWithFilter()
 
@@ -610,7 +605,7 @@ class ContactListDetailPlaceholderTest {
 
     @Test
     @Config(qualifiers = "w400dp-h800dp")
-    fun `TC-aa5ba16e-90da-45c6-aeea-05b10ad39ada 더보기로 나갔다 다시 진입하면 유무 필터가 처음 상태로 돌아간다`() {
+    fun `TC-c5e2937c-de36-4763-9735-1b86dcea96ce 더보기로 나갔다 다시 진입하면 유무 필터가 처음 상태로 돌아간다`() {
         setContactNavDisplay(contactList = listOf(listedContact()))
         selectBirthdayWithFilter()
 
@@ -880,62 +875,70 @@ class ContactListDetailPlaceholderTest {
         CompositionLocalProvider(
             LocalViewModelStoreOwner provides viewModelStoreOwner,
             LocalResultEventBus provides resultEventBus,
+            LocalMetroViewModelFactory provides remember { placeholderViewModelFactory() },
         ) {
-            KoinApplication(configuration = koinConfiguration { modules(placeholderViewModelModule()) }) {
-                DiaryTheme(content = content)
-            }
+            DiaryTheme(content = content)
         }
     }
 
     // 배치를 떠나면 ViewModel이 정리되므로 정리 호출에 답하는 relaxed mock을 쓰고, 만들어진 인스턴스를 세어 저장 범위를 확인한다.
-    private fun placeholderViewModelModule() =
-        module {
-            factory { contactAddViewModelFactory().also { viewModel -> viewModelList += viewModel } }
-            factory { addTagScreenTestViewModel() }
-            factory { detailTagScreenTestViewModel() }
-            factory {
-                val filterState = MutableStateFlow(ContactHomeFilterUiState())
-                mockk<ContactHomeViewModel>(relaxed = true)
-                    .apply {
-                        every { contactPagingData } returns MutableStateFlow(contactPagingDataOf(homeContactList.map { contact -> contact.toListItem() }))
-                        every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.NAME))
-                        every { filterUiState } returns filterState
-                        every { setBirthdayExistence(existence = any()) } answers {
-                            filterState.update { uiState -> uiState.copy(filter = uiState.filter.copy(birthday = firstArg())) }
+    private fun placeholderViewModelFactory(): MetroViewModelFactory =
+        TestViewModelFactory(
+            viewModelProviders =
+                mapOf(
+                    ContactAddViewModel::class to { contactAddViewModelFactory().also { viewModel -> viewModelList += viewModel } },
+                    SyncRefreshViewModel::class to {
+                        mockk<SyncRefreshViewModel>(relaxed = true).apply {
+                            every { uiState } returns MutableStateFlow(SyncRefreshUiState())
                         }
-                        every { effect } returns emptyFlow()
-                    }.also { viewModel -> homeViewModelList += viewModel }
-            }
-            factory {
-                mockk<SyncRefreshViewModel>(relaxed = true).apply {
-                    every { uiState } returns MutableStateFlow(SyncRefreshUiState())
-                }
-            }
-            factory { parameters ->
-                val id = parameters.get<Uuid>()
-                val effectChannel = Channel<ContactDetailEffect>(capacity = Channel.BUFFERED)
-                mockk<ContactDetailViewModel>(relaxed = true).apply {
-                    every { uiState } returns
-                        MutableStateFlow(
-                            ContactDetailUiState.Content(id = id, detail = homeContactList.first { contact -> contact.id == id }.detail),
-                        )
-                    every { effect } returns effectChannel.receiveAsFlow()
-                    every { delete() } answers { effectChannel.trySend(ContactDetailEffect.DeleteSucceeded).getOrThrow() }
-                }
-            }
-            factory {
-                mockk<ContactDetailMemoViewModel>(relaxed = true).apply {
-                    every { memoPagingData } returns flowOf(PagingData.empty())
-                    every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.DEFAULT))
-                    every { effect } returns emptyFlow()
-                }
-            }
-            factory {
-                mockk<SyncRefreshViewModel>(relaxed = true).apply {
-                    every { uiState } returns MutableStateFlow(SyncRefreshUiState())
-                }
-            }
-        }
+                    },
+                ),
+            assistedFactoryProviders =
+                mapOf(
+                    ContactHomeViewModel::class to {
+                        ContactHomeViewModel.Factory {
+                            val filterState = MutableStateFlow(ContactHomeFilterUiState())
+                            mockk<ContactHomeViewModel>(relaxed = true)
+                                .apply {
+                                    every { contactPagingData } returns MutableStateFlow(contactPagingDataOf(homeContactList.map { contact -> contact.toListItem() }))
+                                    every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.NAME))
+                                    every { filterUiState } returns filterState
+                                    every { setBirthdayExistence(existence = any()) } answers {
+                                        filterState.update { uiState -> uiState.copy(filter = uiState.filter.copy(birthday = firstArg())) }
+                                    }
+                                    every { effect } returns emptyFlow()
+                                }.also { viewModel -> homeViewModelList += viewModel }
+                        }
+                    },
+                ),
+            manualAssistedFactoryProviders =
+                mapOf(
+                    EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
+                    EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
+                    ContactDetailViewModel.Factory::class to {
+                        ContactDetailViewModel.Factory { id ->
+                            val effectChannel = Channel<ContactDetailEffect>(capacity = Channel.BUFFERED)
+                            mockk<ContactDetailViewModel>(relaxed = true).apply {
+                                every { uiState } returns
+                                    MutableStateFlow(
+                                        ContactDetailUiState.Content(id = id, detail = homeContactList.first { contact -> contact.id == id }.detail),
+                                    )
+                                every { effect } returns effectChannel.receiveAsFlow()
+                                every { delete() } answers { effectChannel.trySend(ContactDetailEffect.DeleteSucceeded).getOrThrow() }
+                            }
+                        }
+                    },
+                    ContactDetailMemoViewModel.Factory::class to {
+                        ContactDetailMemoViewModel.Factory { _, _ ->
+                            mockk<ContactDetailMemoViewModel>(relaxed = true).apply {
+                                every { memoPagingData } returns flowOf(PagingData.empty())
+                                every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.DEFAULT))
+                                every { effect } returns emptyFlow()
+                            }
+                        }
+                    },
+                ),
+        )
 
     private fun ComposeContentTestRule.fillPlaceholder(input: PlaceholderInput) {
         nameInput().performTextInput(input.name)

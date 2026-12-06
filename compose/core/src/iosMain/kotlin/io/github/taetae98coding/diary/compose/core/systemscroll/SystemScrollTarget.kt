@@ -25,7 +25,7 @@ internal class SystemScrollTarget(
     onScrollToTop: () -> Unit,
 ) {
     // UIScrollView는 delegate를 약하게 잡으므로 여기서 잡아 둔다.
-    private val delegate = SystemScrollDelegate(canScrollToTop = canScrollToTop, onScrollToTop = onScrollToTop, onDidScrollToTop = ::sync)
+    private val delegate = SystemScrollDelegate(canScrollToTop = canScrollToTop, onScrollToTop = onScrollToTop, onDidScrollToTop = { sync(canScrollToTop = canScrollToTop()) })
 
     // 숨기거나(hidden, alpha 0) 사용자 입력을 끄면 누름을 받지 못한다. 높이를 0으로 두어 보이지도 터치를 가로채지도 않게 한다.
     private val scrollView =
@@ -59,8 +59,8 @@ internal class SystemScrollTarget(
         scrollView.setFrame(CGRectMake((bounds.left / density).toDouble(), (bounds.top / density).toDouble(), (bounds.width / density).toDouble(), 0.0))
     }
 
-    fun sync() {
-        val offset = if (canScrollToTop()) SCROLLED_OFFSET else 0.0
+    fun sync(canScrollToTop: Boolean) {
+        val offset = if (canScrollToTop) SCROLLED_OFFSET else 0.0
 
         scrollView.setContentOffset(CGPointMake(0.0, offset), animated = false)
     }

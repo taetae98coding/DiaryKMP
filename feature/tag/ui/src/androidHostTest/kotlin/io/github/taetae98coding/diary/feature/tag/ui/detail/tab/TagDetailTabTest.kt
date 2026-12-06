@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import androidx.paging.compose.collectAsLazyPagingItems
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
 import io.github.taetae98coding.diary.core.testing.checklist.checklistSummary
@@ -93,12 +94,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.viewmodel.koinViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailTabTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -643,7 +642,6 @@ class TagDetailTabTest {
 
 // 떠 있는 버튼과 탭 유지는 화면이 배선하므로, 실제 배선을 거치는 화면 단위로 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailTabScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -834,7 +832,7 @@ class TagDetailTabScreenTest {
                 id = FIRST_TAG_ID,
                 componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                 detailViewModel = screenTestViewModel(MutableStateFlow(tagDetailUiState(detail = tagDetail(TAG_TITLE)))),
-                placeMapViewModel = koinViewModel(),
+                placeMapViewModel = metroViewModel(),
                 navigateToWebAdd = {},
                 navigateToWebDetail = {},
                 navigateToPlaceAdd = {},

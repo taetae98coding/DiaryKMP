@@ -18,11 +18,12 @@ internal fun DDayCardRow(
     trailing: @Composable () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(text = label) },
         modifier = modifier,
         trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    ) {
+        Text(text = label)
+    }
 }
 
 @ComponentPreview

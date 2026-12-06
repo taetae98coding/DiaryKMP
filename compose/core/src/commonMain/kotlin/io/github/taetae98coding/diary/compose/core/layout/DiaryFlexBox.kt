@@ -1,8 +1,5 @@
-@file:OptIn(ExperimentalFlexBoxApi::class)
-
 package io.github.taetae98coding.diary.compose.core.layout
 
-import androidx.compose.foundation.layout.ExperimentalFlexBoxApi
 import androidx.compose.foundation.layout.FlexAlignContent
 import androidx.compose.foundation.layout.FlexAlignItems
 import androidx.compose.foundation.layout.FlexBox
@@ -50,7 +47,7 @@ private fun DiaryFlexBoxPreview() {
         Surface {
             DiaryFlexBox {
                 repeat(times = 3) { index ->
-                    Text(text = "항목 ${'$'}index")
+                    Text(text = "항목 $index")
                 }
             }
         }

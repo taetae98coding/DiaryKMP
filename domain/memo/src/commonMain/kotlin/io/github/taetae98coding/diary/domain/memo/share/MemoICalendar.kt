@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUnicodeApi::class)
+
 package io.github.taetae98coding.diary.domain.memo.share
 
 import io.github.taetae98coding.diary.core.model.memo.MemoDateTime
@@ -9,6 +11,8 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.text.unicode.ExperimentalUnicodeApi
+import kotlin.text.unicode.forEachCodePoint
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -63,14 +67,12 @@ private fun String.escapeICalendarText(): String =
         .replace(",", "\\,")
         .replace(LINE_BREAK_REGEX, "\\\\n")
 
-// 서로게이트 쌍은 두 Char지만 한 글자이므로 함께 옮긴다.
+// 서로게이트 쌍은 두 Char지만 한 글자이므로 코드 포인트 단위로 옮긴다.
 private fun String.foldICalendarLine(): String {
     val builder = StringBuilder()
     var lineOctets = 0
-    var index = 0
-    while (index < length) {
-        val unitLength = if (this[index].isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()) 2 else 1
-        val unit = substring(index, index + unitLength)
+    forEachCodePoint { codePoint ->
+        val unit = codePoint.toString()
         val unitOctets = unit.encodeToByteArray().size
         if (lineOctets + unitOctets > MAX_LINE_OCTETS) {
             builder.append(LINE_BREAK).append(FOLD_PREFIX)
@@ -78,7 +80,6 @@ private fun String.foldICalendarLine(): String {
         }
         builder.append(unit)
         lineOctets += unitOctets
-        index += unitLength
     }
     return builder.toString()
 }

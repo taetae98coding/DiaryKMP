@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.file.usecase
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
+import io.github.taetae98coding.diary.core.model.file.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.file.diaryFile
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
@@ -32,21 +33,29 @@ class UpdateFileUseCaseTest :
     BehaviorSpec({
         Given("로그인한 계정이 제목, 설명, 파일 이름을 고쳤다") {
             When("수정한다") {
-                Then("TC-db88b169-9b4f-4e35-9d98-dd51a1069d81 TC-cea02561-804f-4c46-99c6-404560236918 세 값을 앞뒤 공백까지 그대로 보내고 서버가 돌려준 정보를 돌려준다") {
-                    listOf(
-                        DiaryFileDetail(name = " report.pdf", title = " 보고서 ", description = ""),
-                        DiaryFileDetail(name = Arb.nonBlankString().next(), title = Arb.nonBlankString().next(), description = Arb.string().next()),
-                    ).forEach { detail ->
-                        val id = Arb.kotlinUuid().next()
-                        val updated = Arb.diaryFile().next()
-                        val fileRepository = mockk<FileDetailRepository>()
-                        coEvery { fileRepository.updateDetail(id = id, detail = detail) } returns updated
-                        val useCase = UpdateFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository)
+                Then("TC-4b0d8565-3332-48f7-9243-d2e06c2f1dee 입력한 값의 앞뒤 공백을 지워 보내고 설명은 비워 둘 수 있다") {
+                    val id = Arb.kotlinUuid().next()
+                    val updated = Arb.diaryFile().next()
+                    val fileRepository = mockk<FileDetailRepository>()
+                    coEvery { fileRepository.updateDetail(id = id, detail = any()) } returns updated
+                    val useCase = UpdateFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository)
 
-                        val result = useCase(parameter = UpdateFileUseCase.Parameter(id = id, detail = detail))
+                    useCase(parameter = UpdateFileUseCase.Parameter(id = id, detail = DiaryFileDetail(name = " report.pdf", title = " 보고서 ", description = ""))).shouldBeSuccess()
 
-                        result.shouldBeSuccess() shouldBe updated
-                    }
+                    coVerify(exactly = 1) { fileRepository.updateDetail(id = id, detail = DiaryFileDetail(name = "report.pdf", title = "보고서", description = "")) }
+                }
+
+                Then("TC-cea02561-804f-4c46-99c6-404560236918 세 값을 함께 보내고 서버가 돌려준 정보를 돌려준다") {
+                    val detail = DiaryFileDetail(name = Arb.nonBlankString().next(), title = Arb.nonBlankString().next(), description = Arb.string().next()).trimmed()
+                    val id = Arb.kotlinUuid().next()
+                    val updated = Arb.diaryFile().next()
+                    val fileRepository = mockk<FileDetailRepository>()
+                    coEvery { fileRepository.updateDetail(id = id, detail = detail) } returns updated
+                    val useCase = UpdateFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository)
+
+                    val result = useCase(parameter = UpdateFileUseCase.Parameter(id = id, detail = detail))
+
+                    result.shouldBeSuccess() shouldBe updated
                 }
             }
         }
@@ -74,13 +83,25 @@ class UpdateFileUseCaseTest :
 
                 Then("TC-b4b5c536-1561-4a32-a836-c3a4358e907b 255자 이름은 받는다") {
                     listOf("a".repeat(255), "😀".repeat(255)).forEach { name ->
-                        val detail = DiaryFileDetail(name = name, title = Arb.nonBlankString().next(), description = Arb.string().next())
+                        val detail = DiaryFileDetail(name = name, title = Arb.nonBlankString().next().trim(), description = Arb.string().next().trim())
                         val fileRepository = mockk<FileDetailRepository>()
                         coEvery { fileRepository.updateDetail(id = any(), detail = detail) } returns Arb.diaryFile().next()
                         val useCase = UpdateFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository)
 
                         useCase(parameter = UpdateFileUseCase.Parameter(id = Arb.kotlinUuid().next(), detail = detail)).shouldBeSuccess()
                     }
+                }
+
+                Then("TC-b4b5c536-1561-4a32-a836-c3a4358e907b 앞뒤 공백을 지우면 255자인 이름은 지운 값으로 받는다") {
+                    val name = "a".repeat(255)
+                    val detail = DiaryFileDetail(name = " $name ", title = Arb.nonBlankString().next().trim(), description = Arb.string().next().trim())
+                    val fileRepository = mockk<FileDetailRepository>()
+                    coEvery { fileRepository.updateDetail(id = any(), detail = any()) } returns Arb.diaryFile().next()
+                    val useCase = UpdateFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository)
+
+                    useCase(parameter = UpdateFileUseCase.Parameter(id = Arb.kotlinUuid().next(), detail = detail)).shouldBeSuccess()
+
+                    coVerify(exactly = 1) { fileRepository.updateDetail(id = any(), detail = detail.copy(name = name)) }
                 }
             }
         }

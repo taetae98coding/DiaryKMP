@@ -39,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class QrAddScreenRetentionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -59,7 +59,7 @@ class QrAddScreenRetentionTest {
 
     @Test
     fun `TC-f905e970-9b7c-43e5-8fb6-529fcf695138 앱이 백그라운드에 다녀와도 입력한 내용을 유지한다`() {
-        val (title, description, value) = Arb.qrDetail().next()
+        val detail = Arb.qrDetail().next()
         val viewModel = screenTestViewModel()
         val lifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
         composeRule.setContent {
@@ -67,19 +67,19 @@ class QrAddScreenRetentionTest {
                 QrAddScreenContent(registry = remember { deniedRegistry() }, viewModel = viewModel)
             }
         }
-        composeRule.onTitleInput().performTextInput(title)
-        composeRule.onDescriptionInput().performTextInput(description)
-        composeRule.onQrTextInput().performTextInput(value)
+        composeRule.onTitleInput().performTextInput(detail.title)
+        composeRule.onDescriptionInput().performTextInput(detail.description)
+        composeRule.onQrTextInput().performTextInput(detail.value)
         composeRule.waitForIdle()
 
         composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.CREATED }
         composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.RESUMED }
         composeRule.waitForIdle()
 
-        composeRule.titleInputText() shouldBe title
-        composeRule.descriptionInputText() shouldBe description
-        composeRule.qrTextInputText() shouldBe value
-        composeRule.qrCodeValue() shouldBe value
+        composeRule.titleInputText() shouldBe detail.title
+        composeRule.descriptionInputText() shouldBe detail.description
+        composeRule.qrTextInputText() shouldBe detail.value
+        composeRule.qrCodeValue() shouldBe detail.value
     }
 
     @Test
@@ -103,7 +103,7 @@ class QrAddScreenRetentionTest {
     }
 
     private fun assertInputRetained(viewModelFactory: () -> QrAddViewModel) {
-        val (title, description, value) = Arb.qrDetail().next()
+        val detail = Arb.qrDetail().next()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
             val viewModel = remember { viewModelFactory() }
@@ -123,18 +123,18 @@ class QrAddScreenRetentionTest {
                 )
             }
         }
-        composeRule.onTitleInput().performTextInput(title)
-        composeRule.onDescriptionInput().performTextInput(description)
-        composeRule.onQrTextInput().performTextInput(value)
+        composeRule.onTitleInput().performTextInput(detail.title)
+        composeRule.onDescriptionInput().performTextInput(detail.description)
+        composeRule.onQrTextInput().performTextInput(detail.value)
         composeRule.waitForIdle()
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
-        composeRule.titleInputText() shouldBe title
-        composeRule.descriptionInputText() shouldBe description
-        composeRule.qrTextInputText() shouldBe value
-        composeRule.qrCodeValue() shouldBe value
+        composeRule.titleInputText() shouldBe detail.title
+        composeRule.descriptionInputText() shouldBe detail.description
+        composeRule.qrTextInputText() shouldBe detail.value
+        composeRule.qrCodeValue() shouldBe detail.value
     }
 
     // 앱을 다시 실행하면 저장해 둔 화면 상태도, 화면 상태를 들고 있던 객체도 없으므로 새 키와 새 인스턴스로 화면을 다시 구성한다.
@@ -143,7 +143,7 @@ class QrAddScreenRetentionTest {
         message: String,
         showMessage: () -> Unit,
     ) {
-        val (title, description, value) = Arb.qrDetail().next()
+        val detail = Arb.qrDetail().next()
         val registry = deniedRegistry()
         var launchCount by mutableIntStateOf(0)
         composeRule.setContent {
@@ -153,9 +153,9 @@ class QrAddScreenRetentionTest {
                 QrAddScreenContent(registry = registry, viewModel = viewModel)
             }
         }
-        composeRule.onTitleInput().performTextInput(title)
-        composeRule.onDescriptionInput().performTextInput(description)
-        composeRule.onQrTextInput().performTextInput(value)
+        composeRule.onTitleInput().performTextInput(detail.title)
+        composeRule.onDescriptionInput().performTextInput(detail.description)
+        composeRule.onQrTextInput().performTextInput(detail.value)
         composeRule.waitForIdle()
         showMessage()
         composeRule.waitForIdle()

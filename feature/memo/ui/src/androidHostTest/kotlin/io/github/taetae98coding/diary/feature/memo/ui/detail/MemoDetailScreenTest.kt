@@ -13,9 +13,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
@@ -34,6 +37,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.core.model.memo.MemoDateTime
+import io.github.taetae98coding.diary.feature.memo.ui.DEFAULT_MORE_BUTTON_DESCRIPTION
+import io.github.taetae98coding.diary.feature.memo.ui.KOREAN_MORE_BUTTON_DESCRIPTION
 import io.github.taetae98coding.diary.feature.memo.ui.TEST_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.memo.ui.add.colorHexText
 import io.github.taetae98coding.diary.feature.memo.ui.contact.screenTestContactViewModel
@@ -41,6 +46,8 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiStep
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiUiState
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.gemini.screenTestGeminiViewModel
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreButton
+import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlacePickerMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceViewModel
@@ -63,7 +70,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -98,8 +104,7 @@ class MemoDetailScreenTest {
         composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertDoesNotExist()
+        composeRule.onMoreButton().assertDoesNotExist()
     }
 
     @Test
@@ -445,7 +450,6 @@ class MemoDetailScreenTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenDateTimeTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -593,7 +597,6 @@ class MemoDetailScreenDateTimeTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenActionTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -677,7 +680,7 @@ class MemoDetailScreenActionTest {
         )
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         navigateUpCount shouldBe 1
@@ -699,7 +702,7 @@ class MemoDetailScreenActionTest {
         )
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         copiedIdList shouldBe listOf(COPIED_MEMO_ID)
@@ -751,7 +754,7 @@ class MemoDetailScreenActionTest {
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         copiedResultList shouldBe listOf(MemoDetailCopiedResult)
@@ -771,7 +774,7 @@ class MemoDetailScreenActionTest {
         )
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         copiedCount shouldBe 0
@@ -780,7 +783,7 @@ class MemoDetailScreenActionTest {
     }
 
     @Test
-    fun `TC-4b34f908-5548-4b6d-a9db-d7369f056c99 복사를 처리하는 동안 복사 버튼이 이름을 유지한 채 진행 표시로 바뀐다`() {
+    fun `TC-4b34f908-5548-4b6d-a9db-d7369f056c99 복사를 처리하는 동안 더보기 버튼이 진행 표시로 바뀌고 복사 항목은 누를 수 없다`() {
         val uiState = MutableStateFlow(memoDetailUiState(id = FIRST_MEMO_ID, detail = memoDetail(MEMO_TITLE), isCopyInProgress = true))
         setMemoDetailScreen(screenTestViewModel(uiState))
 
@@ -788,11 +791,12 @@ class MemoDetailScreenActionTest {
 
         composeRule
             .onNode(
-                hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate).and(hasAnyAncestor(hasContentDescription(DEFAULT_COPY_BUTTON_DESCRIPTION))),
+                hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate).and(hasAnyAncestor(hasContentDescription(DEFAULT_MORE_BUTTON_DESCRIPTION))),
                 useUnmergedTree = true,
             ).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_FINISH_BUTTON_DESCRIPTION).assertExists()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertExists()
+        composeRule.onMoreMenuItem(DEFAULT_COPY_BUTTON_DESCRIPTION).assertIsNotEnabled()
+        composeRule.onNode(hasText(DEFAULT_DELETE_BUTTON_DESCRIPTION) and hasClickAction()).assertIsEnabled()
     }
 
     private fun setMemoDetailScreen(
@@ -841,7 +845,6 @@ class MemoDetailScreenActionTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenCopiedResultTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -923,7 +926,6 @@ class MemoDetailScreenCopiedResultTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoDetailScreenMessageTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -951,14 +953,14 @@ class MemoDetailScreenMessageTest {
     }
 
     @Test
-    fun `기본 환경 복사 버튼 접근성 이름`() {
-        assertCopyButtonDescription(DEFAULT_COPY_BUTTON_DESCRIPTION)
+    fun `기본 환경 복사 항목 이름`() {
+        assertCopyMenuItemText(expectedText = DEFAULT_COPY_BUTTON_DESCRIPTION, moreButtonDescription = DEFAULT_MORE_BUTTON_DESCRIPTION)
     }
 
     @Test
     @Config(qualifiers = "ko")
-    fun `한국어 복사 버튼 접근성 이름`() {
-        assertCopyButtonDescription(KOREAN_COPY_BUTTON_DESCRIPTION)
+    fun `한국어 복사 항목 이름`() {
+        assertCopyMenuItemText(expectedText = KOREAN_COPY_BUTTON_DESCRIPTION, moreButtonDescription = KOREAN_MORE_BUTTON_DESCRIPTION)
     }
 
     private fun assertUpdateButtonDescription(expectedDescription: String) {
@@ -971,11 +973,14 @@ class MemoDetailScreenMessageTest {
         composeRule.onNodeWithContentDescription(expectedDescription).assertExists()
     }
 
-    private fun assertCopyButtonDescription(expectedDescription: String) {
+    private fun assertCopyMenuItemText(
+        expectedText: String,
+        moreButtonDescription: String,
+    ) {
         setMemoDetailScreen()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(expectedDescription).assertExists()
+        composeRule.onMoreMenuItem(text = expectedText, moreButtonDescription = moreButtonDescription).assertExists()
     }
 
     private fun setMemoDetailScreen() {

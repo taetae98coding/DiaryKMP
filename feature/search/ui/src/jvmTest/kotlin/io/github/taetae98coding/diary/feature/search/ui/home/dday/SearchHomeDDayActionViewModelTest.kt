@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.dday
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.compose.dday.DDayListEffect
 import io.github.taetae98coding.diary.domain.dday.usecase.DeleteDDayUseCase
@@ -89,6 +90,7 @@ class SearchHomeDDayActionViewModelTest : FunSpec() {
 
         val viewModel: SearchHomeDDayViewModel =
             SearchHomeDDayViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchDDayUseCase = mockk(),
                 deleteDDayUseCase = deleteDDayUseCase,
                 restoreDDayUseCase = restoreDDayUseCase,

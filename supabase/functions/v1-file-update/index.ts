@@ -3,17 +3,16 @@ import { z } from "npm:zod@3";
 import { MAX_FILE_NAME_LENGTH } from "../_shared/file.ts";
 import { HttpError, servePost } from "../_shared/http.ts";
 import { createUserClient, requireUserId } from "../_shared/supabase.ts";
+import { trimmedString } from "../_shared/text.ts";
 
 // file 표의 char_length 제약과 같이 UTF-16 단위가 아니라 문자 단위로 센다.
 const fileUpdateRequestSchema = z.object({
   id: z.string().uuid(),
-  name: z
-    .string()
-    .refine((name) => name.trim() !== "" && [...name].length <= MAX_FILE_NAME_LENGTH, {
-      message: `name must not be blank and must be at most ${MAX_FILE_NAME_LENGTH} characters.`,
-    }),
-  title: z.string().refine((title) => title.trim() !== "", { message: "title must not be blank." }),
-  description: z.string(),
+  name: trimmedString().refine((name) => name !== "" && [...name].length <= MAX_FILE_NAME_LENGTH, {
+    message: `name must not be blank and must be at most ${MAX_FILE_NAME_LENGTH} characters.`,
+  }),
+  title: trimmedString().refine((title) => title !== "", { message: "title must not be blank." }),
+  description: trimmedString(),
 });
 
 servePost(fileUpdateRequestSchema, async ({ id, name, title, description }, request) => {

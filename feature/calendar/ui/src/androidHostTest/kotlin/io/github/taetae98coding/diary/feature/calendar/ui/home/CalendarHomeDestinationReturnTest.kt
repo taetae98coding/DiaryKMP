@@ -33,12 +33,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 // 공통 내비게이션이 목적지를 옮길 때처럼 전환 이력에 다른 목적지를 쌓았다가 캘린더만 남기고, 캘린더 화면이 보던 달을 이어서 보여 주는지 본다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarHomeDestinationReturnTest {
     @get:Rule
     val composeRule = createComposeRule()

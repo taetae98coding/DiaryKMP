@@ -2,10 +2,18 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.place
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.place.PlaceListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.location.CoordinateBounds
@@ -16,6 +24,7 @@ import io.github.taetae98coding.diary.domain.place.usecase.GetTagPlaceListUseCas
 import io.github.taetae98coding.diary.domain.place.usecase.PageTagPlaceUseCase
 import io.github.taetae98coding.diary.domain.place.usecase.RestorePlaceUseCase
 import io.github.taetae98coding.diary.feature.core.list.ListItemDeleteActions
+import io.github.taetae98coding.diary.feature.core.list.ListSortState
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
@@ -30,28 +39,43 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.annotation.InjectedParam
-import org.koin.core.annotation.KoinViewModel
 import kotlin.uuid.Uuid
 
-@KoinViewModel
+@AssistedInject
 internal class TagDetailPlaceViewModel(
-    @InjectedParam tagId: Uuid,
+    @Assisted tagId: Uuid,
+    @Assisted savedStateHandle: SavedStateHandle,
     getTagPlaceListUseCase: GetTagPlaceListUseCase,
     pageTagPlaceUseCase: PageTagPlaceUseCase,
     deletePlaceUseCase: DeletePlaceUseCase,
     restorePlaceUseCase: RestorePlaceUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ManualViewModelAssistedFactory {
+        fun create(
+            tagId: Uuid,
+            savedStateHandle: SavedStateHandle,
+        ): TagDetailPlaceViewModel
+    }
+
     private val visibleBounds = MutableStateFlow<CoordinateBounds?>(null)
 
-    val sortUiState: StateFlow<ListSortUiState>
-        field = MutableStateFlow(ListSortUiState(sort = ListSort.TITLE))
+    private val sortState = ListSortState(savedStateHandle = savedStateHandle, initialSort = ListSort.TITLE)
+
+    val sortUiState: StateFlow<ListSortUiState> =
+        sortState.uiState.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileUiSubscribed,
+            initialValue = sortState.currentUiState,
+        )
 
     val scopeUiState: StateFlow<TagDetailScopeUiState>
         field = MutableStateFlow(TagDetailScopeUiState())
 
     val placeListUiState: StateFlow<TagDetailPlaceListUiState> =
-        combine(visibleBounds, sortUiState, scopeUiState) { bounds, (sortValue), (scopeValue) -> Triple(bounds, sortValue, scopeValue) }
+        combine(visibleBounds, sortState.uiState, scopeUiState) { bounds, sortUiState, scopeUiState -> Triple(bounds, sortUiState.sort, scopeUiState.scope) }
             .flatMapLatest { (bounds, sortValue, scopeValue) ->
                 if (bounds == null) {
                     flowOf(TagDetailPlaceListUiState())
@@ -72,7 +96,7 @@ internal class TagDetailPlaceViewModel(
             )
 
     val placePagingData: Flow<PagingData<Place>> =
-        combine(sortUiState, scopeUiState) { (sortValue), (scopeValue) -> sortValue to scopeValue }
+        combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
             .flatMapLatest { (sortValue, scopeValue) ->
                 pageTagPlaceUseCase(parameter = PageTagPlaceUseCase.Parameter(tagId = tagId, scope = scopeValue, sort = sortValue))
                     .map { result -> result.getOrElse { PagingData.empty() } }
@@ -92,7 +116,7 @@ internal class TagDetailPlaceViewModel(
     }
 
     fun select(sort: ListSort) {
-        sortUiState.value = ListSortUiState(sort = sort)
+        sortState.select(sort = sort)
     }
 
     fun select(scope: TagScope) {

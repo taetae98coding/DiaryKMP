@@ -37,12 +37,12 @@ import io.github.taetae98coding.diary.feature.place.ui.detail.CHANGED_COLOR_HEX
 import io.github.taetae98coding.diary.feature.place.ui.detail.CHANGED_DESCRIPTION
 import io.github.taetae98coding.diary.feature.place.ui.detail.CHANGED_LATITUDE
 import io.github.taetae98coding.diary.feature.place.ui.detail.CHANGED_LONGITUDE
-import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_DELETE_BUTTON_DESCRIPTION
+import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_DELETE_MENU_ITEM_TEXT
 import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_DETAIL_TAB_DESCRIPTION
 import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_MEMO_TAB_DESCRIPTION
 import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_NAVIGATE_UP_DESCRIPTION
 import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_OPEN_NAVER_MAP_BUTTON_DESCRIPTION
-import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_SEARCH_BUTTON_DESCRIPTION
+import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_SEARCH_MENU_ITEM_TEXT
 import io.github.taetae98coding.diary.feature.place.ui.detail.DEFAULT_UPDATE_BUTTON_DESCRIPTION
 import io.github.taetae98coding.diary.feature.place.ui.detail.DESCRIPTION_INDEX
 import io.github.taetae98coding.diary.feature.place.ui.detail.FIRST_PLACE_ID
@@ -72,6 +72,7 @@ import io.github.taetae98coding.diary.feature.place.ui.detail.selectPlaceDetailT
 import io.github.taetae98coding.diary.feature.place.ui.detail.setPlaceDetailScreen
 import io.github.taetae98coding.diary.feature.place.ui.form.PlaceFormState
 import io.github.taetae98coding.diary.feature.place.ui.form.rememberPlaceDetailFormState
+import io.github.taetae98coding.diary.feature.place.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.place.ui.refreshableList
 import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -87,7 +88,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceDetailTabTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -237,7 +237,7 @@ class PlaceDetailTabTest {
             composeRule.selectPlaceDetailTab(tabDescription)
 
             composeRule.onNodeWithContentDescription(DEFAULT_OPEN_NAVER_MAP_BUTTON_DESCRIPTION).assert(hasClickAction())
-            composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+            composeRule.onMoreMenuItem(DEFAULT_DELETE_MENU_ITEM_TEXT).assert(hasClickAction())
         }
     }
 
@@ -265,7 +265,7 @@ class PlaceDetailTabTest {
             composeRule.selectPlaceDetailTab(tabDescription)
 
             composeRule.onNodeWithContentDescription(tabDescription).assertIsSelected()
-            composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_BUTTON_DESCRIPTION).assert(hasClickAction())
+            composeRule.onMoreMenuItem(DEFAULT_SEARCH_MENU_ITEM_TEXT).assert(hasClickAction())
         }
     }
 

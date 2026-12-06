@@ -13,6 +13,17 @@ private val msgSendIdIdReturnId =
     ObjCRuntime.msgSendHandle(
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
     )
+private val msgSendIdIdIdReturnId =
+    ObjCRuntime.msgSendHandle(
+        FunctionDescriptor.of(
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+            ValueLayout.ADDRESS,
+        ),
+    )
 private val msgSendDoubleReturnId =
     ObjCRuntime.msgSendHandle(FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_DOUBLE))
 private val msgSendReturnDouble =
@@ -48,6 +59,13 @@ public fun MemorySegment.send(
 
 public fun MemorySegment.send(
     selector: MemorySegment,
+    first: MemorySegment,
+    second: MemorySegment,
+    third: MemorySegment,
+): MemorySegment = msgSendIdIdIdReturnId.invoke(this, selector, first, second, third) as MemorySegment
+
+public fun MemorySegment.send(
+    selector: MemorySegment,
     argument: Double,
 ): MemorySegment = msgSendDoubleReturnId.invoke(this, selector, argument) as MemorySegment
 
@@ -70,10 +88,10 @@ public fun MemorySegment.sendDouble(selector: MemorySegment): Double = msgSendRe
 // stringWithUTF8String:은 autorelease된 객체를 반환하므로 withAutoreleasePool 안에서 쓴다.
 public fun nsString(value: String): MemorySegment =
     Arena.ofConfined().use { arena ->
-        ObjCRuntime.objcClass("NSString").send(ObjCRuntime.selector("stringWithUTF8String:"), arena.allocateUtf8String(value))
+        ObjCRuntime.objcClass("NSString").send(ObjCRuntime.selector("stringWithUTF8String:"), arena.allocateFrom(value))
     }
 
 public fun MemorySegment.utf8String(): String =
     send(ObjCRuntime.selector("UTF8String"))
         .reinterpret(Long.MAX_VALUE)
-        .getUtf8String(0L)
+        .getString(0L)

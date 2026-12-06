@@ -25,6 +25,7 @@ import io.github.taetae98coding.diary.core.database.api.place.entity.PlaceDetail
 import io.github.taetae98coding.diary.core.database.api.place.entity.PlaceLocalEntity
 import io.github.taetae98coding.diary.core.database.api.routine.entity.RoutineLocalEntity
 import io.github.taetae98coding.diary.core.database.api.routine.entity.RoutineSummaryLocalEntity
+import io.github.taetae98coding.diary.core.database.api.routinefilter.entity.RoutineViewScopeLocalEntity
 import io.github.taetae98coding.diary.core.database.api.tag.entity.TagDetailLocalEntity
 import io.github.taetae98coding.diary.core.database.api.tag.entity.TagLocalEntity
 import io.github.taetae98coding.diary.core.database.api.web.entity.WebDetailLocalEntity
@@ -32,12 +33,15 @@ import io.github.taetae98coding.diary.core.database.api.web.entity.WebHeaderLoca
 import io.github.taetae98coding.diary.core.database.api.web.entity.WebLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.DiaryDatabase
 import io.github.taetae98coding.diary.core.database.impl.dday.entity.AccountDDayLocalEntity
+import io.github.taetae98coding.diary.core.database.impl.ddayfilter.entity.DDayFilterTagLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.memo.entity.AccountMemoLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.memofilter.entity.MemoFilterTagLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.memotag.entity.AccountMemoTagLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.place.entity.AccountPlaceLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.routine.insertRoutine
 import io.github.taetae98coding.diary.core.database.impl.routine.routineCurrentCycleOf
+import io.github.taetae98coding.diary.core.database.impl.routinefilter.entity.RoutineFilterLocalEntity
+import io.github.taetae98coding.diary.core.database.impl.routinefilter.entity.RoutineFilterTagLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.search.datasource.SearchRoutineLocalDataSourceImpl
 import io.github.taetae98coding.diary.core.database.impl.tag.entity.AccountTagLocalEntity
 import io.github.taetae98coding.diary.core.database.impl.web.entity.AccountWebLocalEntity
@@ -56,7 +60,9 @@ import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.string
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlin.uuid.Uuid
 
 class SearchPagingDaoTest :
@@ -571,6 +577,38 @@ class SearchPagingDaoTest :
             )
 
             memoIdList(accountId) shouldContainExactlyInAnyOrder listOf(filterTagMemo.id, untaggedMemo.id)
+        }
+
+        test("TC-3050f895-0569-46b1-bc92-a64095d847f3 DDayHome에 걸어 둔 태그 필터는 디데이 결과를 좁히지 않는다") {
+            val accountId = Arb.kotlinUuid().next()
+            val filterTag = tag()
+            val untaggedDDay = dday(title = "$QUERY 태그 없음")
+            insertTag(accountId, filterTag)
+            insertDDay(accountId, untaggedDDay)
+            database.ddayFilterTagDao().upsert(entity = DDayFilterTagLocalEntity(accountId = accountId, tagId = filterTag.id))
+
+            ddayIdList(accountId) shouldContainExactlyInAnyOrder listOf(untaggedDDay.id)
+        }
+
+        test("TC-3050f895-0569-46b1-bc92-a64095d847f3 RoutineHome에 걸어 둔 태그 필터는 루틴 결과를 좁히지 않는다") {
+            val accountId = Arb.kotlinUuid().next()
+            val filterTag = tag()
+            val untaggedRoutine = routine(title = "$QUERY 태그 없음")
+            insertTag(accountId, filterTag)
+            database.insertRoutine(accountId, untaggedRoutine)
+            database.routineFilterTagDao().upsert(entity = RoutineFilterTagLocalEntity(accountId = accountId, tagId = filterTag.id))
+
+            routineIdList(accountId) shouldContainExactlyInAnyOrder listOf(untaggedRoutine.id)
+        }
+
+        test("TC-3050f895-0569-46b1-bc92-a64095d847f3 RoutineHome의 보기 범위 오늘 할 루틴은 시작 전인 루틴을 결과에서 빼지 않는다") {
+            val accountId = Arb.kotlinUuid().next()
+            val notStartedRoutine =
+                Arb.localRoutine(startDate = ROUTINE_TODAY.plus(1, DateTimeUnit.DAY), title = "$QUERY 시작 전", isDeleted = false).next()
+            database.insertRoutine(accountId, notStartedRoutine)
+            database.routineFilterDao().upsert(entity = RoutineFilterLocalEntity(accountId = accountId, viewScope = RoutineViewScopeLocalEntity.TODAY))
+
+            routineIdList(accountId) shouldContainExactlyInAnyOrder listOf(notStartedRoutine.id)
         }
 
         test("TC-3675cf4a-13d8-4607-b7db-80f39b09fafb 서로 멀리 떨어진 장소도 위치와 관계없이 모두 결과가 된다") {

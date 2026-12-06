@@ -1,6 +1,6 @@
 package io.github.taetae98coding.diary.feature.playlist.ui.form
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
@@ -97,7 +97,7 @@ private fun MusicLinkThumbnail(
 ) {
     val contentDescription = stringResource(Res.string.music_thumbnail_preview_content_description)
 
-    AnimatedVisibility(
+    CapturedAnimatedVisibility(
         visible = thumbnailProvider().isNotBlank(),
         modifier = modifier,
         enter = expandVertically(),

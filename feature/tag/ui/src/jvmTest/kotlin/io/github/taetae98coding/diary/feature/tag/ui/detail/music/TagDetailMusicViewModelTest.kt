@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.tag.ui.detail.music
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.ErrorRecovery
@@ -65,7 +66,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val itemList = List(3) { item() }
                 val page = mockk<PageTagMusicUseCase>()
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.success(PagingData.from(itemList)))
-                val viewModel = TagDetailMusicViewModel(tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
 
                 viewModel.musicPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe itemList
@@ -82,7 +83,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val otherTagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagMusicUseCase>()
                 every { page(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Music>())))
-                val viewModel = TagDetailMusicViewModel(tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
 
                 viewModel.musicPagingData.test {
                     flowOf(awaitItem()).asSnapshot().shouldBeEmpty()
@@ -102,7 +103,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val page = mockk<PageTagMusicUseCase>()
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.success(PagingData.from(selfList)))
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD, sort = ListSort.TITLE)) } returns flowOf(Result.success(PagingData.from(childList)))
-                val viewModel = TagDetailMusicViewModel(tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
 
                 viewModel.musicPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
@@ -125,7 +126,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val page = mockk<PageTagMusicUseCase>()
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.success(PagingData.from(defaultList)))
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.RECENTLY_UPDATED)) } returns flowOf(Result.success(PagingData.from(changedList)))
-                val viewModel = TagDetailMusicViewModel(tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
 
                 viewModel.musicPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe defaultList
@@ -134,7 +135,10 @@ class TagDetailMusicViewModelTest : FunSpec() {
                     flowOf(awaitItem()).asSnapshot() shouldBe changedList
                     cancelAndIgnoreRemainingEvents()
                 }
-                viewModel.sortUiState.value.sort shouldBe ListSort.RECENTLY_UPDATED
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem().sort shouldBe ListSort.RECENTLY_UPDATED
+                }
             }
         }
 
@@ -143,7 +147,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val tagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagMusicUseCase>()
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.failure(IllegalStateException(Arb.string().next())))
-                val viewModel = TagDetailMusicViewModel(tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
 
                 viewModel.musicPagingData.test {
                     advanceUntilIdle()
@@ -164,7 +168,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val page = mockk<PageTagMusicUseCase>()
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns
                     appendFailingPagingData(firstPage = itemList).map { pagingData -> Result.success(pagingData) }
-                val viewModel = TagDetailMusicViewModel(tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
 
                 val snapshot =
                     flowOf(viewModel.musicPagingData.first()).asSnapshot(onError = { ErrorRecovery.RETURN_CURRENT_SNAPSHOT }) {
@@ -182,7 +186,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val page = mockk<PageTagMusicUseCase>()
                 val resultFlow = MutableStateFlow<Result<PagingData<Music>>>(Result.success(PagingData.from(itemList)))
                 every { page(parameter = PageTagMusicUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns resultFlow
-                val viewModel = TagDetailMusicViewModel(tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = tagId, pageMusicUseCase = page, deleteMusicUseCase = mockk(), restoreMusicUseCase = mockk())
 
                 viewModel.musicPagingData.test {
                     advanceUntilIdle()
@@ -208,7 +212,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailMusicViewModel(tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = delete, restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = delete, restoreMusicUseCase = mockk())
 
                 viewModel.delete(id = id)
                 viewModel.delete(id = id)
@@ -229,7 +233,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailMusicViewModel(tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = mockk(), restoreMusicUseCase = restore)
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = mockk(), restoreMusicUseCase = restore)
 
                 viewModel.restore(id = id)
                 viewModel.restore(id = id)
@@ -246,7 +250,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteMusicUseCase>()
                 coEvery { delete(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailMusicViewModel(tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = delete, restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = delete, restoreMusicUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -263,7 +267,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteMusicUseCase>()
                 coEvery { delete(parameter = id) } returns Result.failure(IllegalStateException(Arb.string().next()))
-                val viewModel = TagDetailMusicViewModel(tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = delete, restoreMusicUseCase = mockk())
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = delete, restoreMusicUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -279,7 +283,7 @@ class TagDetailMusicViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val restore = mockk<RestoreMusicUseCase>()
                 coEvery { restore(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailMusicViewModel(tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = mockk(), restoreMusicUseCase = restore)
+                val viewModel = TagDetailMusicViewModel(savedStateHandle = SavedStateHandle(), tagId = Arb.kotlinUuid().next(), pageMusicUseCase = mockk(), deleteMusicUseCase = mockk(), restoreMusicUseCase = restore)
 
                 viewModel.restore(id = id)
                 advanceUntilIdle()

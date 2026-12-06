@@ -15,7 +15,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoContactInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -133,7 +132,6 @@ class MemoContactInputTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoContactInputAddChipTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -181,7 +179,6 @@ class MemoContactInputAddChipTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoContactInputNavigationTest {
     @get:Rule
     val composeRule = createComposeRule()

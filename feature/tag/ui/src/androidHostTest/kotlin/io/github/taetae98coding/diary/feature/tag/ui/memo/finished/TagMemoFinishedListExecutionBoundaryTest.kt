@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -50,7 +51,7 @@ import org.robolectric.annotation.Config
 
 // 화면을 떠났다 돌아올 때의 상태는 전환 이력의 항목마다 보관되므로, 앱과 같은 방식으로 항목을 그리는 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class TagMemoFinishedListExecutionBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -183,6 +184,7 @@ class TagMemoFinishedListExecutionBoundaryTest {
                                     memoViewModel =
                                         viewModel {
                                             TagMemoFinishedListViewModel(
+                                                savedStateHandle = SavedStateHandle(),
                                                 tagId = key.tagId,
                                                 pageFinishedTagMemoUseCase = pageFinishedTagMemoUseCase,
                                                 findTagUseCase = findTagUseCase,

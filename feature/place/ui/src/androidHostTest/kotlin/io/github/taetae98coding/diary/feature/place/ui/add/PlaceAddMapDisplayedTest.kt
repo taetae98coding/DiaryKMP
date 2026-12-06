@@ -35,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class PlaceAddMapDisplayedTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -81,7 +81,7 @@ class PlaceAddMapDisplayedTest {
     }
 
     @Test
-    fun `TC-baeab7b1-e21d-42dd-b491-17b9fc0d4559 메모리 정리 뒤 복원하면 지도가 보고 있던 위치와 확대 수준이 복원된다`() {
+    fun `TC-864fac96-d1d4-48bb-9bd0-fc845ab4ec8f 메모리 정리 뒤 복원하면 지도가 보고 있던 위치와 확대 수준이 복원된다`() {
         val viewedCoordinate = Arb.diaryMapCoordinateInFormPrecision().next()
         val viewModel = placeAddViewModel(uiState = MutableStateFlow(PlaceAddUiState(defaultProvider = MapProvider.NAVER)))
         val tagViewModel = addTagScreenTestViewModel()

@@ -12,3 +12,9 @@ public data class ChecklistDetail(
             )
     }
 }
+
+public fun ChecklistDetail.trimmed(): ChecklistDetail =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+    )

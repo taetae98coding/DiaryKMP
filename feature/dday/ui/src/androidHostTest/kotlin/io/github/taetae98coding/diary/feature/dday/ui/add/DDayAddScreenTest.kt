@@ -114,7 +114,7 @@ import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class DDayAddScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -769,17 +769,17 @@ class DDayAddScreenTest {
     }
 
     @Test
-    fun `TC-587ea8c5-4c2e-4b8b-b05e-84f4bcffa84f 종료일을 고르면 입력한 제목과 설명, 화면의 값과 고른 종료일로 추가를 요청한다`() {
+    fun `종료일을 고르면 입력한 그대로의 제목과 설명, 화면의 값과 고른 종료일로 추가를 요청한다`() {
         assertInputRecorded(endDate = FILLED_END_DATE, isCleared = false)
     }
 
     @Test
-    fun `TC-587ea8c5-4c2e-4b8b-b05e-84f4bcffa84f 종료일을 고르지 않으면 종료일 없이 추가를 요청한다`() {
+    fun `종료일을 고르지 않으면 종료일 없이 추가를 요청한다`() {
         assertInputRecorded(endDate = null, isCleared = false)
     }
 
     @Test
-    fun `TC-587ea8c5-4c2e-4b8b-b05e-84f4bcffa84f 종료일을 골랐다가 지우면 종료일 없이 추가를 요청한다`() {
+    fun `종료일을 골랐다가 지우면 종료일 없이 추가를 요청한다`() {
         assertInputRecorded(endDate = FILLED_END_DATE, isCleared = true)
     }
 

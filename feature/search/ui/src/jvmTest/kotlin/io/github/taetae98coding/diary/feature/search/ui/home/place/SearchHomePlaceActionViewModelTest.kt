@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.place
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.compose.place.PlaceListEffect
 import io.github.taetae98coding.diary.domain.place.usecase.DeletePlaceUseCase
@@ -89,6 +90,7 @@ class SearchHomePlaceActionViewModelTest : FunSpec() {
 
         val viewModel: SearchHomePlaceViewModel =
             SearchHomePlaceViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchPlaceUseCase = mockk(),
                 deletePlaceUseCase = deletePlaceUseCase,
                 restorePlaceUseCase = restorePlaceUseCase,

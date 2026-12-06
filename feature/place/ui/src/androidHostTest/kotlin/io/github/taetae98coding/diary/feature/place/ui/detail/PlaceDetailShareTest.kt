@@ -19,6 +19,7 @@ import io.github.taetae98coding.diary.compose.place.toDiaryMapCoordinate
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.place.PlaceDetail
 import io.github.taetae98coding.diary.feature.place.ui.TEST_TAG_ADD_REQUEST_KEY
+import io.github.taetae98coding.diary.feature.place.ui.onMoreButton
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -29,7 +30,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 private const val SAVED_TITLE = "저장된 장소"
 
@@ -45,7 +45,6 @@ private val INVALID_COORDINATE_LIST =
     )
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceDetailShareTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -160,7 +159,7 @@ class PlaceDetailShareTest {
         composeRule.input(LONGITUDE_INDEX).assert(hasText(CHANGED_LONGITUDE))
         composeRule.onNodeWithText(CHANGED_COLOR_HEX).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assert(hasClickAction())
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
         composeRule.runOnIdle { verify(exactly = 0) { viewModel.update(any()) } }
     }
 
@@ -184,7 +183,7 @@ class PlaceDetailShareTest {
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertIsDisplayed()
         composeRule.input(TITLE_INDEX).assert(hasText(CHANGED_TITLE))
         composeRule.input(LATITUDE_INDEX).assert(hasText(SAVED_LATITUDE_TEXT))
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
     }
 
     @Test
@@ -200,7 +199,7 @@ class PlaceDetailShareTest {
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
         composeRule.input(TITLE_INDEX).assert(hasText(CHANGED_TITLE))
         composeRule.input(LATITUDE_INDEX).assert(hasText(SAVED_LATITUDE_TEXT))
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
     }
 
     @Test
@@ -281,15 +280,6 @@ class PlaceDetailShareTest {
         composeRule.runOnIdle { coVerify(exactly = 1) { contentSharer.share(any()) } }
     }
 
-    @Test
-    fun `TC-e48e7251-2a94-435c-9e10-dcbc23926df3 공유를 제공하지 않는 환경에서는 공유 버튼이 없다`() {
-        setScreen(contentSharer = testContentSharer(isTextSupported = false))
-
-        composeRule.onNodeWithContentDescription(DEFAULT_SHARE_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_NAVER_MAP_BUTTON_DESCRIPTION).assert(hasClickAction())
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
-    }
-
     private fun assertSavedTitleShared(inputTitle: String) {
         val contentSharer = testContentSharer()
         val detail = placeDetail(title = SAVED_TITLE, coordinate = SAVED_COORDINATE)
@@ -318,7 +308,7 @@ class PlaceDetailShareTest {
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_COORDINATE_INVALID_MESSAGE).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assertIsDisplayed()
+        composeRule.onMoreButton().assertIsDisplayed()
     }
 
     private fun setScreen(

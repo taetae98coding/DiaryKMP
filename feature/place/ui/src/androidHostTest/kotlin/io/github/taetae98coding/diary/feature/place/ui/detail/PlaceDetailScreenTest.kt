@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.core.model.location.Coordinate
+import io.github.taetae98coding.diary.feature.place.ui.DEFAULT_MORE_BUTTON_DESCRIPTION
+import io.github.taetae98coding.diary.feature.place.ui.onMoreMenuItem
 import io.kotest.matchers.shouldBe
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,11 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -46,7 +46,7 @@ class PlaceDetailScreenTest {
             .fetchSemanticsNodes()
             .size shouldBe 0
         composeRule
-            .onAllNodes(hasContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION))
+            .onAllNodes(hasContentDescription(DEFAULT_MORE_BUTTON_DESCRIPTION))
             .fetchSemanticsNodes()
             .size shouldBe 0
         composeRule
@@ -74,7 +74,7 @@ class PlaceDetailScreenTest {
             .onAllNodes(hasText(detail.title))
             .fetchSemanticsNodes()
             .size shouldBe TITLE_DISPLAY_COUNT
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_MENU_ITEM_TEXT).assert(hasClickAction())
     }
 
     @Test
@@ -145,6 +145,20 @@ class PlaceDetailScreenTest {
 
         composeRule.onNodeWithText(CHANGED_COLOR_HEX).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assert(hasClickAction())
+    }
+
+    @Test
+    fun `TC-67fce962-06a9-4772-a5b4-b84a96c874dc 주소 끝에 공백만 더하면 수정 동작을 제공하지 않는다`() {
+        val detail = placeDetail()
+
+        composeRule.setPlaceDetailScreen(viewModel = screenTestViewModel(uiState = MutableStateFlow(content(detail = detail))))
+        composeRule.input(ADDRESS_INDEX).performTextReplacement("${detail.address} ")
+        composeRule.waitForIdle()
+
+        composeRule
+            .onAllNodes(hasContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION))
+            .fetchSemanticsNodes()
+            .size shouldBe 0
     }
 
     @Test
@@ -224,7 +238,7 @@ class PlaceDetailScreenTest {
             .onAllNodes(hasSetTextAction())
             .fetchSemanticsNodes()
             .size shouldBe INPUT_COUNT
-        composeRule.onNodeWithContentDescription(DEFAULT_DELETE_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_MENU_ITEM_TEXT).assert(hasClickAction())
     }
 
     @Test

@@ -2,20 +2,18 @@ package io.github.taetae98coding.diary.feature.place.ui.detail
 
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.map.MapProvider
+import io.github.taetae98coding.diary.feature.place.ui.onMoreMenuItem
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceDetailTopBarTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -31,7 +29,7 @@ class PlaceDetailTopBarTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription(DEFAULT_SEARCH_BUTTON_DESCRIPTION).assert(hasClickAction())
+        composeRule.onMoreMenuItem(DEFAULT_SEARCH_MENU_ITEM_TEXT).assert(hasClickAction())
     }
 
     @Test
@@ -40,8 +38,9 @@ class PlaceDetailTopBarTest {
 
         composeRule.waitForIdle()
 
+        composeRule.onMoreMenuItem(DEFAULT_DELETE_MENU_ITEM_TEXT).assert(hasClickAction())
         composeRule
-            .onAllNodes(hasContentDescription(DEFAULT_SEARCH_BUTTON_DESCRIPTION))
+            .onAllNodes(hasText(DEFAULT_SEARCH_MENU_ITEM_TEXT))
             .fetchSemanticsNodes()
             .size shouldBe 0
     }

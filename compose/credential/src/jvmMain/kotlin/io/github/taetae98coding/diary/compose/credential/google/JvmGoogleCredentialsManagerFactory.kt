@@ -29,7 +29,7 @@ private class JvmGoogleCredentialsManager(
     override suspend fun signIn(): GoogleCredential =
         try {
             runInterruptible(coroutineDispatcher) {
-                LoopbackRedirectReceiver().use { receiver ->
+                LoopbackRedirectReceiver.start().use { receiver ->
                     val attempt = attemptFactory.create(redirectUri = receiver.redirectUri)
 
                     openInSystemBrowser(attempt.authorizationUrl)

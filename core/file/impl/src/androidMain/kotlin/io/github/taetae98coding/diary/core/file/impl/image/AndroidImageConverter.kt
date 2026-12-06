@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.graphics.Rect
 import android.net.Uri
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.file.api.ImageConverter
 import io.github.taetae98coding.diary.core.file.impl.di.FileDispatcher
 import io.github.taetae98coding.diary.core.file.impl.file.toFileUri
@@ -13,12 +16,12 @@ import io.github.taetae98coding.diary.core.model.image.ImageCropRegion
 import io.github.taetae98coding.diary.core.model.image.ImageFormat
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import org.koin.core.annotation.Factory
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 
-@Factory
+@Inject
+@ContributesBinding(AppScope::class)
 internal class AndroidImageConverter(
     private val context: Context,
     @FileDispatcher private val dispatcher: CoroutineDispatcher,
@@ -44,14 +47,16 @@ internal class AndroidImageConverter(
                 }
             val file = File(context.cacheDir, "converted-image-${UUID.randomUUID()}.${format.extension()}")
 
-            runCatching {
+            try {
                 FileOutputStream(file).use { stream ->
                     check(bitmap.compress(format.toCompressFormat(), quality, stream)) {
                         "Image cannot be converted. uri=$source, format=$format"
                     }
                 }
-            }.onFailure { file.delete() }
-                .getOrThrow()
+            } catch (throwable: Throwable) {
+                file.delete()
+                throw throwable
+            }
 
             file.toFileUri()
         }

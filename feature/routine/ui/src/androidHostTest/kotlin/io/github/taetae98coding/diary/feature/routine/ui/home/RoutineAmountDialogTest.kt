@@ -39,13 +39,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 양 입력 창은 제품 RoutineHomeScreen에서 빠른 기록을 길게 눌러 열고, 기록 저장은 UseCase mock이 흉내 낸다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "ko-w411dp-h891dp")
+@Config(qualifiers = "ko-w411dp-h891dp")
 class RoutineAmountDialogTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -54,7 +53,6 @@ class RoutineAmountDialogTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineHomeQuickRecordToday(TODAY)
     }

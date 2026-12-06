@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 // 기록 넣기의 날짜를 정하는 오늘은 기기의 날짜이므로, 기기 시계만 테스트가 바꾼다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h2400dp")
+@Config(qualifiers = "w480dp-h2400dp")
 class RoutineDetailTodayTest {
     @get:Rule
     val composeRule = createComposeRule()

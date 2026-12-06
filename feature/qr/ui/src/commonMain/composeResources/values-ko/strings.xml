@@ -14,6 +14,7 @@
     <string name="qr_scan_button_content_description">QR 스캔</string>
     <string name="qr_camera_permission_denied_message">카메라 권한을 허용해야 QR을 스캔할 수 있습니다.</string>
     <string name="qr_scan_title">QR 스캔</string>
+    <string name="qr_scan_zoom_ratio">%1$sx</string>
     <string name="qr_add_info_tab_content_description">정보</string>
     <string name="qr_add_qr_tab_content_description">QR</string>
     <string name="qr_format_label">포맷</string>

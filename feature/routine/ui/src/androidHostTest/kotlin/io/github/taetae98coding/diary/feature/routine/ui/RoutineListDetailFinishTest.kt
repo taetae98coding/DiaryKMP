@@ -39,13 +39,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 루틴의 완료와 다시 시작이 목록·상세 배치의 목록, 달력과 상세 영역에 미치는 결과를 제품 routineEntry로 구성한 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w1280dp-h1600dp")
+@Config(qualifiers = "w1280dp-h1600dp")
 class RoutineListDetailFinishTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -58,14 +57,12 @@ class RoutineListDetailFinishTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineListDetailToday(TODAY)
     }
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseRoutineListDetailToday()
     }
 
@@ -185,8 +182,7 @@ class RoutineListDetailFinishTest {
         composeRule.onNodeWithText(FINISHED_LIST_TITLE).assertExists()
         composeRule.onNode(robot.card(FIRST_TITLE)).assertDoesNotExist()
         composeRule.onAllNodes(hasTestTag(ROUTINE_CARD_TEST_TAG)).fetchSemanticsNodes() shouldHaveSize 1
-        composeRule.onAllNodes(hasContentDescription(SHOW_CALENDAR_DESCRIPTION)).fetchSemanticsNodes() shouldHaveSize 0
-        composeRule.onAllNodes(hasContentDescription(SHOW_LIST_DESCRIPTION)).fetchSemanticsNodes() shouldHaveSize 0
+        composeRule.onAllNodes(routineHomeMoreButton()).fetchSemanticsNodes() shouldHaveSize 0
     }
 
     @Test

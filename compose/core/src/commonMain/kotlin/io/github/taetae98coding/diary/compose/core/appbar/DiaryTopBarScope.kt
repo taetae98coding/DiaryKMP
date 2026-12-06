@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.taetae98coding.diary.compose.core.Res
+import io.github.taetae98coding.diary.compose.core.top_bar_more_button_content_description
+import org.jetbrains.compose.resources.stringResource
 
 @DslMarker
 public annotation class DiaryTopBarDsl
@@ -145,5 +148,15 @@ public class DiaryTopBarActionScope internal constructor(
         onClick: () -> Unit,
     ) {
         content(DiaryTopBarAction.Text(text = text, contentDescription = contentDescription, onClick = onClick))
+    }
+
+    @Composable
+    public fun MoreAction(items: List<DiaryTopBarMenuItem>) {
+        content(
+            DiaryTopBarAction.More(
+                contentDescription = stringResource(Res.string.top_bar_more_button_content_description),
+                items = items,
+            ),
+        )
     }
 }

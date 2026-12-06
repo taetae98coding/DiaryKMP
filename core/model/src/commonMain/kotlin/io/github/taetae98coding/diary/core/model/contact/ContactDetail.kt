@@ -28,3 +28,12 @@ public data class ContactDetail(
             )
     }
 }
+
+public fun ContactDetail.trimmed(): ContactDetail =
+    copy(
+        name = name.trim(),
+        description = description.trim(),
+        hometown = hometown.trim(),
+        howWeMet = howWeMet.trim(),
+        phoneNumberList = phoneNumberList.map { phoneNumber -> phoneNumber.trimmed() },
+    )

@@ -47,10 +47,10 @@ class DDayDetailDDayUseCaseTest :
             listOf(Arb.kotlinxLocalDate().next(), null).forEach { endDate ->
                 When("제목 앞뒤 공백, 줄바꿈 설명과 종료일 ${endDate ?: "지움"}으로 수정한다") {
                     val context = DetailContext()
-                    val input = Arb.ddayAddInput().next().copy(title = " 결혼 ", description = "우리\n둘", endDate = endDate)
+                    val input = Arb.ddayAddInput().next().copy(title = " 결혼 ", description = listOf("", "우리", "둘 ", "").joinToString(separator = "\n"), endDate = endDate)
                     val result = context.updateUseCase(parameter = UpdateDDayUseCase.Parameter(id = context.stored.id, input = input))
 
-                    Then("TC-1bb084c7-047c-40cc-9d22-ca00c1e3843e 입력한 그대로의 정보와 고정 시각으로 저장한다") {
+                    Then("TC-c3133ce5-64cc-4fb7-85c2-042383f810f8 앞뒤 공백을 지운 정보와 고정 시각으로 저장한다") {
                         result.shouldBeSuccess(1)
                         coVerify(exactly = 1) {
                             context.repository.updateDetail(
@@ -58,7 +58,7 @@ class DDayDetailDDayUseCaseTest :
                                 ddayId = context.stored.id,
                                 detail =
                                     DDayDetail(
-                                        title = " 결혼 ",
+                                        title = "결혼",
                                         description = "우리\n둘",
                                         color = input.color,
                                         baseDate = input.baseDate,
@@ -124,7 +124,12 @@ class DDayDetailDDayUseCaseTest :
                             context.repository.updateDetail(
                                 account = any(),
                                 ddayId = context.stored.id,
-                                detail = match { detail -> detail.title == context.stored.detail.title && detail.description == input.description && detail.baseDate == input.baseDate },
+                                detail =
+                                    match { detail ->
+                                        detail.title ==
+                                            context.stored.detail.title
+                                                .trim() && detail.description == input.description && detail.baseDate == input.baseDate
+                                    },
                                 updatedAt = any(),
                             )
                         }

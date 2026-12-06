@@ -4,7 +4,6 @@ package io.github.taetae98coding.diary.work.fileupload.scheduler
 
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.file.ContinuedFileUpload
-import io.github.taetae98coding.diary.core.model.file.ContinuedFileUploadResult
 import io.github.taetae98coding.diary.core.model.file.FileUploadState
 import io.github.taetae98coding.diary.core.model.file.FileUploadStep
 import io.github.taetae98coding.diary.core.model.file.FileUri
@@ -225,21 +224,6 @@ class CoroutineFileUploadWorkSchedulerTest :
             }
         }
 
-        Given("앞선 실행이 올리려고 기기에 둔 사본이 남아 있을 수 있다") {
-            When("올리기 예약기가 만들어진다") {
-                Then("남은 사본을 지운다") {
-                    runTest {
-                        val fixture = SchedulerFixture(scope = backgroundScope)
-
-                        fixture.scheduler()
-                        runCurrent()
-
-                        coVerify(exactly = 1) { fixture.fileRepository.deleteLeftoverUploadSources() }
-                    }
-                }
-            }
-        }
-
         Given("앞선 실행에서 시작한 올리기를 시스템이 이어서 보내고 있다") {
             When("상태를 확인하고 새 올리기를 요청한다") {
                 Then("TC-07e4c4bb-5dc5-47d8-8161-b82c2b903104 올리는 중으로 보고 새 파일은 올리지 않는다") {
@@ -255,26 +239,6 @@ class CoroutineFileUploadWorkSchedulerTest :
                         scheduler.upload(request = fixture.request())
                         runCurrent()
                         coVerify(exactly = 0) { fixture.work.doWork(request = any(), onStep = any()) }
-                    }
-                }
-            }
-
-            When("이어서 보내던 올리기가 끝난다") {
-                Then("TC-07e4c4bb-5dc5-47d8-8161-b82c2b903104 성공, 크기 초과, 그 밖의 실패를 올리기 결과로 알린다") {
-                    runTest {
-                        val fixture = SchedulerFixture(scope = backgroundScope)
-                        val file = Arb.diaryFile().next()
-                        fixture.scheduler()
-                        runCurrent()
-
-                        fixture.continuedUploadResult.emit(ContinuedFileUploadResult.Succeeded(name = file.name, file = file))
-                        fixture.continuedUploadResult.emit(ContinuedFileUploadResult.TooLarge(name = file.name))
-                        fixture.continuedUploadResult.emit(ContinuedFileUploadResult.Failed(name = file.name))
-                        runCurrent()
-
-                        verify(exactly = 1) { fixture.reporter.report(result = FileUploadResult.Succeeded(name = file.name, fileId = file.id)) }
-                        verify(exactly = 1) { fixture.reporter.report(result = FileUploadResult.TooLarge) }
-                        verify(exactly = 1) { fixture.reporter.report(result = FileUploadResult.Failed(name = file.name)) }
                     }
                 }
             }
@@ -354,13 +318,10 @@ private class SchedulerFixture(
     val account = Arb.accountUser().next()
     val work = mockk<FileUploadWork>()
     val continuedUpload = MutableStateFlow<ContinuedFileUpload?>(null)
-    val continuedUploadResult = MutableSharedFlow<ContinuedFileUploadResult>()
     val fileRepository =
         mockk<FileRepository> {
             every { getContinuedUpload() } returns continuedUpload
-            every { getContinuedUploadResult() } returns continuedUploadResult
             coEvery { deleteContinuedUpload(exceptAccountId = any()) } returns Unit
-            coEvery { deleteLeftoverUploadSources() } returns Unit
         }
     val reporter =
         mockk<FileUploadResultReporter> {
@@ -376,7 +337,6 @@ private class SchedulerFixture(
         CoroutineFileUploadWorkScheduler(
             fileUploadWork = work,
             fileRepository = fileRepository,
-            fileUploadResultReporter = reporter,
             scope = scope,
         )
 }

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -30,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class MusicAddTagInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -102,7 +103,7 @@ class MusicAddTagInputTest {
     }
 
     @Test
-    fun `TC-2a0869ef-91b6-4384-b231-7e0a9405855c TagDetail 곡 탭에서 진입했으면 복원 뒤 입력은 남고 태그는 그 탭의 태그만 선택된다`() {
+    fun `TC-51cc8726-3a01-4655-948c-8b259e8fb52e TagDetail 곡 탭에서 진입했으면 복원 뒤 입력과 그 탭의 태그와 더 고른 태그가 남는다`() {
         assertMemoryRestore(
             initialTag = Arb.tag(title = INITIAL_TAG_TITLE).next(),
             expectedTitleListAfterRestore = listOf(INITIAL_TAG_TITLE),
@@ -110,7 +111,7 @@ class MusicAddTagInputTest {
     }
 
     @Test
-    fun `TC-2a0869ef-91b6-4384-b231-7e0a9405855c 그 밖의 경로로 진입했으면 복원 뒤 입력은 남고 선택된 태그가 없다`() {
+    fun `TC-51cc8726-3a01-4655-948c-8b259e8fb52e 그 밖의 경로로 진입했으면 복원 뒤 입력과 더 고른 태그가 남는다`() {
         assertMemoryRestore(
             initialTag = null,
             expectedTitleListAfterRestore = emptyList(),
@@ -169,12 +170,13 @@ class MusicAddTagInputTest {
         val otherTag = Arb.tag(title = OTHER_TAG_TITLE).next()
         val allTagList = listOfNotNull(initialTag, otherTag)
         val tagViewModelList = mutableListOf<EntityAddTagViewModel>()
+        val savedStateHandleList = mutableListOf<SavedStateHandle>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
-            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로 복원할 때마다 진입 경로의 초기값으로 새로 만든다.
+            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로, 앞선 객체의 저장 상태로 새로 만든다.
             val tagViewModel =
                 remember {
-                    addTagViewModel(initialTagId = initialTag?.id, allTagList = allTagList).also(tagViewModelList::add)
+                    restoredTagViewModel(savedStateHandleList = savedStateHandleList) { savedStateHandle -> addTagViewModel(initialTagId = initialTag?.id, allTagList = allTagList, savedStateHandle = savedStateHandle) }.also(tagViewModelList::add)
                 }
 
             MusicTagTestTheme {
@@ -202,12 +204,12 @@ class MusicAddTagInputTest {
         composeRule.titleInput().assert(hasText(TYPED_TITLE))
         composeRule.artistInput().assert(hasText(TYPED_ARTIST))
         composeRule.linkInput().assert(hasText(TYPED_LINK))
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
         expectedTitleListAfterRestore.forEach { title -> composeRule.onNodeWithText(title).assertExists() }
         composeRule.runOnIdle {
             tagViewModelList
                 .last()
-                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id)
+                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id, otherTag.id)
         }
     }
 
@@ -216,4 +218,15 @@ class MusicAddTagInputTest {
         const val INITIAL_TAG_TITLE = "MusicAddRestoreInitialTag"
         const val OTHER_TAG_TITLE = "MusicAddRestoreOtherTag"
     }
+}
+
+// 처음에는 빈 저장 상태로, 그 뒤에는 앞선 객체의 저장 상태를 되살린 값으로 만든다.
+private fun restoredTagViewModel(
+    savedStateHandleList: MutableList<SavedStateHandle>,
+    create: (SavedStateHandle) -> EntityAddTagViewModel,
+): EntityAddTagViewModel {
+    val savedStateHandle = savedStateHandleList.lastOrNull()?.let { previous -> SavedStateHandle(initialState = previous.keys().associateWith { key -> previous.get<Any?>(key) }) } ?: SavedStateHandle()
+    savedStateHandleList += savedStateHandle
+
+    return create(savedStateHandle)
 }

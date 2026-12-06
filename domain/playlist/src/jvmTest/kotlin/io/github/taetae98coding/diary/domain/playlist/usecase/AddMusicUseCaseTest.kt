@@ -175,23 +175,21 @@ class AddMusicUseCaseTest :
                     firstId shouldNotBe secondId
                 }
 
-                Then("TC-f0597753-436f-4f25-907b-21e0dd93d4d2 입력한 제목과 가수를 앞뒤 공백까지 그대로 저장한다") {
-                    val expected = detail(title = "  곡 제목  ", artist = "  가수  ")
-
-                    val result = useCase(parameter = AddMusicUseCase.Parameter(detail = expected, tagIdSet = emptySet()))
+                Then("TC-dea0c40a-41f8-4b95-b3b6-623f0ba8b3d8 제목과 가수는 앞뒤 공백을 지워 저장한다") {
+                    val result = useCase(parameter = AddMusicUseCase.Parameter(detail = detail(title = " Hype Boy ", artist = "  NewJeans"), tagIdSet = emptySet()))
 
                     result.shouldBeSuccess(musicSlot.captured.id)
-                    musicSlot.captured.detail shouldBe expected
+                    musicSlot.captured.detail shouldBe detail(title = "Hype Boy", artist = "NewJeans")
                 }
 
                 listOf(
                     "" to "빈 가수",
                     "   " to "공백 문자로만 이루어진 가수",
                 ).forEach { (artist, label) ->
-                    Then("TC-a542a241-f434-4e75-ac7d-aae829e16d89 TC-98531eb1-f6cd-4691-a115-f61ad55c3b3d $label 로도 곡을 저장하고 입력한 값을 그대로 기록한다") {
+                    Then("TC-a1d7ef6a-53f3-4485-8638-f4b0fa3d64ac TC-98531eb1-f6cd-4691-a115-f61ad55c3b3d $label 로도 곡을 저장하고 가수를 빈 값으로 기록한다") {
                         useCase(parameter = AddMusicUseCase.Parameter(detail = detail(artist = artist), tagIdSet = emptySet())).shouldBeSuccess()
 
-                        musicSlot.captured.detail.artist shouldBe artist
+                        musicSlot.captured.detail.artist shouldBe ""
                     }
                 }
 
@@ -352,8 +350,8 @@ class AddMusicUseCaseTest :
         private fun requestSyncUseCase(): RequestSyncUseCase = mockk(relaxed = true)
 
         private fun detail(
-            title: String = "title-${Arb.string().next()}",
-            artist: String = "artist-${Arb.string().next()}",
+            title: String = "title-${Arb.string().next()}".trim(),
+            artist: String = "artist-${Arb.string().next()}".trim(),
             link: String = YOUTUBE_LINK,
         ): MusicDetail =
             MusicDetail(

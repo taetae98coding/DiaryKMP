@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.playlist.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
@@ -307,6 +308,7 @@ class PlaylistHomeViewModelTest : FunSpec() {
             restoreMusicUseCase: RestoreMusicUseCase = mockk(),
         ): PlaylistHomeViewModel =
             PlaylistHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageMusicUseCase = pageMusicUseCase,
                 deleteMusicUseCase = deleteMusicUseCase,
                 restoreMusicUseCase = restoreMusicUseCase,

@@ -42,7 +42,7 @@ import kotlin.uuid.Uuid
 
 // 완료된 루틴 목록 화면을 제품 ViewModel과 함께 배치해, 다시 시작과 삭제, 안내와 실행 취소가 저장된 루틴에 반영되는 결과를 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineFinishedListScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

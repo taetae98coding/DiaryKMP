@@ -6,7 +6,7 @@
 
 ## 적용 대상
 
-아이콘만 표시하고 글자 라벨을 두지 않는 공통 버튼에 설명을 둔다. 지우기, 복사, 삭제, 완료, 뒤로가기, 외부로 열기, 검색, 설정, 다운로드, QR 스캔, [공유](./entity-share.md) 버튼과 떠 있는 추가 버튼, 떠 있는 확인 버튼, 떠 있는 올리기 버튼이 대상이다. 공통 버튼이 아닌 버튼 가운데 [ContactDetail 화면](./contact-detail.md)의 즐겨찾기 버튼, [메모 Gemini 작성 도우미](./memo-gemini.md)의 여는 버튼, [FileAdd 화면](./file-add.md)의 파일 고르기 버튼, [QrAdd 화면](./qr-add.md)과 [QrDetail 화면](./qr-detail.md)의 되돌리기 버튼, [ChecklistAdd 화면](./checklist-add.md)과 [ChecklistDetail 화면](./checklist-detail.md)의 항목 넣기·빼기 버튼, [ChecklistDetail 화면](./checklist-detail.md)의 리셋 버튼, [DDayAdd 화면](./dday-add.md)과 [DDayDetail 화면](./dday-detail.md)의 반복 간격 추가 버튼, [RoutineHome 화면](./routine-home.md)의 보기 전환 버튼, [RoutineDetail 화면](./routine-detail.md)의 기록 넣기·빼기 버튼, [PlaceHome 화면](./place-home.md)의 보기 모드 전환 버튼, [TagDetail 장소 탭](./tag-detail-place.md)의 보기 모드 전환 버튼, [메모 장소 카드](./memo-place-card.md)의 장소 선택 목록 보기 전환 버튼도 같은 설명을 둔다.
+아이콘만 표시하고 글자 라벨을 두지 않는 공통 버튼에 설명을 둔다. 지우기, 복사, 삭제, 완료, 뒤로가기, 외부로 열기, 검색, 설정, 다운로드, QR 스캔, [공유](./entity-share.md) 버튼과 떠 있는 추가 버튼, 떠 있는 확인 버튼, 떠 있는 올리기 버튼, [상단 바](./top-bar.md)의 더보기 버튼이 대상이다. 공통 버튼이 아닌 버튼 가운데 [ContactDetail 화면](./contact-detail.md)의 즐겨찾기 버튼, [메모 Gemini 작성 도우미](./memo-gemini.md)의 여는 버튼, [FileAdd 화면](./file-add.md)의 파일 고르기 버튼, [QrAdd 화면](./qr-add.md)의 되돌리기 버튼, [ChecklistAdd 화면](./checklist-add.md)과 [ChecklistDetail 화면](./checklist-detail.md)의 항목 넣기·빼기 버튼, [ChecklistDetail 화면](./checklist-detail.md)의 리셋 버튼, [DDayAdd 화면](./dday-add.md)과 [DDayDetail 화면](./dday-detail.md)의 반복 간격 추가 버튼, [RoutineDetail 화면](./routine-detail.md)의 기록 넣기·빼기 버튼, [PlaceHome 화면](./place-home.md)의 보기 모드 전환 버튼, [TagDetail 장소 탭](./tag-detail-place.md)의 보기 모드 전환 버튼, [메모 장소 카드](./memo-place-card.md)의 장소 선택 목록 보기 전환 버튼도 같은 설명을 둔다.
 
 그 밖에 화면마다 따로 둔 아이콘 버튼에는 지금 설명을 두지 않는다. 각 화면 디자인이 설명을 둔다고 정한 버튼만 이 문서를 따른다.
 
@@ -14,7 +14,7 @@
 
 접근성 이름을 두지 않은 버튼에는 설명도 두지 않는다. 설명 문구는 접근성 이름과 같은 문구를 쓰므로, 이름이 없으면 보여 줄 문구도 없다.
 
-글자 라벨을 함께 표시하는 버튼, 칩, 탭, 목록 항목에는 설명을 두지 않는다. 화면에 이미 이름이 적혀 있어 같은 문구를 두 번 보여 주게 된다.
+글자 라벨을 함께 표시하는 버튼, 칩, 탭, 목록 항목, 더보기 메뉴의 항목에는 설명을 두지 않는다. 화면에 이미 이름이 적혀 있어 같은 문구를 두 번 보여 주게 된다.
 
 ## 표시 계기
 

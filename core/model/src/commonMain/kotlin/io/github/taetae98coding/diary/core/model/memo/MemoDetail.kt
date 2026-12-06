@@ -10,3 +10,9 @@ public data class MemoDetail(
         public val EMPTY: MemoDetail = MemoDetail(title = "", description = "", color = 0L, dateTime = null)
     }
 }
+
+public fun MemoDetail.trimmed(): MemoDetail =
+    copy(
+        title = title.trim(),
+        description = description.trim(),
+    )

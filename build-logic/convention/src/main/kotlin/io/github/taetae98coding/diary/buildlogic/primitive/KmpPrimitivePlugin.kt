@@ -1,11 +1,8 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
 package io.github.taetae98coding.diary.buildlogic.primitive
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 internal class KmpPrimitivePlugin : Plugin<Project> {
@@ -24,9 +21,6 @@ internal class KmpPrimitivePlugin : Plugin<Project> {
     private fun Project.configureTargets() {
         extensions.configure<KotlinMultiplatformExtension> {
             jvm()
-            wasmJs {
-                browser()
-            }
             iosArm64()
             iosSimulatorArm64()
         }

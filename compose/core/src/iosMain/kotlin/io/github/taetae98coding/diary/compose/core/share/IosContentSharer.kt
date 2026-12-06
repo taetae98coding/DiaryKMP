@@ -48,8 +48,6 @@ internal class IosContentSharer(
     private val viewController: UIViewController,
     private val dispatcher: CoroutineDispatcher,
 ) : ContentSharer {
-    override val isTextSupported: Boolean = true
-
     override fun isFileSupported(type: ShareFileType): Boolean = true
 
     override suspend fun share(content: ShareContent): ShareResult {

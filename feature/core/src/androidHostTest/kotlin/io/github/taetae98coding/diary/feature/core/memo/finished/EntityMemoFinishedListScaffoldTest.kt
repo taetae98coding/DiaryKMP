@@ -49,7 +49,6 @@ import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class EntityMemoFinishedListScaffoldTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -102,7 +101,7 @@ class EntityMemoFinishedListScaffoldTest {
         val textLayoutResults = mutableListOf<TextLayoutResult>()
         composeRule
             .onNodeWithText(text = LONG_ENTITY_NAME, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(textLayoutResults) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> val _ = action(textLayoutResults) }
         val textLayoutResult = textLayoutResults.single()
 
         textLayoutResult.lineCount shouldBe 1

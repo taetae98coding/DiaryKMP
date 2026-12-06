@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary
 
 import io.github.taetae98coding.diary.compose.core.appbar.UiKitTopBarButton
+import io.github.taetae98coding.diary.compose.core.appbar.UiKitTopBarMenuItem
 import io.github.taetae98coding.diary.compose.core.appbar.UiKitTopBarRenderer
 import io.github.taetae98coding.diary.compose.core.appbar.UiKitTopBarSearch
 import io.github.taetae98coding.diary.compose.core.appbar.UiKitTopBarState
@@ -55,9 +56,24 @@ public class DiaryTopBarButton internal constructor(
     public val isHighlighted: Boolean get() = button.isHighlighted
     public val isToggle: Boolean get() = button.isToggle
     public val isVisible: Boolean get() = button.isVisible
+    public val menuItems: List<DiaryTopBarMenuItem> get() = button.menuItems.map(::DiaryTopBarMenuItem)
 
     public fun click() {
         button.click()
+    }
+}
+
+public class DiaryTopBarMenuItem internal constructor(
+    private val item: UiKitTopBarMenuItem,
+) {
+    public val id: String get() = item.id
+    public val text: String get() = item.text
+    public val image: UIImage? get() = item.image
+    public val isEnabled: Boolean get() = item.isEnabled
+    public val isDestructive: Boolean get() = item.isDestructive
+
+    public fun click() {
+        item.click()
     }
 }
 

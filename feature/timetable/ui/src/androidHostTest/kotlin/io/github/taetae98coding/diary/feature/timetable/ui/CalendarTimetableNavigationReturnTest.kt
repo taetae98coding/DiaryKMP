@@ -37,7 +37,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 // 시간표에서 연 화면을 닫고 돌아왔을 때 보던 날짜와 시간대가 남는지는 전환 이력과 entry별 저장 상태가 함께 정한다.
@@ -45,7 +44,6 @@ import kotlin.uuid.Uuid
 // 캘린더 홈이 시간표를 닫은 뒤 보던 달을 유지하는지는 캘린더 모듈의 CalendarNavigationReturnTest가 본다.
 // 연 화면은 뒤로가기뿐 아니라 위로 가기와 삭제 완료로도 앱이 넘긴 navigateUp인 removeLastOrNull로 닫히므로 두 경로를 따로 본다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class CalendarTimetableNavigationReturnTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

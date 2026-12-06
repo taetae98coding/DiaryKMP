@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.holiday.Holiday
 import io.github.taetae98coding.diary.core.model.routine.CalendarRoutineRecord
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarUiState
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.RoutineHomeCalendarViewModel
@@ -40,7 +41,7 @@ import org.robolectric.annotation.Config
 
 // 필터 선택과 달력에 표시할 기록은 저장소에서 오는 값이므로 그 흐름만 테스트가 바꾼다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeFilterHolidayTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -87,6 +88,7 @@ class RoutineHomeFilterHolidayTest {
                 RoutineHomeScreen(
                     navigateToAdd = {},
                     navigateToDetail = {},
+                    navigateToSearch = {},
                     navigateToFilter = {},
                     navigateToFinishedList = {},
                     componentVisibleProvider = { RoutineHomeScaffoldComponentVisible() },
@@ -98,7 +100,7 @@ class RoutineHomeFilterHolidayTest {
                 )
             }
         }
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
         composeRule.onAllNodes(recordMatcher).fetchSemanticsNodes().isNotEmpty() shouldBe true
         composeRule.onAllNodesWithText(HOLIDAY_NAME).fetchSemanticsNodes().isNotEmpty() shouldBe true

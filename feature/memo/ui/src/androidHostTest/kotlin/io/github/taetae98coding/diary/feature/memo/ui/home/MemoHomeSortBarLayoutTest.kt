@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class MemoHomeSortBarLayoutTest {
     @get:Rule
     val composeRule = createComposeRule()

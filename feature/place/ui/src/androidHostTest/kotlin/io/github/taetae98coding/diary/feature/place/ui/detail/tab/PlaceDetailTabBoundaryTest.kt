@@ -29,11 +29,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // 선택한 탭이 백그라운드 복귀와 앱 재실행의 경계를 지날 때 유지되는지, 처음 선택으로 돌아가는지를 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class PlaceDetailTabBoundaryTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

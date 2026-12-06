@@ -19,10 +19,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class AndroidContentSharerTest {
     private val application: Application = ApplicationProvider.getApplicationContext()
 
@@ -41,7 +39,7 @@ class AndroidContentSharerTest {
         runTest {
             val sharer = AndroidContentSharer(context = application, dispatcher = StandardTestDispatcher(testScheduler))
 
-            sharer.isTextSupported shouldBe true
+            sharer.share(content = ShareContent.Text(text = Arb.nonBlankString().next())) shouldBe ShareResult.COMPLETED
             ShareFileType.entries.forEach { type -> sharer.isFileSupported(type = type) shouldBe true }
         }
 

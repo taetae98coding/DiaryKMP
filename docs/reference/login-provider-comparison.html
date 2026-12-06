@@ -138,7 +138,7 @@
         <tbody>
           <tr>
             <td>앱이 서버에 내는 인증 결과</td>
-            <td>플랫폼마다 둘 중 하나 — <code>idToken</code>+nonce(Android·iOS) 또는 authorization code(JVM·wasm). <code>GoogleCredential</code>은 두 종류의 sealed interface다.</td>
+            <td>플랫폼마다 둘 중 하나 — <code>idToken</code>+nonce(Android·iOS) 또는 authorization code(JVM). <code>GoogleCredential</code>은 두 종류의 sealed interface다.</td>
             <td>모든 플랫폼에서 <code>idToken</code>+nonce 하나. <code>AppleCredential</code>은 단일 data class다.</td>
           </tr>
           <tr>
@@ -148,12 +148,12 @@
           </tr>
           <tr>
             <td>브라우저를 쓰는 플랫폼</td>
-            <td>JVM(시스템 브라우저 + 로컬 루프백), wasm(GIS 팝업)</td>
-            <td>Android(Auth Tab), JVM(시스템 브라우저 + 로컬 루프백), wasm(팝업)</td>
+            <td>JVM(시스템 브라우저 + 로컬 루프백)</td>
+            <td>Android(Auth Tab), JVM(시스템 브라우저 + 로컬 루프백)</td>
           </tr>
           <tr>
             <td>IdP가 응답을 보내는 곳</td>
-            <td>Google은 <code>http://127.0.0.1:포트</code>(JVM)와 <code>postmessage</code>(wasm)를 허용해 앱이 직접 받는다.</td>
+            <td>Google은 <code>http://127.0.0.1:포트</code>(JVM)를 허용해 앱이 직접 받는다.</td>
             <td>Apple은 https 도메인만 허용하므로 서버 함수 <code>v1-session-apple-callback</code>이 받아 앱 복귀 주소로 넘긴다.</td>
           </tr>
           <tr>
@@ -173,12 +173,12 @@
           </tr>
           <tr>
             <td>사용자 취소 판정</td>
-            <td>Android <code>GetCredentialCancellationException</code>, iOS <code>kGIDSignInErrorCodeCanceled</code>, JVM <code>access_denied</code> 문자열, wasm <code>popup_closed</code></td>
-            <td>iOS <code>ASAuthorizationErrorCanceled</code>, 웹 흐름 공통 <code>user_cancelled_authorize</code>, Android는 Auth Tab이 <code>RESULT_CANCELED</code>를 돌려주면 취소, wasm은 팝업 닫힘 감시</td>
+            <td>Android <code>GetCredentialCancellationException</code>, iOS <code>kGIDSignInErrorCodeCanceled</code>, JVM <code>access_denied</code> 문자열</td>
+            <td>iOS <code>ASAuthorizationErrorCanceled</code>, 웹 흐름 공통 <code>user_cancelled_authorize</code>, Android는 Auth Tab이 <code>RESULT_CANCELED</code>를 돌려주면 취소</td>
           </tr>
           <tr>
             <td>흐름의 끝을 알 수 있는지</td>
-            <td colspan="2"><span class="tag common">공통</span> Android·iOS·wasm은 알 수 있고 JVM은 브라우저 창을 응답 없이 닫아도 알 수 없다. 모든 플랫폼에서 플랫폼 흐름 동안 진행 표시로 버튼을 막지 않고, 다시 선택하면 새 흐름을 연다.</td>
+            <td colspan="2"><span class="tag common">공통</span> Android·iOS는 알 수 있고 JVM은 브라우저 창을 응답 없이 닫아도 알 수 없다. 모든 플랫폼에서 플랫폼 흐름 동안 진행 표시로 버튼을 막지 않고, 다시 선택하면 새 흐름을 연다.</td>
           </tr>
           <tr>
             <td>CSRF·재전송 방어</td>
@@ -192,7 +192,7 @@
 
   <section id="modules">
     <h2>모듈과 파일</h2>
-    <p>두 수단은 같은 층을 지나지만, 파일 수와 소스셋 분포가 다르다. Google은 플랫폼마다 다른 SDK를 붙이므로 코드가 플랫폼 소스셋에 흩어지고, Apple은 웹 흐름을 세 플랫폼이 공유하므로 <code>commonMain</code>에 공통 조각이 모인다.</p>
+    <p>두 수단은 같은 층을 지나지만, 파일 수와 소스셋 분포가 다르다. Google은 플랫폼마다 다른 SDK를 붙이므로 코드가 플랫폼 소스셋에 흩어지고, Apple은 웹 흐름을 Android와 JVM이 공유하므로 <code>commonMain</code>에 공통 조각이 모인다.</p>
 
     <h3><code>feature:login:ui</code> — 인증 결과를 얻는 층</h3>
     <div class="tblwrap">
@@ -230,11 +230,6 @@
             <td><code>jvmMain</code> 공유</td>
             <td colspan="2"><span class="tag common">공통</span> <code>CredentialsDispatcher</code>(qualifier) — 블로킹 대기를 옮길 dispatcher를 두 수단이 함께 주입받는다. Apple 추가 전 이름은 <code>GoogleCredentialsDispatcher</code>였다. <code>LoopbackRedirectReceiver</code>, <code>openInSystemBrowser</code>, <code>decodeUrlQuery</code>도 두 수단이 함께 쓴다.</td>
           </tr>
-          <tr>
-            <td><code>wasmJsMain</code></td>
-            <td><code>WasmGoogleCredentialsManager</code>, <code>GoogleAuthorizationCodeClient</code>, <code>GoogleAuthorizationCodeResponse</code>, <code>GoogleAuthorizationCodeError</code>(GIS external interface), <code>GoogleCredentialsClientId</code>(qualifier)</td>
-            <td><code>WasmAppleCredentialsManager</code>(+ <code>AppleSignInPopupSession</code>), <code>AppleSignInMessage</code>(postMessage external interface)</td>
-          </tr>
         </tbody>
       </table>
     </div>
@@ -243,12 +238,12 @@
     <div class="cols">
       <div class="card google">
         <h4><span class="tag google">Google</span> 문자열 qualifier</h4>
-        <p>플랫폼별 client ID를 <code>String</code>으로 제공한다. Android는 <code>@GoogleCredentialsServerClientId</code>, JVM·wasm은 <code>@GoogleCredentialsClientId</code>. BuildKonfig 필드는 <code>GOOGLE_CREDENTIALS_SERVER_CLIENT_ID</code>(android), <code>GOOGLE_CREDENTIALS_CLIENT_ID</code>(jvm·wasmJs).</p>
+        <p>플랫폼별 client ID를 <code>String</code>으로 제공한다. Android는 <code>@GoogleCredentialsServerClientId</code>, JVM은 <code>@GoogleCredentialsClientId</code>. BuildKonfig 필드는 <code>GOOGLE_CREDENTIALS_SERVER_CLIENT_ID</code>(android), <code>GOOGLE_CREDENTIALS_CLIENT_ID</code>(jvm).</p>
         <p class="note">iOS는 Koin을 거치지 않고 <code>GIDSignIn.sharedInstance</code>가 xcconfig의 <code>GID_CLIENT_ID</code>를 읽는다.</p>
       </div>
       <div class="card apple">
         <h4><span class="tag apple">Apple</span> 설정 객체</h4>
-        <p>Services ID와 서버 콜백 주소를 묶은 <code>AppleCredentialsConfig(clientId, callbackUrl)</code>를 제공한다. <code>appleCredentialsConfig(clientId)</code>가 <code>BuildKonfig.SUPABASE_URL</code>에 <code>/functions/v1/v1-session-apple-callback</code>을 붙여 만든다. BuildKonfig 필드는 <code>APPLE_CREDENTIALS_CLIENT_ID</code>(android·jvm·wasmJs).</p>
+        <p>Services ID와 서버 콜백 주소를 묶은 <code>AppleCredentialsConfig(clientId, callbackUrl)</code>를 제공한다. <code>appleCredentialsConfig(clientId)</code>가 <code>BuildKonfig.SUPABASE_URL</code>에 <code>/functions/v1/v1-session-apple-callback</code>을 붙여 만든다. BuildKonfig 필드는 <code>APPLE_CREDENTIALS_CLIENT_ID</code>(android·jvm).</p>
         <p class="note">iOS는 bundle id가 곧 client id라 설정 주입이 없다.</p>
       </div>
     </div>
@@ -290,11 +285,6 @@
             <td colspan="2"><span class="tag common">공통</span> 외부 라이브러리 없음. 두 수단이 JDK 내장 <code>com.sun.net.httpserver.HttpServer</code>로 만든 <code>LoopbackRedirectReceiver</code>와 <code>java.awt.Desktop.browse</code>를 함께 쓴다(RFC 8252 루프백 리디렉션)</td>
           </tr>
           <tr>
-            <td>wasmJs</td>
-            <td><span class="path">index.html</span>의 <code>https://accounts.google.com/gsi/client</code> 스크립트(Google Identity Services) + <code>js()</code> 인터롭</td>
-            <td>외부 스크립트 없음. <code>kotlinx-browser</code>의 <code>window.open</code>, <code>message</code> 이벤트, <code>setInterval</code></td>
-          </tr>
-          <tr>
             <td>공통</td>
             <td colspan="2"><span class="tag common">공통</span> <code>org.kotlincrypto.hash:sha2</code>(nonce 해시, JVM PKCE challenge), Koin(<code>koinInject</code>), Compose(<code>remember</code>)</td>
           </tr>
@@ -307,7 +297,7 @@
       </table>
     </div>
     <div class="diff">
-      <p><b>차이의 요지.</b> Google은 플랫폼마다 Google이 제공하는 SDK나 스크립트에 기댄다. Apple은 iOS 밖에서 제공하는 SDK가 웹용 JS 하나뿐이고 그것도 등록된 https 도메인에서만 동작하므로, 이 저장소는 SDK 대신 표준 OAuth 인가 URL과 플랫폼 기본 API만으로 흐름을 구성했다. 결과적으로 Apple 쪽 외부 의존성은 <code>androidx.browser</code> 하나다.</p>
+      <p><b>차이의 요지.</b> Google은 Android와 iOS에서 Google이 제공하는 SDK에 기댄다. Apple은 iOS 밖에서 제공하는 SDK가 웹용 JS 하나뿐이고 그것도 등록된 https 도메인에서만 동작하므로, 이 저장소는 SDK 대신 표준 OAuth 인가 URL과 플랫폼 기본 API만으로 흐름을 구성했다. 결과적으로 Apple 쪽 외부 의존성은 <code>androidx.browser</code> 하나다.</p>
     </div>
   </section>
 
@@ -381,25 +371,6 @@
       <div class="step server"><b>v1-session-apple-id-token</b></div>
     </div>
     <p class="note">Google은 code를 서버가 client secret으로 교환해야 하므로 서버에 비밀이 있고, Apple은 <code>id_token</code>을 앱이 직접 받아 서버에 비밀이 없다. 두 수단 모두 브라우저 창을 응답 없이 닫으면 취소를 감지하지 못한다(스펙이 허용하는 예외). 버튼을 막지 않으므로 사용자는 다시 선택해 새 흐름을 열 수 있다.</p>
-
-    <div class="platform">wasmJs</div>
-    <h4><span class="tag google">Google</span> GIS 팝업 → authorization code</h4>
-    <div class="flow">
-      <div class="step app"><b>앱</b><code>google.accounts.oauth2.initCodeClient({ux_mode: 'popup'})</code>, <code>requestCode()</code></div><div class="arrow">→</div>
-      <div class="step os"><b>GIS 스크립트</b>팝업 열기·닫기, 결과를 콜백으로</div><div class="arrow">→</div>
-      <div class="step idp"><b>Google</b><code>code</code>(redirect_uri = <code>postmessage</code>)</div><div class="arrow">→</div>
-      <div class="step app"><b>앱</b><code>GoogleCredential.AuthorizationCode(code, clientId, "postmessage")</code></div><div class="arrow">→</div>
-      <div class="step server"><b>v1-session-google-authorization-code</b></div>
-    </div>
-    <h4><span class="tag apple">Apple</span> 직접 여는 팝업 + 서버 콜백 + postMessage → <code>idToken</code></h4>
-    <div class="flow">
-      <div class="step app"><b>앱</b><code>window.location.origin</code>을 복귀 주소로 state에 담아 <code>window.open(인가 URL)</code></div><div class="arrow">→</div>
-      <div class="step idp apple"><b>Apple</b>팝업 안에서 로그인, <code>form_post</code></div><div class="arrow">→</div>
-      <div class="step server"><b>v1-session-apple-callback</b>허용된 origin이면 <code>window.opener.postMessage({idToken, state, error}, origin)</code> 하는 HTML 응답 후 팝업 닫기</div><div class="arrow">→</div>
-      <div class="step app"><b>앱</b><code>message</code> 이벤트의 <code>origin</code>이 콜백 함수 출처인지 확인, state 검증 → <code>AppleCredential</code></div><div class="arrow">→</div>
-      <div class="step server"><b>v1-session-apple-id-token</b></div>
-    </div>
-    <p class="note">GIS는 팝업 닫힘을 <code>popup_closed</code>로 알려 주지만, Apple 팝업은 앱이 직접 열었으므로 <code>popup.closed</code>를 500ms마다 확인해 취소로 처리한다.</p>
   </section>
 
   <section id="server">
@@ -421,17 +392,17 @@
           <tr>
             <td>Function secrets</td>
             <td><code>GOOGLE_CLIENT_SECRETS</code>(clientId → secret JSON)</td>
-            <td>선택 <code>APPLE_SIGN_IN_WEB_ORIGINS</code>(운영 웹 origin 허용 목록). 미설정 시 <code>localhost</code>·<code>127.0.0.1</code> origin만 허용</td>
+            <td>없음</td>
           </tr>
           <tr>
             <td><code>local.properties</code> 키</td>
-            <td><code>&lt;flavor&gt;.android.googleCredentialsServerClientId</code>, <code>&lt;flavor&gt;.jvm.googleCredentialsClientId</code>, <code>&lt;flavor&gt;.wasm.googleCredentialsClientId</code>, <code>&lt;flavor&gt;.jvm.googleSecret</code>, <code>&lt;flavor&gt;.wasm.googleSecret</code> + iOS xcconfig <code>GID_*</code></td>
+            <td><code>&lt;flavor&gt;.android.googleCredentialsServerClientId</code>, <code>&lt;flavor&gt;.jvm.googleCredentialsClientId</code>, <code>&lt;flavor&gt;.jvm.googleSecret</code>, <code>&lt;flavor&gt;.android.googleCredentialsServerClientSecret</code> + iOS xcconfig <code>GID_*</code></td>
             <td><code>&lt;flavor&gt;.apple.clientIds</code>(Supabase 등록용 목록), <code>&lt;flavor&gt;.apple.webClientId</code>(앱이 쓰는 Services ID)</td>
           </tr>
           <tr>
             <td>콜백 허용 규칙</td>
-            <td>Google 콘솔의 redirect URI 정책(localhost 허용, <code>postmessage</code> 허용)</td>
-            <td>서버 함수가 직접 판정 — Android scheme <code>io.github.taetae98coding.diary(.dev)?://apple-sign-in</code>, JVM <code>http://127.0.0.1:&lt;port&gt;/callback</code>, 웹 origin 허용 목록. 그 외는 <code>400</code></td>
+            <td>Google 콘솔의 redirect URI 정책(localhost 허용)</td>
+            <td>서버 함수가 직접 판정 — Android scheme <code>io.github.taetae98coding.diary(.dev)?://apple-sign-in</code>, JVM <code>http://127.0.0.1:&lt;port&gt;/callback</code>. 그 외는 <code>400</code></td>
           </tr>
         </tbody>
       </table>
@@ -442,7 +413,7 @@
       <p>
         Apple의 웹 Sign in with Apple은 Return URL을 <b>https 도메인</b>으로만 등록할 수 있고 <code>localhost</code>·IP·커스텀 scheme을 받지 않는다.
         또 <code>id_token</code>을 직접 받으려면 <code>response_type=code id_token</code>이어야 하고, 이때 Apple은 <code>response_mode=form_post</code>만 허용한다.
-        그래서 https 주소를 가진 서버 함수가 POST를 받아 앱 복귀 주소로 넘기는 한 단계가 필요하다. Google은 루프백과 <code>postmessage</code>를 허용하므로 이 단계가 없다.
+        그래서 https 주소를 가진 서버 함수가 POST를 받아 앱 복귀 주소로 넘기는 한 단계가 필요하다. Google은 루프백을 허용하므로 이 단계가 없다.
       </p>
       <p>
         중계 함수는 <code>id_token</code>을 검증하거나 저장하지 않는다. 검증은 두 수단이 공유하는 <code>issueSessionFromIdToken</code>이 Supabase <code>signInWithIdToken</code>으로 한다.
@@ -458,7 +429,7 @@
         <thead><tr><th>대상</th><th><span class="tag google">Google</span></th><th><span class="tag apple">Apple</span></th></tr></thead>
         <tbody>
           <tr><td>요청 조립</td><td><code>GooglePkceTest</code>(TC-4fe3aba3-1c08-4273-b7a3-3275cf4c0212, TC-43b5296f-b1dd-4296-b038-a4a0f0bb9b36, RFC 7636 벡터)</td><td><code>AppleWebSignInRequestFactoryTest</code>(TC-d0a6a2b3-9ae1-4ea7-9318-976bb99e0020, TC-8863804f-e996-4934-9845-5dbb496a9704)</td></tr>
-          <tr><td>응답 판정</td><td><code>GoogleAuthorizationCodeTest</code>(TC-53bacbe8-7629-4e72-9f61-53a1e7468bdb, JVM·wasm 인가 코드 응답)</td><td><code>AppleWebSignInRequestTest</code>(TC-0b76b517-494f-45d4-9d15-e0d090eda980, TC-974c8aaa-a635-4c47-9a84-c8eb3bcf973d)</td></tr>
+          <tr><td>응답 판정</td><td><code>GoogleAuthorizationCodeTest</code>(TC-53bacbe8-7629-4e72-9f61-53a1e7468bdb, JVM 인가 코드 응답)</td><td><code>AppleWebSignInRequestTest</code>(TC-0b76b517-494f-45d4-9d15-e0d090eda980, TC-974c8aaa-a635-4c47-9a84-c8eb3bcf973d)</td></tr>
           <tr><td>수신기</td><td colspan="2"><span class="tag common">공통</span> <code>LoopbackRedirectReceiverTest</code>(TC-3b0309cb-52e6-4c3b-9873-659955f314c5, TC-918b515f-895e-404c-b961-0519c08dfaab, TC-a0e45890-762c-4fa3-b70b-dc7f4f623d9e, TC-bc491e20-5986-4a32-a558-8752e1e9a095, 실제 HTTP 요청)</td></tr>
           <tr><td>취소 감지</td><td>SDK 예외 매핑 — <code>LoginHomeScreenTest</code>가 화면 수준에서 검증</td><td><code>AndroidAppleCredentialsManagerTest</code>(TC-86dee46f-aeb7-420e-9d67-28230edc8116, TC-9d7843cf-9a4c-40b6-86fb-1c2408dfa172)</td></tr>
           <tr><td>화면·ViewModel·Repository</td><td colspan="2"><span class="tag common">공통</span> <code>LoginHomeScreenTest</code>, <code>LoginHomeViewModelTest</code>, <code>SessionRepositoryImplTest</code>, <code>SignInWith…UseCaseTest</code>가 두 수단을 테스트 데이터로 함께 순회한다.</td></tr>

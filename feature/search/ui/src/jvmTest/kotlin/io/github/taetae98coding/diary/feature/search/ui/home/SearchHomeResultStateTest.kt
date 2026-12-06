@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
@@ -31,7 +32,7 @@ class SearchHomeResultStateTest : FunSpec() {
     init {
         test("질의는 입력을 멈춘 뒤에 적용된다") {
             runTest {
-                val state = SearchHomeResultState<Memo>(search = { _, _ -> successPagingDataFlowOf(emptyList()) })
+                val state = SearchHomeResultState<Memo>(savedStateHandle = SavedStateHandle(), search = { _, _ -> successPagingDataFlowOf(emptyList()) })
 
                 state.uiState.map { uiState -> uiState.appliedQuery }.distinctUntilChanged().test {
                     awaitItem() shouldBe ""
@@ -53,6 +54,7 @@ class SearchHomeResultStateTest : FunSpec() {
                 val requestList = mutableListOf<Pair<String, ListSort>>()
                 val state =
                     SearchHomeResultState(
+                        savedStateHandle = SavedStateHandle(),
                         search = { query, sort ->
                             requestList += query to sort
                             if (query == QUERY && sort == ListSort.RECENTLY_UPDATED) successPagingDataFlowOf(memoList) else successPagingDataFlowOf(emptyList())
@@ -80,7 +82,7 @@ class SearchHomeResultStateTest : FunSpec() {
 
         test("조회에 실패하면 빈 결과를 낸다") {
             runTest {
-                val state = SearchHomeResultState<Memo>(search = { _, _ -> failurePagingDataFlow() })
+                val state = SearchHomeResultState<Memo>(savedStateHandle = SavedStateHandle(), search = { _, _ -> failurePagingDataFlow() })
 
                 state.pagingData.test {
                     flowOf(awaitItem()).asSnapshot().shouldBeEmpty()
@@ -92,7 +94,7 @@ class SearchHomeResultStateTest : FunSpec() {
 
         test("같은 대상의 작업은 진행 중이면 다시 시작하지 않고 끝나면 다시 받는다") {
             runTest {
-                val state = SearchHomeResultState<Memo>(search = { _, _ -> emptyPagingDataFlow() })
+                val state = SearchHomeResultState<Memo>(savedStateHandle = SavedStateHandle(), search = { _, _ -> emptyPagingDataFlow() })
                 val id = Arb.kotlinUuid().next()
                 val gate = CompletableDeferred<Unit>()
                 var startCount = 0
@@ -117,7 +119,7 @@ class SearchHomeResultStateTest : FunSpec() {
 
         test("다른 대상의 작업은 함께 진행한다") {
             runTest {
-                val state = SearchHomeResultState<Memo>(search = { _, _ -> emptyPagingDataFlow() })
+                val state = SearchHomeResultState<Memo>(savedStateHandle = SavedStateHandle(), search = { _, _ -> emptyPagingDataFlow() })
                 val gate = CompletableDeferred<Unit>()
                 var startCount = 0
 

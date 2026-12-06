@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.feature.place.ui.detail
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBar
+import io.github.taetae98coding.diary.compose.core.appbar.DiaryTopBarMenuItem
 import io.github.taetae98coding.diary.compose.core.share.ShareAction
 import io.github.taetae98coding.diary.compose.icon.Delete
 import io.github.taetae98coding.diary.compose.icon.DiaryIcons
@@ -27,7 +28,6 @@ internal fun PlaceDetailTopBar(
     modifier: Modifier = Modifier,
     uiStateProvider: () -> PlaceDetailUiState = { PlaceDetailUiState.Loading },
     mapProviderProvider: () -> DiaryMapProvider = { DiaryMapProvider.NAVER },
-    isShareSupported: Boolean = false,
 ) {
     val uiState = uiStateProvider()
     val navigateUpContentDescription = stringResource(Res.string.place_navigate_up_button_content_description)
@@ -50,26 +50,34 @@ internal fun PlaceDetailTopBar(
         },
         actions = {
             if (uiState is PlaceDetailUiState.Content) {
-                if (isShareSupported) {
-                    ShareAction(onClick = { onEvent(PlaceDetailScaffoldEvent.ClickShare) })
-                }
                 IconAction(
                     icon = DiaryIcons.OpenInNew,
                     contentDescription = openExternalMapContentDescription,
                     onClick = { onEvent(PlaceDetailScaffoldEvent.ClickOpenExternalMap) },
                 )
-                if (uiState.isMapDisplayed) {
-                    IconAction(
-                        icon = DiaryIcons.Search,
-                        contentDescription = searchContentDescription,
-                        onClick = { onEvent(PlaceDetailScaffoldEvent.ClickSearch) },
-                    )
-                }
-                IconAction(
-                    icon = DiaryIcons.Delete,
-                    contentDescription = deleteContentDescription,
-                    onClick = { onEvent(PlaceDetailScaffoldEvent.ClickDelete) },
-                    isInProgress = uiState.isDeleteInProgress,
+                ShareAction(onClick = { onEvent(PlaceDetailScaffoldEvent.ClickShare) })
+                MoreAction(
+                    items =
+                        buildList {
+                            if (uiState.isMapDisplayed) {
+                                add(
+                                    DiaryTopBarMenuItem(
+                                        icon = DiaryIcons.Search,
+                                        text = searchContentDescription,
+                                        onClick = { onEvent(PlaceDetailScaffoldEvent.ClickSearch) },
+                                    ),
+                                )
+                            }
+                            add(
+                                DiaryTopBarMenuItem(
+                                    icon = DiaryIcons.Delete,
+                                    text = deleteContentDescription,
+                                    onClick = { onEvent(PlaceDetailScaffoldEvent.ClickDelete) },
+                                    isInProgress = uiState.isDeleteInProgress,
+                                    isDestructive = true,
+                                ),
+                            )
+                        },
                 )
             }
         },
@@ -95,7 +103,6 @@ private fun PlaceDetailTopBarPreview() {
                     detail = PREVIEW_PLACE_DETAIL,
                 )
             },
-            isShareSupported = true,
         )
     }
 }

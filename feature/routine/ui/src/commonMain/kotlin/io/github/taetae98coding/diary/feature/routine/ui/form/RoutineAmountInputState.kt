@@ -10,7 +10,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
@@ -25,9 +25,9 @@ internal class RoutineAmountInputState(
     val amount: Int?
         get() = textFieldState.text.toString().toIntOrNull()
 
-    val hasText: Boolean by derivedStateOf { textFieldState.text.isNotEmpty() }
+    val hasText: Boolean by computedStateOf { textFieldState.text.isNotEmpty() }
 
-    val isPositive: Boolean by derivedStateOf { (textFieldState.text.toString().toIntOrNull() ?: 0) > 0 }
+    val isPositive: Boolean by computedStateOf { (textFieldState.text.toString().toIntOrNull() ?: 0) > 0 }
 
     fun setAmount(amount: Int?) {
         textFieldState.setTextAndPlaceCursorAtEnd(amount?.toString().orEmpty())

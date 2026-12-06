@@ -3,6 +3,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { FILE_BUCKET, MAX_FILE_BYTES, MAX_FILE_NAME_LENGTH, MAX_FILE_TEXT_BYTES } from "../_shared/file.ts";
 import { HttpError, serve } from "../_shared/http.ts";
 import { createUserClient, requireUserId } from "../_shared/supabase.ts";
+import { trimText } from "../_shared/text.ts";
 
 const UNKNOWN_MIME_TYPE = "application/octet-stream";
 
@@ -15,8 +16,10 @@ interface FileUpload {
 }
 
 // file 표의 char_length 제약과 같이 UTF-16 단위가 아니라 문자 단위로 센다.
-function requireValidName(name: string): string {
-  if (name.trim() === "" || [...name].length > MAX_FILE_NAME_LENGTH) {
+function requireValidName(rawName: string): string {
+  const name = trimText(rawName);
+
+  if (name === "" || [...name].length > MAX_FILE_NAME_LENGTH) {
     throw new HttpError(400, "invalid_parameters", {
       name: [`name must not be blank and must be at most ${MAX_FILE_NAME_LENGTH} characters.`],
     });
@@ -26,11 +29,13 @@ function requireValidName(name: string): string {
 }
 
 function requireValidTitle(title: FormDataEntryValue | null): string {
-  if (typeof title !== "string" || title.trim() === "") {
+  const trimmedTitle = typeof title === "string" ? trimText(title) : "";
+
+  if (trimmedTitle === "") {
     throw new HttpError(400, "invalid_parameters", { title: ["title must not be blank."] });
   }
 
-  return title;
+  return trimmedTitle;
 }
 
 function requireKnownLength(request: Request, maxBytes: number): void {
@@ -78,7 +83,7 @@ async function readMultipartUpload(request: Request): Promise<FileUpload> {
   return {
     name: requireValidName(name),
     title: requireValidTitle(form.get("title")),
-    description: typeof description === "string" ? description : "",
+    description: typeof description === "string" ? trimText(description) : "",
     mimeType: file.type.split(";")[0].trim() || UNKNOWN_MIME_TYPE,
     content: requireContentSize(new Uint8Array(await file.arrayBuffer())),
   };
@@ -95,12 +100,12 @@ async function readLegacyUpload(request: Request): Promise<FileUpload> {
     throw new HttpError(400, "invalid_parameters", { name: ["name must be percent-encoded."] });
   }
 
-  requireValidName(name);
+  const validName = requireValidName(name);
   requireKnownLength(request, MAX_FILE_BYTES);
 
   return {
-    name,
-    title: name,
+    name: validName,
+    title: validName,
     description: "",
     mimeType: request.headers.get("Content-Type")?.split(";")[0].trim() || UNKNOWN_MIME_TYPE,
     content: requireContentSize(new Uint8Array(await request.arrayBuffer())),

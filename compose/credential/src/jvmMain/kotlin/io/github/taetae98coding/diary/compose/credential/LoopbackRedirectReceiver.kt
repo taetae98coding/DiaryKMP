@@ -9,19 +9,14 @@ import java.util.concurrent.BlockingQueue
 
 // RFC 8252 7.3: 데스크톱 로그인은 루프백 IP의 빈 포트에서 인가 응답을 한 번 받는다.
 // Google은 이 주소로 바로 돌아오고, Apple은 https 복귀 주소만 받으므로 서버 콜백이 이 주소로 다시 보내 준다.
-internal class LoopbackRedirectReceiver(
-    private val locale: Locale = Locale.getDefault(),
+internal class LoopbackRedirectReceiver private constructor(
+    private val server: HttpServer,
+    private val locale: Locale,
 ) : AutoCloseable {
-    private val server: HttpServer = HttpServer.create(InetSocketAddress(LOOPBACK_HOST, EPHEMERAL_PORT), 0)
     private val parametersQueue: BlockingQueue<Map<String, String>> = ArrayBlockingQueue(1)
 
     val redirectUri: String
         get() = "http://$LOOPBACK_HOST:${server.address.port}$CALLBACK_PATH"
-
-    init {
-        server.createContext(CALLBACK_PATH, ::handle)
-        server.start()
-    }
 
     fun waitForParameters(): Map<String, String> = parametersQueue.take()
 
@@ -55,10 +50,20 @@ internal class LoopbackRedirectReceiver(
         return """<!doctype html><html lang="${locale.language}"><head><meta charset="utf-8"><title>Diary</title></head><body><p>$message</p></body></html>"""
     }
 
-    private companion object {
+    companion object {
         private const val LOOPBACK_HOST = "127.0.0.1"
         private const val CALLBACK_PATH = "/callback"
         private const val EPHEMERAL_PORT = 0
         private const val HTTP_OK = 200
+
+        // 빈 포트를 잡아 응답을 받기 시작한다. 받기를 마치면 close로 포트를 놓는다.
+        fun start(locale: Locale = Locale.getDefault()): LoopbackRedirectReceiver {
+            val server = HttpServer.create(InetSocketAddress(LOOPBACK_HOST, EPHEMERAL_PORT), 0)
+            val receiver = LoopbackRedirectReceiver(server = server, locale = locale)
+
+            server.createContext(CALLBACK_PATH, receiver::handle)
+            server.start()
+            return receiver
+        }
     }
 }

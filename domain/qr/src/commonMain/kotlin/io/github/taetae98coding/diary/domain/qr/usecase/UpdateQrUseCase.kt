@@ -1,7 +1,9 @@
 package io.github.taetae98coding.diary.domain.qr.usecase
 
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
+import io.github.taetae98coding.diary.core.model.qr.trimmed
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
@@ -10,11 +12,10 @@ import io.github.taetae98coding.diary.domain.qr.repository.AccountQrRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
 import kotlinx.coroutines.flow.first
-import org.koin.core.annotation.Factory
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-@Factory
+@Inject
 public class UpdateQrUseCase internal constructor(
     private val getAccountUseCase: GetAccountUseCase,
     private val requestSyncUseCase: RequestSyncUseCase,
@@ -22,10 +23,11 @@ public class UpdateQrUseCase internal constructor(
     private val clock: Clock,
 ) : UseCase<UpdateQrUseCase.Parameter, Int>() {
     override suspend fun execute(parameter: Parameter): Int {
-        if (parameter.detail.value.isEmpty()) throw QrValueEmptyException()
+        val inputDetail = parameter.detail.trimmed()
+        if (inputDetail.value.isEmpty()) throw QrValueEmptyException()
 
         val account = getAccountUseCase.requireAccount()
-        val detail = parameter.detail.withStoredTitleForBlank(account = account, id = parameter.id)
+        val detail = inputDetail.withStoredTitleForBlank(account = account, id = parameter.id).trimmed()
 
         val updatedCount =
             accountQrRepository.updateDetail(

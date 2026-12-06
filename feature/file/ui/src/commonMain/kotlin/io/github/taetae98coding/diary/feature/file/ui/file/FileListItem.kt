@@ -1,6 +1,5 @@
 package io.github.taetae98coding.diary.feature.file.ui.file
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ListItem
@@ -30,14 +29,8 @@ internal fun FileListItem(
     val createdAt = remember(file.createdAt) { file.createdAt.toLocalDateTime(TimeZone.currentSystemDefault()) }
 
     ListItem(
-        headlineContent = {
-            Text(
-                text = file.title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        modifier = modifier.clickable(onClick = onClick),
+        onClick = onClick,
+        modifier = modifier,
         supportingContent = {
             FileListItemSupportingText(
                 name = file.name,
@@ -51,7 +44,13 @@ internal fun FileListItem(
             )
         },
         leadingContent = { FileIcon() },
-    )
+    ) {
+        Text(
+            text = file.title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable

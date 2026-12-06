@@ -4,6 +4,7 @@ import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.checklist.Checklist
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistDetail
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistItem
+import io.github.taetae98coding.diary.core.model.checklist.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.checklist.checklistDetail
 import io.github.taetae98coding.diary.domain.checklist.exception.ChecklistTitleBlankException
@@ -37,13 +38,13 @@ class AddChecklistUseCaseTest :
     BehaviorSpec({
         Given("현재 계정이 확인되고 현재 시각이 고정되어 있으며 제목, 설명과 넣어 둔 체크 항목이 있다") {
             val context = AddContext(account = Arb.accountUser().next())
-            val detail = ChecklistDetail(title = " 여행 준비 ", description = "여름\n휴가 ")
-            val contentList = listOf(itemContent(), " 충전기 ", itemContent())
+            val detail = ChecklistDetail(title = "여행 준비", description = "여름\n휴가")
+            val contentList = listOf(itemContent(), "충전기", itemContent())
 
             When("체크리스트 추가를 요청한다") {
                 val id = context.useCase(parameter = AddChecklistUseCase.Parameter(detail = detail, itemContentList = contentList, tagIdSet = emptySet())).shouldBeSuccess()
 
-                Then("TC-e391624f-ed92-4843-b2d5-08238c87bcc6 TC-a9a5504d-447d-4be9-abd7-0ae41f4afc9c 제목과 설명을 입력한 그대로, 미삭제 상태와 같은 생성·수정 시각으로 기록한다") {
+                Then("TC-a9a5504d-447d-4be9-abd7-0ae41f4afc9c 미삭제 상태와 같은 생성·수정 시각으로 기록한다") {
                     context.savedChecklistList.single() shouldBe
                         Checklist(id = id, detail = detail, isDeleted = false, updatedAt = context.now, createdAt = context.now)
                 }
@@ -71,6 +72,27 @@ class AddChecklistUseCaseTest :
 
                 Then("TC-541e8b7e-a72b-4768-ae1e-8a46e49afb9c TC-6bea336d-5773-4cdf-aae2-688bf1afbeaa TC-90561386-15a3-4139-9983-cb88f3fe4a47 기기에 저장한 결과로 성공을 판단하고 동기화를 한 번 요청한다") {
                     coVerify(exactly = 1) { context.requestSyncUseCase(parameter = SyncTrigger.DATA_CHANGED) }
+                }
+            }
+        }
+
+        listOf(
+            "  회의 " to "회의",
+            listOf("", " 첫째", "  둘째", "", "").joinToString(separator = "\n") to "첫째\n  둘째",
+        ).forEach { (text, recorded) ->
+            Given("제목, 설명과 넣어 둔 체크 항목에 ${text.length}자 입력이 있다") {
+                val context = AddContext(account = Arb.accountUser().next())
+
+                When("체크리스트 추가를 요청한다") {
+                    context
+                        .useCase(
+                            parameter = AddChecklistUseCase.Parameter(detail = ChecklistDetail(title = text, description = text), itemContentList = listOf(text), tagIdSet = emptySet()),
+                        ).shouldBeSuccess()
+
+                    Then("TC-0edb4c79-7714-4372-b149-56ab28555872 제목, 설명과 항목 내용은 앞뒤 공백을 지워 기록한다") {
+                        context.savedChecklistList.single().detail shouldBe ChecklistDetail(title = recorded, description = recorded)
+                        context.savedItemListList.single().map { item -> item.content } shouldBe listOf(recorded)
+                    }
                 }
             }
         }
@@ -134,7 +156,7 @@ class AddChecklistUseCaseTest :
 
         Given("제목만 있고 설명과 넣어 둔 체크 항목이 없다") {
             val context = AddContext(account = Arb.accountUser().next())
-            val detail = Arb.checklistDetail(description = "").next()
+            val detail = Arb.checklistDetail(description = "").next().trimmed()
 
             When("체크리스트 추가를 요청한다") {
                 context

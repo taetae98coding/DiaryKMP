@@ -44,7 +44,6 @@ import kotlin.uuid.Uuid
 // 완료된 루틴 목록과 루틴 상세가 어떻게 놓이는지는 두 기능이 앱에 등록한 배치 정보가 정한다.
 // 두 기능의 실제 배치 정보와 선택 전 상세를 그대로 쓰고, 두 화면의 본문만 이름이 보이는 대역으로 바꿔 창 크기별로 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagRoutineFinishedListLayoutTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

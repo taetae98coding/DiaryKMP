@@ -5,6 +5,9 @@ package io.github.taetae98coding.diary.core.file.impl.image
 import cnames.structs.__CFNumber
 import cnames.structs.__CFString
 import cnames.structs.__CFURL
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 import io.github.taetae98coding.diary.core.file.api.ImageConverter
 import io.github.taetae98coding.diary.core.file.impl.di.FileDispatcher
 import io.github.taetae98coding.diary.core.model.file.FileUri
@@ -21,7 +24,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
-import org.koin.core.annotation.Factory
 import platform.CoreFoundation.CFDictionaryCreateMutable
 import platform.CoreFoundation.CFDictionaryGetValue
 import platform.CoreFoundation.CFDictionaryRef
@@ -72,7 +74,8 @@ private const val DESTINATION_OPTION_COUNT = 1L
 
 // ImageIO의 썸네일 생성은 촬영 방향을 반영하고 긴 변을 한도까지 줄인 이미지를 한 번에 만들어 주므로,
 // 원본 크기와 방향만 먼저 읽어 한도를 정한 뒤 그 이미지에서 남길 영역을 잘라 목표 형식으로 쓴다.
-@Factory
+@Inject
+@ContributesBinding(AppScope::class)
 internal class IosImageConverter(
     @FileDispatcher private val dispatcher: CoroutineDispatcher,
 ) : ImageConverter {
@@ -88,9 +91,9 @@ internal class IosImageConverter(
             val path = NSTemporaryDirectory() + "converted-image-${NSUUID().UUIDString}.${format.extension()}"
             val destinationUrl = NSURL.fileURLWithPath(path)
 
-            runCatching {
+            try {
                 useCFRetained(sourceUrl) { sourceRef ->
-                    val imageSource = checkNotNull(CGImageSourceCreateWithURL(sourceRef.reinterpret<__CFURL>(), null)) { readFailureMessage(source) }
+                    val imageSource = checkNotNull(CGImageSourceCreateWithURL(sourceRef.reinterpret<__CFURL>(), null)) { readFailureMessage(uri = source) }
 
                     useCF(imageSource) {
                         writeCropped(
@@ -102,37 +105,38 @@ internal class IosImageConverter(
                         )
                     }
                 }
-            }.onFailure { SystemFileSystem.delete(Path(path), mustExist = false) }
-                .getOrThrow()
+            } catch (throwable: Throwable) {
+                SystemFileSystem.delete(Path(path), mustExist = false)
+                throw throwable
+            }
 
             FileUri(checkNotNull(destinationUrl.absoluteString) { "Converted image has no url. path=$path" })
         }
 
+    // 오류 메시지에 원본 uri를 남기도록 이미지를 다루는 단계마다 context로 넘긴다.
+    context(uri: FileUri)
     private fun writeCropped(
         source: CGImageSourceRef,
         cropRegion: ImageCropRegion,
         maxSideLength: Int,
         destination: ImageDestination,
-        uri: FileUri,
     ) {
-        val orientedSize = readOrientedSize(source = source, uri = uri)
+        val orientedSize = readOrientedSize(source = source)
         val scale = cropRegion.toPixelRect(imageWidth = orientedSize.width, imageHeight = orientedSize.height).scaleToFit(maxSideLength)
-        val oriented = createOrientedImage(source = source, maxPixelSize = orientedSize.scaled(scale).longestSide, uri = uri)
+        val oriented = createOrientedImage(source = source, maxPixelSize = orientedSize.scaled(scale).longestSide)
 
         useCF(oriented) {
             val crop = cropRegion.toPixelRect(imageWidth = CGImageGetWidth(oriented).toInt(), imageHeight = CGImageGetHeight(oriented).toInt())
             val rect = CGRectMake(crop.left.toDouble(), crop.top.toDouble(), crop.width.toDouble(), crop.height.toDouble())
             val cropped = checkNotNull(CGImageCreateWithImageInRect(oriented, rect)) { "Image cannot be cropped. uri=$uri" }
 
-            useCF(cropped) { write(image = cropped, destination = destination, uri = uri) }
+            useCF(cropped) { write(image = cropped, destination = destination) }
         }
     }
 
-    private fun readOrientedSize(
-        source: CGImageSourceRef,
-        uri: FileUri,
-    ): PixelSize {
-        val properties = checkNotNull(CGImageSourceCopyPropertiesAtIndex(source, FIRST_IMAGE_INDEX, null)) { readFailureMessage(uri) }
+    context(uri: FileUri)
+    private fun readOrientedSize(source: CGImageSourceRef): PixelSize {
+        val properties = checkNotNull(CGImageSourceCopyPropertiesAtIndex(source, FIRST_IMAGE_INDEX, null)) { readFailureMessage() }
 
         return useCF(properties) {
             val width = checkNotNull(properties.intValue(kCGImagePropertyPixelWidth)) { "Image width cannot be read. uri=$uri" }
@@ -148,30 +152,30 @@ internal class IosImageConverter(
         }
     }
 
+    context(uri: FileUri)
     private fun createOrientedImage(
         source: CGImageSourceRef,
         maxPixelSize: Int,
-        uri: FileUri,
     ): CGImageRef =
         useCFRetained(NSNumber(int = maxPixelSize)) { maxPixelSizeRef ->
             val options =
                 checkNotNull(
                     CFDictionaryCreateMutable(null, THUMBNAIL_OPTION_COUNT, kCFTypeDictionaryKeyCallBacks.ptr, kCFTypeDictionaryValueCallBacks.ptr),
-                ) { readFailureMessage(uri) }
+                ) { readFailureMessage() }
 
             useCF(options) {
                 CFDictionarySetValue(options, kCGImageSourceCreateThumbnailFromImageAlways, kCFBooleanTrue)
                 CFDictionarySetValue(options, kCGImageSourceCreateThumbnailWithTransform, kCFBooleanTrue)
                 CFDictionarySetValue(options, kCGImageSourceThumbnailMaxPixelSize, maxPixelSizeRef)
 
-                checkNotNull(CGImageSourceCreateThumbnailAtIndex(source, FIRST_IMAGE_INDEX, options)) { readFailureMessage(uri) }
+                checkNotNull(CGImageSourceCreateThumbnailAtIndex(source, FIRST_IMAGE_INDEX, options)) { readFailureMessage() }
             }
         }
 
+    context(uri: FileUri)
     private fun write(
         image: CGImageRef,
         destination: ImageDestination,
-        uri: FileUri,
     ) {
         useCFRetained(destination.url) { destinationRef ->
             useCFRetained(destination.type.identifier) { typeRef ->
@@ -180,16 +184,16 @@ internal class IosImageConverter(
                         CGImageDestinationCreateWithURL(destinationRef.reinterpret<__CFURL>(), typeRef.reinterpret<__CFString>(), IMAGE_COUNT, null),
                     ) { "Image cannot be written. uri=$uri" }
 
-                useCF(imageDestination) { addImage(destination = imageDestination, image = image, quality = destination.quality, uri = uri) }
+                useCF(imageDestination) { addImage(destination = imageDestination, image = image, quality = destination.quality) }
             }
         }
     }
 
+    context(uri: FileUri)
     private fun addImage(
         destination: CGImageDestinationRef,
         image: CGImageRef,
         quality: Int,
-        uri: FileUri,
     ) {
         useCFRetained(NSNumber(double = quality / PERCENT)) { qualityRef ->
             val options =
@@ -218,7 +222,8 @@ private fun ImageFormat.toUTType(): UTType =
         ImageFormat.JPEG -> UTTypeJPEG
     }
 
-private fun readFailureMessage(uri: FileUri): String = "Image cannot be read. uri=$uri"
+context(uri: FileUri)
+private fun readFailureMessage(): String = "Image cannot be read. uri=$uri"
 
 private fun CFDictionaryRef.intValue(key: CFStringRef?): Int? {
     val number = CFDictionaryGetValue(this, key) ?: return null

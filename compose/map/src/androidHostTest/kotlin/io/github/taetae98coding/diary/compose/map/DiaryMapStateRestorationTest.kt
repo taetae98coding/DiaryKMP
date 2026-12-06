@@ -14,13 +14,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /**
  * 지도 제공자의 실제 표시 요소는 만들 수 없으므로, 지도가 알려온 위치와 배치한 화면이 지정한 지점을 상태에 담은 뒤 되살린 상태를 확인한다.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class DiaryMapStateRestorationTest {
     @get:Rule
     val composeRule = createComposeRule()

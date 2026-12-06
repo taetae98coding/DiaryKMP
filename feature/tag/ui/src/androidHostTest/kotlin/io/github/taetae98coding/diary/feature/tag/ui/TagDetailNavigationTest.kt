@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagHomeNavKey
@@ -40,14 +41,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.compose.viewmodel.koinViewModel
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 // 화면을 떠났다 돌아올 때의 상태는 전환 이력의 항목마다 저장되므로, 앱과 같은 방식으로 항목을 그리는 NavDisplay 위에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailNavigationTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -202,7 +200,7 @@ class TagDetailNavigationTest {
                                         remember(navKey.id) {
                                             screenTestViewModel(uiStateFlowOf(navKey.id))
                                         },
-                                    placeMapViewModel = koinViewModel(),
+                                    placeMapViewModel = metroViewModel(),
                                     navigateToDDayAdd = {},
                                     navigateToDDayDetail = {},
                                     navigateToRoutineAdd = {},

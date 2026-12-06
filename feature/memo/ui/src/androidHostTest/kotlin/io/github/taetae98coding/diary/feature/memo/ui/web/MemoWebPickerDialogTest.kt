@@ -21,7 +21,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoWebPickerDialogTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -145,7 +144,6 @@ class MemoWebPickerDialogTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoWebPickerDialogAddTest {
     @get:Rule
     val composeRule = createComposeRule()

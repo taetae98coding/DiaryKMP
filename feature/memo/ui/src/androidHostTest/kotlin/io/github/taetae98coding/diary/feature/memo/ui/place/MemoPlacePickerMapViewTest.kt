@@ -34,7 +34,6 @@ import org.robolectric.annotation.Config
 
 // 지도 보기의 지도는 지도 SDK 표시 요소가 필요해 호스트 테스트에서 구성할 수 없으므로, 지도 없이 구성되는 목록과 상태를 나누어 확인한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoPlacePickerMapViewTest {
     @get:Rule
     val composeRule = createComposeRule()

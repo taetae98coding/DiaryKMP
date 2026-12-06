@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.web.WEB_CARD_TEST_TAG
 import io.github.taetae98coding.diary.core.model.list.ListSort
@@ -44,7 +45,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class WebHomeSortRestorationTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -64,6 +65,7 @@ class WebHomeSortRestorationTest {
             flowOf(Result.success(webPagingDataOf(listOf(second, first))))
         val viewModel =
             WebHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageWebUseCase = pageWebUseCase,
                 deleteWebUseCase = mockk<DeleteWebUseCase>(),
                 restoreWebUseCase = mockk<RestoreWebUseCase>(),
@@ -100,7 +102,7 @@ class WebHomeSortRestorationTest {
     }
 
     @Test
-    fun `TC-cc70976d-2ecd-446f-8233-28029ccd900a 시스템이 앱을 정리했다가 다시 만들면 정렬은 제목순으로 돌아가고 보던 목록 위치는 복원한다`() {
+    fun `TC-8ec87eff-bcdf-45c9-92da-3e3b1154fca8 시스템이 앱을 정리했다가 다시 만들면 고른 정렬과 보던 목록 위치를 복원한다`() {
         val titleOrderList = List(RESTORATION_WEB_COUNT) { index -> testWeb(title = "웹-${index.toString().padStart(length = 2, padChar = '0')}") }
         val recentOrderList = titleOrderList.reversed()
         val pageWebUseCase = mockk<PageWebUseCase>()
@@ -109,7 +111,8 @@ class WebHomeSortRestorationTest {
         val syncViewModel = mockk<SyncRefreshViewModel>()
         every { syncViewModel.uiState } returns MutableStateFlow(SyncRefreshUiState())
         justRun { syncViewModel.refresh() }
-        var viewModel = webHomeViewModel(pageWebUseCase = pageWebUseCase)
+        val savedStateHandle = SavedStateHandle()
+        var viewModel = webHomeViewModel(pageWebUseCase = pageWebUseCase, savedStateHandle = savedStateHandle)
         val restorationTester = StateRestorationTester(composeRule)
 
         restorationTester.setContent {
@@ -132,15 +135,19 @@ class WebHomeSortRestorationTest {
         composeRule.refreshableList().performScrollToIndex(RESTORATION_SCROLL_INDEX)
         composeRule.onNodeWithText(recentOrderList[RESTORATION_SCROLL_INDEX].detail.title).assertIsDisplayed()
 
-        // 시스템이 앱을 정리하면 화면 상태를 보관하던 객체도 사라지므로, 되살린 화면에는 새로 만든 객체를 준다.
-        viewModel = webHomeViewModel(pageWebUseCase = pageWebUseCase)
+        // 시스템이 앱을 정리하면 ViewModel도 사라지고 SavedStateHandle은 저장된 값만 남긴 새 인스턴스로 다시 만들어진다.
+        viewModel =
+            webHomeViewModel(
+                pageWebUseCase = pageWebUseCase,
+                savedStateHandle = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) }),
+            )
         restorationTester.emulateSavedInstanceStateRestore()
-        waitUntilTitleExists(titleOrderList[RESTORATION_SCROLL_INDEX].detail.title)
+        waitUntilTitleExists(recentOrderList[RESTORATION_SCROLL_INDEX].detail.title)
 
-        viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.TITLE)
-        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).assertDoesNotExist()
-        composeRule.onNodeWithText(titleOrderList[RESTORATION_SCROLL_INDEX].detail.title).assertIsDisplayed()
-        composeRule.onNodeWithText(titleOrderList.first().detail.title).assertDoesNotExist()
+        viewModel.sortUiState.value shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
+        composeRule.onNodeWithText(DEFAULT_RECENTLY_UPDATED_SORT).assertExists()
+        composeRule.onNodeWithText(recentOrderList[RESTORATION_SCROLL_INDEX].detail.title).assertIsDisplayed()
+        composeRule.onNodeWithText(recentOrderList.first().detail.title).assertDoesNotExist()
     }
 
     @Test
@@ -191,8 +198,12 @@ class WebHomeSortRestorationTest {
         cardTitleList() shouldBe listOf(first.detail.title, second.detail.title)
     }
 
-    private fun webHomeViewModel(pageWebUseCase: PageWebUseCase): WebHomeViewModel =
+    private fun webHomeViewModel(
+        pageWebUseCase: PageWebUseCase,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ): WebHomeViewModel =
         WebHomeViewModel(
+            savedStateHandle = savedStateHandle,
             pageWebUseCase = pageWebUseCase,
             deleteWebUseCase = mockk<DeleteWebUseCase>(),
             restoreWebUseCase = mockk<RestoreWebUseCase>(),

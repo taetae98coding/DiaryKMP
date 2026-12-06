@@ -75,7 +75,6 @@ private const val STORED_DESCRIPTION = "TagDetailScopeDescription"
 private val STORED_COLOR: Long = 0xFFFF0000.toInt().toLong()
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScopeTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -295,7 +294,6 @@ class TagDetailScopeTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailScopeRestorationTest {
     @get:Rule
     val composeRule = createComposeRule()

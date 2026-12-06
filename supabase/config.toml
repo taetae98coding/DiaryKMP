@@ -4,7 +4,7 @@ project_id = "ljsscxmqzsoulswmwsia"
 enabled = true
 # SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: 콤마 구분 Google client id 목록.
 # 형식 "<number>-<hash>.apps.googleusercontent.com". id_token의 aud 검증에 쓰이므로
-# 앱이 만드는 모든 aud를 포함한다(Android=웹, WASM=웹, iOS=iOS client, JVM=JVM client). 웹을 맨 앞에.
+# 앱이 만드는 모든 aud를 포함한다(Android=웹, iOS=iOS client, JVM=JVM client). 웹을 맨 앞에.
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 # SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET: 위 목록 첫 번째(웹) client의 OAuth secret.
 # 형식 "GOCSPX-...". 네이티브/코드교환 흐름에선 미사용이나 provider 설정상 채워둔다.
@@ -15,7 +15,7 @@ enabled = true
 # SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID: 콤마 구분 Apple client id 목록.
 # 네이티브 Sign in with Apple은 id_token의 aud가 앱 bundle id이므로 flavor별 bundle id를 넣는다
 # (dev="io.github.taetae98coding.diary.dev", real="io.github.taetae98coding.diary").
-# Android·JVM·WASM의 웹 Sign in with Apple은 aud가 Services ID이므로 flavor별 Services ID도 함께 넣는다
+# Android·JVM의 웹 Sign in with Apple은 aud가 Services ID이므로 flavor별 Services ID도 함께 넣는다
 # (dev="io.github.taetae98coding.diary.dev.web", real="io.github.taetae98coding.diary.web").
 client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 # secret은 Supabase가 authorization code를 직접 교환하는 OAuth 흐름 전용(.p8 키로 서명한 client secret JWT)이라 선언하지 않는다.
@@ -26,7 +26,7 @@ client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 verify_jwt = false
 
 # authorization-code 교환은 secrets set으로 주입한 GOOGLE_CLIENT_SECRETS를 쓴다.
-# 형식(JSON): {"<jvm client id>":"GOCSPX-...","<wasm/web client id>":"GOCSPX-..."}
+# 형식(JSON): {"<jvm client id>":"GOCSPX-...","<web client id>":"GOCSPX-..."}
 # 요청의 clientId를 키로 secret을 조회한다(clientId 형식은 위 client_id와 동일).
 [functions.v1-session-google-authorization-code]
 verify_jwt = false
@@ -35,7 +35,6 @@ verify_jwt = false
 verify_jwt = false
 
 # Apple이 form_post로 직접 호출하므로 JWT가 없다. 허용된 앱 복귀 주소로 결과를 넘기기만 한다.
-# 웹 앱 출처는 localhost 외에 secrets set으로 주입한 APPLE_SIGN_IN_WEB_ORIGINS(콤마 구분 origin 목록)도 허용한다.
 [functions.v1-session-apple-callback]
 verify_jwt = false
 
@@ -231,7 +230,7 @@ verify_jwt = false
 
 # 위 설정은 dev(project_id) 기준이며, client_id/secret은 push 시점 env로 주입된다.
 # dev/real 간 설정 차이가 없어 real은 project_id만 지정해 base 설정을 상속한다.
-# dev  배포: supabase config push --project-ref ljsscxmqzsoulswmwsia
-# real 배포: supabase config push --project-ref zsippzmbsjvkskkfxijl
+# dev  배포: supabase config push --remote=ljsscxmqzsoulswmwsia
+# real 배포: supabase config push --remote=zsippzmbsjvkskkfxijl
 [remotes.real]
 project_id = "zsippzmbsjvkskkfxijl"

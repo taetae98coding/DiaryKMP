@@ -13,11 +13,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 // 완료·다시 시작·삭제는 선택한 탭과 관계없이 상단 바에서 실행하므로, 실제 탭 배선을 거치는 화면 단위로 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class TagDetailActionTabTest {
     @get:Rule
     val composeRule = createComposeRule()

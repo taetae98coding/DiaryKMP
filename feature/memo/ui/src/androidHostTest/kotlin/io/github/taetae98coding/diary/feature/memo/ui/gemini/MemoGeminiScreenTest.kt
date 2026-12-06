@@ -53,11 +53,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoGeminiScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -85,7 +83,7 @@ class MemoGeminiScreenTest {
         composeRule.waitForIdle()
         geminiUiState.value = MemoGeminiUiState(step = MemoGeminiStep.RESULT, draft = createDraft())
         composeRule.waitForIdle()
-        val tagSelection = composeRule.runOnIdle { viewModels.tagViewModel.selectionUiState.value }
+        val tagSelection = composeRule.runOnIdle { viewModels.tagViewModel.currentSelection() }
 
         listOf(TITLE_LABEL, DESCRIPTION_LABEL, DATE_TIME_LABEL).forEach { label ->
             composeRule.onNodeWithContentDescription("Apply $label").performClick()
@@ -93,11 +91,11 @@ class MemoGeminiScreenTest {
         }
 
         composeRule.runOnIdle {
-            viewModels.tagViewModel.selectionUiState.value shouldBe tagSelection
-            viewModels.tagViewModel.selectionUiState.value.primaryTagId shouldBe tag.id
-            viewModels.webViewModel.selectionUiState.value.webIdSet shouldBe setOf(web.id)
-            viewModels.contactViewModel.selectionUiState.value.contactIdSet shouldBe setOf(contact.contact.id)
-            viewModels.placeViewModel.selectionUiState.value.placeIdSet shouldBe setOf(place.id)
+            viewModels.tagViewModel.currentSelection() shouldBe tagSelection
+            viewModels.tagViewModel.currentSelection().primaryTagId shouldBe tag.id
+            viewModels.webViewModel.currentSelection().webIdSet shouldBe setOf(web.id)
+            viewModels.contactViewModel.currentSelection().contactIdSet shouldBe setOf(contact.contact.id)
+            viewModels.placeViewModel.currentSelection().placeIdSet shouldBe setOf(place.id)
         }
         verify(exactly = 3) { geminiViewModel.markApplied(any()) }
     }
@@ -255,14 +253,18 @@ class MemoGeminiScreenTest {
     }
 
     @Test
-    fun `TC-0b62aa7d-920b-40dd-8b68-0ef195cb7e6e 시스템이 앱을 종료했다가 되살리면 도우미가 닫힌 상태로 돌아오고 다시 열면 프롬프트가 비어 있다`() {
-        val restorationTester = StateRestorationTester(composeRule)
+    fun `TC-815224fc-adf7-48c1-9b76-baca7c725b3f 프롬프트를 적던 중 시스템이 앱을 정리했다가 되살리면 도우미가 열리고 적던 프롬프트가 보인다`() {
+        assertPromptRestoredAfterProcessRestore(stateBeforeRestore = MemoGeminiUiState(step = MemoGeminiStep.PROMPT))
+    }
 
-        // 되살린 앱은 저장 상태로 화면을 다시 만들지만, 도우미 상태를 들고 있던 객체는 새 인스턴스로 만들어진다.
-        assertAssistantClosedOnFreshScreen(
-            setContent = { content -> restorationTester.setContent { content() } },
-            passBoundary = { restorationTester.emulateSavedInstanceStateRestore() },
-        )
+    @Test
+    fun `TC-815224fc-adf7-48c1-9b76-baca7c725b3f 생성 중에 시스템이 앱을 정리했다가 되살리면 프롬프트 단계로 열리고 늦게 온 결과가 나타나지 않는다`() {
+        assertPromptRestoredAfterProcessRestore(stateBeforeRestore = MemoGeminiUiState(step = MemoGeminiStep.GENERATING))
+    }
+
+    @Test
+    fun `TC-815224fc-adf7-48c1-9b76-baca7c725b3f 결과를 확인하던 중 시스템이 앱을 정리했다가 되살리면 프롬프트 단계로 열리고 결과는 보이지 않는다`() {
+        assertPromptRestoredAfterProcessRestore(stateBeforeRestore = MemoGeminiUiState(step = MemoGeminiStep.RESULT, draft = createDraft()))
     }
 
     @Test
@@ -289,14 +291,35 @@ class MemoGeminiScreenTest {
         )
     }
 
-    @Test
-    fun `TC-183e93b6-9153-48ad-b109-91ac15144cef 생성 중에 시스템이 앱을 종료했다가 되살리면 도우미가 닫혀 있고 늦게 온 결과가 나타나지 않는다`() {
+    // 되살아난 도우미 상태 객체는 열림만 복원해 프롬프트 단계에서 시작하므로, 복원 직전에 그 상태의 새 인스턴스로 바꾼다.
+    private fun assertPromptRestoredAfterProcessRestore(stateBeforeRestore: MemoGeminiUiState) {
+        val prompt = promptText()
+        val firstUiState = MutableStateFlow(MemoGeminiUiState())
+        val restoredUiState = MutableStateFlow(MemoGeminiUiState(step = MemoGeminiStep.PROMPT))
+        var geminiUiState = firstUiState
         val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            val viewModels = remember { screenTestViewModel() }
+            val geminiViewModel = remember { screenTestGeminiViewModel(uiState = geminiUiState) }
 
-        assertGenerationStoppedOnFreshScreen(
-            setContent = { content -> restorationTester.setContent { content() } },
-            passBoundary = { restorationTester.emulateSavedInstanceStateRestore() },
-        )
+            TestMemoAddScreen(viewModels = viewModels, geminiViewModel = geminiViewModel)
+        }
+        writePrompt(geminiUiState = firstUiState, memoText = memoText(), prompt = prompt)
+        firstUiState.value = stateBeforeRestore
+        composeRule.waitForIdle()
+
+        geminiUiState = restoredUiState
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(isDialog()).assertExists()
+        composeRule.onNode(promptInput).assert(hasText(prompt))
+        composeRule.onNodeWithContentDescription(APPLY_TITLE_DESCRIPTION).assertDoesNotExist()
+
+        firstUiState.value = MemoGeminiUiState(step = MemoGeminiStep.RESULT, draft = createDraft())
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(APPLY_TITLE_DESCRIPTION).assertDoesNotExist()
     }
 
     // 경계를 지나기 전의 도우미 상태 객체에 응답이 늦게 도착해도, 다시 보인 화면은 새 인스턴스의 상태만 보여야 한다.

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
@@ -56,7 +57,7 @@ import kotlin.uuid.Uuid
 
 // 연결 입력은 칩 영역 안에서만 스크롤되므로, 바깥 본문을 스크롤하지 않고도 칩이 보이는 창 크기로 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class TagAddScreenTagAddTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -74,7 +75,7 @@ class TagAddScreenTagAddTest {
         every { getSelectedTagUseCase(parameter = any()) } returns flowOf(Result.success(emptyList()))
         var tagAddCount = 0
         setTagAddScreen(
-            tagLinkViewModel = TagAddLinkViewModel(pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase),
+            tagLinkViewModel = TagAddLinkViewModel(savedStateHandle = SavedStateHandle(), pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase),
             navigateToTagAdd = { tagAddCount += 1 },
         )
 

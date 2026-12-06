@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.lifecycle.SavedStateHandle
 import io.github.taetae98coding.diary.compose.contact.ContactListEvent
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
@@ -50,7 +51,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class ContactHomeFilterTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -268,25 +269,33 @@ class ContactHomeFilterTest {
     }
 
     @Test
-    fun `TC-aa5ba16e-90da-45c6-aeea-05b10ad39ada 시스템이 앱을 정리했다가 다시 만들면 유무 필터가 처음 상태로 돌아간다`() {
+    fun `TC-50ff4f66-9a42-4461-be6c-d756cd5d2ccc 시스템이 앱을 정리했다가 다시 만들어도 고른 유무 필터를 복원한다`() {
         val withPhoneNumber = testContact(name = displayText(), phoneNumberList = listOf(displayText()))
         val withoutPhoneNumber = testContact(name = displayText())
         val contactList = listOf(withPhoneNumber, withoutPhoneNumber)
-        var viewModel = contactHomeViewModel(contactList = contactList)
+        val savedStateHandle = SavedStateHandle()
+        var viewModel = contactHomeViewModel(contactList = contactList, savedStateHandle = savedStateHandle)
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent { ContactHomeScreenContent(viewModel = viewModel) }
         composeRule.onNodeWithContentDescription(DEFAULT_FILTER_DESCRIPTION).performClick()
         composeRule.onNodeWithContentDescription(segmentDescription(label = DEFAULT_PHONE_NUMBER_LABEL, value = DEFAULT_WITHOUT)).performClick()
         waitUntilNameDoesNotExist(withPhoneNumber.contact.detail.name)
 
-        // 시스템이 앱을 정리하면 화면 상태를 보관하던 객체도 사라지므로, 되살린 화면에는 새로 만든 객체를 준다.
-        viewModel = contactHomeViewModel(contactList = contactList)
+        // 시스템이 앱을 정리하면 ViewModel은 사라지고 저장해 둔 상태만 새 ViewModel에 넘어온다.
+        viewModel =
+            contactHomeViewModel(
+                contactList = contactList,
+                savedStateHandle = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) }),
+            )
         restorationTester.emulateSavedInstanceStateRestore()
-        waitUntilNameExists(withPhoneNumber.contact.detail.name)
+        waitUntilNameExists(withoutPhoneNumber.contact.detail.name)
 
-        composeRule.runOnIdle { viewModel.filterUiState.value shouldBe ContactHomeFilterUiState() }
-        composeRule.onNodeWithText(withoutPhoneNumber.contact.detail.name).assertExists()
-        composeRule.onNode(hasStateDescription(DEFAULT_FILTER_APPLIED_DESCRIPTION)).assertDoesNotExist()
+        composeRule.runOnIdle {
+            viewModel.filterUiState.value shouldBe
+                ContactHomeFilterUiState(filter = ContactFilter(phoneNumber = ContactFilterExistence.NOT_EXIST))
+        }
+        composeRule.onNodeWithText(withPhoneNumber.contact.detail.name).assertDoesNotExist()
+        composeRule.onNode(hasStateDescription(DEFAULT_FILTER_APPLIED_DESCRIPTION)).assertExists()
     }
 
     @Test
@@ -361,6 +370,7 @@ class ContactHomeFilterTest {
         }
         val viewModel =
             ContactHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageContactUseCase = pageContactUseCase,
                 deleteContactUseCase = mockk<DeleteContactUseCase>(),
                 restoreContactUseCase = mockk<RestoreContactUseCase>(),
@@ -402,6 +412,7 @@ class ContactHomeFilterTest {
         }
         val viewModel =
             ContactHomeViewModel(
+                savedStateHandle = SavedStateHandle(),
                 pageContactUseCase = pageContactUseCase,
                 deleteContactUseCase = mockk<DeleteContactUseCase>(),
                 restoreContactUseCase = mockk<RestoreContactUseCase>(),
@@ -465,7 +476,10 @@ class ContactHomeFilterTest {
         return viewModel
     }
 
-    private fun contactHomeViewModel(contactList: List<ContactListItem>): ContactHomeViewModel {
+    private fun contactHomeViewModel(
+        contactList: List<ContactListItem>,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ): ContactHomeViewModel {
         val pageContactUseCase = mockk<PageContactUseCase>()
         every { pageContactUseCase(parameter = any()) } answers {
             val filter = firstArg<PageContactUseCase.Parameter>().filter
@@ -473,6 +487,7 @@ class ContactHomeFilterTest {
         }
 
         return ContactHomeViewModel(
+            savedStateHandle = savedStateHandle,
             pageContactUseCase = pageContactUseCase,
             deleteContactUseCase = mockk<DeleteContactUseCase>(),
             restoreContactUseCase = mockk<RestoreContactUseCase>(),

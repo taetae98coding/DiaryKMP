@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.web.WebDetail
@@ -27,7 +28,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w480dp-h1200dp")
+@Config(qualifiers = "w480dp-h1200dp")
 class WebAddMemoryRestoreTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -38,7 +39,7 @@ class WebAddMemoryRestoreTest {
     }
 
     @Test
-    fun `TC-4c4a3a10-81da-4dc8-abb9-bc27174952fb TagDetail 웹 탭에서 진입했으면 복원 뒤 입력은 남고 태그는 그 탭의 태그만 선택된다`() {
+    fun `TC-629dab81-b24f-4a0d-b9da-5a5798bf2315 TagDetail 웹 탭에서 진입했으면 복원 뒤 입력과 그 탭의 태그와 더 고른 태그가 남는다`() {
         val initialTag = webTestTag(title = INITIAL_TAG_TITLE)
         val otherTag = webTestTag(title = OTHER_TAG_TITLE)
 
@@ -50,7 +51,7 @@ class WebAddMemoryRestoreTest {
     }
 
     @Test
-    fun `TC-4c4a3a10-81da-4dc8-abb9-bc27174952fb 그 밖의 경로로 진입했으면 복원 뒤 입력은 남고 선택된 태그가 없다`() {
+    fun `TC-629dab81-b24f-4a0d-b9da-5a5798bf2315 그 밖의 경로로 진입했으면 복원 뒤 입력과 더 고른 태그가 남는다`() {
         val otherTag = webTestTag(title = OTHER_TAG_TITLE)
 
         assertMemoryRestore(
@@ -67,12 +68,13 @@ class WebAddMemoryRestoreTest {
     ) {
         val allTagList = listOfNotNull(initialTag, otherTag)
         val tagViewModelList = mutableListOf<EntityAddTagViewModel>()
+        val savedStateHandleList = mutableListOf<SavedStateHandle>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
-            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로 복원할 때마다 진입 경로의 초기값으로 새로 만든다.
+            // 메모리 정리 뒤에는 태그 선택을 들고 있던 객체도 새로 만들어지므로, 앞선 객체의 저장 상태로 새로 만든다.
             val tagViewModel =
                 remember {
-                    tagViewModel(initialTagId = initialTag?.id, allTagList = allTagList).also(tagViewModelList::add)
+                    restoredTagViewModel(savedStateHandleList = savedStateHandleList) { savedStateHandle -> tagViewModel(initialTagId = initialTag?.id, allTagList = allTagList, savedStateHandle = savedStateHandle) }.also(tagViewModelList::add)
                 }
 
             WebAddScreenTestTheme {
@@ -106,18 +108,19 @@ class WebAddMemoryRestoreTest {
         composeRule.headerValueInput().assert(hasText(TYPED_FIRST_HEADER_VALUE))
         composeRule.headerNameInput(row = 1).assert(hasText(TYPED_SECOND_HEADER_NAME))
         composeRule.headerValueInput(row = 1).assert(hasText(TYPED_SECOND_HEADER_VALUE))
-        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertDoesNotExist()
+        composeRule.onNodeWithText(OTHER_TAG_TITLE).assertExists()
         expectedTitleListAfterRestore.forEach { title -> composeRule.onNodeWithText(title).assertExists() }
         composeRule.runOnIdle {
             tagViewModelList
                 .last()
-                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id)
+                .selectionUiState.value.tagIdSet shouldBe setOfNotNull(initialTag?.id, otherTag.id)
         }
     }
 
     private fun tagViewModel(
         initialTagId: Uuid?,
         allTagList: List<Tag>,
+        savedStateHandle: SavedStateHandle,
     ): EntityAddTagViewModel {
         val pageTagUseCase = mockk<PageTagUseCase>()
         every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(allTagList)))
@@ -128,6 +131,7 @@ class WebAddMemoryRestoreTest {
         }
 
         return EntityAddTagViewModel(
+            savedStateHandle = savedStateHandle,
             initialTagId = initialTagId,
             pageTagUseCase = pageTagUseCase,
             getSelectedTagUseCase = getSelectedTagUseCase,
@@ -138,4 +142,15 @@ class WebAddMemoryRestoreTest {
         const val INITIAL_TAG_TITLE = "WebAddRestoreInitialTag"
         const val OTHER_TAG_TITLE = "WebAddRestoreOtherTag"
     }
+}
+
+// 처음에는 빈 저장 상태로, 그 뒤에는 앞선 객체의 저장 상태를 되살린 값으로 만든다.
+private fun restoredTagViewModel(
+    savedStateHandleList: MutableList<SavedStateHandle>,
+    create: (SavedStateHandle) -> EntityAddTagViewModel,
+): EntityAddTagViewModel {
+    val savedStateHandle = savedStateHandleList.lastOrNull()?.let { previous -> SavedStateHandle(initialState = previous.keys().associateWith { key -> previous.get<Any?>(key) }) } ?: SavedStateHandle()
+    savedStateHandleList += savedStateHandle
+
+    return create(savedStateHandle)
 }

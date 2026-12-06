@@ -68,14 +68,14 @@ class UpdateMusicUseCaseTest :
                     updatedAtSlot.captured shouldBe now
                 }
 
-                Then("TC-b1250f18-12cc-4a94-b63d-12afff91b74d 링크의 앞뒤 공백만 없애고 제목과 가수는 그대로 기록한다") {
+                Then("TC-76a61562-ab15-43d7-81bb-9de8dad2acb0 링크, 제목과 가수의 앞뒤 공백을 없애고 기록한다") {
                     val detail = detail(link = "  $YOUTUBE_LINK  ", title = "  곡 제목  ", artist = "  가수  ")
 
                     useCase(parameter = UpdateMusicUseCase.Parameter(id = stored.id, detail = detail)).shouldBeSuccess(1)
 
                     detailSlot.captured.link shouldBe YOUTUBE_LINK
-                    detailSlot.captured.title shouldBe "  곡 제목  "
-                    detailSlot.captured.artist shouldBe "  가수  "
+                    detailSlot.captured.title shouldBe "곡 제목"
+                    detailSlot.captured.artist shouldBe "가수"
                 }
 
                 Then("TC-19e85b92-92f8-4b8a-ad9f-d66c178d9dc6 삭제 여부와 생성 시각과 계정 연결을 바꾸는 저장을 하지 않는다") {
@@ -328,14 +328,14 @@ class UpdateMusicUseCaseTest :
 
         private fun storedDetail(link: String): MusicDetail =
             MusicDetail(
-                title = "stored-title-${Arb.string().next()}",
-                artist = "stored-artist-${Arb.string().next()}",
+                title = "stored-title-${Arb.string().next()}".trim(),
+                artist = "stored-artist-${Arb.string().next()}".trim(),
                 link = link,
             )
 
         private fun detail(
-            title: String = "title-${Arb.string().next()}",
-            artist: String = "artist-${Arb.string().next()}",
+            title: String = "title-${Arb.string().next()}".trim(),
+            artist: String = "artist-${Arb.string().next()}".trim(),
             link: String = YOUTUBE_LINK,
         ): MusicDetail =
             MusicDetail(

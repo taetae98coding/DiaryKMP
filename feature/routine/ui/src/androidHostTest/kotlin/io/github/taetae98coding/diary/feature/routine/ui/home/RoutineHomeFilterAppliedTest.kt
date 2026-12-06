@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
+import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.matchers.shouldBe
@@ -26,7 +27,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineHomeFilterAppliedTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -91,7 +92,7 @@ class RoutineHomeFilterAppliedTest {
         composeRule.waitForIdle()
         filterStateDescription() shouldBe expected
 
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_TODAY_DESCRIPTION).assertExists()
 
@@ -113,7 +114,7 @@ class RoutineHomeFilterAppliedTest {
     private fun assertFilterStateDescriptionInBothViewModes(expected: String?) {
         filterStateDescription() shouldBe expected
 
-        composeRule.onNodeWithContentDescription(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION).performClick()
+        composeRule.clickRoutineHomeMoreMenuItem(DEFAULT_CALENDAR_VIEW_MODE_DESCRIPTION)
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_TODAY_DESCRIPTION).assertExists()
 

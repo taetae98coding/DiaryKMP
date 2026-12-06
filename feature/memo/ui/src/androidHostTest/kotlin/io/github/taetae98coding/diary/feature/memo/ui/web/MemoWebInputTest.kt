@@ -15,7 +15,6 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoWebInputTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -128,7 +127,6 @@ class MemoWebInputTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoWebInputAddChipTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -175,7 +173,6 @@ class MemoWebInputAddChipTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class MemoWebInputNavigationTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -161,6 +161,8 @@ internal class RoutineHomeQuickRecordTestEnvironment {
     val restartRoutineIdList: MutableList<Uuid> = mutableListOf()
     var finishedListNavigationCount: Int = 0
         private set
+    var searchNavigationCount: Int = 0
+        private set
 
     private val summaryList = MutableStateFlow<List<RoutineSummary>>(emptyList())
     private val deletedSummaryMap = mutableMapOf<Uuid, RoutineSummary>()
@@ -247,12 +249,17 @@ internal class RoutineHomeQuickRecordTestEnvironment {
                             entry<RoutineDetailNavKey> { Text(text = ROUTINE_HOME_QUICK_RECORD_DETAIL_CONTENT) }
                             entry<RoutineAddNavKey> { Text(text = ROUTINE_HOME_QUICK_RECORD_ADD_CONTENT) }
                             entry<RoutineFinishedListNavKey> { Text(text = ROUTINE_HOME_QUICK_RECORD_FINISHED_LIST_CONTENT) }
+                            entry<RoutineHomeQuickRecordSearchNavKey> { Text(text = ROUTINE_HOME_QUICK_RECORD_SEARCH_CONTENT) }
                             entry<RoutineHomeNavKey> {
                                 RoutineHomeScreen(
                                     navigateToAdd = { navBackStack.add(RoutineAddNavKey()) },
                                     navigateToDetail = { id ->
                                         detailNavigationList += id
                                         navBackStack.add(RoutineDetailNavKey(id = id))
+                                    },
+                                    navigateToSearch = {
+                                        searchNavigationCount += 1
+                                        navBackStack.add(RoutineHomeQuickRecordSearchNavKey)
                                     },
                                     navigateToFilter = {},
                                     navigateToFinishedList = {
@@ -446,7 +453,15 @@ internal data object RoutineHomeQuickRecordOtherNavKey : ScreenNavKey {
         get() = "Other"
 }
 
+// SearchHome 화면은 이 모듈의 의존이 아니므로 대역을 사용한다.
+internal data object RoutineHomeQuickRecordSearchNavKey : ScreenNavKey {
+    override val screenName: String
+        get() = "Search"
+}
+
 internal const val ROUTINE_HOME_QUICK_RECORD_OTHER_CONTENT: String = "OtherContent"
+internal const val ROUTINE_HOME_QUICK_RECORD_SEARCH_CONTENT: String = "SearchContent"
+internal const val ROUTINE_HOME_QUICK_RECORD_SEARCH_NAME: String = "검색"
 internal const val ROUTINE_HOME_QUICK_RECORD_DETAIL_CONTENT: String = "RoutineDetailContent"
 internal const val ROUTINE_HOME_QUICK_RECORD_ADD_CONTENT: String = "RoutineAddContent"
 internal const val ROUTINE_HOME_QUICK_RECORD_FINISHED_LIST_CONTENT: String = "RoutineFinishedListContent"
@@ -585,7 +600,7 @@ internal fun ComposeTestRule.routineHomeQuickRecordPrimaryDateCount(
 
     return List(nodes.fetchSemanticsNodes().size) { index ->
         val textLayoutResults = mutableListOf<TextLayoutResult>()
-        nodes[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> action(textLayoutResults) }
+        nodes[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> val _ = action(textLayoutResults) }
         textLayoutResults
             .single()
             .layoutInput.style.color

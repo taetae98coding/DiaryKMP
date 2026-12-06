@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@file:OptIn(ExperimentalForeignApi::class, BetaInteropApi::class, ExperimentalAtomicApi::class)
 
 package io.github.taetae98coding.diary.core.network.impl.file.transport
 
@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.io.IOException
 import kotlinx.io.RawSource
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -45,6 +46,9 @@ import platform.Foundation.appendData
 import platform.Foundation.setHTTPMethod
 import platform.Foundation.setValue
 import platform.posix.memcpy
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.resume
 import kotlin.uuid.Uuid
 
@@ -73,21 +77,10 @@ internal class BackgroundSessionFileUploadTransport(
             onComplete = ::onComplete,
         )
 
-    // 같은 식별자로 세션을 다시 만들어야 앞선 실행에서 시작한 전송의 이벤트를 이어 받는다.
-    private val session: NSURLSession =
-        NSURLSession.sessionWithConfiguration(
-            configuration =
-                NSURLSessionConfiguration.backgroundSessionConfigurationWithIdentifier(FILE_UPLOAD_SESSION_IDENTIFIER).apply {
-                    sessionSendsLaunchEvents = true
-                    discretionary = false
-                },
-            delegate = delegate,
-            delegateQueue = NSOperationQueue.mainQueue,
-        )
-
-    init {
-        restoreContinuedUpload()
-    }
+    private val isRestored = AtomicBoolean(false)
+    private val session = AtomicReference<NSURLSession?>(null)
+    private val restoredSession: NSURLSession
+        get() = checkNotNull(session.load()) { "File upload session is not restored." }
 
     override suspend fun upload(
         name: String,
@@ -117,7 +110,7 @@ internal class BackgroundSessionFileUploadTransport(
 
             return withContext(Dispatchers.Main) {
                 suspendCancellableCoroutine { continuation ->
-                    val task = session.uploadTaskWithRequest(request = request, fromFile = NSURL.fileURLWithPath(path.toString()))
+                    val task = restoredSession.uploadTaskWithRequest(request = request, fromFile = NSURL.fileURLWithPath(path.toString()))
 
                     task.uploadTaskDescription =
                         UploadTaskDescription(
@@ -142,6 +135,36 @@ internal class BackgroundSessionFileUploadTransport(
         }
     }
 
+    // 같은 식별자로 세션을 다시 만들어야 앞선 실행에서 시작한 전송의 이벤트를 이어 받는다.
+    // 같은 식별자의 세션은 프로세스에 하나만 있어야 이벤트가 한곳으로 모이므로 처음 부를 때만 만든다.
+    override fun restoreContinuedUpload() {
+        if (!isRestored.compareAndSet(expectedValue = false, newValue = true)) return
+
+        val session =
+            NSURLSession.sessionWithConfiguration(
+                configuration =
+                    NSURLSessionConfiguration.backgroundSessionConfigurationWithIdentifier(FILE_UPLOAD_SESSION_IDENTIFIER).apply {
+                        sessionSendsLaunchEvents = true
+                        discretionary = false
+                    },
+                delegate = delegate,
+                delegateQueue = NSOperationQueue.mainQueue,
+            )
+
+        this.session.store(session)
+        session.getTasksWithCompletionHandler { _, uploadTaskList, _ ->
+            val task =
+                uploadTaskList
+                    .orEmpty()
+                    .filterIsInstance<NSURLSessionTask>()
+                    .firstOrNull { task -> task.taskIdentifier !in pendingUploadMap }
+
+            if (task != null) {
+                continuedUpload.value = task.toContinuedUpload(totalSentBytes = task.countOfBytesSent, totalLength = task.countOfBytesExpectedToSend)
+            }
+        }
+    }
+
     override fun getContinuedUpload(): Flow<ContinuedFileUploadRemoteEntity?> = continuedUpload
 
     override fun getContinuedUploadResult(): Flow<ContinuedFileUploadResultRemoteEntity> = continuedUploadResult.receiveAsFlow()
@@ -162,7 +185,7 @@ internal class BackgroundSessionFileUploadTransport(
 
     private suspend fun getUploadTaskList(): List<NSURLSessionTask> =
         suspendCancellableCoroutine { continuation ->
-            session.getTasksWithCompletionHandler { _, uploadTaskList, _ ->
+            restoredSession.getTasksWithCompletionHandler { _, uploadTaskList, _ ->
                 continuation.resume(uploadTaskList.orEmpty().filterIsInstance<NSURLSessionTask>())
             }
         }
@@ -178,20 +201,6 @@ internal class BackgroundSessionFileUploadTransport(
                 sink.write(multipart.head)
                 openContent().use { source -> sink.transferFrom(source) }
                 sink.write(multipart.tail)
-            }
-        }
-    }
-
-    private fun restoreContinuedUpload() {
-        session.getTasksWithCompletionHandler { _, uploadTaskList, _ ->
-            val task =
-                uploadTaskList
-                    .orEmpty()
-                    .filterIsInstance<NSURLSessionTask>()
-                    .firstOrNull { task -> task.taskIdentifier !in pendingUploadMap }
-
-            if (task != null) {
-                continuedUpload.value = task.toContinuedUpload(totalSentBytes = task.countOfBytesSent, totalLength = task.countOfBytesExpectedToSend)
             }
         }
     }
@@ -230,8 +239,8 @@ internal class BackgroundSessionFileUploadTransport(
                 .orEmpty()
         val result = task.toResult(error = error, responseBody = responseBody)
 
-        // 완료 이벤트는 메인 큐로 오므로 사본 지우기는 앱이 살아 있는 동안 이어지는 범위에서 메인 밖으로 옮긴다. 지우지 못해도 올리기 결과는 이미 정해졌으므로 실패는 무시한다.
-        description?.path?.let { path -> scope.launch { withContext(dispatcher) { runCatching { SystemFileSystem.delete(Path(path), mustExist = false) } } } }
+        // 완료 이벤트는 메인 큐로 오므로 사본 지우기는 앱이 살아 있는 동안 이어지는 범위에서 메인 밖으로 옮긴다.
+        description?.path?.let { path -> scope.launch { deleteCopy(path = path) } }
 
         val pendingUpload = pendingUploadMap.remove(task.taskIdentifier)
 
@@ -241,6 +250,16 @@ internal class BackgroundSessionFileUploadTransport(
             continuedUpload.value = null
             if (error?.code != NSURLErrorCancelled) {
                 continuedUploadResult.trySend(result.toContinuedResult(name = description?.name.orEmpty()))
+            }
+        }
+    }
+
+    // 지우지 못해도 올리기 결과는 이미 정해졌으므로 실패는 무시한다.
+    private suspend fun deleteCopy(path: String) {
+        withContext(dispatcher) {
+            try {
+                SystemFileSystem.delete(Path(path), mustExist = false)
+            } catch (_: IOException) {
             }
         }
     }

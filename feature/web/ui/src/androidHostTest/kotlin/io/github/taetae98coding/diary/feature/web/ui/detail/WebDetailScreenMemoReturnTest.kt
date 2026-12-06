@@ -31,14 +31,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.Clock
 import java.util.TimeZone as JavaTimeZone
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class WebDetailScreenMemoReturnTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -39,7 +39,6 @@ import io.github.taetae98coding.diary.compose.place.PLACE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.tag.TAG_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.web.WEB_CARD_TEST_TAG
-import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.feature.search.api.SearchHomeType
 import io.github.taetae98coding.diary.feature.search.ui.home.dday.SEARCH_HOME_DDAY_LIST_TEST_TAG
 import io.github.taetae98coding.diary.feature.search.ui.home.memo.SEARCH_HOME_MEMO_LIST_TEST_TAG
@@ -63,7 +62,7 @@ import org.robolectric.annotation.Config
 import kotlin.uuid.Uuid
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class SearchHomeScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -146,6 +145,36 @@ class SearchHomeScreenTest {
         )
 
         composeRule.onNodeWithText(web.detail.title).assertIsDisplayed()
+        composeRule.onNodeWithText(memo.detail.title).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 디데이 시작 유형이면 디데이 결과를 먼저 본다`() {
+        val memo = resultMemo()
+        val dday = resultDDay()
+
+        composeRule.setSearchHomeScreen(
+            memoList = listOf(memo),
+            ddayList = listOf(dday),
+            initialType = SearchHomeType.DDAY,
+        )
+
+        composeRule.onNodeWithText(dday.detail.title).assertIsDisplayed()
+        composeRule.onNodeWithText(memo.detail.title).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-a91b6b2d-d824-4dae-b830-f4b893849a0f 루틴 시작 유형이면 루틴 결과를 먼저 본다`() {
+        val memo = resultMemo()
+        val routine = resultRoutine()
+
+        composeRule.setSearchHomeScreen(
+            memoList = listOf(memo),
+            routineList = listOf(routine),
+            initialType = SearchHomeType.ROUTINE,
+        )
+
+        composeRule.onNodeWithText(routine.routine.detail.title).assertIsDisplayed()
         composeRule.onNodeWithText(memo.detail.title).assertDoesNotExist()
     }
 
@@ -623,28 +652,6 @@ class SearchHomeScreenTest {
     }
 
     @Test
-    fun `TC-21971de1-16bd-49cc-aec1-7b35f40b8bb7 메모리 정리 뒤 복원하면 각 유형에서 고른 정렬이 처음 정렬로 돌아간다`() {
-        val place = resultPlace()
-        val restorationTester = StateRestorationTester(composeRule)
-        composeRule.setSearchHomeScreen(placeList = listOf(place), restorationTester = restorationTester)
-        inputQuery()
-        composeRule.selectSearchHomeTab(PLACE_TAB_LABEL)
-        val placeViewModelBeforeRestore = searchPlaceViewModelRef.shouldNotBeNull()
-        composeRule.runOnIdle { placeViewModelBeforeRestore.select(sort = ListSort.RECENTLY_UPDATED) }
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText(RECENTLY_UPDATED_SORT_LABEL).assertIsDisplayed()
-
-        restorationTester.emulateSavedInstanceStateRestore()
-        composeRule.waitForIdle()
-
-        val placeViewModel = searchPlaceViewModelRef.shouldNotBeNull()
-        (placeViewModel === placeViewModelBeforeRestore) shouldBe false
-        composeRule.onNodeWithText(PLACE_TAB_LABEL).assertIsSelected()
-        composeRule.onNodeWithText(TITLE_SORT_LABEL).assertIsDisplayed()
-        composeRule.onNodeWithText(RECENTLY_UPDATED_SORT_LABEL).assertDoesNotExist()
-    }
-
-    @Test
     fun `TC-6df52e63-e8a7-4818-bc66-f337fc2536c7 화면을 떠난 뒤 다시 들어오면 빈 질의와 그때 들어온 경로의 시작 유형으로 시작한다`() {
         var entryCount by mutableIntStateOf(0)
         var initialType by mutableStateOf(SearchHomeType.MEMO)
@@ -792,8 +799,6 @@ class SearchHomeScreenTest {
     private companion object {
         private const val QUERY = "여행"
         private const val RESULT_COUNT = 30
-        private const val TITLE_SORT_LABEL = "Title"
-        private const val RECENTLY_UPDATED_SORT_LABEL = "Recently updated"
         private const val EMPTY_TITLE = "No search results"
         private const val DEFAULT_SORT_DESCRIPTION = "List sort"
         private const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"

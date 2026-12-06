@@ -19,13 +19,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // 루틴 목적지를 다시 선택한 신호가 제품 routineEntry를 거쳐 RoutineHome에 전달되는지를, 루틴 화면만 표시하는 너비에서 검증한다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class RoutineEntryReselectTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -35,14 +34,12 @@ class RoutineEntryReselectTest {
 
     @Before
     fun setUp() {
-        stopKoin()
         resetAndroidUiDispatcher()
         setRoutineListDetailToday(TODAY)
     }
 
     @After
     fun tearDown() {
-        stopKoin()
         releaseRoutineListDetailToday()
     }
 

@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.tag.usecase
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.model.tag.trimmed
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.tag.tagDetail
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
@@ -58,7 +59,12 @@ class AddTagUseCaseTest :
 
                 When("태그를 추가한다") {
                     Then("TC-e22777d8-af82-4f13-940c-e2d3c9f04fee 제목 공백 예외로 실패하고 태그를 저장하지 않는다") {
-                        val detail = Arb.tagDetail().next().copy(title = blankTitle)
+                        val detail =
+                            Arb
+                                .tagDetail()
+                                .next()
+                                .trimmed()
+                                .copy(title = blankTitle)
 
                         val result = useCase(parameter = AddTagUseCase.Parameter(detail = detail))
 
@@ -93,8 +99,18 @@ class AddTagUseCaseTest :
 
             When("공백이 아닌 제목으로 태그를 추가한다") {
                 Then("TC-6b189131-ffb1-40b3-af1f-3a299eddae0e 현재 계정과 연결된 고유한 태그로 저장한다") {
-                    val firstDetail = Arb.tagDetail().next().copy(title = nonBlankTitle())
-                    val secondDetail = Arb.tagDetail().next().copy(title = nonBlankTitle())
+                    val firstDetail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle())
+                    val secondDetail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle())
 
                     val firstId = useCase(parameter = AddTagUseCase.Parameter(detail = firstDetail)).shouldBeSuccess()
                     val secondId = useCase(parameter = AddTagUseCase.Parameter(detail = secondDetail)).shouldBeSuccess()
@@ -106,7 +122,12 @@ class AddTagUseCaseTest :
                 }
 
                 Then("TC-a16e1dca-972f-4c12-af5e-8a2539ac5d9e 입력한 이모지, 제목, 설명, 컬러를 그대로 저장한다") {
-                    val detail = Arb.tagDetail().next().copy(title = nonBlankTitle())
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle())
 
                     val result = useCase(parameter = AddTagUseCase.Parameter(detail = detail))
 
@@ -114,8 +135,21 @@ class AddTagUseCaseTest :
                     tagSlot.captured.detail shouldBe detail
                 }
 
+                Then("TC-dc02d352-5fd2-4457-84aa-e10470dda454 이모지, 제목과 설명은 앞뒤 공백을 지워 저장한다") {
+                    useCase(parameter = AddTagUseCase.Parameter(detail = Arb.tagDetail().next().copy(emoji = " 🎉 ", title = " 여행 ", description = "  가족  "))).shouldBeSuccess()
+
+                    tagSlot.captured.detail.emoji shouldBe "🎉"
+                    tagSlot.captured.detail.title shouldBe "여행"
+                    tagSlot.captured.detail.description shouldBe "가족"
+                }
+
                 Then("TC-54afbe51-7aa0-43a8-b26f-4655006c1a24 이모지를 입력하지 않아도 이모지가 빈 태그로 저장한다") {
-                    val detail = Arb.tagDetail().next().copy(emoji = "", title = nonBlankTitle())
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(emoji = "", title = nonBlankTitle())
 
                     val result = useCase(parameter = AddTagUseCase.Parameter(detail = detail))
 
@@ -125,7 +159,12 @@ class AddTagUseCaseTest :
                 }
 
                 Then("TC-8218e34f-cf4d-4e9c-b8f4-e2ff033dd1bb 설명을 입력하지 않아도 설명이 빈 태그로 저장한다") {
-                    val detail = Arb.tagDetail().next().copy(title = nonBlankTitle(), description = "")
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle(), description = "")
 
                     val result = useCase(parameter = AddTagUseCase.Parameter(detail = detail))
 
@@ -135,7 +174,12 @@ class AddTagUseCaseTest :
                 }
 
                 Then("TC-f9dcded9-62bf-4629-93c1-3ffffb06725e 미완료·미삭제 상태와 추가 시각을 저장한다") {
-                    val detail = Arb.tagDetail().next().copy(title = nonBlankTitle())
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle())
 
                     useCase(parameter = AddTagUseCase.Parameter(detail = detail)).shouldBeSuccess()
 
@@ -175,7 +219,12 @@ class AddTagUseCaseTest :
 
             When("고른 태그와 함께 태그를 추가한다") {
                 Then("TC-1e53dccb-f364-43cc-9777-8428a3247b7c 고른 태그를 도착 태그로 하는 연결을 새 태그와 함께 저장한다") {
-                    val detail = Arb.tagDetail().next().copy(title = nonBlankTitle())
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle())
                     val linkedTagIdSet = List(2) { Arb.kotlinUuid().next() }.toSet()
 
                     val result =
@@ -190,7 +239,12 @@ class AddTagUseCaseTest :
 
             When("태그를 하나도 고르지 않고 태그를 추가한다") {
                 Then("TC-371e7073-94f7-479b-b893-d95ed346f26d 연결 없이 태그를 저장한다") {
-                    val detail = Arb.tagDetail().next().copy(title = nonBlankTitle())
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle())
 
                     val result = useCase(parameter = AddTagUseCase.Parameter(detail = detail))
 
@@ -216,7 +270,12 @@ class AddTagUseCaseTest :
 
             When("공백이 아닌 제목으로 태그를 추가한다") {
                 Then("TC-8b2ffaae-1e63-44a2-a189-983f26c2ea3b 계정 조회 실패를 전달하고 태그를 저장하지 않는다") {
-                    val detail = Arb.tagDetail().next().copy(title = nonBlankTitle())
+                    val detail =
+                        Arb
+                            .tagDetail()
+                            .next()
+                            .trimmed()
+                            .copy(title = nonBlankTitle())
 
                     val result = useCase(parameter = AddTagUseCase.Parameter(detail = detail))
 
@@ -247,7 +306,18 @@ class AddTagUseCaseTest :
 
             When("공백이 아닌 제목으로 태그를 추가한다") {
                 Then("TC-541e8b7e-a72b-4768-ae1e-8a46e49afb9c TC-fc0efa55-9c70-44bb-ae31-8eeaec53668f 태그를 기기에 저장한 뒤 동기화를 한 번 요청한다") {
-                    val result = useCase(parameter = AddTagUseCase.Parameter(detail = Arb.tagDetail().next().copy(title = nonBlankTitle())))
+                    val result =
+                        useCase(
+                            parameter =
+                                AddTagUseCase.Parameter(
+                                    detail =
+                                        Arb
+                                            .tagDetail()
+                                            .next()
+                                            .trimmed()
+                                            .copy(title = nonBlankTitle()),
+                                ),
+                        )
 
                     result.shouldBeSuccess()
                     coVerifyOrder {
@@ -280,7 +350,18 @@ class AddTagUseCaseTest :
 
             When("공백이 아닌 제목으로 태그를 추가한다") {
                 Then("TC-96b04aa8-21c9-43f0-bfda-3adcab0b7862 추가는 성공으로 전달되고 저장한 태그를 되돌리지 않는다") {
-                    val tagId = useCase(parameter = AddTagUseCase.Parameter(detail = Arb.tagDetail().next().copy(title = nonBlankTitle()))).shouldBeSuccess()
+                    val tagId =
+                        useCase(
+                            parameter =
+                                AddTagUseCase.Parameter(
+                                    detail =
+                                        Arb
+                                            .tagDetail()
+                                            .next()
+                                            .trimmed()
+                                            .copy(title = nonBlankTitle()),
+                                ),
+                        ).shouldBeSuccess()
 
                     tagSlot.captured.id shouldBe tagId
                     tagSlot.captured.isDeleted shouldBe false
@@ -308,7 +389,17 @@ class AddTagUseCaseTest :
 
             When("공백이 아닌 제목으로 태그를 추가한다") {
                 Then("TC-197cc6ba-39d2-4103-9201-6f475c8ff995 게스트 계정으로 기기에 저장하고 추가를 성공으로 전달하며 서버 반영 여부는 동기화 요청에 맡긴다") {
-                    useCase(parameter = AddTagUseCase.Parameter(detail = Arb.tagDetail().next().copy(title = nonBlankTitle()))).shouldBeSuccess()
+                    useCase(
+                        parameter =
+                            AddTagUseCase.Parameter(
+                                detail =
+                                    Arb
+                                        .tagDetail()
+                                        .next()
+                                        .trimmed()
+                                        .copy(title = nonBlankTitle()),
+                            ),
+                    ).shouldBeSuccess()
 
                     coVerify(exactly = 1) { accountTagRepository.upsert(account = Account.Guest, tag = any(), linkedTagIdSet = any()) }
                     coVerify(exactly = 1) { requestSyncUseCase(parameter = SyncTrigger.DATA_CHANGED) }
@@ -317,6 +408,6 @@ class AddTagUseCaseTest :
         }
     }) {
     public companion object {
-        private fun nonBlankTitle(): String = "title-${Arb.string().next()}"
+        private fun nonBlankTitle(): String = "title-${Arb.string().next()}".trim()
     }
 }

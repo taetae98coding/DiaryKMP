@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.feature.search.ui.home.memo
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.domain.memo.usecase.DeleteMemoUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.FinishMemoUseCase
@@ -164,6 +165,7 @@ class SearchHomeMemoActionViewModelTest : FunSpec() {
 
         val viewModel: SearchHomeMemoViewModel =
             SearchHomeMemoViewModel(
+                savedStateHandle = SavedStateHandle(),
                 searchMemoUseCase = mockk(),
                 finishMemoUseCase = finishMemoUseCase,
                 restartMemoUseCase = restartMemoUseCase,

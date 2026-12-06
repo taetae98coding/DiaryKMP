@@ -39,7 +39,7 @@ private fun DiaryInputColumnPreview() {
         Surface {
             DiaryInputColumn {
                 repeat(times = 3) { index ->
-                    Text(text = "입력 ${'$'}index")
+                    Text(text = "입력 $index")
                 }
             }
         }

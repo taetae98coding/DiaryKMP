@@ -54,22 +54,6 @@ private fun FileAddFileCardItem(
     val selectedFile = selectedFileProvider()
 
     ListItem(
-        headlineContent = {
-            if (selectedFile == null) {
-                Text(
-                    text = stringResource(Res.string.file_add_no_file_selected),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else {
-                Text(
-                    text = selectedFile.name,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        },
         modifier =
             modifier
                 .heightIn(min = FileAddFileCardDefaults.MinHeight)
@@ -79,7 +63,22 @@ private fun FileAddFileCardItem(
                 { Text(text = file.size.toFileSize().toDisplayText()) }
             },
         leadingContent = { FileIcon() },
-    )
+    ) {
+        if (selectedFile == null) {
+            Text(
+                text = stringResource(Res.string.file_add_no_file_selected),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(
+                text = selectedFile.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 private class SelectedFilePreviewParameter : PreviewParameterProvider<FileUploadSource?> {

@@ -108,7 +108,7 @@ class SupabaseFunctionFileUploadTransportTest :
             if (headersSlot.isCaptured) headersSlot.captured["X-File-Name"].shouldBeNull()
         }
 
-        test("TC-7b857317-8b88-407f-b455-1e794c6f039b 사용자가 적은 제목과 설명을 그대로 함께 보낸다") {
+        test("사용자가 적은 제목과 설명을 그대로 함께 보낸다") {
             listOf(
                 "회의록" to "첫 줄\n둘째 줄",
                 " 앞뒤 공백 " to "",

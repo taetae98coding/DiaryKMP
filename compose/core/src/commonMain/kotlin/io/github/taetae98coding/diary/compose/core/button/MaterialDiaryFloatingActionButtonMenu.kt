@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -40,7 +40,7 @@ internal fun MaterialDiaryFloatingActionButtonMenu(
                 checked = expanded,
                 onCheckedChange = onExpandedChange,
             ) {
-                val isClosing by remember { derivedStateOf { checkedProgress > DiaryFloatingActionButtonMenuDefaults.CLOSE_ICON_PROGRESS } }
+                val isClosing by remember { computedStateOf { checkedProgress > DiaryFloatingActionButtonMenuDefaults.CLOSE_ICON_PROGRESS } }
                 val iconModifier =
                     with(ToggleFloatingActionButtonDefaults) {
                         Modifier.animateIcon(checkedProgress = { checkedProgress })

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Supabase Push"
-  short_description: "flavor별 인증 값으로 Supabase config를 push"
-  default_prompt: "Use $supabase-push to push the Supabase config to the dev or real project the user explicitly named."

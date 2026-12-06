@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 
 // 목록과 상세를 함께 쓰는 동안 목록에서 다른 태그를 고르면 같은 화면이 대상만 바꿔 이어진다.
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "w411dp-h891dp")
 class TagDetailTargetChangeTest {
     @get:Rule
     val composeRule = createComposeRule()
