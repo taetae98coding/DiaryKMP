@@ -60,6 +60,7 @@
 | [Kotlin 2.5 문법을 포맷·정적 분석 도구가 파싱하지 못함](kotlin-2-5-syntax-tooling-support.md) | 보류 | spotless 8.12.0(ktlint 1.8.0), detekt 2.0.0-alpha.7 | spotless의 ktlint 2.x 지원, detekt의 Kotlin 2.5 지원 |
 | [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.5.3, androidx.baselineprofile 1.5.0 | 각 플러그인의 새 버전 |
 | [데스크톱 AOT·AppCDS가 Mac App Store 샌드박스 빌드에서 동작하지 않음](desktop-aot-sandbox.md) | 보류 | Compose Multiplatform 1.13.0 | Compose 플러그인이 샌드박스 서명 전 학습 실행이나 번들 밖 아카이브 위치를 지원 |
+| [App Store pkg의 최소 OS를 앱과 맞추려고 jpackage에 resource 폴더를 직접 넘김](mac-app-store-pkg-minimum-os.md) | 우회 | Compose Multiplatform 1.13.0 | Compose가 pkg 단계에도 `--resource-dir`을 넘김 |
 | [Guava가 참조하는 j2objc 주석이 없어 R8 경고를 끔](guava-j2objc-annotations-r8.md) | 수용한 경고 | Guava 33.2.1(CameraX 1.7.0 전이), AGP 9.5.3 | Guava Android 변형이 j2objc-annotations를 다시 포함 |
 | [coil의 Skiko 버전 불일치 경고 제외](coil-skiko-version-mismatch.md) | 수용한 경고 | Compose Multiplatform 1.13.0, coil 3.6.3 | Compose 1.13의 Skiko로 빌드한 coil 릴리스 |
 | [Robolectric 테스트 사이에 `AndroidUiDispatcher` 예약 상태를 리플렉션으로 비움](robolectric-android-ui-dispatcher-reset.md) | 우회 | Compose UI 1.13.0, Robolectric 4.18.1 | 테스트 규칙이나 Robolectric이 예약 상태를 초기화 |
@@ -74,7 +75,7 @@
 | [coil의 Skia 디코더가 EXIF 방향을 무시함](coil-skia-exif-orientation.md) | 우회 | coil 3.6.3 | non-Android `SkiaImageDecoder`의 EXIF 반영 |
 | [목록·상세 배치의 상세 placeholder를 entry decorator가 감싸지 않음](list-detail-placeholder-decorator.md) | 우회 | adaptive-navigation3 1.4.0-alpha01 | placeholder가 decorator 범위를 받는 릴리스 |
 | [navigation3의 `rememberNavBackStack`이 요소 타입을 `NavKey`로 고정함](nav-back-stack-element-type.md) | 우회 | Navigation 3 1.2.0 | 요소 타입을 받는 오버로드 |
-| [Robolectric SDK 37에서 `basicMarquee` 픽셀 테스트를 SDK 36으로 고정함](robolectric-sdk-37-marquee-capture.md) | 우회 | Robolectric 4.18.1, Compose foundation 1.13.0 | Robolectric이나 Compose foundation 업데이트 |
+| [Robolectric NATIVE 픽셀 테스트를 SDK 36으로 고정함](robolectric-sdk-37-marquee-capture.md) | 우회 | Robolectric 4.18.1, Compose foundation 1.13.0 | Robolectric이나 Compose foundation 업데이트 |
 | [Compose 1.13에서 다이얼로그 입력 칸을 처음 열 때 키보드가 간헐적으로 열리지 않음](compose-dialog-keyboard-intermittent.md) | 보류 | Compose Multiplatform 1.13.0 | 고쳐진 Compose foundation |
 
 ### 해소

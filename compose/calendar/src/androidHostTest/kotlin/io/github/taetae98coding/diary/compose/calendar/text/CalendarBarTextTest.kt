@@ -25,6 +25,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.roundToInt
 
@@ -127,6 +128,7 @@ class CalendarBarTextTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `지정한 색이 색상 바에 표시된다`() {
         composeRule.setContent {
             DiaryTheme {
@@ -143,6 +145,7 @@ class CalendarBarTextTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `색을 지정하지 않으면 색상 바에 화면 기본 글자색을 사용한다`() {
         composeRule.setContent {
             DiaryTheme {

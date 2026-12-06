@@ -15,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
@@ -54,6 +55,7 @@ class TagLinkInputTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `연결한 태그의 컬러가 바뀌면 칩의 컬러 표시에 반영된다`() {
         val tag = testTag(title = WORK_TAG_TITLE)
         val originalColor = Color(tag.detail.color)

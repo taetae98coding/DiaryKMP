@@ -3,6 +3,7 @@ import io.github.taetae98coding.diary.buildlogic.localProperties
 import org.gradle.api.tasks.JavaExec
 import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -39,6 +40,8 @@ private val isMacAppStore = providers.gradleProperty("diary.mac.appStore").map(S
 private val macProvisioningProfile = providers.gradleProperty("diary.mac.provisioningProfile")
 private val macRuntimeProvisioningProfile = providers.gradleProperty("diary.mac.runtimeProvisioningProfile")
 private val macAppResourcesDir = layout.buildDirectory.dir("macAppResources")
+private val macPkgResourcesDir = layout.buildDirectory.dir("macPkgResources")
+private val macMinimumSystemVersion = "12.0"
 
 // 샌드박스 앱은 번들 밖에 풀어 둔 네이티브 라이브러리를 불러올 수 없으므로, SQLite 드라이버의 라이브러리를 번들 resources로 옮긴다.
 private val prepareMacAppResources =
@@ -51,6 +54,32 @@ private val prepareMacAppResources =
             includeEmptyDirs = false
         }
         into(macAppResourcesDir)
+    }
+
+// App Store는 pkg의 product definition에 적힌 최소 OS가 앱의 LSMinimumSystemVersion과 같아야 받는다(ITMS 90264).
+// Compose는 앱 이미지를 만들 때만 --resource-dir을 넘겨, 앱 이미지로 pkg를 만드는 jpackage가 기본값(10.11)을 적으므로 직접 넘긴다.
+private val prepareMacPkgResources =
+    tasks.register("prepareMacPkgResources") {
+        val productDefinition = macPkgResourcesDir.map { directory -> directory.file("product-def.plist") }
+        val minimumSystemVersion = macMinimumSystemVersion
+        inputs.property("minimumSystemVersion", minimumSystemVersion)
+        outputs.file(productDefinition)
+        doLast {
+            productDefinition.get().asFile.writeText(
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+                <plist version="1.0">
+                <dict>
+                    <key>os</key>
+                    <array>
+                        <string>$minimumSystemVersion</string>
+                    </array>
+                </dict>
+                </plist>
+                """.trimIndent(),
+            )
+        }
     }
 
 kotlin {
@@ -101,7 +130,7 @@ compose.desktop {
                 bundleID = buildKonfigFlavor.map { if (it == "dev") "${BuildLogic.NAMESPACE}.dev" else BuildLogic.NAMESPACE }.get()
                 packageBuildVersion = BuildLogic.VERSION_CODE.toString()
                 appCategory = "public.app-category.productivity"
-                minimumSystemVersion = "12.0"
+                minimumSystemVersion = macMinimumSystemVersion
                 infoPlist {
                     extraKeysRawXml =
                         """
@@ -121,6 +150,13 @@ compose.desktop {
                 }
             }
         }
+    }
+}
+
+tasks.withType<AbstractJPackageTask>().matching { it.name.endsWith("Pkg") }.configureEach {
+    if (isMacAppStore.get()) {
+        dependsOn(prepareMacPkgResources)
+        freeArgs.addAll(macPkgResourcesDir.map { directory -> listOf("--resource-dir", directory.asFile.absolutePath) })
     }
 }
 

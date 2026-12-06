@@ -13,10 +13,12 @@ import io.kotest.property.arbitrary.next
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36])
 class QrCodePngTest {
     @Test
     fun `TC-5ff8fed9-81e7-4b57-992f-bc421e8bc340 공유 이미지는 QR을 흰 바탕에 네 칸 이상의 여백을 두고 그린다`() {

@@ -71,6 +71,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -195,6 +196,7 @@ class CalendarTimetableScreenDisplayTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(sdk = [36])
     fun `공휴일 이름은 쉬는 날 여부에 따라 서로 다르게 표현된다`() {
         var holidayColor = Color.Unspecified
         var nonHolidayNameColor = Color.Unspecified
