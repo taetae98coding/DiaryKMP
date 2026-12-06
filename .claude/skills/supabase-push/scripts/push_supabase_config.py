@@ -331,14 +331,15 @@ def main(argv: Sequence[str]) -> int:
             child_env.pop(name, None)
         child_env.update(resolved_env)
 
+        # CLI v3는 TTY가 없으면 --yes 없이 원격 설정을 바꾸지 않는다. 차이 확인은 원격을 바꾸지 않으므로 붙이지 않는다.
         command = (
             supabase,
             "--workdir",
             str(root),
             "config",
             "diff" if args.diff else "push",
-            "--project-ref",
-            project_ref,
+            f"--remote={project_ref}",
+            *(() if args.diff else ("--yes",)),
         )
         return subprocess.run(command, cwd=root, env=child_env, check=False).returncode
     except PreflightError as error:

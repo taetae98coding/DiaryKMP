@@ -230,7 +230,7 @@ verify_jwt = false
 
 # 위 설정은 dev(project_id) 기준이며, client_id/secret은 push 시점 env로 주입된다.
 # dev/real 간 설정 차이가 없어 real은 project_id만 지정해 base 설정을 상속한다.
-# dev  배포: supabase config push --project-ref ljsscxmqzsoulswmwsia
-# real 배포: supabase config push --project-ref zsippzmbsjvkskkfxijl
+# dev  배포: supabase config push --remote=ljsscxmqzsoulswmwsia
+# real 배포: supabase config push --remote=zsippzmbsjvkskkfxijl
 [remotes.real]
 project_id = "zsippzmbsjvkskkfxijl"
