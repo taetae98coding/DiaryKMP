@@ -10,12 +10,13 @@ project_ref="${1:-ljsscxmqzsoulswmwsia}"
 repository_root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$repository_root"
 
+# Supabase CLI v3는 TTY가 없으면 원격 DB에 쓰는 문장을 확인 없이 실행하지 않는다. 조회는 --read-only로, 롤백으로 끝나는 검사 SQL은 --yes로 실행한다.
 query_json() {
-  supabase db query --linked --project-ref "$project_ref" "$@" -o json 2>/dev/null
+  supabase db query --remote="$project_ref" "$@" -o json 2>/dev/null
 }
 
 applied_versions="$(
-  query_json "select version from supabase_migrations.schema_migrations" |
+  query_json --read-only "select version from supabase_migrations.schema_migrations" |
     python3 -c 'import json, sys; print("\n".join(row["version"] for row in json.load(sys.stdin)["rows"]))'
 )"
 
@@ -54,9 +55,9 @@ SQL
 
 echo "plpgsql_check: $project_ref" >&2
 
-if ! result="$(query_json -f "$check_sql")"; then
+if ! result="$(query_json --yes -f "$check_sql")"; then
   echo "검사 SQL을 실행하지 못했다. 미배포 마이그레이션이 트랜잭션 안에서 실패했을 수 있다." >&2
-  supabase db query --linked --project-ref "$project_ref" -f "$check_sql" >&2 || true
+  supabase db query --remote="$project_ref" --yes -f "$check_sql" >&2 || true
   exit 1
 fi
 
