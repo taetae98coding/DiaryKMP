@@ -295,6 +295,8 @@ Screen이 만든 인스턴스는 파라미터로 내려보낸다. 요청과 조�
 
 **가로 시스템 영역은 `AppNavigation`이 `NavDisplay`에 `Modifier.navigationHorizontalInsetsPadding()`으로 한 번 피하고 소비한다.** 목록·상세 배치처럼 화면 여럿이 가로로 나란히 놓이면 각 화면의 `Scaffold`가 같은 가로 inset을 따로 피해 시작 쪽이 아닌 화면의 본문이 그만큼 밀린다. iPad의 탭 사이드바는 사이드바 너비를 시작 쪽 safe area로 보고하므로 상세 영역이 사이드바 너비만큼 밀렸다. 화면은 `DiaryScaffoldDefaults.contentWindowInsets`를 그대로 쓰고 가로 inset을 따로 피하거나 소비하지 않는다.
 
+**목록·상세 배치에서 두 영역을 함께 표시하는 동안의 소프트 키보드는 `AppNavigation`의 `ListDetailImePaddingNavEntryDecorator`가 entry마다 한 번 피하고 소비한다.** 입력이 없는 목록 화면은 `ScaffoldDefaults.contentWindowInsets`를 써서, 상세 영역의 입력이 연 키보드가 목록 아래쪽을 가리고 끝까지 스크롤할 수 없었다. 목록 화면의 `Scaffold`를 화면마다 바꾸지 않으며, 한 영역만 표시할 때는 decorator가 아무것도 하지 않는다. 소비한 높이는 안쪽 `Scaffold`의 아래쪽 inset에서 빠지므로 `DiaryScaffoldDefaults.contentWindowInsets`를 쓰는 화면도 여백이 두 번 들어가지 않는다. entry 안에서 `WindowInsets.ime`의 값을 직접 읽어(`asPaddingValues()`, `getBottom()`) 여백으로 쓰면 소비가 반영되지 않아 두 번 들어간다.
+
 **`Modifier.fitInside(WindowInsetsRulers.Xxx.current)`는 본문 일부만 시스템 영역을 피하고 나머지는 그대로 두어야 할 때만 쓴다.** 예: 소프트 키보드가 열릴 때 결과 영역만 줄이고 상단 바와 탭 행은 키보드와 관계없이 제자리에 두는 경우. 여러 영역을 함께 피할 때는 `RectRulers.innermostOf(...)`로 묶고, 붙이는 노드는 `fillMaxSize`나 `weight`처럼 앞선 modifier나 부모가 크기를 정한 자리에 둔다. ([WindowInsetsRulers](https://developer.android.com/develop/ui/compose/system/evaluate-rulers))
 
 rulers는 배치 단계에서만 값을 주므로 다음을 품는 영역에는 쓰지 않고 `DiaryScaffoldDefaults.contentWindowInsets`나 `innerPadding`을 쓴다.
