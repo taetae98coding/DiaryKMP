@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.feature.memo.ui.place
 
 import androidx.compose.animation.animateBounds
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -48,7 +49,16 @@ internal fun MemoPlaceScrollableFlexBox(
     mapState: DiaryMapState? = null,
     placeListProvider: () -> List<Place> = { emptyList() },
 ) {
-    DiaryScrollableChipFlexBox(modifier = modifier) {
+    DiaryScrollableChipFlexBox(
+        modifier = modifier,
+        contentPadding =
+            PaddingValues(
+                start = DiaryTheme.dimens.screenHorizontalPadding,
+                top = DiaryTheme.dimens.screenVerticalPadding,
+                end = DiaryTheme.dimens.screenHorizontalPadding,
+                bottom = MemoPlaceCardDefaults.FloatingButtonClearance,
+            ),
+    ) {
         PlaceChips(
             onPlaceClick = onPlaceClick,
             onAddClick = onAddClick,

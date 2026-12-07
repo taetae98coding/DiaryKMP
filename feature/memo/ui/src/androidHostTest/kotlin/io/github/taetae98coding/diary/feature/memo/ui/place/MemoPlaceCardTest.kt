@@ -4,9 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -14,9 +16,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.kotest.matchers.comparables.shouldBeGreaterThan
+import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -214,8 +219,90 @@ class MemoPlaceCardTest {
         composeRule.onNodeWithText(lastPlaceTitle).assertIsDisplayed()
     }
 
+    @Test
+    @Config(qualifiers = "w400dp-h800dp")
+    fun `높이를 지정받은 장소 카드는 칩이 한 줄이면 줄을 떠 있는 버튼이 덮는 높이보다 위에 둔다`() {
+        composeRule.setFillHeightMemoPlaceCard(height = FILL_HEIGHT_CARD_HEIGHT) { placeCardUiState() }
+
+        chipBottom(text = DEFAULT_PLACE_SELECT_LABEL) shouldBeLessThanOrEqualTo FLOATING_BUTTON_TOP
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp")
+    fun `높이를 지정받은 장소 카드는 칩이 한 줄이면 줄을 떠 있는 버튼 여백을 뺀 자리의 세로 가운데에 둔다`() {
+        composeRule.setFillHeightMemoPlaceCard(height = FILL_HEIGHT_CARD_HEIGHT) { placeCardUiState() }
+
+        val topSpace = chipTop(text = DEFAULT_PLACE_SELECT_LABEL) - (CHIP_AREA_TOP + SCREEN_VERTICAL_PADDING)
+        val bottomSpace = FILL_HEIGHT_CARD_HEIGHT - FLOATING_BUTTON_CLEARANCE - chipBottom(text = DEFAULT_PLACE_SELECT_LABEL)
+
+        topSpace shouldBe bottomSpace
+        topSpace shouldBeGreaterThan 0.dp
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp")
+    fun `높이를 지정받은 장소 카드는 칩이 두 줄이면 끝까지 스크롤했을 때 마지막 줄을 떠 있는 버튼보다 항목 간격만큼 위에 둔다`() {
+        val placeList = List(size = TWO_LINE_PLACE_COUNT) { index -> testPlace(title = "$TWO_LINE_PLACE_TITLE_PREFIX$index") }
+        composeRule.setFillHeightMemoPlaceCard(height = FILL_HEIGHT_CARD_HEIGHT) { placeCardUiState(selectedPlaceList = placeList) }
+        val firstPlaceTitle = placeList.first().detail.title
+
+        chipTop(text = firstPlaceTitle) shouldBe CHIP_AREA_TOP + SCREEN_VERTICAL_PADDING
+        chipBottom(text = DEFAULT_PLACE_SELECT_LABEL) - chipTop(text = firstPlaceTitle) shouldBe CHIP_HEIGHT * 2 + ITEM_SPACING
+
+        scrollChipAreaToEnd()
+
+        chipBottom(text = DEFAULT_PLACE_SELECT_LABEL) shouldBe FLOATING_BUTTON_TOP - ITEM_SPACING
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp")
+    fun `높이를 지정받은 장소 카드는 칩이 칩 영역보다 많아도 끝까지 스크롤하면 마지막 줄을 떠 있는 버튼보다 항목 간격만큼 위에 둔다`() {
+        composeRule.setFillHeightMemoPlaceCard(height = FILL_HEIGHT_CARD_HEIGHT) { placeCardUiState(selectedPlaceList = scrollTestPlaceList()) }
+
+        scrollChipAreaToEnd()
+
+        chipBottom(text = DEFAULT_PLACE_SELECT_LABEL) shouldBe FLOATING_BUTTON_TOP - ITEM_SPACING
+    }
+
+    @Test
+    fun `카드 높이가 정해지지 않으면 칩이 한 줄일 때 줄을 칩 영역의 세로 가운데에 둔다`() {
+        composeRule.setMemoPlaceCard(uiStateProvider = { placeCardUiState() })
+        val cardBottom = composeRule.memoPlaceCardHeight()
+
+        val topSpace = chipTop(text = DEFAULT_PLACE_SELECT_LABEL) - (cardBottom - CHIP_AREA_HEIGHT)
+        val bottomSpace = cardBottom - chipBottom(text = DEFAULT_PLACE_SELECT_LABEL)
+
+        topSpace shouldBe bottomSpace
+    }
+
+    private fun chipTop(text: String): Dp = composeRule.onNodeWithText(text).getUnclippedBoundsInRoot().top
+
+    private fun chipBottom(text: String): Dp = composeRule.onNodeWithText(text).getUnclippedBoundsInRoot().bottom
+
+    private fun scrollChipAreaToEnd() {
+        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0F, SCROLL_TO_END) }
+        composeRule.waitForIdle()
+    }
+
     private companion object {
         // 지도 영역과 칩 영역이 함께 들어가는 높이다.
         private val FILL_HEIGHT_CARD_HEIGHT = 400.dp
+
+        private val CHIP_AREA_HEIGHT = 150.dp
+        private val CHIP_AREA_TOP = FILL_HEIGHT_CARD_HEIGHT - CHIP_AREA_HEIGHT
+        private val SCREEN_VERTICAL_PADDING = 16.dp
+        private val ITEM_SPACING = 8.dp
+        private val CHIP_HEIGHT = 36.dp
+        private val FLOATING_BUTTON_CLEARANCE = 64.dp
+
+        // 떠 있는 버튼은 높이 56dp로 카드 아래 가장자리에 맞닿아 놓인다.
+        private val FLOATING_BUTTON_TOP = FILL_HEIGHT_CARD_HEIGHT - 56.dp
+
+        // 너비 400dp에서 장소 추가 칩까지 두 줄이 되는 개수다.
+        private const val TWO_LINE_PLACE_COUNT = 5
+        private const val TWO_LINE_PLACE_TITLE_PREFIX = "MemoPlaceTwoLine"
+
+        // 스크롤 끝까지 이동하기 위해 칩 영역보다 충분히 큰 값이다.
+        private const val SCROLL_TO_END = 10_000F
     }
 }

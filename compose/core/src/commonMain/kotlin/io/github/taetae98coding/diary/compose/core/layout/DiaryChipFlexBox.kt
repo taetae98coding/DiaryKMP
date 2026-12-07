@@ -1,5 +1,7 @@
 package io.github.taetae98coding.diary.compose.core.layout
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -9,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
@@ -27,6 +30,7 @@ public fun DiaryChipFlexBox(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = DiaryTheme.dimens.chipAreaHeight),
+        contentPadding = DiaryTheme.dimens.screenPaddingValues,
         content = content,
     )
 }
@@ -39,6 +43,7 @@ public fun DiaryChipFlexBox(
 @Composable
 public fun DiaryScrollableChipFlexBox(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = DiaryTheme.dimens.screenPaddingValues,
     content: @Composable LookaheadScope.() -> Unit,
 ) {
     ChipFlexBox(
@@ -47,6 +52,7 @@ public fun DiaryScrollableChipFlexBox(
                 .fillMaxWidth()
                 .height(DiaryTheme.dimens.chipAreaHeight)
                 .verticalScroll(rememberScrollState()),
+        contentPadding = contentPadding,
         content = content,
     )
 }
@@ -54,13 +60,20 @@ public fun DiaryScrollableChipFlexBox(
 @Composable
 private fun ChipFlexBox(
     modifier: Modifier,
+    contentPadding: PaddingValues,
     content: @Composable LookaheadScope.() -> Unit,
 ) {
     // 여백은 스크롤 안쪽에 두어 칩과 함께 움직이게 한다. 스크롤 바깥에 두면 첫 줄 위와 마지막 줄 아래에 여백이 남지 않는다.
-    DiaryFlexBox(
-        modifier = modifier.padding(DiaryTheme.dimens.screenPaddingValues),
-        content = content,
-    )
+    // 줄 묶음의 세로 가운데 정렬은 FlexBox의 alignContent 대신 바깥 Box가 맡는다. DiaryFlexBox는 줄 묶음 높이만 차지한다.
+    Box(
+        modifier = modifier.padding(contentPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        DiaryFlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            content = content,
+        )
+    }
 }
 
 @ComponentPreview
