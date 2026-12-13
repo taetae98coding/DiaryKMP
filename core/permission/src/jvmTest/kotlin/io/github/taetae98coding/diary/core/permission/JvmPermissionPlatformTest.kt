@@ -9,7 +9,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 
 class JvmPermissionPlatformTest :
     FunSpec({
@@ -52,6 +56,77 @@ class JvmPermissionPlatformTest :
                 permissionManager.refresh(Permission.NOTIFICATION)
 
                 permissionManager.isGranted(Permission.NOTIFICATION).first() shouldBe (status == UNAuthorizationStatus.AUTHORIZED)
+            }
+        }
+
+        test("TC-b34f6ade-55e3-4a88-b93a-e9ceb1539f8d 데스크톱 앱에서 알림 요청 중에 시작된 카메라 요청은 응답한 뒤 표시된다") {
+            runTest {
+                val notificationResponse = CompletableDeferred<Boolean>()
+                val cameraResponse = CompletableDeferred<Boolean>()
+                val notificationAuthorization = notificationAuthorization(status = UNAuthorizationStatus.NOT_DETERMINED, respond = notificationResponse::await)
+                val cameraAuthorization = cameraAuthorization(status = AVAuthorizationStatus.NOT_DETERMINED, respond = cameraResponse::await)
+
+                val notificationResult = async { permissionManager(notificationAuthorization = notificationAuthorization).request(Permission.NOTIFICATION) }
+                runCurrent()
+                val cameraResult = async { permissionManager(cameraAuthorization = cameraAuthorization).request(Permission.CAMERA) }
+                runCurrent()
+
+                coVerify(exactly = 1) { notificationAuthorization.requestAuthorization(any()) }
+                coVerify(exactly = 0) { cameraAuthorization.requestAccess() }
+
+                notificationResponse.complete(true)
+                runCurrent()
+
+                coVerify(exactly = 1) { cameraAuthorization.requestAccess() }
+
+                cameraResponse.complete(false)
+
+                notificationResult.await() shouldBe PermissionResult.GRANTED
+                cameraResult.await() shouldBe PermissionResult.DENIED
+            }
+        }
+
+        test("TC-b34f6ade-55e3-4a88-b93a-e9ceb1539f8d 데스크톱 앱에서 앞선 요청을 띄운 화면이 사라져도 다음 요청은 응답한 뒤 표시된다") {
+            runTest {
+                val notificationResponse = CompletableDeferred<Boolean>()
+                val cameraAuthorization = cameraAuthorization(status = AVAuthorizationStatus.NOT_DETERMINED, response = true)
+
+                val notificationResult =
+                    async {
+                        permissionManager(notificationAuthorization = notificationAuthorization(status = UNAuthorizationStatus.NOT_DETERMINED, respond = notificationResponse::await))
+                            .request(Permission.NOTIFICATION)
+                    }
+                runCurrent()
+                val cameraResult = async { permissionManager(cameraAuthorization = cameraAuthorization).request(Permission.CAMERA) }
+                runCurrent()
+
+                notificationResult.cancel()
+                runCurrent()
+
+                coVerify(exactly = 0) { cameraAuthorization.requestAccess() }
+
+                notificationResponse.complete(false)
+
+                cameraResult.await() shouldBe PermissionResult.GRANTED
+                coVerify(exactly = 1) { cameraAuthorization.requestAccess() }
+            }
+        }
+
+        test("TC-be66527f-e893-4d06-a6d6-8a38797d3955 데스크톱 앱에서 함께 시작된 카메라 요청 중 앞선 요청을 허용하면 뒤 요청은 이미 허용이다") {
+            runTest {
+                val cameraResponse = CompletableDeferred<Boolean>()
+                val cameraAuthorization = cameraAuthorization(status = AVAuthorizationStatus.NOT_DETERMINED, respond = cameraResponse::await)
+
+                val firstResult = async { permissionManager(cameraAuthorization = cameraAuthorization).request(Permission.CAMERA) }
+                runCurrent()
+                val secondResult = async { permissionManager(cameraAuthorization = cameraAuthorization).request(Permission.CAMERA) }
+                runCurrent()
+
+                cameraResponse.complete(true)
+
+                firstResult.await() shouldBe PermissionResult.GRANTED
+                secondResult.await() shouldBe PermissionResult.ALREADY_GRANTED
+                coVerify(exactly = 1) { cameraAuthorization.requestAccess() }
             }
         }
 
@@ -141,12 +216,17 @@ private fun permissionManager(
 private fun notificationAuthorization(
     status: UNAuthorizationStatus,
     response: Boolean?,
+): JvmNotificationAuthorization = notificationAuthorization(status = status, respond = { checkNotNull(response) })
+
+private fun notificationAuthorization(
+    status: UNAuthorizationStatus,
+    respond: suspend () -> Boolean,
 ): JvmNotificationAuthorization {
     var currentStatus = status
     val notificationAuthorization = mockk<JvmNotificationAuthorization>()
     coEvery { notificationAuthorization.status() } answers { currentStatus }
-    coEvery { notificationAuthorization.requestAuthorization(any()) } answers {
-        val isGranted = checkNotNull(response)
+    coEvery { notificationAuthorization.requestAuthorization(any()) } coAnswers {
+        val isGranted = respond()
         currentStatus = if (isGranted) UNAuthorizationStatus.AUTHORIZED else UNAuthorizationStatus.DENIED
         isGranted
     }
@@ -157,12 +237,17 @@ private fun notificationAuthorization(
 private fun cameraAuthorization(
     status: AVAuthorizationStatus,
     response: Boolean?,
+): JvmCameraAuthorization = cameraAuthorization(status = status, respond = { checkNotNull(response) })
+
+private fun cameraAuthorization(
+    status: AVAuthorizationStatus,
+    respond: suspend () -> Boolean,
 ): JvmCameraAuthorization {
     var currentStatus = status
     val cameraAuthorization = mockk<JvmCameraAuthorization>()
     every { cameraAuthorization.status() } answers { currentStatus }
-    coEvery { cameraAuthorization.requestAccess() } answers {
-        val isGranted = checkNotNull(response)
+    coEvery { cameraAuthorization.requestAccess() } coAnswers {
+        val isGranted = respond()
         currentStatus = if (isGranted) AVAuthorizationStatus.AUTHORIZED else AVAuthorizationStatus.DENIED
         isGranted
     }

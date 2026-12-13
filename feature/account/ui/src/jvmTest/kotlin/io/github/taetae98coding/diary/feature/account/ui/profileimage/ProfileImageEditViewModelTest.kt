@@ -3,7 +3,7 @@
 package io.github.taetae98coding.diary.feature.account.ui.profileimage
 
 import app.cash.turbine.test
-import io.github.taetae98coding.diary.core.model.file.FileUri
+import io.github.taetae98coding.diary.core.testing.file.fileUri
 import io.github.taetae98coding.diary.core.testing.image.imageCropRegion
 import io.github.taetae98coding.diary.domain.account.usecase.ChangeProfileImageUseCase
 import io.kotest.core.spec.style.FunSpec
@@ -12,7 +12,6 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
-import io.kotest.property.arbitrary.string
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -47,7 +46,7 @@ class ProfileImageEditViewModelTest : FunSpec() {
                 coEvery { useCase(any()) } coAnswers { Result.success(completion.await()) }
                 val viewModel = ProfileImageEditViewModel(changeProfileImageUseCase = useCase)
 
-                viewModel.changeProfileImage(uri = fileUri(), cropRegion = Arb.imageCropRegion().next())
+                viewModel.changeProfileImage(uri = Arb.fileUri().next(), cropRegion = Arb.imageCropRegion().next())
                 runCurrent()
 
                 viewModel.uiState.value.isInProgress
@@ -68,9 +67,9 @@ class ProfileImageEditViewModelTest : FunSpec() {
                 coEvery { useCase(any()) } coAnswers { Result.success(completion.await()) }
                 val viewModel = ProfileImageEditViewModel(changeProfileImageUseCase = useCase)
 
-                viewModel.changeProfileImage(uri = fileUri(), cropRegion = Arb.imageCropRegion().next())
+                viewModel.changeProfileImage(uri = Arb.fileUri().next(), cropRegion = Arb.imageCropRegion().next())
                 runCurrent()
-                viewModel.changeProfileImage(uri = fileUri(), cropRegion = Arb.imageCropRegion().next())
+                viewModel.changeProfileImage(uri = Arb.fileUri().next(), cropRegion = Arb.imageCropRegion().next())
                 runCurrent()
                 completion.complete(Unit)
                 advanceUntilIdle()
@@ -86,7 +85,7 @@ class ProfileImageEditViewModelTest : FunSpec() {
                 val viewModel = ProfileImageEditViewModel(changeProfileImageUseCase = useCase)
 
                 viewModel.effect.test {
-                    viewModel.changeProfileImage(uri = fileUri(), cropRegion = Arb.imageCropRegion().next())
+                    viewModel.changeProfileImage(uri = Arb.fileUri().next(), cropRegion = Arb.imageCropRegion().next())
                     advanceUntilIdle()
 
                     awaitItem() shouldBe ProfileImageEditEffect.ChangeSucceeded
@@ -102,14 +101,14 @@ class ProfileImageEditViewModelTest : FunSpec() {
                 val viewModel = ProfileImageEditViewModel(changeProfileImageUseCase = useCase)
 
                 viewModel.effect.test {
-                    viewModel.changeProfileImage(uri = fileUri(), cropRegion = Arb.imageCropRegion().next())
+                    viewModel.changeProfileImage(uri = Arb.fileUri().next(), cropRegion = Arb.imageCropRegion().next())
                     advanceUntilIdle()
 
                     awaitItem() shouldBe ProfileImageEditEffect.ChangeFailed
                     viewModel.uiState.value.isInProgress
                         .shouldBeFalse()
 
-                    viewModel.changeProfileImage(uri = fileUri(), cropRegion = Arb.imageCropRegion().next())
+                    viewModel.changeProfileImage(uri = Arb.fileUri().next(), cropRegion = Arb.imageCropRegion().next())
                     advanceUntilIdle()
 
                     awaitItem() shouldBe ProfileImageEditEffect.ChangeFailed
@@ -120,7 +119,7 @@ class ProfileImageEditViewModelTest : FunSpec() {
 
         test("TC-43d7c75f-d9f1-4c4a-93c8-8c391112198e 사진의 위치와 남길 영역을 그대로 담아 반영을 요청한다") {
             runTest(mainDispatcher) {
-                val uri = fileUri()
+                val uri = Arb.fileUri().next()
                 val cropRegion = Arb.imageCropRegion().next()
                 val useCase = mockk<ChangeProfileImageUseCase>()
                 coEvery { useCase(any()) } returns Result.success(Unit)
@@ -132,9 +131,5 @@ class ProfileImageEditViewModelTest : FunSpec() {
                 coVerify(exactly = 1) { useCase(ChangeProfileImageUseCase.Parameter(uri = uri, cropRegion = cropRegion)) }
             }
         }
-    }
-
-    public companion object {
-        private fun fileUri(): FileUri = FileUri("content://photo/${Arb.string().next()}")
     }
 }

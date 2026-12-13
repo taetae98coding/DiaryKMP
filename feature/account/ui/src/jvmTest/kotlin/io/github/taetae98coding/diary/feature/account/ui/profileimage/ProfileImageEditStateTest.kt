@@ -5,6 +5,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import io.github.taetae98coding.diary.core.model.file.FileUri
 import io.github.taetae98coding.diary.core.model.image.ImageCropRegion
+import io.github.taetae98coding.diary.core.testing.file.fileUri
+import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPickResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.nulls.shouldBeNull
@@ -12,7 +14,6 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
-import io.kotest.property.arbitrary.string
 
 private const val TOLERANCE = 0.0001F
 private val FrameSize = Size(width = 300F, height = 300F)
@@ -91,7 +92,7 @@ class ProfileImageEditStateTest :
 
         test("TC-ae7330e6-2b67-4116-9a78-6f58a737250f 사진을 고르면 불러오는 상태가 되고 읽으면 처음 상태의 영역이 잡힌다") {
             val state = ProfileImageEditState()
-            val uri = FileUri("content://photo/${Arb.string().next()}")
+            val uri = Arb.fileUri().next()
 
             state.changePhoto(uri = uri)
 
@@ -119,19 +120,31 @@ class ProfileImageEditStateTest :
             state.centerY shouldBe 0.5F
         }
 
-        test("TC-a16507ba-f2f9-4081-acb1-b2d15e377b73 같은 사진을 다시 고르면 읽은 사진을 그대로 두고 영역만 처음 상태로 돌아간다") {
+        test("TC-9fbb058a-e50b-4961-b56a-b042b875b440 같은 사진을 다시 고르면 다시 읽도록 불러오는 상태로 돌아가고 영역이 처음 상태로 돌아간다") {
             val state = readyState(width = 400, height = 200)
-            val ready = state.photo
+            val pickCount = state.pickCount
             state.transform(pan = Offset(x = -FrameSize.width, y = 0F), zoomChange = 2F, centroid = FrameSize.center(), frameSize = FrameSize)
 
             state.changePhoto(uri = state.uri.shouldNotBeNull())
 
-            state.photo shouldBe ready
+            state.photo shouldBe ProfileImageEditPhoto.Loading
+            state.pickCount shouldBe pickCount + 1
+            state.onPhotoLoaded(width = 400, height = 200)
             state.cropRegion().shouldNotBeNull().shouldBeCloseTo(ImageCropRegion(left = 0.25F, top = 0F, right = 0.75F, bottom = 1F))
         }
 
+        test("TC-a7e4a2ea-4257-4670-b3ee-d5e2ffb17ff5 사진을 골랐지만 넘겨받지 못하면 고른 사진 없이 읽을 수 없는 상태가 된다") {
+            val state = readyState(width = 400, height = 200)
+
+            state.onPick(result = PhotoPickResult.Unreadable)
+
+            state.uri.shouldBeNull()
+            state.photo shouldBe ProfileImageEditPhoto.Unreadable
+            state.cropRegion().shouldBeNull()
+        }
+
         test("사진을 읽지 못하면 반영할 영역이 없다") {
-            val state = ProfileImageEditState(initialUri = FileUri("content://photo/${Arb.string().next()}"))
+            val state = ProfileImageEditState(initialUri = Arb.fileUri().next())
 
             state.onPhotoUnreadable()
 
@@ -140,7 +153,7 @@ class ProfileImageEditStateTest :
         }
 
         test("사진을 읽기 전에는 조작이 상태를 바꾸지 않는다") {
-            val state = ProfileImageEditState(initialUri = FileUri("content://photo/${Arb.string().next()}"))
+            val state = ProfileImageEditState(initialUri = Arb.fileUri().next())
 
             state.transform(pan = Offset(x = 50F, y = 50F), zoomChange = 2F, centroid = FrameSize.center(), frameSize = FrameSize)
             state.zoomBy(factor = 2F, focal = FrameSize.center(), frameSize = FrameSize)
@@ -158,6 +171,29 @@ class ProfileImageEditStateTest :
 
             restored.uri.shouldBeNull()
             restored.photo shouldBe ProfileImageEditPhoto.Empty
+        }
+
+        test("TC-38923099-6920-42f1-92b1-c76c2e36738e 고른 사진을 넘겨받지 못한 상태를 저장한 값으로 복원하면 읽을 수 없는 상태다") {
+            val state = ProfileImageEditState()
+            state.onPick(result = PhotoPickResult.Unreadable)
+
+            val saved = with(ProfileImageEditState.Saver) { SaverScope { true }.save(state) }.shouldNotBeNull()
+            val restored = ProfileImageEditState.Saver.restore(saved).shouldNotBeNull()
+
+            restored.uri.shouldBeNull()
+            restored.photo shouldBe ProfileImageEditPhoto.Unreadable
+            restored.cropRegion().shouldBeNull()
+        }
+
+        test("고른 사진을 읽지 못한 상태를 저장한 값으로 복원하면 그 사진을 다시 읽는다") {
+            val state = ProfileImageEditState(initialUri = Arb.fileUri().next())
+            state.onPhotoUnreadable()
+
+            val saved = with(ProfileImageEditState.Saver) { SaverScope { true }.save(state) }.shouldNotBeNull()
+            val restored = ProfileImageEditState.Saver.restore(saved).shouldNotBeNull()
+
+            restored.uri shouldBe state.uri
+            restored.photo shouldBe ProfileImageEditPhoto.Loading
         }
 
         test("저장한 값으로 복원하면 사진과 확대 배율, 중심이 같다") {
@@ -179,7 +215,7 @@ class ProfileImageEditStateTest :
             width: Int,
             height: Int,
         ): ProfileImageEditState =
-            ProfileImageEditState(initialUri = FileUri("content://photo/${Arb.string().next()}")).apply {
+            ProfileImageEditState(initialUri = Arb.fileUri().next()).apply {
                 onPhotoLoaded(width = width, height = height)
             }
 

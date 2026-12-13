@@ -127,7 +127,7 @@ class AndroidSyncWorkSchedulerTest {
     }
 
     @Test
-    fun `TC-904c3de1-9a96-4f74-9e76-74ebeaedfe00 TC-1f820570-271d-47fe-afe1-2e6d8126d8dd 실행 중에 다시 요청해도 남은 작업이 없는 상태를 거치지 않고 이어진 작업이 끝나야 끝난다`() {
+    fun `TC-904c3de1-9a96-4f74-9e76-74ebeaedfe00 TC-77be1af4-e20d-4353-bb62-87a478e75b30 실행 중에 다시 요청해도 남은 작업이 없는 상태를 거치지 않고 이어진 작업이 끝나야 끝난다`() {
         runBlocking {
             val firstWorkGate = CompletableDeferred<Unit>()
             coEvery { syncWork.doWork() } coAnswers {

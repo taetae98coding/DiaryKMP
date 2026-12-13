@@ -103,7 +103,7 @@ class RememberAppStateTest {
     }
 
     @Test
-    fun `TC-7e17dbec-9193-4e60-b99a-5db2f754b712 화면 재생성 후 목적지와 전환 이력을 복원한다`() {
+    fun `TC-7e17dbec-9193-4e60-b99a-5db2f754b712 TC-85383f1d-597a-4b1a-b06e-4e970f83a7eb 재생성과 정리 뒤 목적지와 이력 복원`() {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
@@ -153,7 +153,7 @@ class RememberAppStateTest {
     }
 
     @Test
-    fun `TC-c7cf0275-7d03-4a99-ad22-fafc877cc5a8 목적지 위에 열려 있던 TagAdd 화면을 화면 재생성 후 복원한다`() {
+    fun `TC-c7cf0275-7d03-4a99-ad22-fafc877cc5a8 TC-2175691f-201f-4720-b7a2-221b65b01550 재생성과 정리 뒤 TagAdd 복원`() {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {

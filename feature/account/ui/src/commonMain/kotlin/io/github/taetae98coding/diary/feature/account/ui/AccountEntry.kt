@@ -51,7 +51,7 @@ private fun EntryProviderScope<ScreenNavKey>.profileImageEditEntry(
     entry<ProfileImageEditNavKey> {
         ProfileImageEditScreen(
             navigateUp = backStack::removeLastOrNull,
-            photoPicker = photoPickerFactory.rememberPhotoPicker(),
+            photoPickerFactory = photoPickerFactory,
             viewModel = metroViewModel(),
         )
     }

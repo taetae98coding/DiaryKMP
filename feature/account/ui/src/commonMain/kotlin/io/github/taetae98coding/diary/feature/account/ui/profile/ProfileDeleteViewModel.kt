@@ -20,8 +20,9 @@ import io.github.taetae98coding.diary.core.model.authentication.AppleAuthorizati
 import io.github.taetae98coding.diary.domain.account.usecase.CheckAppleReauthenticationRequiredUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.sync.usecase.DeleteAccountUseCase
+import io.github.taetae98coding.diary.logger.console.api.ConsoleLog
 import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.crashlytics.api.logCrashlyticsFailure
+import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -118,7 +119,7 @@ internal class ProfileDeleteViewModel(
                         endAppleAuthorization()
                         return@launch
                     } catch (exception: AppleCredentialsException) {
-                        DiaryLogger.logCrashlyticsFailure(source = this@ProfileDeleteViewModel, throwable = exception)
+                        reportAppleReauthenticationFailure(throwable = exception)
                         failAppleAuthorizationWithoutCode()
                         return@launch
                     }
@@ -181,4 +182,13 @@ internal class ProfileDeleteViewModel(
     private companion object {
         const val KEY_IS_CONFIRM_VISIBLE = "isConfirmVisible"
     }
+}
+
+private const val APPLE_REAUTHENTICATION = "AppleReauthentication"
+
+// Apple 재인증은 UseCase 밖의 플랫폼 로그인 흐름이라 UseCase가 남기는 실패 로그를 같은 형식으로 직접 남긴다.
+// 배포 빌드의 난독화로 바뀌지 않도록 기능 이름은 클래스 이름이 아니라 고정된 문자열로 담는다.
+private fun reportAppleReauthenticationFailure(throwable: Throwable) {
+    DiaryLogger.log(log = ConsoleLog(tag = APPLE_REAUTHENTICATION, message = "실패", throwable = throwable))
+    DiaryLogger.log(log = CrashlyticsLog(message = "$APPLE_REAUTHENTICATION 실패", throwable = throwable))
 }

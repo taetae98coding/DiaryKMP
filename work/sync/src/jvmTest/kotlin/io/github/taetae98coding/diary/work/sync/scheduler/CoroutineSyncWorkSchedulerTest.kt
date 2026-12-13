@@ -46,7 +46,7 @@ class CoroutineSyncWorkSchedulerTest :
 
         Given("동기화 작업이 진행 중이다") {
             When("동기화가 다시 요청된다") {
-                Then("TC-7cdabcdd-1312-4b27-a209-d5ef12be0568 TC-1f820570-271d-47fe-afe1-2e6d8126d8dd TC-275fafd6-960d-488f-ab7b-c1ac00e662d8 진행 중이던 동기화 작업은 취소되고 새 동기화 작업이 한 번 새로 시작된다") {
+                Then("TC-7cdabcdd-1312-4b27-a209-d5ef12be0568 TC-77be1af4-e20d-4353-bb62-87a478e75b30 TC-275fafd6-960d-488f-ab7b-c1ac00e662d8 진행 중이던 동기화 작업은 취소되고 새 동기화 작업이 한 번 새로 시작된다") {
                     runTest {
                         var startCount = 0
                         var cancelCount = 0
@@ -105,7 +105,7 @@ class CoroutineSyncWorkSchedulerTest :
 
         Given("동기화 작업이 진행 중이다") {
             When("동기화가 다시 요청된다") {
-                Then("TC-1f820570-271d-47fe-afe1-2e6d8126d8dd TC-275fafd6-960d-488f-ab7b-c1ac00e662d8 이어진 작업이 실행되는 동안 실행 중 상태가 유지된다") {
+                Then("TC-77be1af4-e20d-4353-bb62-87a478e75b30 TC-275fafd6-960d-488f-ab7b-c1ac00e662d8 이어진 작업이 실행되는 동안 실행 중 상태가 유지된다") {
                     runTest {
                         val syncWork = mockk<SyncWork>()
                         coEvery { syncWork.doWork() } coAnswers { awaitCancellation() }

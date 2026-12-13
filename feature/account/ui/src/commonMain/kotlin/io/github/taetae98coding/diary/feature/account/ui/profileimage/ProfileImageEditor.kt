@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.toSize
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import io.github.taetae98coding.diary.compose.core.effect.CollectEffect
 import io.github.taetae98coding.diary.compose.core.empty.DiaryEmptyBox
@@ -47,9 +48,7 @@ import io.github.taetae98coding.diary.feature.account.ui.profile_image_edit_unre
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.exp
 
-// Coil이 읽는 크기는 픽셀이다. 틀은 최대 400dp이고 5배까지 키우므로 밀도 1인 화면에서는 이 크기로 읽어도 흐려지지 않지만,
-// 밀도가 더 높은 화면에서는 크게 키웠을 때 미리보기가 흐려질 수 있다.
-private const val PREVIEW_MAX_PIXEL_SIZE = 2048
+private const val PICK_COUNT_EXTRA_KEY = "pickCount"
 
 @Composable
 internal fun ProfileImageEditor(
@@ -59,15 +58,20 @@ internal fun ProfileImageEditor(
 ) {
     val context = LocalPlatformContext.current
     val uri = state.uri
+    val pickCount = state.pickCount
     val painter =
         rememberAsyncImagePainter(
             model =
-                remember(context, uri) {
+                remember(context, uri, pickCount) {
                     uri?.let { uri ->
+                        // 고를 때마다 앞선 요청과 다른 요청이 되어 같은 사진도 다시 읽는다. 화면이 다시 만들어지면 고른 횟수가
+                        // 처음부터 다시 세어지므로, 앞선 화면이 메모리에 남긴 결과를 꺼내 쓰지 않도록 메모리 저장도 쓰지 않는다.
                         ImageRequest
                             .Builder(context)
                             .data(uri.value)
-                            .size(PREVIEW_MAX_PIXEL_SIZE)
+                            .size(ProfileImageEditorDefaults.PREVIEW_MAX_PIXEL_SIZE)
+                            .memoryCacheKeyExtra(PICK_COUNT_EXTRA_KEY, pickCount.toString())
+                            .memoryCachePolicy(CachePolicy.DISABLED)
                             .build()
                     }
                 },

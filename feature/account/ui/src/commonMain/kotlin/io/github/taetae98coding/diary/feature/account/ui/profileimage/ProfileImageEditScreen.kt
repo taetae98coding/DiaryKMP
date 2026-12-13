@@ -4,22 +4,20 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPicker
-import kotlinx.coroutines.launch
+import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPickerFactory
 
 @Composable
 internal fun ProfileImageEditScreen(
     navigateUp: () -> Unit,
-    photoPicker: PhotoPicker,
+    photoPickerFactory: PhotoPickerFactory,
     viewModel: ProfileImageEditViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val state = rememberProfileImageEditState()
+    val photoPicker = photoPickerFactory.rememberPhotoPicker(onPick = state::onPick)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     ProfileImageEditScreenEffect(
@@ -36,9 +34,7 @@ internal fun ProfileImageEditScreen(
                 }
 
                 is ProfileImageEditScaffoldEvent.ClickChoosePhoto -> {
-                    coroutineScope.launch {
-                        photoPicker.open()?.let(state::changePhoto)
-                    }
+                    photoPicker.open()
                 }
 
                 is ProfileImageEditScaffoldEvent.ClickApply -> {

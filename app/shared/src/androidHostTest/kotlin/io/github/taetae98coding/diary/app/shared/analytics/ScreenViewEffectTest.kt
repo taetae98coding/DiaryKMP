@@ -154,7 +154,7 @@ class ScreenViewEffectTest {
     }
 
     @Test
-    fun `TC-dee14294-e838-4a4d-95b2-4ccbf91fc8a6 백그라운드에서 돌아오면 같은 화면의 화면 조회가 다시 남는다`() {
+    fun `TC-dee14294-e838-4a4d-95b2-4ccbf91fc8a6 화면에 보이지 않다가 다시 보이면 같은 화면의 화면 조회가 다시 남는다`() {
         val log = mockk<(ScreenViewLog) -> Unit>(relaxed = true)
         val lifecycleOwner = TestLifecycleOwner(Lifecycle.State.STARTED)
         setScreenViewEffect(log, lifecycleOwner)
@@ -168,6 +168,25 @@ class ScreenViewEffectTest {
 
         composeRule.runOnIdle {
             verify(exactly = 2) { log(ScreenViewLog(screenName = CALENDAR_HOME)) }
+        }
+    }
+
+    @Test
+    fun `TC-90f7fc49-622f-4a39-b668-e79785e5ca8e 창이 보이는 채로 포커스만 옮겼다가 돌아오면 화면 조회가 더 남지 않는다`() {
+        val log = mockk<(ScreenViewLog) -> Unit>(relaxed = true)
+        // 창이 보이는 채로 포커스만 잃으면 생명주기는 STARTED까지만 내려간다.
+        val lifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        setScreenViewEffect(log, lifecycleOwner)
+
+        composeRule.runOnIdle {
+            verify(exactly = 1) { log(ScreenViewLog(screenName = CALENDAR_HOME)) }
+        }
+
+        composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.STARTED }
+        composeRule.runOnIdle { lifecycleOwner.currentState = Lifecycle.State.RESUMED }
+
+        composeRule.runOnIdle {
+            verify(exactly = 1) { log(ScreenViewLog(screenName = CALENDAR_HOME)) }
         }
     }
 

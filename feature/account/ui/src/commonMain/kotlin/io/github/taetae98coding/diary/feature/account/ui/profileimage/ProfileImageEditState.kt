@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
@@ -13,11 +14,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import io.github.taetae98coding.diary.core.model.file.FileUri
 import io.github.taetae98coding.diary.core.model.image.ImageCropRegion
+import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPickResult
 
 private const val URI_INDEX = 0
 private const val ZOOM_INDEX = 1
 private const val CENTER_X_INDEX = 2
 private const val CENTER_Y_INDEX = 3
+private const val IS_PICK_UNREADABLE_INDEX = 4
 private const val HALF = 0.5F
 
 /**
@@ -46,14 +49,30 @@ internal class ProfileImageEditState(
     var centerY: Float by mutableFloatStateOf(initialCenterY)
         private set
 
+    // 고를 때마다 바뀌어, 같은 사진을 다시 골라도 이미지 요청이 새로 만들어져 다시 읽는다.
+    var pickCount: Int by mutableIntStateOf(0)
+        private set
+
     val isReady: Boolean get() = photo is ProfileImageEditPhoto.Ready
 
-    // 같은 사진을 다시 고르면 이미지 요청이 같아 다시 읽지 않으므로, 읽은 결과를 그대로 두고 영역만 되돌린다.
-    fun changePhoto(uri: FileUri) {
-        if (uri != this.uri) {
-            this.uri = uri
-            photo = ProfileImageEditPhoto.Loading
+    fun onPick(result: PhotoPickResult) {
+        when (result) {
+            is PhotoPickResult.Picked -> changePhoto(uri = result.uri)
+
+            is PhotoPickResult.Unreadable -> {
+                uri = null
+                photo = ProfileImageEditPhoto.Unreadable
+                zoom = MIN_ZOOM
+                centerX = HALF
+                centerY = HALF
+            }
         }
+    }
+
+    fun changePhoto(uri: FileUri) {
+        this.uri = uri
+        photo = ProfileImageEditPhoto.Loading
+        pickCount += 1
         zoom = MIN_ZOOM
         centerX = HALF
         centerY = HALF
@@ -155,12 +174,29 @@ internal class ProfileImageEditState(
         const val MAX_ZOOM: Float = 5F
 
         // 저장 목록의 요소는 null일 수 없어 사진이 없으면 빈 문자열로 저장한다.
+        // 위치가 남은 사진은 복원한 뒤 다시 읽어 상태가 정해지므로, 위치 없이 읽을 수 없는 상태만 따로 저장한다.
         val Saver: Saver<ProfileImageEditState, Any> =
             listSaver(
-                save = { state -> listOf(state.uri?.value.orEmpty(), state.zoom, state.centerX, state.centerY) },
+                save = { state ->
+                    listOf(
+                        state.uri?.value.orEmpty(),
+                        state.zoom,
+                        state.centerX,
+                        state.centerY,
+                        state.uri == null && state.photo == ProfileImageEditPhoto.Unreadable,
+                    )
+                },
                 restore = { value ->
+                    val uri = (value[URI_INDEX] as String).takeIf { uri -> uri.isNotEmpty() }?.let(::FileUri)
+
                     ProfileImageEditState(
-                        initialUri = (value[URI_INDEX] as String).takeIf { uri -> uri.isNotEmpty() }?.let(::FileUri),
+                        initialUri = uri,
+                        initialPhoto =
+                            when {
+                                uri != null -> ProfileImageEditPhoto.Loading
+                                value[IS_PICK_UNREADABLE_INDEX] as Boolean -> ProfileImageEditPhoto.Unreadable
+                                else -> ProfileImageEditPhoto.Empty
+                            },
                         initialZoom = value[ZOOM_INDEX] as Float,
                         initialCenterX = value[CENTER_X_INDEX] as Float,
                         initialCenterY = value[CENTER_Y_INDEX] as Float,

@@ -54,32 +54,42 @@ public fun HttpResponse.reportUnreadableContent(cause: Throwable) {
     call.attributes.getOrNull(ReporterKey)?.reportUnreadableContent(response = this, reason = cause.toReason())
 }
 
+// Ktor를 거치지 않고 운영체제의 전송 수단으로 보낸 요청(iOS 백그라운드 파일 올리기)이 받은 응답을, 플러그인과 같은 기준과 형식으로 보고한다.
+// [unreadableCause]는 성공 응답의 내용을 기대한 형식으로 읽지 못했을 때만 넘긴다. 주소의 검색 조건은 받지 않는다.
+public fun reportRemoteResponse(
+    method: String,
+    host: String,
+    encodedPath: String,
+    statusCode: Int,
+    unreadableCause: Throwable? = null,
+) {
+    val status = HttpStatusCode.fromValue(statusCode)
+    val target = "$method $host$encodedPath"
+
+    when {
+        status.isReportedFailure() -> reportTarget(target = target, message = "$STATUS_FAILURE_MESSAGE $target $statusCode")
+
+        status.isSuccess() && unreadableCause != null ->
+            reportTarget(target = target, message = "$UNREADABLE_CONTENT_MESSAGE $target $statusCode ${unreadableCause.toReason()}")
+    }
+}
+
 private class RemoteResponseFailureReporter(
     private val reportsPath: Boolean,
 ) {
     fun reportStatus(response: HttpResponse) {
-        report(response = response, message = "$STATUS_FAILURE_MESSAGE ${response.call.request.toTarget()} ${response.status.value}")
+        val target = response.call.request.toTarget()
+
+        reportTarget(target = target, message = "$STATUS_FAILURE_MESSAGE $target ${response.status.value}")
     }
 
     fun reportUnreadableContent(
         response: HttpResponse,
         reason: String,
     ) {
-        report(response = response, message = "$UNREADABLE_CONTENT_MESSAGE ${response.call.request.toTarget()} ${response.status.value} $reason")
-    }
+        val target = response.call.request.toTarget()
 
-    private fun report(
-        response: HttpResponse,
-        message: String,
-    ) {
-        DiaryLogger.log(
-            log =
-                CrashlyticsLog(
-                    message = message,
-                    throwable = RemoteResponseFailureException(message = message),
-                    issueKey = response.call.request.toTarget(),
-                ),
-        )
+        reportTarget(target = target, message = "$UNREADABLE_CONTENT_MESSAGE $target ${response.status.value} $reason")
     }
 
     // 주소의 검색 조건에는 인증 키나 사용자가 입력한 값이 들어갈 수 있어 담지 않는다.
@@ -89,6 +99,20 @@ private class RemoteResponseFailureReporter(
         } else {
             "${method.value} ${url.host}"
         }
+}
+
+private fun reportTarget(
+    target: String,
+    message: String,
+) {
+    DiaryLogger.log(
+        log =
+            CrashlyticsLog(
+                message = message,
+                throwable = RemoteResponseFailureException(message = message),
+                issueKey = target,
+            ),
+    )
 }
 
 internal class RemoteResponseFailureException(

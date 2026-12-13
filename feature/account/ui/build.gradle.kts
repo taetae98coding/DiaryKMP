@@ -10,6 +10,7 @@ kotlin {
                 implementation(projects.domain.account)
                 implementation(projects.domain.sync)
                 implementation(projects.feature.account.api)
+                implementation(projects.logger.console.api)
                 implementation(projects.logger.crashlytics.api)
 
                 implementation(libs.coil.compose)

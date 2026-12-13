@@ -3,7 +3,9 @@
 package io.github.taetae98coding.diary.feature.account.ui.photo
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -12,8 +14,6 @@ import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
 import io.github.taetae98coding.diary.core.model.file.FileUri
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
@@ -25,7 +25,8 @@ import platform.PhotosUI.PHPickerViewController
 import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
 import platform.UIKit.UIViewController
 import platform.darwin.NSObject
-import kotlin.coroutines.resume
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 
 private const val IMAGE_TYPE_IDENTIFIER = "public.image"
 
@@ -34,62 +35,50 @@ private const val IMAGE_TYPE_IDENTIFIER = "public.image"
 @ContributesBinding(AppScope::class, binding = binding<PhotoPickerFactory>())
 internal class IosPhotoPickerFactory : PhotoPickerFactory {
     @Composable
-    override fun rememberPhotoPicker(): PhotoPicker {
+    override fun rememberPhotoPicker(onPick: (PhotoPickResult) -> Unit): PhotoPicker {
         val viewController = LocalUIViewController.current
+        val latestOnPick by rememberUpdatedState(onPick)
 
-        return remember(viewController) { IosPhotoPicker(viewController = viewController) }
+        return remember(viewController) { IosPhotoPicker(viewController = viewController, onPick = { result -> latestOnPick(result) }) }
     }
 }
 
 private class IosPhotoPicker(
     private val viewController: UIViewController,
+    onPick: (PhotoPickResult) -> Unit,
 ) : PhotoPicker {
     // PHPickerViewController가 delegate를 약한 참조로 잡으므로 picker가 대신 붙들고 있는다.
-    private val delegate = ResumeOnFinishDelegate()
+    private val delegate = PickResultDelegate(onPick = onPick)
 
-    override suspend fun open(): FileUri? =
-        suspendCancellableCoroutine { continuation ->
-            delegate.continuation = continuation
+    override fun open() {
+        val configuration = PHPickerConfiguration()
+        configuration.filter = PHPickerFilter.imagesFilter()
 
-            val configuration = PHPickerConfiguration()
-            configuration.filter = PHPickerFilter.imagesFilter()
+        val pickerViewController = PHPickerViewController(configuration = configuration)
+        pickerViewController.delegate = delegate
 
-            val pickerViewController = PHPickerViewController(configuration = configuration)
-            pickerViewController.delegate = delegate
+        viewController.presentViewController(pickerViewController, animated = true, completion = null)
+    }
 
-            viewController.presentViewController(pickerViewController, animated = true, completion = null)
-        }
-
-    private class ResumeOnFinishDelegate :
-        NSObject(),
+    private class PickResultDelegate(
+        private val onPick: (PhotoPickResult) -> Unit,
+    ) : NSObject(),
         PHPickerViewControllerDelegateProtocol {
-        var continuation: CancellableContinuation<FileUri?>? = null
-
         override fun picker(
             picker: PHPickerViewController,
             didFinishPicking: List<*>,
         ) {
             picker.dismissViewControllerAnimated(flag = true, completion = null)
 
-            val itemProvider = (didFinishPicking.firstOrNull() as? PHPickerResult)?.itemProvider
-
-            if (itemProvider == null) {
-                resume(uri = null)
-                return
-            }
+            // 고른 사진이 없으면 사용자가 고르지 않고 닫은 것이다.
+            val itemProvider = (didFinishPicking.firstOrNull() as? PHPickerResult)?.itemProvider ?: return
 
             itemProvider.loadFileRepresentationForTypeIdentifier(IMAGE_TYPE_IDENTIFIER) { url, _ ->
-                // 시스템이 준 위치는 이 블록이 끝나면 사라지므로 앱 임시 디렉터리로 복사한 위치를 돌려준다.
-                resume(uri = url?.copyToTemporary())
-            }
-        }
+                // 시스템이 준 위치는 이 블록이 끝나면 사라지므로 앱 임시 디렉터리로 복사한 위치를 넘긴다.
+                val result = url?.copyToTemporary()?.let { uri -> PhotoPickResult.Picked(uri = uri) } ?: PhotoPickResult.Unreadable
 
-        private fun resume(uri: FileUri?) {
-            val pendingContinuation = continuation
-            continuation = null
-
-            if (pendingContinuation?.isActive == true) {
-                pendingContinuation.resume(uri)
+                // 이 블록은 시스템의 작업 스레드에서 불리므로 화면 상태는 메인 큐에서 바꾼다.
+                dispatch_async(dispatch_get_main_queue()) { onPick(result) }
             }
         }
     }

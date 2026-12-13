@@ -131,15 +131,16 @@ class SyncManagerImplTest :
             }
         }
 
-        test("TC-1f820570-271d-47fe-afe1-2e6d8126d8dd 진행 중에 다시 당기면 새 동기화를 요청하고 진행 표시가 이어진다") {
+        test("TC-77be1af4-e20d-4353-bb62-87a478e75b30 진행 표시 없이 진행 중인 동기화가 있을 때 당기면 새 동기화를 요청하고 진행 표시가 나타난다") {
             runTest {
                 val workState = MutableStateFlow(SyncWorkState.NONE)
                 val syncWorkScheduler = syncWorkScheduler(workState = workState)
                 val syncManager = syncManager(syncWorkScheduler = syncWorkScheduler, scope = backgroundScope)
                 runCurrent()
-                syncManager.requestSync(reportsProgress = true)
+                syncManager.requestSync(reportsProgress = false)
                 workState.value = SyncWorkState.RUNNING
                 runCurrent()
+                syncManager.isProgressReported.value shouldBe false
 
                 syncManager.requestSync(reportsProgress = true)
                 runCurrent()
@@ -308,7 +309,7 @@ class SyncManagerImplTest :
             }
         }
 
-        test("TC-16116bd8-e994-44d9-8a67-4d3920488939 주기 동기화만 예약되어 실행되면 진행 표시 대상이 되지 않는다") {
+        test("주기 동기화를 예약하는 것만으로는 진행 보고를 요청하지 않는다") {
             runTest {
                 val workState = MutableStateFlow(SyncWorkState.NONE)
                 val syncManager = syncManager(syncWorkScheduler = syncWorkScheduler(workState = workState), scope = backgroundScope)

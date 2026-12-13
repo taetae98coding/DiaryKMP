@@ -763,7 +763,7 @@ class SyncWorkTest :
             actual.message shouldBe cancellationException.message
         }
 
-        test("응답의 순번이 커서보다 크지 않으면 같은 묶음을 다시 요청하지 않는다") {
+        test("TC-d066070f-dc34-4d80-95dc-841054c92c1a 응답의 순번이 커서보다 크지 않으면 저장하지 않고 같은 묶음을 다시 요청하지 않는다") {
             val context = context()
             coEvery { context.syncCursorLocalDataSource.read(accountId = context.accountId, kind = SyncKindLocalEntity.TAG) } returns 5L
             coEvery { context.tagRemoteDataSource.pull(usn = 5L) } returns tagPulls(usnList = listOf(5L))
@@ -771,6 +771,7 @@ class SyncWorkTest :
             context.subject.doWork()
 
             coVerify(exactly = 1) { context.tagRemoteDataSource.pull(any()) }
+            coVerify(exactly = 0) { context.accountTagSyncTransaction.upsert(any(), any(), any()) }
         }
 
         listOf<Pair<String, (TestContext, Throwable) -> Unit>>(

@@ -45,7 +45,7 @@ flowchart TD
     code -- 예 --> exchange{"코드를 Apple에 보내<br/>권한을 받았는가?"}
     exchange -- 아니오 --> fail["탈퇴 실패<br/>계정은 남는다"]
     exchange -- 예 --> same{"같은 Apple 사용자인가?"}
-    same -- 아니오 --> fail
+    same -- 아니오 --> reject["요청 거절<br/>계정은 남는다"]
     same -- 예 --> revoke{"Apple 로그인 권한을<br/>취소했는가?"}
     revoke -- 아니오 --> fail
     revoke -- 예 --> storage
@@ -65,7 +65,7 @@ flowchart TD
 
 계정과 계정의 데이터를 지우는 마지막 단계는 한 번에 처리되며, 일부만 지워진 채로 남지 않는다.
 
-실패는 서버 오류 기록으로 남긴다.
+실패는 서버 오류 기록으로 남긴다. 같은 Apple 사용자가 아니어서 거절한 요청은 `요청 검증`에 따른 거절이므로 실패로 기록하지 않는다. 이 확인은 Apple 인가 코드를 Apple에 보낸 뒤에야 할 수 있어 처리 순서 안에서 이루어진다.
 
 ### 서버 보관 공간에서 지우는 범위
 

@@ -19,25 +19,26 @@ public class JvmPermissionPlatform internal constructor(
 
     override suspend fun requestPermission(permission: Permission): PermissionResult =
         when (permission) {
-            Permission.CAMERA -> requestCameraPermission()
-            Permission.NOTIFICATION -> requestNotificationPermission()
+            Permission.CAMERA -> requestInTurn(permission = permission, request = ::requestCameraPermission)
+            Permission.NOTIFICATION -> requestInTurn(permission = permission, request = ::requestNotificationPermission)
             Permission.LOCATION -> PermissionResult.DENIED
         }
 
     // 이미 결정된 뒤에는 시스템이 요청을 표시하지 않으므로, 결정되지 않았을 때만 요청한다.
-    private suspend fun requestCameraPermission(): PermissionResult {
-        if (cameraAuthorization.status() != AVAuthorizationStatus.NOT_DETERMINED) {
-            return PermissionResult.DENIED
+    private suspend fun requestCameraPermission(): PermissionResult =
+        if (cameraAuthorization.status() == AVAuthorizationStatus.NOT_DETERMINED && cameraAuthorization.requestAccess()) {
+            PermissionResult.GRANTED
+        } else {
+            PermissionResult.DENIED
         }
 
-        return if (cameraAuthorization.requestAccess()) PermissionResult.GRANTED else PermissionResult.DENIED
-    }
-
-    private suspend fun requestNotificationPermission(): PermissionResult {
-        if (notificationAuthorization.status() != UNAuthorizationStatus.NOT_DETERMINED) {
-            return PermissionResult.DENIED
+    private suspend fun requestNotificationPermission(): PermissionResult =
+        if (
+            notificationAuthorization.status() == UNAuthorizationStatus.NOT_DETERMINED &&
+            notificationAuthorization.requestAuthorization(options = setOf(UNAuthorizationOption.ALERT))
+        ) {
+            PermissionResult.GRANTED
+        } else {
+            PermissionResult.DENIED
         }
-
-        return if (notificationAuthorization.requestAuthorization(options = setOf(UNAuthorizationOption.ALERT))) PermissionResult.GRANTED else PermissionResult.DENIED
-    }
 }

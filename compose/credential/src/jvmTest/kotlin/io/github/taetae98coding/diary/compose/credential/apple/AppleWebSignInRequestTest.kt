@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.compose.credential.apple
 
 import io.github.taetae98coding.diary.core.model.authentication.AppleAuthorization
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.assertions.throwables.shouldThrowExactly
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -13,7 +14,7 @@ class AppleWebSignInRequestTest :
     FunSpec({
         test("TC-0b76b517-494f-45d4-9d15-e0d090eda980 상태 값이 다르거나 없는 응답은 인증 결과로 받지 않는다") {
             val request = appleWebSignInRequest()
-            val idToken = "id-token-${Arb.string().next()}"
+            val idToken = Arb.alphanumericString(prefix = "IdToken").next()
             val stateList = listOf("other-${request.state}", null)
 
             stateList.forEach { state ->
@@ -24,9 +25,9 @@ class AppleWebSignInRequestTest :
         }
 
         test("TC-974c8aaa-a635-4c47-9a84-c8eb3bcf973d idToken이 있으면 이번 시도의 nonce와 함께 인증 결과가 된다") {
-            val nonce = "nonce-${Arb.string().next()}"
+            val nonce = Arb.alphanumericString(prefix = "Nonce").next()
             val request = appleWebSignInRequest(nonce = nonce)
-            val idToken = "id-token-${Arb.string().next()}"
+            val idToken = Arb.alphanumericString(prefix = "IdToken").next()
 
             val credential = request.toResult(AppleWebSignInResponse(idToken = idToken, code = null, state = request.state, error = null)).credential
 
@@ -54,11 +55,11 @@ class AppleWebSignInRequestTest :
         }
 
         test("TC-14907d46-2174-40dd-a015-c832d521d41c 이번 시도의 응답에 인가 코드가 있으면 그 코드와 이 앱의 식별 값을 받는다") {
-            val clientId = "client-${Arb.string().next()}"
+            val clientId = Arb.alphanumericString(prefix = "Client").next()
             val request = appleWebSignInRequest(clientId = clientId)
-            val code = "code-${Arb.string().next()}"
+            val code = Arb.alphanumericString(prefix = "Code").next()
 
-            val result = request.toResult(AppleWebSignInResponse(idToken = "id-token-${Arb.string().next()}", code = code, state = request.state, error = null))
+            val result = request.toResult(AppleWebSignInResponse(idToken = Arb.alphanumericString(prefix = "IdToken").next(), code = code, state = request.state, error = null))
 
             result.authorization shouldBe AppleAuthorization(code = code, clientId = clientId)
         }
@@ -66,9 +67,9 @@ class AppleWebSignInRequestTest :
         test("TC-14907d46-2174-40dd-a015-c832d521d41c 인가 코드가 없거나 상태 값이 다르면 인가 코드를 받지 못한다") {
             val request = appleWebSignInRequest()
 
-            request.toResult(AppleWebSignInResponse(idToken = "id-token-${Arb.string().next()}", code = null, state = request.state, error = null)).authorization shouldBe null
+            request.toResult(AppleWebSignInResponse(idToken = Arb.alphanumericString(prefix = "IdToken").next(), code = null, state = request.state, error = null)).authorization shouldBe null
             shouldThrowExactly<AppleCredentialsException> {
-                request.toResult(AppleWebSignInResponse(idToken = "id-token-${Arb.string().next()}", code = "code-${Arb.string().next()}", state = "other-${request.state}", error = null))
+                request.toResult(AppleWebSignInResponse(idToken = Arb.alphanumericString(prefix = "IdToken").next(), code = Arb.alphanumericString(prefix = "Code").next(), state = "other-${request.state}", error = null))
             }
             shouldThrowExactly<AppleCredentialsUserCancelException> {
                 request.toResult(AppleWebSignInResponse(idToken = null, code = null, state = request.state, error = "user_cancelled_authorize"))
@@ -76,12 +77,12 @@ class AppleWebSignInRequestTest :
         }
 
         test("응답 매개변수에서 인가 코드를 읽는다") {
-            val code = "code-${Arb.string().next()}"
+            val code = Arb.alphanumericString(prefix = "Code").next()
             val parameters =
                 mapOf(
-                    "id_token" to "id-token-${Arb.string().next()}",
+                    "id_token" to Arb.alphanumericString(prefix = "IdToken").next(),
                     "code" to code,
-                    "state" to "state-${Arb.string().next()}",
+                    "state" to Arb.alphanumericString(prefix = "State").next(),
                 )
 
             AppleWebSignInResponse.fromParameters(parameters::get).code shouldBe code
@@ -89,11 +90,11 @@ class AppleWebSignInRequestTest :
     })
 
 private fun appleWebSignInRequest(
-    nonce: String = "nonce-${Arb.string().next()}",
-    clientId: String = "client-${Arb.string().next()}",
+    nonce: String = Arb.alphanumericString(prefix = "Nonce").next(),
+    clientId: String = Arb.alphanumericString(prefix = "Client").next(),
 ): AppleWebSignInRequest =
     AppleWebSignInRequest(
-        authorizationUrl = "https://appleid.apple.com/auth/authorize?state=${Arb.string().next()}",
+        authorizationUrl = "https://appleid.apple.com/auth/authorize?state=${Arb.alphanumericString(prefix = "State").next()}",
         state =
             AppleWebSignInState.encode(
                 token = Arb.string().next(),

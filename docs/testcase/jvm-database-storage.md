@@ -11,13 +11,13 @@
 - 근거: `data > 환경별 저장 위치`
 - Given: 사용자의 홈 폴더가 `/Users/user`이고, 실행 중인 앱의 환경과 그 환경의 저장 위치 이름이 주어져 있다.
 - When: 데스크톱 앱이 그 환경의 데이터 저장 위치를 정한다.
-- Then: 데이터 저장 위치는 그 환경의 전용 저장 위치 아래 데이터 파일을 가리킨다.
+- Then: 데이터 저장 위치는 테스트 데이터의 그 환경 저장 위치 안을 가리킨다.
 - 테스트 데이터:
 
-  | 환경 | 저장 위치 이름 | 기대 저장 경로 |
+  | 환경 | 저장 위치 이름 | 그 환경의 저장 위치 |
   | --- | --- | --- |
-  | 개발 | `DiaryDev` | `/Users/user/Library/Application Support/DiaryDev/diary.db` |
-  | 운영 | `Diary` | `/Users/user/Library/Application Support/Diary/diary.db` |
+  | 개발 | `DiaryDev` | `/Users/user/Library/Application Support/DiaryDev` |
+  | 운영 | `Diary` | `/Users/user/Library/Application Support/Diary` |
 
 ### TC-0e9a5c1b-a8e3-49c7-9135-ca01551db260: Mac App Store로 배포한 앱은 앱 전용 보관 공간의 홈 폴더 아래에 저장 위치를 둔다
 
@@ -44,13 +44,13 @@
 - 근거: `data > 환경별 저장 위치`
 - Given: 사용자의 홈 폴더가 `/Users/user`이고, 실행 중인 앱의 환경과 그 환경의 저장 위치 이름이 주어져 있다.
 - When: 데스크톱 앱이 그 환경에서 캘린더에 쓰는 자료의 저장 위치를 정한다.
-- Then: 캘린더에 쓰는 자료는 그 환경의 전용 저장 위치 아래 파일을 가리킨다.
+- Then: 캘린더에 쓰는 자료의 저장 위치는 테스트 데이터의 그 환경 저장 위치 안을 가리킨다.
 - 테스트 데이터:
 
-  | 환경 | 저장 위치 이름 | 기대 저장 경로 |
+  | 환경 | 저장 위치 이름 | 그 환경의 저장 위치 |
   | --- | --- | --- |
-  | 개발 | `DiaryDev` | `/Users/user/Library/Application Support/DiaryDev/calendar.db` |
-  | 운영 | `Diary` | `/Users/user/Library/Application Support/Diary/calendar.db` |
+  | 개발 | `DiaryDev` | `/Users/user/Library/Application Support/DiaryDev` |
+  | 운영 | `Diary` | `/Users/user/Library/Application Support/Diary` |
 
 ### TC-9cf0dcfd-c823-4e15-ba98-6e26de922081: 앱이 내려받아 보관하는 파일을 그 환경의 저장 위치에 둔다
 

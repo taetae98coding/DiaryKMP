@@ -232,6 +232,8 @@ ID는 문서, 영역, 순서를 담지 않는다. 케이스를 다른 영역이�
   - 각 추가·상세·설정 문서가 자기 화면이 기록하는 글자 값의 다듬기와 저장된 내용과의 비교 케이스를 갖는다. 앱이 파일을 올릴 때와 서버가 보관할 때의 케이스는 [파일 보관](./file-storage.md)이, 서버가 동기화 업로드를 받을 때의 케이스는 [데이터 동기화](./data-sync.md)가 갖는다.
 - [기기 설정 화면 공통 스펙](../spec/client/device-setting.md) → [SettingMap](./setting-map.md), [SettingGemini](./setting-gemini.md), [SettingMcp](./setting-mcp.md)
   - 각 설정 문서가 공통 스펙의 절을 자기 설정 값과 화면에 맞춰 각각 갖는다. `환경별 저장 영역`의 케이스는 [SettingMap](./setting-map.md)이 갖고, 같은 저장 영역을 쓰는 나머지 설정 문서는 이 절의 케이스를 따로 두지 않는다.
+- [새로고침 스펙](../spec/client/sync-refresh.md) → [새로고침](./sync-refresh.md), 각 새로고침 대상 화면의 테스트 케이스 문서
+  - [새로고침](./sync-refresh.md)이 계기, 진행 표시 기준, 중복 요청 처리와 실행 경계의 케이스를 갖는다. TagDetail 웹·장소·연락처·체크리스트·곡·QR·디데이·루틴 탭, PlaceHome, WebHome, ContactHome, PlaylistHome, QrHome, ChecklistHome, DDayHome에서 당겨 요청하고 진행을 표시하는 케이스와 새로 받은 내용이 화면에 반영되는 케이스는 각 화면 문서가 갖는다.
 - [앱 활성 상태 스펙](../spec/client/app-active-state.md) → [데이터 동기화](./data-sync.md), [푸시 알림 수신 등록](./fcm-token.md), [Play Integrity 판정 기록](./play-integrity-logging.md), [앱 안 웹 로그인 유지](./web-login-persistence.md)
   - 각 문서가 활성 상태를 계기로 하는 자기 동작의 케이스를 갖는다. 플랫폼별 활성 상태 판정의 케이스는 [데이터 동기화](./data-sync.md)가 대표로 갖는다.
 - [앱 밖 브라우저 열기 스펙](../spec/client/external-browser-open.md) → [CalendarHome](./calendar-home.md), [CalendarTimetable](./calendar-timetable.md), [PlaceDetail](./place-detail.md), [WebDetail](./web-detail.md), [MusicDetail](./music-detail.md), [SettingGemini](./setting-gemini.md)

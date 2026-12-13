@@ -2,12 +2,21 @@
 
 package io.github.taetae98coding.diary.feature.account.ui.profileimage
 
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,19 +38,26 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
 import coil3.request.ErrorResult
+import coil3.request.SuccessResult
 import coil3.test.FakeImageLoaderEngine
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.file.FileUri
 import io.github.taetae98coding.diary.core.model.image.ImageCropRegion
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
+import io.github.taetae98coding.diary.core.testing.file.fileUri
 import io.github.taetae98coding.diary.feature.account.api.ProfileImageEditNavKey
 import io.github.taetae98coding.diary.feature.account.api.ProfileNavKey
+import io.github.taetae98coding.diary.feature.account.ui.photo.ActivityResultRegistryHarness
+import io.github.taetae98coding.diary.feature.account.ui.photo.AndroidPhotoPickerFactory
+import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPickResult
 import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPicker
+import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPickerFactory
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import io.mockk.coEvery
-import io.mockk.coVerify
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.next
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -63,16 +79,23 @@ class ProfileImageEditScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    // 다시 읽었는지 확인하는 사진은 읽을 때마다 센다. 다시 고를 사진은 처음 읽을 때만 읽지 못한다.
+    private val readCountMap = mutableMapOf<FileUri, Int>()
+
     @Before
     fun setUp() {
         setImageLoader(isEveryPhotoUnreadable = false)
     }
 
-    private fun setImageLoader(isEveryPhotoUnreadable: Boolean) {
+    private fun setImageLoader(
+        isEveryPhotoUnreadable: Boolean,
+        countedUri: FileUri? = null,
+        rereadUri: FileUri? = null,
+    ) {
         val builder = FakeImageLoaderEngine.Builder()
         if (isEveryPhotoUnreadable) {
             builder.intercept({ true }) { chain ->
-                ErrorResult(image = null, request = chain.request, throwable = IllegalStateException("Unreadable photo."))
+                ErrorResult(image = null, request = chain.request, throwable = IllegalStateException(UNREADABLE_PHOTO_MESSAGE))
             }
         }
         val engine =
@@ -81,9 +104,18 @@ class ProfileImageEditScreenTest {
                 .intercept(PORTRAIT_URI, ColorImage(color = IMAGE_COLOR, width = LANDSCAPE_HEIGHT, height = LANDSCAPE_WIDTH))
                 .intercept(SQUARE_URI, ColorImage(color = IMAGE_COLOR, width = SQUARE_SIZE, height = SQUARE_SIZE))
                 .intercept({ data -> data == UNREADABLE_URI }) { chain ->
-                    ErrorResult(image = null, request = chain.request, throwable = IllegalStateException("Unreadable photo."))
+                    ErrorResult(image = null, request = chain.request, throwable = IllegalStateException(UNREADABLE_PHOTO_MESSAGE))
                 }.intercept({ data -> data == LOADING_URI }) { awaitCancellation() }
-                .build()
+                .intercept({ data -> data == countedUri?.value || data == rereadUri?.value }) { chain ->
+                    val uri = FileUri(chain.request.data as String)
+                    val readCount = readCountMap.getOrElse(uri) { 0 } + 1
+                    readCountMap[uri] = readCount
+                    if (uri == rereadUri && readCount == 1) {
+                        ErrorResult(image = null, request = chain.request, throwable = IllegalStateException(UNREADABLE_PHOTO_MESSAGE))
+                    } else {
+                        SuccessResult(image = ColorImage(color = IMAGE_COLOR, width = LANDSCAPE_WIDTH, height = LANDSCAPE_HEIGHT), request = chain.request)
+                    }
+                }.build()
 
         SingletonImageLoader.setUnsafe(
             ImageLoader
@@ -109,18 +141,18 @@ class ProfileImageEditScreenTest {
 
     @Test
     fun `TC-5d7e7160-a576-4400-98c4-2cdac8c64ea5 사진 선택을 실행하면 사진 선택 도구를 연다`() {
-        val photoPicker = screenTestPhotoPicker()
-        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPicker = photoPicker)
+        val photoPickerFactory = screenTestPhotoPickerFactory()
+        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPickerFactory = photoPickerFactory)
 
         composeRule.onNodeWithText(DEFAULT_CHOOSE_PHOTO_LABEL).performClick()
         composeRule.waitForIdle()
 
-        coVerify(exactly = 1) { photoPicker.open() }
+        verify(exactly = 1) { photoPickerFactory.photoPicker.open() }
     }
 
     @Test
     fun `TC-ae7330e6-2b67-4116-9a78-6f58a737250f 사진을 고르면 그 사진이 표시되고 반영을 실행할 수 있다`() {
-        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPicker = screenTestPhotoPicker(LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI))
 
         choosePhoto()
         awaitReady()
@@ -133,7 +165,7 @@ class ProfileImageEditScreenTest {
 
     @Test
     fun `TC-03d3f5c9-d908-4add-a632-5f0d026d5b94 고른 사진을 읽는 동안 불러오는 중을 표시하고 반영을 실행할 수 없다`() {
-        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPicker = screenTestPhotoPicker(LOADING_URI))
+        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPickerFactory = screenTestPhotoPickerFactory(LOADING_URI))
 
         choosePhoto()
 
@@ -145,7 +177,7 @@ class ProfileImageEditScreenTest {
     @Test
     fun `TC-53175d82-19be-4e9b-9db5-f4f8e194bf4e 다른 사진을 고르면 새 사진의 처음 상태로 바뀐다`() {
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI, SQUARE_URI))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI, SQUARE_URI))
         choosePhoto()
         awaitReady()
         // 정사각형 사진은 영역이 항상 전체라 옮기기만 해서는 이전 영역이 남았는지 구분할 수 없으므로, 키워서 영역을 줄여 둔다.
@@ -171,9 +203,11 @@ class ProfileImageEditScreenTest {
     }
 
     @Test
-    fun `TC-a16507ba-f2f9-4081-acb1-b2d15e377b73 같은 사진을 다시 고르면 처음 상태의 영역으로 다시 표시된다`() {
+    fun `TC-9fbb058a-e50b-4961-b56a-b042b875b440 같은 사진을 다시 고르면 그 사진을 다시 읽어 처음 상태의 영역으로 표시한다`() {
+        val uri = Arb.fileUri().next()
+        setImageLoader(isEveryPhotoUnreadable = false, countedUri = uri)
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI, LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(uri.value, uri.value))
         choosePhoto()
         awaitReady()
         composeRule.onNodeWithContentDescription(DEFAULT_PHOTO_DESCRIPTION).performTouchInput { swipeLeft() }
@@ -184,13 +218,67 @@ class ProfileImageEditScreenTest {
         composeRule.onNodeWithContentDescription(DEFAULT_APPLY_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
-        capturedRegions(viewModel = viewModel, uri = FileUri(LANDSCAPE_URI)).single().shouldBeCloseTo(LANDSCAPE_INITIAL_REGION)
+        readCountMap[uri] shouldBe 2
+        capturedRegions(viewModel = viewModel, uri = uri).single().shouldBeCloseTo(LANDSCAPE_INITIAL_REGION)
+    }
+
+    @Test
+    fun `TC-9fbb058a-e50b-4961-b56a-b042b875b440 화면이 다시 만들어진 뒤 같은 사진을 다시 골라도 그 사진을 다시 읽는다`() {
+        val uri = Arb.fileUri().next()
+        setImageLoader(isEveryPhotoUnreadable = false, countedUri = uri)
+        val photoPickerFactory = screenTestPhotoPickerFactory(uri.value, uri.value)
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            DiaryTheme {
+                ProfileImageEditScreen(navigateUp = {}, photoPickerFactory = photoPickerFactory, viewModel = screenTestViewModel())
+            }
+        }
+        choosePhoto()
+        awaitReady()
+        restorationTester.emulateSavedInstanceStateRestore()
+        awaitReady()
+        val readCountBeforePick = readCountMap.getValue(uri)
+
+        choosePhoto()
+        awaitReady()
+
+        readCountMap[uri] shouldBe readCountBeforePick + 1
+    }
+
+    @Test
+    fun `TC-af35817c-e7b3-4162-ab0d-f13acb70ebf2 읽을 수 없던 사진을 다시 고르면 다시 읽는다`() {
+        val uri = Arb.fileUri().next()
+        setImageLoader(isEveryPhotoUnreadable = false, rereadUri = uri)
+        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPickerFactory = screenTestPhotoPickerFactory(uri.value, uri.value))
+        choosePhoto()
+        awaitText(DEFAULT_UNREADABLE_MESSAGE)
+
+        choosePhoto()
+        awaitReady()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_PHOTO_DESCRIPTION).assertIsDisplayed()
+        composeRule.onNodeWithText(DEFAULT_UNREADABLE_MESSAGE).assertDoesNotExist()
+        readCountMap[uri] shouldBe 2
+    }
+
+    @Test
+    fun `TC-a7e4a2ea-4257-4670-b3ee-d5e2ffb17ff5 사진을 골랐지만 넘겨받지 못하면 사진을 읽을 수 없다고 알린다`() {
+        setProfileImageEditScreen(
+            viewModel = screenTestViewModel(),
+            photoPickerFactory = screenTestPhotoPickerFactory(resultList = listOf(PhotoPickResult.Unreadable)),
+        )
+
+        choosePhoto()
+
+        composeRule.onNodeWithText(DEFAULT_UNREADABLE_MESSAGE).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(DEFAULT_APPLY_DESCRIPTION).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_CHOOSE_PHOTO_LABEL).assertIsEnabled()
     }
 
     @Test
     fun `TC-a7cf0f87-e9f6-463a-b5ac-992fb6149947 사진 선택을 취소하면 보고 있던 사진과 영역을 유지한다`() {
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI, null))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI, null))
         choosePhoto()
         awaitReady()
         composeRule.onNodeWithContentDescription(DEFAULT_PHOTO_DESCRIPTION).performTouchInput { swipeLeft() }
@@ -207,7 +295,7 @@ class ProfileImageEditScreenTest {
 
     @Test
     fun `TC-f1a3226a-010c-46da-97fb-6ca0366d46d3 사진이 없을 때 사진 선택을 취소하면 사진이 없는 상태를 유지한다`() {
-        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPicker = screenTestPhotoPicker(null))
+        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPickerFactory = screenTestPhotoPickerFactory(null))
 
         choosePhoto()
 
@@ -219,7 +307,7 @@ class ProfileImageEditScreenTest {
     fun `TC-bb861a92-b891-466e-ab45-0cd2e1c7599d 반영 중에는 진행 상태를 표시하고 다른 조작을 할 수 없다`() {
         val uiState = MutableStateFlow(ProfileImageEditUiState())
         val viewModel = screenTestViewModel(uiState = uiState)
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI))
         choosePhoto()
         awaitReady()
 
@@ -251,7 +339,7 @@ class ProfileImageEditScreenTest {
         val effect = MutableSharedFlow<ProfileImageEditEffect>(extraBufferCapacity = 1)
         val viewModel = screenTestViewModel(effect = effect)
         every { viewModel.changeProfileImage(uri = any(), cropRegion = any()) } answers { effect.tryEmit(ProfileImageEditEffect.ChangeSucceeded) }
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
         choosePhoto()
         awaitReady()
 
@@ -267,7 +355,7 @@ class ProfileImageEditScreenTest {
         val effect = MutableSharedFlow<ProfileImageEditEffect>(extraBufferCapacity = 1)
         val viewModel = screenTestViewModel(effect = effect)
         every { viewModel.changeProfileImage(uri = any(), cropRegion = any()) } answers { effect.tryEmit(ProfileImageEditEffect.ChangeFailed) }
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
         choosePhoto()
         awaitReady()
         composeRule.onNodeWithContentDescription(DEFAULT_PHOTO_DESCRIPTION).performTouchInput { swipeLeft() }
@@ -291,7 +379,7 @@ class ProfileImageEditScreenTest {
 
     @Test
     fun `TC-2162ce44-89e7-4652-9aee-83e0e60fd6d3 사진을 읽을 수 없으면 읽기 실패를 알리고 반영을 실행할 수 없다`() {
-        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPicker = screenTestPhotoPicker(UNREADABLE_URI))
+        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPickerFactory = screenTestPhotoPickerFactory(UNREADABLE_URI))
 
         choosePhoto()
         awaitText(DEFAULT_UNREADABLE_MESSAGE)
@@ -303,7 +391,7 @@ class ProfileImageEditScreenTest {
 
     @Test
     fun `TC-c8721d7a-b4b0-4938-b5ee-8df36ee8206b 읽을 수 없는 상태에서 읽을 수 있는 사진을 고르면 반영을 실행할 수 있다`() {
-        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPicker = screenTestPhotoPicker(UNREADABLE_URI, LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = screenTestViewModel(), photoPickerFactory = screenTestPhotoPickerFactory(UNREADABLE_URI, LANDSCAPE_URI))
         choosePhoto()
         awaitText(DEFAULT_UNREADABLE_MESSAGE)
 
@@ -319,7 +407,7 @@ class ProfileImageEditScreenTest {
     fun `TC-e68aa605-192e-4518-b69e-4fbb2c5084f3 뒤로가면 반영하지 않고 이전 화면으로 돌아간다`() {
         var navigateUpCount = 0
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
         choosePhoto()
         awaitReady()
         composeRule.onNodeWithContentDescription(DEFAULT_PHOTO_DESCRIPTION).performTouchInput { swipeLeft() }
@@ -336,7 +424,7 @@ class ProfileImageEditScreenTest {
         var navigateUpCount = 0
         val uiState = MutableStateFlow(ProfileImageEditUiState())
         val viewModel = screenTestViewModel(uiState = uiState)
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI), navigateUp = { navigateUpCount += 1 })
         choosePhoto()
         awaitReady()
         composeRule.runOnIdle { uiState.value = ProfileImageEditUiState(isInProgress = true) }
@@ -352,7 +440,7 @@ class ProfileImageEditScreenTest {
         val viewModel = screenTestViewModel()
         setProfileImageEditScreen(
             viewModel = viewModel,
-            photoPicker = screenTestPhotoPicker(*INITIAL_REGION_CASES.map { (uri, _) -> uri }.toTypedArray()),
+            photoPickerFactory = screenTestPhotoPickerFactory(*INITIAL_REGION_CASES.map { (uri, _) -> uri }.toTypedArray()),
         )
 
         INITIAL_REGION_CASES.forEach { (uri, expected) ->
@@ -369,7 +457,7 @@ class ProfileImageEditScreenTest {
     @Test
     fun `TC-4be3d3f3-3e47-46f2-a9b4-bb506875bc47 사진을 어느 방향으로 밀어도 남길 영역은 사진 안에 머문다`() {
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI))
         choosePhoto()
         awaitReady()
 
@@ -391,7 +479,7 @@ class ProfileImageEditScreenTest {
     @Test
     fun `TC-70924d88-4ea9-40c8-bb3b-cfcf5f6b6acd 처음 상태보다 작게 줄일 수 없다`() {
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI))
         choosePhoto()
         awaitReady()
 
@@ -412,7 +500,7 @@ class ProfileImageEditScreenTest {
     @Test
     fun `TC-8814cbcd-57bd-4f08-ab35-d29b60fe4045 남길 영역의 한 변은 처음 상태의 5분의 1까지만 줄어든다`() {
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI))
         choosePhoto()
         awaitReady()
 
@@ -430,6 +518,133 @@ class ProfileImageEditScreenTest {
         val region = capturedRegions(viewModel = viewModel, uri = FileUri(LANDSCAPE_URI)).single()
         region.width shouldBe (LANDSCAPE_INITIAL_WIDTH / MAX_ZOOM plusOrMinus TOLERANCE)
         region.height shouldBe (1F / MAX_ZOOM plusOrMinus TOLERANCE)
+    }
+
+    @Test
+    fun `TC-cfb7fadc-53d8-465c-9810-71e17b1460f3 반영 중에 화면이 재생성되어도 진행 표시가 이어지고 반영을 다시 요청하지 않는다`() {
+        val uiState = MutableStateFlow(ProfileImageEditUiState())
+        val viewModel = screenTestViewModel(uiState = uiState)
+        val photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI)
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            DiaryTheme {
+                ProfileImageEditScreen(
+                    navigateUp = {},
+                    photoPickerFactory = photoPickerFactory,
+                    viewModel = viewModel,
+                )
+            }
+        }
+        choosePhoto()
+        awaitReady()
+        composeRule.onNodeWithContentDescription(DEFAULT_APPLY_DESCRIPTION).performClick()
+        composeRule.runOnIdle { uiState.value = ProfileImageEditUiState(isInProgress = true) }
+        composeRule.waitForIdle()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        awaitReady()
+
+        // 사진을 다시 읽은 뒤에도 진행 표시는 완료 버튼 안에만 있어야 한다. 사진을 불러오는 표시는 편집 영역에 그려진다.
+        composeRule
+            .onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate), useUnmergedTree = true)
+            .assertCountEquals(1)
+        composeRule
+            .onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate) and hasAnyAncestor(hasContentDescription(DEFAULT_APPLY_DESCRIPTION)), useUnmergedTree = true)
+            .assertExists()
+        verify(exactly = 1) { viewModel.changeProfileImage(uri = FileUri(LANDSCAPE_URI), cropRegion = any()) }
+    }
+
+    @Test
+    fun `TC-38923099-6920-42f1-92b1-c76c2e36738e 고른 사진을 넘겨받지 못한 상태는 화면이 회전해 다시 만들어져도 유지한다`() {
+        val viewModel = screenTestViewModel()
+        val photoPickerFactory = screenTestPhotoPickerFactory(resultList = listOf(PhotoPickResult.Unreadable))
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            DiaryTheme {
+                ProfileImageEditScreen(navigateUp = {}, photoPickerFactory = photoPickerFactory, viewModel = viewModel)
+            }
+        }
+        choosePhoto()
+        composeRule.onNodeWithText(DEFAULT_UNREADABLE_MESSAGE).assertIsDisplayed()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+
+        assertPickUnreadable()
+    }
+
+    @Test
+    fun `TC-38923099-6920-42f1-92b1-c76c2e36738e 고른 사진을 넘겨받지 못한 상태는 시스템이 앱을 정리했다가 다시 만들어도 유지한다`() {
+        var viewModel = screenTestViewModel()
+        val photoPickerFactory = screenTestPhotoPickerFactory(resultList = listOf(PhotoPickResult.Unreadable))
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            DiaryTheme {
+                ProfileImageEditScreen(navigateUp = {}, photoPickerFactory = photoPickerFactory, viewModel = viewModel)
+            }
+        }
+        choosePhoto()
+        composeRule.onNodeWithText(DEFAULT_UNREADABLE_MESSAGE).assertIsDisplayed()
+
+        // 시스템이 앱을 정리하면 ViewModel도 새로 만들어지고, 남겨 둔 상태만 되살아난다.
+        viewModel = screenTestViewModel()
+        restorationTester.emulateSavedInstanceStateRestore()
+
+        assertPickUnreadable()
+    }
+
+    @Test
+    fun `TC-619b6a2d-0052-407c-badf-7b74c9874ef0 사진 선택 도구가 열린 동안 화면이 회전해 다시 만들어져도 고른 사진을 받는다`() {
+        val harness = ActivityResultRegistryHarness()
+        val photoPickerFactory = AndroidPhotoPickerFactory()
+        val viewModel = screenTestViewModel()
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides harness.owner) {
+                DiaryTheme {
+                    ProfileImageEditScreen(navigateUp = {}, photoPickerFactory = photoPickerFactory, viewModel = viewModel)
+                }
+            }
+        }
+        choosePhoto()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle { harness.registry.dispatchResult(harness.launchedRequestCode.shouldNotBeNull(), Uri.parse(LANDSCAPE_URI)) }
+        awaitReady()
+        composeRule.onNodeWithContentDescription(DEFAULT_APPLY_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_PHOTO_DESCRIPTION).assertIsDisplayed()
+        verify(exactly = 1) { viewModel.changeProfileImage(uri = FileUri(LANDSCAPE_URI), cropRegion = any()) }
+    }
+
+    @Test
+    fun `TC-619b6a2d-0052-407c-badf-7b74c9874ef0 사진 선택 도구가 열린 동안 시스템이 앱을 정리했다가 다시 만들어도 고른 사진을 받는다`() {
+        var harness = ActivityResultRegistryHarness()
+        val photoPickerFactory = AndroidPhotoPickerFactory()
+        var viewModel = screenTestViewModel()
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides harness.owner) {
+                DiaryTheme {
+                    ProfileImageEditScreen(navigateUp = {}, photoPickerFactory = photoPickerFactory, viewModel = viewModel)
+                }
+            }
+        }
+        choosePhoto()
+        val requestCode = harness.launchedRequestCode.shouldNotBeNull()
+
+        // 시스템이 앱을 정리하면 결과 전달 수단도 새로 만들어지고, 남겨 둔 상태에서 선택 도구를 연 기록을 되살린다.
+        val savedState = Bundle().also { bundle -> harness.registry.onSaveInstanceState(bundle) }
+        harness = ActivityResultRegistryHarness().also { restored -> restored.registry.onRestoreInstanceState(savedState) }
+        viewModel = screenTestViewModel()
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle { harness.registry.dispatchResult(requestCode, Uri.parse(LANDSCAPE_URI)) }
+        awaitReady()
+        composeRule.onNodeWithContentDescription(DEFAULT_APPLY_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_PHOTO_DESCRIPTION).assertIsDisplayed()
+        verify(exactly = 1) { viewModel.changeProfileImage(uri = FileUri(LANDSCAPE_URI), cropRegion = any()) }
     }
 
     @Test
@@ -514,7 +729,7 @@ class ProfileImageEditScreenTest {
     fun `TC-0e295d05-5f0d-47cc-9e23-710d75eca41d 화면을 떠난 뒤 다시 진입하면 사진이 없는 상태로 시작한다`() {
         val backStack = NavBackStack<ScreenNavKey>(ProfileNavKey, ProfileImageEditNavKey)
         val viewModel = screenTestViewModel()
-        val photoPicker = screenTestPhotoPicker(LANDSCAPE_URI)
+        val photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI)
         composeRule.setContent {
             DiaryTheme {
                 NavDisplay(
@@ -527,7 +742,7 @@ class ProfileImageEditScreenTest {
                             entry<ProfileImageEditNavKey> {
                                 ProfileImageEditScreen(
                                     navigateUp = backStack::removeLastOrNull,
-                                    photoPicker = photoPicker,
+                                    photoPickerFactory = photoPickerFactory,
                                     viewModel = viewModel,
                                 )
                             }
@@ -552,7 +767,7 @@ class ProfileImageEditScreenTest {
     @Test
     fun `TC-43d7c75f-d9f1-4c4a-93c8-8c391112198e 반영을 실행하면 사진의 위치와 비율로 표현한 남길 영역으로 프로필 이미지를 바꾸도록 요청한다`() {
         val viewModel = screenTestViewModel()
-        setProfileImageEditScreen(viewModel = viewModel, photoPicker = screenTestPhotoPicker(LANDSCAPE_URI))
+        setProfileImageEditScreen(viewModel = viewModel, photoPickerFactory = screenTestPhotoPickerFactory(LANDSCAPE_URI))
         choosePhoto()
         awaitReady()
 
@@ -566,14 +781,14 @@ class ProfileImageEditScreenTest {
 
     private fun setProfileImageEditScreen(
         viewModel: ProfileImageEditViewModel,
-        photoPicker: PhotoPicker = screenTestPhotoPicker(),
+        photoPickerFactory: PhotoPickerFactory = screenTestPhotoPickerFactory(),
         navigateUp: () -> Unit = {},
     ) {
         composeRule.setContent {
             DiaryTheme {
                 ProfileImageEditScreen(
                     navigateUp = navigateUp,
-                    photoPicker = photoPicker,
+                    photoPickerFactory = photoPickerFactory,
                     viewModel = viewModel,
                 )
             }
@@ -591,6 +806,13 @@ class ProfileImageEditScreenTest {
         }
     }
 
+    private fun assertPickUnreadable() {
+        composeRule.onNodeWithText(DEFAULT_UNREADABLE_MESSAGE).assertIsDisplayed()
+        composeRule.onNodeWithText(DEFAULT_EMPTY_MESSAGE).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(DEFAULT_APPLY_DESCRIPTION).assertDoesNotExist()
+        composeRule.onNodeWithText(DEFAULT_CHOOSE_PHOTO_LABEL).assertIsEnabled()
+    }
+
     private fun awaitText(text: String) {
         composeRule.waitUntil(timeoutMillis = LOAD_TIMEOUT_MILLIS) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -599,6 +821,7 @@ class ProfileImageEditScreenTest {
 
     public companion object {
         private const val LOAD_TIMEOUT_MILLIS = 5_000L
+        private const val UNREADABLE_PHOTO_MESSAGE = "Unreadable photo."
         private const val TOLERANCE = 0.001F
         private const val MAX_ZOOM = 5F
         private const val WIDE_PINCH_RATIO = 0.45F
@@ -653,12 +876,19 @@ class ProfileImageEditScreenTest {
             return viewModel
         }
 
-        // 사진 선택 도구는 열 때마다 순서대로 다음 값을 돌려주고, 마지막 값 뒤에는 그 값을 반복한다.
-        private fun screenTestPhotoPicker(vararg pickedUris: String?): PhotoPicker {
-            val photoPicker = mockk<PhotoPicker>()
-            val results = pickedUris.map { uri -> uri?.let(::FileUri) }.ifEmpty { listOf(null) }
-            coEvery { photoPicker.open() } returnsMany results andThen results.last()
-            return photoPicker
+        private fun screenTestPhotoPickerFactory(vararg pickedUris: String?): ScreenTestPhotoPickerFactory = screenTestPhotoPickerFactory(resultList = pickedUris.map { uri -> uri?.let { value -> PhotoPickResult.Picked(uri = FileUri(value)) } })
+
+        // 사진 선택 도구는 열 때마다 순서대로 다음 결과를 넘기고, 마지막 결과 뒤에는 그 결과를 반복한다. 결과가 null이면 고르지 않고 닫은 것이다.
+        private fun screenTestPhotoPickerFactory(resultList: List<PhotoPickResult?>): ScreenTestPhotoPickerFactory {
+            val factory = ScreenTestPhotoPickerFactory(photoPicker = mockk<PhotoPicker>())
+            val queue = resultList.ifEmpty { listOf(null) }
+            var openCount = 0
+            every { factory.photoPicker.open() } answers {
+                val result = queue[openCount.coerceAtMost(queue.lastIndex)]
+                openCount += 1
+                if (result != null) factory.pick(result = result)
+            }
+            return factory
         }
 
         private fun capturedRegions(
@@ -669,5 +899,23 @@ class ProfileImageEditScreenTest {
             verify { viewModel.changeProfileImage(uri = uri, cropRegion = capture(regions)) }
             return regions
         }
+    }
+}
+
+// 화면이 넘긴 onPick을 붙잡아 두고 MockK로 만든 사진 선택 도구를 돌려준다. 고른 결과는 테스트가 pick으로 넘긴다.
+private class ScreenTestPhotoPickerFactory(
+    val photoPicker: PhotoPicker,
+) : PhotoPickerFactory {
+    private var onPick: (PhotoPickResult) -> Unit = {}
+
+    fun pick(result: PhotoPickResult) {
+        onPick(result)
+    }
+
+    @Composable
+    override fun rememberPhotoPicker(onPick: (PhotoPickResult) -> Unit): PhotoPicker {
+        SideEffect(onPick) { this.onPick = onPick }
+
+        return photoPicker
     }
 }

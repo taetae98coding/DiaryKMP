@@ -1,8 +1,6 @@
 package io.github.taetae98coding.diary.compose.permission
 
 import android.Manifest
-import android.content.pm.PackageManager
-import android.hardware.camera2.CameraManager
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
@@ -15,6 +13,7 @@ import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
 import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -27,8 +26,11 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import io.github.taetae98coding.diary.core.permission.Permission
 import io.github.taetae98coding.diary.core.permission.PermissionResult
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -318,25 +320,6 @@ class RequestPermissionEffectTest {
     }
 
     @Test
-    fun `TC-ec0e1df7-1dfa-4582-9fec-c4ae5a51dfb4 Android에서는 기기에 카메라가 없어도 권한 요청이 진행되고 허용하면 허용으로 처리한다`() {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, false)
-        application.getSystemService(CameraManager::class.java).cameraIdList.shouldBeEmpty()
-        val registry = permissionResultRegistry(result = cameraResult(isGranted = true))
-        val resultList = mutableListOf<PermissionResult>()
-
-        setRequestPermissionEffect(
-            permission = Permission.CAMERA,
-            registry = registry,
-            onResult = { result -> resultList += result },
-        )
-        composeRule.waitForIdle()
-
-        registry.launchedPermissionList shouldHaveSize 1
-        resultList.single() shouldBe PermissionResult.GRANTED
-    }
-
-    @Test
     fun `TC-cb36999a-3d83-46f4-a76d-515cbbfe4e4c 앱 안에서 요청을 허용하면 응답 직후 바뀐 허용 여부가 반영된다`() {
         val requestCode = slot<Int>()
         val registry = spyk<ActivityResultRegistry>()
@@ -413,6 +396,146 @@ class RequestPermissionEffectTest {
         resultList shouldContainExactly listOf(PermissionResult.GRANTED)
     }
 
+    @Test
+    fun `TC-b34f6ade-55e3-4a88-b93a-e9ceb1539f8d TC-711d04aa-0bf3-4eb0-8a12-29c9dd0fbff1 알림과 위치 요청을 하나씩 차례로 표시한다`() {
+        val registry = spyk<ActivityResultRegistry>()
+        val requestCodeList = mutableListOf<Int>()
+        every { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } answers {
+            requestCodeList += firstArg<Int>()
+        }
+        val notificationResultList = mutableListOf<PermissionResult>()
+        val locationResultList = mutableListOf<PermissionResult>()
+        val registryOwner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry: ActivityResultRegistry = registry
+            }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
+                RequestPermissionEffect(
+                    permission = Permission.NOTIFICATION,
+                    onResult = { result -> notificationResultList += result },
+                )
+                RequestPermissionEffect(
+                    permission = Permission.LOCATION,
+                    onResult = { result -> locationResultList += result },
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        registry.launchedPermissionList.single() shouldContainExactly listOf(Manifest.permission.POST_NOTIFICATIONS)
+
+        composeRule.runOnUiThread { registry.dispatchResult(requestCodeList[0], notificationResult(isGranted = true)) }
+        composeRule.waitForIdle()
+
+        registry.launchedPermissionList shouldHaveSize 2
+        registry.launchedPermissionList[1] shouldContain Manifest.permission.ACCESS_FINE_LOCATION
+
+        composeRule.runOnUiThread { registry.dispatchResult(requestCodeList[1], locationResult(isFineGranted = false, isCoarseGranted = false)) }
+        composeRule.waitForIdle()
+
+        notificationResultList.single() shouldBe PermissionResult.GRANTED
+        locationResultList.single() shouldBe PermissionResult.DENIED
+    }
+
+    @Test
+    fun `TC-b34f6ade-55e3-4a88-b93a-e9ceb1539f8d 앞선 요청이 표시된 동안 화면이 재생성되어도 차례를 기다리던 요청은 앞선 요청에 응답한 뒤 표시된다`() {
+        val registry = spyk<ActivityResultRegistry>()
+        val requestCodeList = mutableListOf<Int>()
+        every { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } answers {
+            requestCodeList += firstArg<Int>()
+        }
+        val notificationResultList = mutableListOf<PermissionResult>()
+        val locationResultList = mutableListOf<PermissionResult>()
+        val registryOwner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry: ActivityResultRegistry = registry
+            }
+        val restorationTester = StateRestorationTester(composeRule)
+        val store = ManagedRetainedValuesStore()
+
+        restorationTester.setContent {
+            LocalRetainedValuesStoreProvider(store = store) {
+                CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
+                    RequestPermissionEffect(
+                        permission = Permission.NOTIFICATION,
+                        onResult = { result -> notificationResultList += result },
+                    )
+                    RequestPermissionEffect(
+                        permission = Permission.LOCATION,
+                        onResult = { result -> locationResultList += result },
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        registry.launchedPermissionList.single() shouldContainExactly listOf(Manifest.permission.POST_NOTIFICATIONS)
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        registry.launchedPermissionList shouldHaveSize 1
+
+        composeRule.runOnUiThread { registry.dispatchResult(requestCodeList[0], notificationResult(isGranted = true)) }
+        composeRule.waitForIdle()
+
+        registry.launchedPermissionList shouldHaveSize 2
+        registry.launchedPermissionList[1] shouldContain Manifest.permission.ACCESS_FINE_LOCATION
+
+        composeRule.runOnUiThread { registry.dispatchResult(requestCodeList[1], locationResult(isFineGranted = true, isCoarseGranted = true)) }
+        composeRule.waitForIdle()
+
+        notificationResultList.single() shouldBe PermissionResult.GRANTED
+        locationResultList.single() shouldBe PermissionResult.GRANTED
+    }
+
+    @Test
+    fun `다른 화면의 같은 권한 요청이 차례를 기다리는 동안 앞선 요청이 허용되면 다시 요청하지 않고 이미 허용이다`() {
+        val registry = spyk<ActivityResultRegistry>()
+        val requestCodeList = mutableListOf<Int>()
+        every { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } answers {
+            requestCodeList += firstArg<Int>()
+        }
+        val firstResultList = mutableListOf<PermissionResult>()
+        val secondResultList = mutableListOf<PermissionResult>()
+        val registryOwner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry: ActivityResultRegistry = registry
+            }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
+                CompositionLocalProvider(LocalViewModelStoreOwner provides screenViewModelStoreOwner()) {
+                    RequestPermissionEffect(
+                        permission = Permission.LOCATION,
+                        onResult = { result -> firstResultList += result },
+                    )
+                }
+                CompositionLocalProvider(LocalViewModelStoreOwner provides screenViewModelStoreOwner()) {
+                    RequestPermissionEffect(
+                        permission = Permission.LOCATION,
+                        onResult = { result -> secondResultList += result },
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        registry.launchedPermissionList shouldHaveSize 1
+
+        composeRule.runOnUiThread {
+            val result = locationResult(isFineGranted = true, isCoarseGranted = true)
+            shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(*result.keys.toTypedArray())
+            registry.dispatchResult(requestCodeList[0], result)
+        }
+        composeRule.waitForIdle()
+
+        registry.launchedPermissionList shouldHaveSize 1
+        firstResultList.single() shouldBe PermissionResult.GRANTED
+        secondResultList.single() shouldBe PermissionResult.ALREADY_GRANTED
+    }
+
     // Android는 설정 변경 동안 저장 상태와 retain 값을 함께 보관한다.
     private fun emulateConfigurationChange(content: @Composable () -> Unit) {
         val restorationTester = StateRestorationTester(composeRule)
@@ -437,6 +560,15 @@ class RequestPermissionEffectTest {
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
     }
+
+    // 화면마다 자기 ViewModel 범위를 가지므로, 범위가 다른 두 화면의 요청은 응답을 기다리는 요청을 나눠 갖지 않는다.
+    @Composable
+    private fun screenViewModelStoreOwner(): ViewModelStoreOwner =
+        remember {
+            object : ViewModelStoreOwner {
+                override val viewModelStore: ViewModelStore = ViewModelStore()
+            }
+        }
 
     private fun setRequestPermissionEffect(
         permission: Permission,

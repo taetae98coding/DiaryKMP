@@ -9,9 +9,11 @@ public class IosPermissionPlatform : PermissionPlatform {
         }
 
     override suspend fun requestPermission(permission: Permission): PermissionResult =
-        when (permission) {
-            Permission.NOTIFICATION -> requestNotificationPermission()
-            Permission.LOCATION -> requestLocationPermission()
-            Permission.CAMERA -> requestCameraPermission()
+        requestInTurn(permission = permission) {
+            when (permission) {
+                Permission.NOTIFICATION -> requestNotificationPermission()
+                Permission.LOCATION -> requestLocationPermission()
+                Permission.CAMERA -> requestCameraPermission()
+            }
         }
 }

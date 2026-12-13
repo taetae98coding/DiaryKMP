@@ -265,6 +265,26 @@ class RemoteResponseFailureReportTest :
 
             reportList.shouldBeEmpty()
         }
+
+        test("Ktor 밖에서 받은 응답도 플러그인과 같은 기준과 형식으로 보고한다") {
+            val reportList = recordCrashlyticsLog()
+
+            listOf(401, 403, 500, 503).forEach { status -> reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = status) }
+            listOf(400, 404, 413, 200).forEach { status -> reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = status) }
+            reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = 200, unreadableCause = IllegalArgumentException("body"))
+            reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = 500, unreadableCause = IllegalArgumentException("body"))
+
+            reportList.map(CrashlyticsLog::message) shouldBe
+                listOf(
+                    "원격 응답 실패: POST $HOST/$PATH 401",
+                    "원격 응답 실패: POST $HOST/$PATH 403",
+                    "원격 응답 실패: POST $HOST/$PATH 500",
+                    "원격 응답 실패: POST $HOST/$PATH 503",
+                    "원격 응답 내용을 읽지 못함: POST $HOST/$PATH 200 IllegalArgumentException",
+                    "원격 응답 실패: POST $HOST/$PATH 500",
+                )
+            reportList.map(CrashlyticsLog::issueKey).distinct() shouldBe listOf("POST $HOST/$PATH")
+        }
     }) {
     private companion object {
         private const val HOST = "example.test"

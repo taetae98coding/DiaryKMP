@@ -11,8 +11,13 @@ import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import io.github.taetae98coding.diary.compose.core.pulltorefresh.PULL_TO_REFRESH_TEST_TAG
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.mcp.McpServerState
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -186,6 +191,18 @@ class SettingMcpScaffoldTest {
 
             eventList shouldBe emptyList()
         }
+    }
+
+    @Test
+    fun `TC-9694179b-3783-494d-b471-27f2e30086fe 화면을 당겨도 새로고침하지 않는다`() {
+        setSettingMcpScaffold()
+        val texts = displayedTexts()
+
+        composeRule.onRoot().performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(PULL_TO_REFRESH_TEST_TAG).assertDoesNotExist()
+        displayedTexts() shouldBe texts
     }
 
     private fun setSettingMcpScaffold(

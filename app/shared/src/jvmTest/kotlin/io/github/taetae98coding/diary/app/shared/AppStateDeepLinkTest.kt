@@ -15,6 +15,7 @@ import io.github.taetae98coding.diary.feature.memo.api.MemoDetailNavKey
 import io.github.taetae98coding.diary.feature.qr.api.QrHomeNavKey
 import io.github.taetae98coding.diary.feature.timetable.api.CalendarTimetableNavKey
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
+import io.github.taetae98coding.diary.library.fixture.kotlinxLocalDate
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -213,6 +214,7 @@ class AppStateDeepLinkTest :
                 listOf(
                     "diary://${Arb.kotlinUuid().next()}",
                     "diary://timetable?type=day&date=${Arb.kotlinUuid().next()}",
+                    "diary://timetable?type=${Arb.kotlinUuid().next()}&date=${Arb.kotlinxLocalDate().next()}",
                 ).forEach { deepLink ->
                     val appState = createAppState(*initialBackStack.toTypedArray())
 

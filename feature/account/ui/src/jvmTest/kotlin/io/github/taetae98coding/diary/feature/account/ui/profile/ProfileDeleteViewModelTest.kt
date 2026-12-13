@@ -14,6 +14,7 @@ import io.github.taetae98coding.diary.core.testing.authentication.appleAuthoriza
 import io.github.taetae98coding.diary.domain.account.usecase.CheckAppleReauthenticationRequiredUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.sync.usecase.DeleteAccountUseCase
+import io.github.taetae98coding.diary.logger.console.api.ConsoleLog
 import io.github.taetae98coding.diary.logger.core.DiaryLog
 import io.github.taetae98coding.diary.logger.core.DiaryLogger
 import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
@@ -285,6 +286,62 @@ class ProfileDeleteViewModelTest : FunSpec() {
             }
         }
 
+        test("TC-61ce8637-a707-4e7c-8ced-5f5c69ec2697 Apple 흐름 중 탈퇴를 다시 골라 재인증이 필요하지 않다고 판단하면 인가 코드 없이 탈퇴를 요청한다") {
+            runTest(mainDispatcher) {
+                val secondCheck = CompletableDeferred<Result<Boolean>>()
+                val checkUseCase = mockk<CheckAppleReauthenticationRequiredUseCase>()
+                coEvery { checkUseCase() } returns Result.success(true) coAndThen { secondCheck.await() }
+                val deleteAccountUseCase = deleteAccountUseCase()
+                val viewModel = viewModel(checkUseCase = checkUseCase, deleteAccountUseCase = deleteAccountUseCase)
+                viewModel.showConfirm()
+                viewModel.confirmDelete()
+                advanceUntilIdle()
+                viewModel.authorizeApple { awaitCancellation() }
+                advanceUntilIdle()
+
+                viewModel.confirmDelete()
+                advanceUntilIdle()
+                viewModel.uiState.value shouldBe ProfileDeleteUiState(isConfirmVisible = true, isInProgress = true)
+
+                secondCheck.complete(Result.success(false))
+                advanceUntilIdle()
+
+                coVerify(exactly = 1) { deleteAccountUseCase(parameter = null) }
+                coVerify(exactly = 1) { deleteAccountUseCase(parameter = any()) }
+            }
+        }
+
+        test("TC-61ce8637-a707-4e7c-8ced-5f5c69ec2697 Apple 흐름 중 탈퇴를 다시 골라 재인증 필요 여부를 판단하지 못하면 탈퇴하지 않고 실패를 알린다") {
+            runTest(mainDispatcher) {
+                val secondCheck = CompletableDeferred<Result<Boolean>>()
+                val checkUseCase = mockk<CheckAppleReauthenticationRequiredUseCase>()
+                coEvery { checkUseCase() } returns Result.success(true) coAndThen { secondCheck.await() }
+                val deleteAccountUseCase = deleteAccountUseCase()
+                val viewModel = viewModel(checkUseCase = checkUseCase, deleteAccountUseCase = deleteAccountUseCase)
+
+                viewModel.effect.test {
+                    viewModel.showConfirm()
+                    viewModel.confirmDelete()
+                    advanceUntilIdle()
+                    awaitItem() shouldBe ProfileDeleteEffect.RequestAppleAuthorization
+                    viewModel.authorizeApple { awaitCancellation() }
+                    advanceUntilIdle()
+
+                    viewModel.confirmDelete()
+                    advanceUntilIdle()
+                    viewModel.uiState.value shouldBe ProfileDeleteUiState(isConfirmVisible = true, isInProgress = true)
+
+                    secondCheck.complete(Result.failure(IllegalStateException("read")))
+                    advanceUntilIdle()
+
+                    awaitItem() shouldBe ProfileDeleteEffect.DeleteFailed
+                }
+
+                viewModel.uiState.value shouldBe ProfileDeleteUiState()
+                coVerify(exactly = 0) { deleteAccountUseCase(parameter = any()) }
+            }
+        }
+
         test("TC-2d841dee-ec2d-4eab-8783-63ab01d80be1 탈퇴 진행 중에는 다이얼로그를 닫지 않는다") {
             runTest(mainDispatcher) {
                 val deleteAccountUseCase = mockk<DeleteAccountUseCase>()
@@ -459,6 +516,7 @@ class ProfileDeleteViewModelTest : FunSpec() {
             runTest(mainDispatcher) {
                 val failure = AppleCredentialsException(message = "no code")
                 val reportList = recordCrashlyticsLog()
+                val consoleLogList = recordConsoleLog()
                 val deleteAccountUseCase = deleteAccountUseCase()
                 val viewModel = viewModel(deleteAccountUseCase = deleteAccountUseCase)
 
@@ -471,6 +529,9 @@ class ProfileDeleteViewModelTest : FunSpec() {
                 }
 
                 reportList.single().throwable shouldBe failure
+                reportList.single().message shouldBe "AppleReauthentication 실패"
+                consoleLogList.single().tag shouldBe "AppleReauthentication"
+                consoleLogList.single().throwable shouldBe failure
                 viewModel.uiState.value shouldBe ProfileDeleteUiState()
                 coVerify(exactly = 0) { deleteAccountUseCase(parameter = any()) }
             }
@@ -526,4 +587,20 @@ private fun recordCrashlyticsLog(): List<CrashlyticsLog> {
     DiaryLogger.add(delegate = delegate)
 
     return reportList
+}
+
+private fun recordConsoleLog(): List<ConsoleLog> {
+    val logList = mutableListOf<ConsoleLog>()
+    val delegate = mockk<DiaryLoggerDelegate>()
+
+    every { delegate.log(log = any()) } answers {
+        val log = firstArg<DiaryLog>()
+        if (log is ConsoleLog) {
+            logList += log
+        }
+    }
+
+    DiaryLogger.add(delegate = delegate)
+
+    return logList
 }
