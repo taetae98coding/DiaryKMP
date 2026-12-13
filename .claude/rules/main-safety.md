@@ -35,7 +35,7 @@ UseCase는 기본적으로 `withContext`를 두지 않는다. UseCase가 부르�
 - 컴포넌트가 아닌 내부 객체. 라이브러리가 대신 부르는 객체(Ktor의 `OutgoingContent.writeTo` 등)는 그 라이브러리가 정한 스레드에서 실행된다. dispatcher를 인자로 넘기지 않는다.
 - 블로킹 수준이 아닌 작업. 이미 있는 디렉터리 확인, 한 번 읽어 기억하는 작은 표, 브라우저에 넘기기만 하는 호출처럼 몇 ms면 끝나는 작업은 옮기지 않는다. 옮기려고 구조나 프레임워크 기본값을 바꾸지 않는다.
 
-예: iOS `QrScanCamera`는 `AVCaptureSession`의 `startRunning`·`stopRunning`을 주입받은 dispatcher로 옮긴 `suspend` 함수로 내보내고, `LaunchedEffect`는 그 함수를 부르기만 한다. `RawSourceContent`는 Ktor 엔진이 `writeTo`를 이미 IO dispatcher에서 부르므로 dispatcher를 받지 않는다.
+예: 데스크톱 `QrScanCamera`는 카메라의 `startRunning`·`stopRunning`을 주입받은 dispatcher로 옮긴 `suspend` 함수로 내보내고, `LaunchedEffect`는 그 함수를 부르기만 한다. `RawSourceContent`는 Ktor 엔진이 `writeTo`를 이미 IO dispatcher에서 부르므로 dispatcher를 받지 않는다.
 
 ## 호출한 쪽보다 오래 가는 작업은 주입받은 scope에서
 

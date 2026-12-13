@@ -19,6 +19,8 @@ paths:
 
 나눈 ViewModel은 서로 참조하지 않는다. 저장처럼 다른 관심사의 값이 필요한 동작은 그 값을 파라미터로 받는다.
 
+예외로, 화면 단위 ViewModel이 소유한 조회 조건을 화면에 그려지지 않은 탭의 ViewModel까지 곧바로 따라야 하면 탭 ViewModel이 그 조건의 `StateFlow`를 생성 인자로 받아 구독한다(TagDetail의 표시 범위를 9개 목록 탭 ViewModel이 받는다). 값을 함수 파라미터로 넘기면 그려지지 않은 탭은 다시 그려질 때까지 이전 조건으로 조회한 목록을 가진다. 받는 쪽은 그 값을 바꾸지 않고, 바꾸는 함수는 소유한 ViewModel에만 둔다.
+
 ## ViewModel 상속 대신 합성
 
 **ViewModel은 androidx `ViewModel`만 상속한다.** 여러 ViewModel이 함께 쓰는 로직은 추상·open ViewModel로 올리지 않고, 필요한 UseCase를 생성자로 받는 일반 상태 홀더 클래스(`feature:core`의 `MemoListState`, `ListItemActions`, `ListItemDeleteActions`, `TagFilterState`, `RoutinePagingState`)로 뽑아 각 ViewModel이 `private` 필드로 합성한다. ViewModel은 화면에 필요한 값과 함수만 홀더에 위임해 노출한다. 상속하면 한 화면의 동작이 부모와 자식 여러 파일에 흩어지고, 부모를 바꾸면 모든 자식에 전파되며, 테스트가 계층 전체를 알아야 한다.

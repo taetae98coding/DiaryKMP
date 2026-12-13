@@ -278,6 +278,10 @@ Screen이 만든 인스턴스는 파라미터로 내려보낸다. 요청과 조�
 - 글자마다 바뀌는 값 때문에 항목 목록을 다시 모으지 않으려면, 항목에는 state 홀더를 담고 `update` 안의 변환 함수가 값을 복사해 넘긴다(`UiKitTopBarSearchSource.toUiKitTopBarSearch()`).
 - 네이티브 쪽에서 같은 값인지 판단해야 하면 복사한 값과 비교하지 않고, 쓰기 콜백을 받은 Kotlin이 현재 state와 비교한다. 복사한 값은 마지막 `update` 시점의 값이라 그 사이에 바뀐 값을 잘못 거를 수 있다.
 
+### 네이티브 뷰가 약하게 참조하는 대리 객체는 Kotlin 쪽이 붙잡는다
+
+**`WKWebView.navigationDelegate`처럼 네이티브 뷰가 대리 객체를 약하게 참조하면, 뷰를 쓰는 동안 Kotlin 쪽 소유자가 대리 객체를 붙잡아 둔다.** 컴포저블은 `remember`로(`rememberOtherAppUrlNavigationDelegate`), 뷰를 감싼 클래스는 뷰를 떼어 낼 때까지 필드로(`WebKitWebViewBridge`) 둔다. 붙잡지 않으면 대리 객체가 먼저 해제되어 콜백이 오지 않는다. 이 이유는 여기에만 적고 호출부에 주석으로 반복하지 않는다.
+
 ## Recomposition Loop (Cyclic Phase Dependency) 금지
 
 `onSizeChanged`로 기록한 크기를 형제의 크기나 배치에 쓰지 않고 custom `Layout`으로 한 measure pass 안에서 해결한다. ([recomposition loop](https://developer.android.com/develop/ui/compose/phases#recomp-loop))
@@ -350,7 +354,7 @@ Robolectric 테스트에서는 `ViewCompat.dispatchApplyWindowInsets`를 `LocalV
 - **`retain`은 컴포저블이 소유한 UI 쪽 상태와 객체에만 쓴다.** 비즈니스 로직이 쓰는 상태와 화면 전체가 함께 쓰는 상태는 ViewModel에 둔다. ViewModel에 두지 않을 객체는 `retain`에도 두지 않는다. `remember`·`rememberSaveable`이 만든 값을 다시 `retain`하지 않는다.
 - 플랫폼마다 다른 저장 수단을 두지 않는다. 위 API는 Android·iOS·JVM의 `commonMain`에서 같은 모양으로 쓰고, 경계가 일어나지 않는 플랫폼에서는 아무 일도 하지 않을 뿐이다.
 
-- 홀더가 다른 saveable 홀더(`DialogState`, `TextFieldState`)를 품으면 그 홀더는 `rememberDialogState()`처럼 따로 저장하고, 상위 홀더의 Saver는 그 홀더를 인자로 받아 복원할 때 이미 복원된 인스턴스를 다시 연결한다(`TagDetailScopeState.saver(sheetState)`). 상위 홀더 안에서 `DialogState()`를 직접 만들면 Saver가 그 값을 저장하지 않아 회전하면 다이얼로그가 닫힌다.
+- 홀더가 다른 saveable 홀더(`DialogState`, `TextFieldState`)를 품으면 그 홀더는 `rememberDialogState()`처럼 따로 저장하고, 상위 홀더의 Saver는 그 홀더를 인자로 받아 복원할 때 이미 복원된 인스턴스를 다시 연결한다(`WebDetailScaffoldState.saver(viewModeSheetState)`). 상위 홀더 안에서 `DialogState()`를 직접 만들면 Saver가 그 값을 저장하지 않아 회전하면 다이얼로그가 닫힌다.
 - `retain`한 값은 `AppNavigation`의 `RetainedValuesStoreNavEntryDecorator`가 entry마다 따로 보관하고, entry가 백스택에서 빠지면 버린다.
 - `retain`에는 수명을 따로 가진 ViewModel이나, 구성 변경으로 다시 만들어지는 `Context`·`Lifecycle`을 참조하는 객체를 두지 않는다. 다시 만들어진 뒤에도 이전 것을 붙잡는다.
 
