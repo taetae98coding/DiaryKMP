@@ -9,8 +9,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -199,6 +201,13 @@ class DDayAddScreenTest {
     }
 
     @Test
+    fun `TC-605eed3f-a913-406c-855d-d7f26e69c2a1 선택 전 자리에 놓이면 진입할 때 초점을 두지 않는다`() {
+        setScreen(isTitleFocusedOnEntry = false)
+
+        composeRule.onAllNodes(isFocused()).assertCountEquals(0)
+    }
+
+    @Test
     fun `TC-7f0b7860-b79c-42ea-91e9-51239823f196 진입할 때마다 컬러는 무작위로 제시된다`() {
         val colorA = nextRandomColor
         val colorB = generateSequence { testColor() }.first { color -> color != colorA }
@@ -208,6 +217,7 @@ class DDayAddScreenTest {
             if (isEntered) {
                 DDayFormTestTheme {
                     DDayAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = { isEntered = false },
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -490,6 +500,7 @@ class DDayAddScreenTest {
         stateRestorationTester.setContent {
             DDayFormTestTheme {
                 DDayAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -521,6 +532,7 @@ class DDayAddScreenTest {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 DDayFormTestTheme {
                     DDayAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = {},
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -602,6 +614,7 @@ class DDayAddScreenTest {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 DDayFormTestTheme {
                     DDayAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = {},
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -661,6 +674,7 @@ class DDayAddScreenTest {
         stateRestorationTester.setContent {
             DDayFormTestTheme {
                 DDayAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -696,6 +710,7 @@ class DDayAddScreenTest {
 
                 DDayFormTestTheme {
                     DDayAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = {},
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -938,11 +953,13 @@ class DDayAddScreenTest {
         viewModel: DDayAddViewModel = relaxedViewModel(),
         navigateUp: () -> Unit = {},
         tagViewModel: DDayAddTagViewModel = ddayFormAddTagViewModel(),
+        isTitleFocusedOnEntry: Boolean = true,
     ) {
         val tagAddRequestKey = Arb.kotlinUuid().next()
         composeRule.setContent {
             DDayFormTestTheme {
                 DDayAddScreen(
+                    isTitleFocusedOnEntry = isTitleFocusedOnEntry,
                     navigateUp = navigateUp,
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},

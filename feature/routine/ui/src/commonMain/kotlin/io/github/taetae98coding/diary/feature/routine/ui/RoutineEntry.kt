@@ -104,6 +104,7 @@ internal fun routineHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>):
                     navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
                     tagAddRequestKey = tagAddRequestKey,
                     componentVisibleProvider = { RoutineAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
+                    isTitleFocusedOnEntry = false,
                     addViewModel = metroViewModel(),
                     tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = null, savedStateHandle = extras.createSavedStateHandle()) },
                 )
@@ -153,6 +154,7 @@ private fun EntryProviderScope<ScreenNavKey>.routineAddEntry(backStack: NavBackS
             navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
             tagAddRequestKey = tagAddRequestKey,
             componentVisibleProvider = { RoutineAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
+            isTitleFocusedOnEntry = true,
             addViewModel = metroViewModel(),
             tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = key.initialTagId, savedStateHandle = extras.createSavedStateHandle()) },
         )

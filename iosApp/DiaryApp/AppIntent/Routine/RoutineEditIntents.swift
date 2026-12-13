@@ -12,8 +12,7 @@ struct AddRoutineIntent: AppIntent {
 
     @Parameter(
         title: LocalizedStringResource("Title", table: "AppIntentCore"),
-        description: LocalizedStringResource("When editing, leave it empty to keep the current title.", table: "AppIntentCore"),
-        requestValueDialog: IntentDialog(LocalizedStringResource("What's the routine title?", table: "AppIntentRoutine"))
+        description: LocalizedStringResource("When editing, leave it empty to keep the current title.", table: "AppIntentCore")
     )
     var title: String
 

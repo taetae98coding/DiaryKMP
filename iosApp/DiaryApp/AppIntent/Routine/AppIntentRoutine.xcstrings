@@ -1613,23 +1613,6 @@
         }
       }
     },
-    "What's the routine title?": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What's the routine title?"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루틴 제목이 뭔가요?"
-          }
-        }
-      }
-    },
     "When adding, leave it empty to use today. When editing, leave it empty to keep the current start date.": {
       "extractionState": "manual",
       "localizations": {

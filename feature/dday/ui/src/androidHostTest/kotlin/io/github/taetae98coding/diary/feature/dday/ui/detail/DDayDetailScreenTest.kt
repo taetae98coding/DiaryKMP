@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.feature.dday.ui.detail
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -14,10 +15,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextRange
 import io.github.taetae98coding.diary.core.model.dday.DDayOverflowPolicy
 import io.github.taetae98coding.diary.domain.dday.DDayInput
 import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatInput
@@ -140,6 +144,11 @@ class DDayDetailScreenTest {
     @Test
     fun `TC-8572740e-166e-4442-9c18-4f8b68a68f2b 18개월과 36개월은 18 개월, 3 년으로 채운다`() {
         assertRepeatFilled(setOf(month(18), month(36)), listOf("18" to DDAY_FORM_DEFAULT_UNIT_MONTH, "3" to DDAY_FORM_DEFAULT_UNIT_YEAR))
+    }
+
+    @Test
+    fun `TC-8572740e-166e-4442-9c18-4f8b68a68f2b 상한을 넘는 저장된 간격도 그 숫자로 채운다`() {
+        assertRepeatFilled(setOf(day(100_000)), listOf(OVER_LIMIT_NUMBER to DDAY_FORM_DEFAULT_UNIT_DAY))
     }
 
     @Test
@@ -663,6 +672,49 @@ class DDayDetailScreenTest {
     }
 
     @Test
+    fun `TC-d4bc3a96-e56f-4f0c-8f14-13e2f0357b04 상한을 넘는 간격이 저장된 디데이의 제목만 고쳐 수정하면 수정하지 않고 상한을 알린다`() {
+        val environment = DDayDetailTestEnvironment(detail = ddayDetailOf(repeats = setOf(day(100_000))))
+        every { environment.ddayViewModel.update(input = any()) } answers { environment.effect.trySend(DDayDetailEffect.RepeatOverLimit) }
+        setScreen(environment)
+        composeRule.ddayTitleInput().performTextReplacement(DDAY_DETAIL_ANNIVERSARY)
+        composeRule.onNodeWithContentDescription(DEFAULT_DESCRIPTION_INPUT_TAB).performClick()
+        composeRule.waitForIdle()
+        composeRule.ddayDescriptionInput().performSemanticsAction(SemanticsActions.RequestFocus)
+        composeRule.waitForIdle()
+        composeRule.ddayDescriptionInput().assertIsFocused()
+
+        composeRule.ddayDetailClickUpdate()
+
+        composeRule.onNodeWithText(DDAY_DETAIL_DEFAULT_REPEAT_OVER_LIMIT).assertExists()
+        composeRule.ddayDescriptionInput().assertIsFocused()
+        composeRule.ddayTitleInput().ddayEditableText() shouldBe DDAY_DETAIL_ANNIVERSARY
+        composeRule.ddayRepeatList() shouldBe listOf(OVER_LIMIT_NUMBER to DDAY_FORM_DEFAULT_UNIT_DAY)
+        composeRule.onNodeWithText(DDAY_DETAIL_DEFAULT_UPDATE_SUCCEEDED).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-a306c851-ff8f-4c90-adac-4ce995b67b7d 상한을 넘는 저장된 간격의 숫자를 지워 줄이면 줄인 간격으로 수정을 요청한다`() {
+        val environment = DDayDetailTestEnvironment(detail = ddayDetailOf(repeats = setOf(day(100_000))))
+        val input = slot<DDayInput>()
+        every { environment.ddayViewModel.update(input = capture(input)) } returns Unit
+        setScreen(environment)
+        val numberInput = composeRule.ddayRepeatNumberInput(1)
+        numberInput.performClick()
+        numberInput.performTextInputSelection(TextRange(OVER_LIMIT_NUMBER.length))
+        numberInput.performKeyInput {
+            keyDown(Key.Backspace)
+            keyUp(Key.Backspace)
+        }
+        composeRule.waitForIdle()
+
+        composeRule.ddayDetailClickUpdate()
+
+        composeRule.ddayRepeatList() shouldBe listOf("10000" to DDAY_FORM_DEFAULT_UNIT_DAY)
+        input.captured.repeatList shouldBe listOf(DDayRepeatInput(number = 10_000, unit = DDayRepeatUnit.DAY))
+        composeRule.onNodeWithText(DDAY_DETAIL_DEFAULT_REPEAT_OVER_LIMIT).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-be5db26f-c4e4-4296-b736-96ad9ef9f704 삭제를 선택하면 되묻지 않고 한 번 요청하고 성공하면 한 번 돌아간다`() {
         val environment = DDayDetailTestEnvironment()
         every { environment.ddayViewModel.delete() } answers { environment.effect.trySend(DDayDetailEffect.DeleteSucceeded) }
@@ -1103,6 +1155,7 @@ class DDayDetailScreenTest {
         const val DEFAULT_DATE_PICKER_CONFIRM = "OK"
         const val MONTHS_FROM_JANUARY_TO_JUNE = 5
         const val SCROLL_REPEAT_COUNT = 20
+        const val OVER_LIMIT_NUMBER = "100000"
         const val MY_TITLE = "내 제목"
         const val OTHER_TITLE = "다른 제목"
         const val US_TWO = "우리 둘"

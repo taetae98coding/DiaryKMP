@@ -67,12 +67,14 @@ internal class DDayDetailTagViewModel(
         combine(
             getEntityTagUseCase(parameter = GetEntityTagUseCase.Parameter(kind = EntityTagKind.DDAY, entityId = id)),
             findDDayUseCase(parameter = id).map { result -> result.getOrNull()?.primaryTagId },
-        ) { tagResult, primaryTagId ->
+            pagingState.appliedQuery,
+        ) { tagResult, primaryTagId, appliedQuery ->
             val selectedTagList = tagResult.getOrNull().orEmpty()
 
             PrimaryTagInputUiState(
                 selectedTagList = selectedTagList,
                 primaryTagId = primaryTagId?.takeIf { tagId -> selectedTagList.any { tag -> tag.id == tagId } },
+                appliedQuery = appliedQuery,
             )
         }.stateIn(
             scope = viewModelScope,

@@ -21,6 +21,7 @@ import io.github.taetae98coding.diary.feature.calendar.ui.home.holiday.CalendarH
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoViewModel
 import io.github.taetae98coding.diary.feature.calendar.ui.home.weather.CalendarHomeWeatherViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
@@ -64,6 +65,7 @@ internal fun ScrollItemToTopOnFirstWeatherEffect(
 
                 weatherViewModel
                     .uiState
+                    .filter { uiState -> uiState.isWeatherLoaded }
                     .map { uiState -> uiState.weatherReport.weatherList.isNotEmpty() }
                     .distinctUntilChanged()
                     .collect { hasWeather ->

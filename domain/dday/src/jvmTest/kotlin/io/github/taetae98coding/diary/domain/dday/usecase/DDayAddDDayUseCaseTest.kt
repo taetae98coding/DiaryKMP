@@ -3,13 +3,16 @@ package io.github.taetae98coding.diary.domain.dday.usecase
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.dday.DDay
 import io.github.taetae98coding.diary.core.testing.account.accountUser
+import io.github.taetae98coding.diary.core.testing.dday.ddayRepeat
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.dday.ddayAddInput
 import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatBlankException
+import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatInvalidException
 import io.github.taetae98coding.diary.domain.dday.exception.DDayTitleBlankException
 import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatInput
 import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatUnit
+import io.github.taetae98coding.diary.domain.dday.repeat.toRepeatInputList
 import io.github.taetae98coding.diary.domain.dday.repeat.toRepeatSetOrNull
 import io.github.taetae98coding.diary.domain.dday.repository.AccountDDayRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
@@ -32,6 +35,7 @@ import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -68,6 +72,46 @@ class DDayAddDDayUseCaseTest :
                     Then("TC-378b6576-59fe-42da-bf1a-dcb35472e91a 그 간격만 빼고 저장하지 않고 반복 간격 미입력으로 거절한다") {
                         result.shouldBeFailure().shouldBeInstanceOf<DDayRepeatBlankException>()
                         context.verifyNothingSaved()
+                    }
+                }
+            }
+        }
+
+        Given("제목이 있고 값이 99,999를 넘는 반복 간격이 하나 있다") {
+            listOf(
+                DDayRepeatInput(number = 100_000, unit = DDayRepeatUnit.DAY),
+                DDayRepeatInput(number = 100_000, unit = DDayRepeatUnit.MONTH),
+                DDayRepeatInput(number = 1_200_000, unit = DDayRepeatUnit.MONTH),
+            ).forEach { overLimit ->
+                When("$overLimit 로 디데이 추가를 요청한다") {
+                    val context = AddContext()
+                    val input = Arb.ddayAddInput().next().copy(repeatList = setOf(Arb.ddayRepeat().next()).toRepeatInputList() + overLimit)
+                    val result = context.useCase(parameter = parameter(input = input))
+
+                    Then("TC-e36a8769-a7b6-40a7-8c0a-5838fe927daa 저장하지 않고 반복 간격 상한 초과로 거절한다") {
+                        result.shouldBeFailure().shouldBeInstanceOf<DDayRepeatInvalidException>()
+                        context.verifyNothingSaved()
+                    }
+                }
+            }
+        }
+
+        Given("제목이 있고 값이 99,999인 반복 간격이 있다") {
+            listOf(
+                DDayRepeatInput(number = 99_999, unit = DDayRepeatUnit.DAY) to DateTimeUnit.DayBased(days = 99_999),
+                DDayRepeatInput(number = 99_999, unit = DDayRepeatUnit.YEAR) to DateTimeUnit.MonthBased(months = 1_199_988),
+                DDayRepeatInput(number = 1_199_988, unit = DDayRepeatUnit.MONTH) to DateTimeUnit.MonthBased(months = 1_199_988),
+            ).forEach { (limit, recorded) ->
+                When("$limit 로 디데이 추가를 요청한다") {
+                    val context = AddContext()
+                    val input = Arb.ddayAddInput().next().copy(repeatList = listOf(limit))
+                    val result = context.useCase(parameter = parameter(input = input))
+
+                    Then("TC-e36a8769-a7b6-40a7-8c0a-5838fe927daa 그 간격으로 저장한다") {
+                        result.shouldBeSuccess()
+                        context.savedList
+                            .single()
+                            .detail.repeats shouldBe setOf(recorded)
                     }
                 }
             }

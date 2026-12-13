@@ -15,6 +15,7 @@ import io.github.taetae98coding.diary.feature.holiday.ui.Res
 import io.github.taetae98coding.diary.feature.holiday.ui.holiday_golden_holiday_annual_leave_count
 import io.github.taetae98coding.diary.feature.holiday.ui.holiday_golden_holiday_day_count
 import io.github.taetae98coding.diary.feature.holiday.ui.previewGoldenHoliday
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -48,7 +49,7 @@ internal fun GoldenHolidaySummary(
             )
             if (goldenHoliday.annualLeaveCount > 0) {
                 Text(
-                    text = stringResource(Res.string.holiday_golden_holiday_annual_leave_count, goldenHoliday.annualLeaveCount.toString()),
+                    text = pluralStringResource(Res.plurals.holiday_golden_holiday_annual_leave_count, goldenHoliday.annualLeaveCount, goldenHoliday.annualLeaveCount),
                     color = DiaryTheme.colorScheme.onSurfaceVariant,
                     style = DiaryTheme.typography.bodySmall,
                 )

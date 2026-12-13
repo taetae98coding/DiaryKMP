@@ -7,8 +7,10 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -71,6 +73,14 @@ class RoutineListDetailPlaceholderTest {
 
         composeRule.onAllNodes(hasSetTextAction()).onFirst().assert(hasText(""))
         composeRule.onAllNodes(hasSetTextAction())[1].assert(hasText(""))
+    }
+
+    @Test
+    fun `TC-d9c5be41-5059-41f5-8d1f-d75f07b37684 선택 전 자리에 놓인 루틴 추가는 진입할 때 초점을 두지 않는다`() {
+        setRoutineNavDisplay()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertExists()
+        composeRule.onAllNodes(isFocused()).assertCountEquals(0)
     }
 
     private fun setRoutineNavDisplay() {

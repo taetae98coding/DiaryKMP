@@ -12,8 +12,7 @@ struct AddDDayIntent: AppIntent {
 
     @Parameter(
         title: LocalizedStringResource("Title", table: "AppIntentCore"),
-        description: LocalizedStringResource("When editing, leave it empty to keep the current title.", table: "AppIntentCore"),
-        requestValueDialog: IntentDialog(LocalizedStringResource("What's the D-Day title?", table: "AppIntentDDay"))
+        description: LocalizedStringResource("When editing, leave it empty to keep the current title.", table: "AppIntentCore")
     )
     var title: String
 
@@ -45,7 +44,7 @@ struct AddDDayIntent: AppIntent {
     @Parameter(
         title: LocalizedStringResource("Repeat Intervals", table: "AppIntentDDay"),
         description: LocalizedStringResource(
-            "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months. When editing, they replace all current intervals; an empty list removes them all.",
+            "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months and can be at most 99999, counting months that are a multiple of 12 as years. When editing, they replace all current intervals; an empty list removes them all.",
             table: "AppIntentDDay"
         )
     )
@@ -155,7 +154,7 @@ struct EditDDayIntent: AppIntent {
     @Parameter(
         title: LocalizedStringResource("Repeat Intervals", table: "AppIntentDDay"),
         description: LocalizedStringResource(
-            "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months. When editing, they replace all current intervals; an empty list removes them all.",
+            "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months and can be at most 99999, counting months that are a multiple of 12 as years. When editing, they replace all current intervals; an empty list removes them all.",
             table: "AppIntentDDay"
         )
     )

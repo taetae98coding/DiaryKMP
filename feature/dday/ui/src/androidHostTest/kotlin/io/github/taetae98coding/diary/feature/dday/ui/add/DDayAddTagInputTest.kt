@@ -231,6 +231,7 @@ class DDayAddTagInputTest {
         restorationTester.setContent {
             DDayFormTestTheme {
                 DDayAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -263,6 +264,7 @@ class DDayAddTagInputTest {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 DDayFormTestTheme {
                     DDayAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = {},
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -295,6 +297,7 @@ class DDayAddTagInputTest {
         restorationTester.setContent {
             DDayFormTestTheme {
                 DDayAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -325,6 +328,7 @@ class DDayAddTagInputTest {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 DDayFormTestTheme {
                     DDayAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = {},
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -426,6 +430,7 @@ class DDayAddTagInputTest {
 
             DDayFormTestTheme {
                 DDayAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -546,6 +551,7 @@ class DDayAddTagInputTest {
         composeRule.setContent {
             DDayFormTestTheme {
                 DDayAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},

@@ -34,6 +34,7 @@
     <string name="dday_preset_exam">시험</string>
     <string name="dday_repeat_add_button_content_description">반복 간격 추가</string>
     <string name="dday_repeat_blank_message">반복 간격에 1 이상의 숫자를 입력해 주세요.</string>
+    <string name="dday_repeat_over_limit_message">반복 간격의 숫자는 99,999까지 입력할 수 있습니다.</string>
     <string name="dday_repeat_label">반복 간격</string>
     <string name="dday_repeat_number_content_description">%1$s번째 간격 숫자</string>
     <string name="dday_repeat_number_label">숫자</string>

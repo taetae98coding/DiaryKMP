@@ -20,11 +20,13 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -99,6 +101,15 @@ class DDayListDetailNavigationTest {
         backStack.toList() shouldBe listOf(DDayListDetailMoreNavKey, DDayHomeNavKey)
         composeRule.onNode(listDetailCard(dday.detail.title)).assertExists()
         assertAddOnDetailPane()
+    }
+
+    @Test
+    fun `TC-605eed3f-a913-406c-855d-d7f26e69c2a1 선택 전 자리에 놓인 디데이 추가는 진입할 때 초점을 두지 않는다`() {
+        setNavDisplay(ddayList = listOf(dday(title = FIRST_TITLE)))
+
+        assertAddOnDetailPane()
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertExists()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
     }
 
     @Test

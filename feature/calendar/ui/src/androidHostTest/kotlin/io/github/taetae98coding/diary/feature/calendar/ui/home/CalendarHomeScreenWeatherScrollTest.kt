@@ -30,6 +30,8 @@ import io.github.taetae98coding.diary.core.testing.memo.calendarMemo
 import io.github.taetae98coding.diary.core.testing.weather.calendarWeather
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoUiState
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoViewModel
+import io.github.taetae98coding.diary.feature.calendar.ui.home.weather.CalendarHomeWeatherUiState
+import io.github.taetae98coding.diary.feature.calendar.ui.home.weather.CalendarHomeWeatherViewModel
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -140,6 +142,26 @@ class CalendarHomeScreenWeatherScrollTest {
         composeRule.onNodeWithText(FIRST_TEMPERATURE_TEXT).isNotDisplayed() shouldBe true
 
         restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(FIRST_TEMPERATURE_TEXT).isNotDisplayed() shouldBe true
+        composeRule.onNodeWithText(memoTitle(index = MEMO_COUNT - 1)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `TC-d5c1df34-35f8-4718-804c-8deac66bfe78 종료 뒤 복원에서 저장된 날씨로는 아이템 스크롤을 되돌리지 않는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        val memoList = memoList()
+        val storedWeatherReport = weatherReport(temperature = FIRST_TEMPERATURE)
+        var weatherViewModel = weatherViewModel(weatherReportFlow = MutableStateFlow(storedWeatherReport))
+        restorationTester.setContent(calendarHomeScreen(weatherViewModelProvider = { weatherViewModel }, memoList = memoList))
+        scrollMemoWeekToLastMemo(memoList = memoList)
+        val restoredUiStateFlow = MutableStateFlow(CalendarHomeWeatherUiState())
+        weatherViewModel = weatherViewModel(uiStateFlow = restoredUiStateFlow)
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+        restoredUiStateFlow.value = CalendarHomeWeatherUiState(weatherReport = storedWeatherReport, isWeatherLoaded = true)
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(FIRST_TEMPERATURE_TEXT).isNotDisplayed() shouldBe true
@@ -342,6 +364,15 @@ class CalendarHomeScreenWeatherScrollTest {
         weatherReportFlow: MutableStateFlow<CalendarWeatherReport>,
         memoList: List<CalendarMemo>,
     ): @Composable () -> Unit {
+        val weatherViewModel = weatherViewModel(weatherReportFlow = weatherReportFlow)
+
+        return calendarHomeScreen(weatherViewModelProvider = { weatherViewModel }, memoList = memoList)
+    }
+
+    private fun calendarHomeScreen(
+        weatherViewModelProvider: () -> CalendarHomeWeatherViewModel,
+        memoList: List<CalendarMemo>,
+    ): @Composable () -> Unit {
         val memoViewModel =
             mockk<CalendarHomeMemoViewModel>().also { viewModel ->
                 every { viewModel.select(any()) } returns Unit
@@ -366,7 +397,7 @@ class CalendarHomeScreenWeatherScrollTest {
                     holidayViewModel = holidayViewModel(),
                     memoViewModel = memoViewModel,
                     filterViewModel = filterViewModel(),
-                    weatherViewModel = weatherViewModel(weatherReportFlow = weatherReportFlow),
+                    weatherViewModel = weatherViewModelProvider(),
                     syncViewModel = syncViewModel(),
                     permissionManager = rememberPermissionManager(),
                     navigateToDDayDetail = {},

@@ -42,7 +42,7 @@ class DDayPrimaryTagUseCaseTest :
 
                 val result = useCase(parameter = SetDDayPrimaryTagUseCase.Parameter(ddayId = ddayId, tagId = tagId))
 
-                Then("TC-db01c56c-7d0c-4a24-b133-c60cc14f75ef 현재 시각으로 대표 태그를 저장한 뒤 동기화를 한 번 요청한다") {
+                Then("TC-db01c56c-7d0c-4a24-b133-c60cc14f75ef TC-541e8b7e-a72b-4768-ae1e-8a46e49afb9c 현재 시각으로 대표 태그를 저장한 뒤 동기화를 한 번 요청한다") {
                     result.shouldBeSuccess()
                     coVerifyOrder {
                         repository.updatePrimaryTagId(account = account, ddayId = ddayId, primaryTagId = tagId, updatedAt = now)
@@ -52,14 +52,13 @@ class DDayPrimaryTagUseCaseTest :
                 }
             }
 
-            // 추가 테스트: 해제도 같은 저장과 동기화 요청을 거친다.
             When("디데이의 대표 태그를 해제한다") {
                 val ddayId = Arb.kotlinUuid().next()
                 val useCase = UnsetDDayPrimaryTagUseCase(getAccountUseCase = getAccountUseCase, requestSyncUseCase = requestSyncUseCase, accountDDayRepository = repository, clock = clock)
 
                 val result = useCase(parameter = ddayId)
 
-                Then("현재 시각으로 대표 태그를 비운 뒤 동기화를 요청한다") {
+                Then("TC-541e8b7e-a72b-4768-ae1e-8a46e49afb9c 현재 시각으로 대표 태그를 비운 뒤 진행 표시 없는 동기화를 요청한다") {
                     result.shouldBeSuccess()
                     coVerifyOrder {
                         repository.updatePrimaryTagId(account = account, ddayId = ddayId, primaryTagId = null, updatedAt = now)

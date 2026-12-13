@@ -40,8 +40,15 @@ internal fun weatherViewModel(
         every { viewModel.refreshOnLocationPermissionGranted() } returns Unit
         every { viewModel.uiState } returns
             combinedStateFlow(weatherReportFlow, isLoadingFlow) { weatherReport, isLoading ->
-                CalendarHomeWeatherUiState(weatherReport = weatherReport, isLoading = isLoading)
+                CalendarHomeWeatherUiState(weatherReport = weatherReport, isLoading = isLoading, isWeatherLoaded = true)
             }
+    }
+
+internal fun weatherViewModel(uiStateFlow: StateFlow<CalendarHomeWeatherUiState>): CalendarHomeWeatherViewModel =
+    mockk<CalendarHomeWeatherViewModel>().also { viewModel ->
+        every { viewModel.fetch() } returns Unit
+        every { viewModel.refreshOnLocationPermissionGranted() } returns Unit
+        every { viewModel.uiState } returns uiStateFlow
     }
 
 internal fun holidayViewModel(

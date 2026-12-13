@@ -121,6 +121,8 @@ internal class RoutineHomeQuickRecordTestEnvironment {
     var viewModelStoreOwner: ViewModelStoreOwner by mutableStateOf(routineHomeQuickRecordViewModelStoreOwner())
 
     var isRecordSaveSuccess: Boolean = true
+
+    var isRestoreSaveSuccess: Boolean = true
     var isUndoSaveSuccess: Boolean = true
     var isPageSuccess: Boolean = true
     var isFinishSaveSuccess: Boolean = true
@@ -429,6 +431,7 @@ internal class RoutineHomeQuickRecordTestEnvironment {
         coEvery { useCase(parameter = any()) } coAnswers {
             val id = firstArg<Uuid>()
             restoreRoutineIdList += id
+            if (!isRestoreSaveSuccess) return@coAnswers Result.failure(IllegalStateException(SAVE_FAILURE_MESSAGE))
             deletedSummaryMap.remove(id)?.let { summary -> summaryList.update { list -> list + summary } }
             publishCalendar()
             Result.success(1)

@@ -10,6 +10,7 @@ import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.dday.DDayInput
 import io.github.taetae98coding.diary.domain.dday.ddayAddInput
 import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatBlankException
+import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatInvalidException
 import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatInput
 import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatUnit
 import io.github.taetae98coding.diary.domain.dday.repeat.toRepeatSetOrNull
@@ -152,6 +153,31 @@ class DDayDetailDDayUseCaseTest :
                         coVerify(exactly = 0) { context.repository.updateDetail(account = any(), ddayId = any(), detail = any(), updatedAt = any()) }
                         coVerify(exactly = 0) { context.requestSyncUseCase(parameter = any()) }
                     }
+                }
+            }
+
+            When("숫자가 비어 있는 간격과 값이 99,999를 넘는 간격이 함께 있는 채 수정한다") {
+                val context = DetailContext()
+                val repeatList = listOf(DDayRepeatInput(100_000, DDayRepeatUnit.DAY), DDayRepeatInput(null, DDayRepeatUnit.DAY))
+                val input = Arb.ddayAddInput().next().copy(repeatList = repeatList)
+                val result = context.updateUseCase(parameter = UpdateDDayUseCase.Parameter(id = context.stored.id, input = input))
+
+                Then("TC-4b35ca15-c53f-486d-a646-75db9fce5d6d 아무 내용도 수정하지 않고 반복 간격 미입력으로만 거절한다") {
+                    result.shouldBeFailure().shouldBeInstanceOf<DDayRepeatBlankException>()
+                    coVerify(exactly = 0) { context.repository.updateDetail(account = any(), ddayId = any(), detail = any(), updatedAt = any()) }
+                    coVerify(exactly = 0) { context.requestSyncUseCase(parameter = any()) }
+                }
+            }
+
+            When("값이 99,999를 넘는 간격으로 수정한다") {
+                val context = DetailContext()
+                val input = Arb.ddayAddInput().next().copy(repeatList = listOf(DDayRepeatInput(100_000, DDayRepeatUnit.DAY)))
+                val result = context.updateUseCase(parameter = UpdateDDayUseCase.Parameter(id = context.stored.id, input = input))
+
+                Then("TC-e36a8769-a7b6-40a7-8c0a-5838fe927daa 아무 내용도 수정하지 않고 반복 간격 상한 초과로 거절한다") {
+                    result.shouldBeFailure().shouldBeInstanceOf<DDayRepeatInvalidException>()
+                    coVerify(exactly = 0) { context.repository.updateDetail(account = any(), ddayId = any(), detail = any(), updatedAt = any()) }
+                    coVerify(exactly = 0) { context.requestSyncUseCase(parameter = any()) }
                 }
             }
 

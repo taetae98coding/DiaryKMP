@@ -6,7 +6,7 @@ DDayDetail은 [DDayAdd 화면 디자인](./dday-add.md)에서 프리셋 줄만 �
 
 ## 화면 구조
 
-DDayDetail 화면은 [DDayHome 화면](./dday-home.md)에서 이어지는 세부 화면으로, 창 너비에 따라 단독으로 표시하거나 [DDay 목록·상세 배치 디자인](./dday-list-detail.md)에 따라 디데이 목록과 함께 상세 영역에 표시한다. 캘린더 홈 화면, 시간표, [TagDetail 디데이 탭](./tag-detail-dday.md)과 [SearchHome 화면](./search-home.md)에서 진입한 DDayDetail 화면은 창 너비와 관계없이 단독으로 표시한다. 공통 내비게이션 영역은 [TopLevelNavigation 디자인](./top-level-navigation.md)의 `세부 화면에서의 노출`에 따라 숨긴다.
+DDayDetail 화면은 [DDayHome 화면](./dday-home.md)에서 이어지는 세부 화면으로, 창 너비에 따라 단독으로 표시하거나 [DDay 목록·상세 배치 디자인](./dday-list-detail.md)에 따라 디데이 목록과 함께 상세 영역에 표시한다. 캘린더 홈 화면, 시간표, [TagDetail 디데이 탭](./tag-detail-dday.md), [SearchHome 화면](./search-home.md)과 Spotlight 검색 결과에서 진입한 DDayDetail 화면은 창 너비와 관계없이 단독으로 표시한다. 공통 내비게이션 영역은 [TopLevelNavigation 디자인](./top-level-navigation.md)의 `세부 화면에서의 노출`에 따라 숨긴다.
 
 뒤로가기 버튼의 노출 조건은 [목록·상세 배치 공통 디자인](./list-detail-pane.md)의 `버튼 노출`을 따르므로, 단독으로 표시할 때만 뒤로가기 버튼을 둔다.
 
@@ -66,6 +66,7 @@ stateDiagram-v2
     Updating --> Unchanged: 수정 성공, 성공 안내
     Updating --> Changed: 제목을 비운 채 수정 성공
     Changed --> Changed: 숫자가 빈 간격이 있음, 반복 간격 미입력 안내
+    Changed --> Changed: 상한을 넘는 간격이 있음, 반복 간격 상한 안내
     Unchanged --> Deleting: 삭제 실행
     Changed --> Deleting: 삭제 실행
     Deleting --> [*]: 삭제 성공, 진입하기 전 화면으로 복귀
@@ -79,9 +80,9 @@ stateDiagram-v2
 
 ## 진행과 피드백
 
-수정 성공과 반복 간격 미입력 안내는 짧게 보이는 스낵바로 화면 아래쪽에 표시하며, 스낵바에는 동작 버튼을 두지 않는다. 이미 보이는 스낵바를 바꾸는 기준은 [항목 상세 화면 공통 디자인](./entity-detail.md)의 `피드백 스낵바`를 따른다.
+수정 성공, 반복 간격 미입력 안내와 반복 간격 상한 안내는 짧게 보이는 스낵바로 화면 아래쪽에 표시하며, 스낵바에는 동작 버튼을 두지 않는다. 이미 보이는 스낵바를 바꾸는 기준은 [항목 상세 화면 공통 디자인](./entity-detail.md)의 `피드백 스낵바`를 따른다.
 
-반복 간격 미입력이면 입력 초점은 옮기지 않고, 반복 간격 카드가 표시 영역 밖에 있으면 카드의 이름 행이 보이도록 본문을 스크롤한 뒤 안내를 표시한다. 숫자가 빈 행이나 `0`인 행에 오류 색이나 표시를 따로 두지 않는다. 이는 [DDayAdd 화면 디자인](./dday-add.md)의 `진행과 피드백`과 같은 표현이다.
+반복 간격 미입력이면 입력 초점은 옮기지 않고, 반복 간격 카드가 표시 영역 밖에 있으면 카드의 이름 행이 보이도록 본문을 스크롤한 뒤 안내를 표시한다. 숫자가 빈 행이나 `0`인 행에 오류 색이나 표시를 따로 두지 않는다. 반복 간격 상한 안내도 같은 방식으로 카드의 이름 행이 보이도록 스크롤한 뒤 표시하며, 상한을 넘는 행에 오류 색이나 표시를 따로 두지 않는다. 이는 [DDayAdd 화면 디자인](./dday-add.md)의 `진행과 피드백`과 같은 표현이다.
 
 제목을 비운 채 수정해 저장된 제목이 유지되는 경우에는 별도의 안내를 표시하지 않고 수정 성공 피드백만 표시한다.
 
@@ -106,6 +107,7 @@ stateDiagram-v2
 | 삭제 버튼 접근성 이름 | `디데이 삭제` | `Delete D-Day` |
 | 수정 버튼 접근성 이름 | `디데이 수정` | `Update D-Day` |
 | 수정 성공 안내 | `디데이가 수정되었습니다.` | `D-Day updated.` |
+| 반복 간격 상한 안내 | `반복 간격의 숫자는 99,999까지 입력할 수 있습니다.` | `Each interval number can be up to 99,999.` |
 | 로딩 진행 표시 접근성 이름 | `디데이 불러오는 중` | `Loading D-Day` |
 
 제목 입력의 이름과 표현은 [제목 입력 디자인](./title-input.md)을, 설명 입력은 [설명 입력 컴포넌트 디자인](./description-input.md)을 따른다.

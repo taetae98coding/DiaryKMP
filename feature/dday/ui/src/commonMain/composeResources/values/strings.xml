@@ -34,6 +34,7 @@
     <string name="dday_preset_exam">Exam</string>
     <string name="dday_repeat_add_button_content_description">Add interval</string>
     <string name="dday_repeat_blank_message">Please enter a number of 1 or more for each interval.</string>
+    <string name="dday_repeat_over_limit_message">Each interval number can be up to 99,999.</string>
     <string name="dday_repeat_label">Repeat intervals</string>
     <string name="dday_repeat_number_content_description">Interval %1$s number</string>
     <string name="dday_repeat_number_label">Number</string>

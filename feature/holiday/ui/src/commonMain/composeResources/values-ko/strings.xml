@@ -6,7 +6,9 @@
     <string name="holiday_annual_leave_increase_content_description">연차 늘리기</string>
     <string name="holiday_golden_holiday_period">%1$s %2$s일 ~ %3$s %4$s일</string>
     <string name="holiday_golden_holiday_day_count">%1$s일</string>
-    <string name="holiday_golden_holiday_annual_leave_count">연차 %1$s일</string>
+    <plurals name="holiday_golden_holiday_annual_leave_count">
+        <item quantity="other">연차 %1$d일</item>
+    </plurals>
     <string name="holiday_golden_holiday_previous_option_content_description">이전 연휴 안</string>
     <string name="holiday_golden_holiday_next_option_content_description">다음 연휴 안</string>
     <string name="holiday_golden_holiday_option_position">%1$s / %2$s</string>

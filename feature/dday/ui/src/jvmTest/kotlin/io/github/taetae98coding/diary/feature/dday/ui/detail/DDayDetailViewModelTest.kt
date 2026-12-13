@@ -7,6 +7,7 @@ import io.github.taetae98coding.diary.core.model.dday.DDay
 import io.github.taetae98coding.diary.core.testing.dday.dday
 import io.github.taetae98coding.diary.core.testing.dday.ddayDetail
 import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatBlankException
+import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatInvalidException
 import io.github.taetae98coding.diary.domain.dday.usecase.DeleteDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.FindDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.UpdateDDayUseCase
@@ -216,6 +217,21 @@ class DDayDetailViewModelTest : FunSpec() {
                     viewModel.update(input = Arb.ddayInput().next())
 
                     awaitItem() shouldBe DDayDetailEffect.RepeatBlank
+                    expectNoEvents()
+                }
+            }
+        }
+
+        test("TC-d4bc3a96-e56f-4f0c-8f14-13e2f0357b04 상한을 넘는 간격이 있어 수정하지 않으면 반복 간격 상한을 한 번 알린다") {
+            runTest(mainDispatcher) {
+                val updateDDayUseCase = mockk<UpdateDDayUseCase>()
+                coEvery { updateDDayUseCase(parameter = any()) } returns Result.failure(DDayRepeatInvalidException())
+                val viewModel = viewModel(updateDDayUseCase = updateDDayUseCase)
+
+                viewModel.effect.test {
+                    viewModel.update(input = Arb.ddayInput().next())
+
+                    awaitItem() shouldBe DDayDetailEffect.RepeatOverLimit
                     expectNoEvents()
                 }
             }

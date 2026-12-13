@@ -50,6 +50,7 @@ internal const val DDAY_DETAIL_DEFAULT_UPDATE = "Update D-Day"
 internal const val DDAY_DETAIL_DEFAULT_DELETE = "Delete D-Day"
 internal const val DDAY_DETAIL_DEFAULT_LOADING = "Loading D-Day"
 internal const val DDAY_DETAIL_DEFAULT_UPDATE_SUCCEEDED = "D-Day updated."
+internal const val DDAY_DETAIL_DEFAULT_REPEAT_OVER_LIMIT = "Each interval number can be up to 99,999."
 internal const val DDAY_DETAIL_KOREAN_UPDATE = "디데이 수정"
 internal const val DDAY_DETAIL_KOREAN_UPDATE_SUCCEEDED = "디데이가 수정되었습니다."
 

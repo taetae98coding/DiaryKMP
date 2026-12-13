@@ -11,6 +11,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.domain.dday.DDayInput
 import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatBlankException
+import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatInvalidException
 import io.github.taetae98coding.diary.domain.dday.usecase.DeleteDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.FindDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.UpdateDDayUseCase
@@ -75,8 +76,9 @@ internal class DDayDetailViewModel(
                 updateDDayUseCase(parameter = UpdateDDayUseCase.Parameter(id = id, input = input))
                     .onSuccess { _effect.send(DDayDetailEffect.UpdateSucceeded) }
                     .onFailure { throwable ->
-                        if (throwable is DDayRepeatBlankException) {
-                            _effect.send(DDayDetailEffect.RepeatBlank)
+                        when (throwable) {
+                            is DDayRepeatBlankException -> _effect.send(DDayDetailEffect.RepeatBlank)
+                            is DDayRepeatInvalidException -> _effect.send(DDayDetailEffect.RepeatOverLimit)
                         }
                     }
             } finally {

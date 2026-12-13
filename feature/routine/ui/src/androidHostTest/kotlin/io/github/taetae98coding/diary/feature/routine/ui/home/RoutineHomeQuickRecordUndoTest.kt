@@ -258,6 +258,24 @@ class RoutineHomeQuickRecordUndoTest {
         composeRule.routineHomeQuickRecordSnackbarCount() shouldBe 0
     }
 
+    @Test
+    fun `TC-2c80b13e-8a77-4748-a317-77b7950255ff 실행 취소가 저장되지 않으면 삭제된 채 남고 안내를 더 띄우지 않는다`() {
+        val routineA = countSummary(title = ROUTINE_A_TITLE)
+        val routineB = countSummary(title = ROUTINE_B_TITLE)
+        setRoutineHome(routineA, routineB)
+        environment.isRestoreSaveSuccess = false
+        swipeDelete(ROUTINE_B_TITLE)
+        composeRule.waitUntilRoutineHomeQuickRecordNode(hasText(ROUTINE_HOME_QUICK_RECORD_DELETED_MESSAGE))
+
+        undo()
+        composeRule.waitUntil(timeoutMillis = UNDO_TIMEOUT_MILLIS) { environment.restoreRoutineIdList.isNotEmpty() }
+
+        environment.restoreRoutineIdList shouldBe listOf(routineB.routine.id)
+        composeRule.onNode(routineHomeQuickRecordCard(ROUTINE_B_TITLE)).assertDoesNotExist()
+        composeRule.onNode(routineHomeQuickRecordCard(ROUTINE_A_TITLE)).assertExists()
+        composeRule.routineHomeQuickRecordSnackbarCount() shouldBe 0
+    }
+
     private fun showRecordNotice() {
         composeRule.clickRoutineHomeQuickRecord(WATER_TITLE)
         composeRule.waitUntilRoutineHomeQuickRecordNode(hasText(WATER_RECORDED_MESSAGE))
@@ -328,4 +346,5 @@ class RoutineHomeQuickRecordUndoTest {
     }
 }
 
+private const val UNDO_TIMEOUT_MILLIS = 5_000L
 private const val TODAY_1750_OF_2000_ML_TEXT = "오늘 1750 / 2000ml"

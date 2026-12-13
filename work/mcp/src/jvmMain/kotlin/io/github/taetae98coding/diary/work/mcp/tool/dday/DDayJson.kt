@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.work.mcp.tool.dday
 
 import io.github.taetae98coding.diary.core.model.dday.DDayOverflowPolicy
+import io.github.taetae98coding.diary.domain.dday.repeat.DDAY_REPEAT_NUMBER_RANGE
 import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatInput
 import io.github.taetae98coding.diary.work.appaction.dday.AppActionDDay
 import io.github.taetae98coding.diary.work.appaction.dday.AppActionDDayCount
@@ -40,7 +41,7 @@ internal fun repeatsParameter(description: String): McpToolParameter =
         type = McpToolParameterType.STRING_LIST,
         description =
             "$description Each interval is an ISO 8601 period of days only or of years and months only, 1 or greater, like P100D (100 days), P3M (3 months) or P1Y (1 year). " +
-                "Weeks and times are not accepted.",
+                "Weeks and times are not accepted. Each interval can be at most ${DDAY_REPEAT_NUMBER_RANGE.last}, counting months that are a multiple of 12 as years.",
     )
 
 internal fun McpToolArguments.repeatInputListOrNull(): List<DDayRepeatInput>? {

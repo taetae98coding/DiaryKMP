@@ -20,7 +20,7 @@
 
 한 영역만 표시되는 상태에서는 해당 화면 스펙의 행동을 그대로 제공하며, 화면 사이의 이동은 [DDayHome 화면 스펙](./dday-home.md)의 `디데이 추가로 이동`과 `디데이 목록`을 따른다.
 
-캘린더 홈 화면, 시간표, TagDetail 디데이 탭과 SearchHome에서 진입한 DDayDetail 화면과 TagDetail 디데이 탭에서 진입한 DDayAdd 화면은 이 배치에 참여하지 않고 단독으로 표시한다. 진입 흐름은 [DDayDetail 화면 스펙](./dday-detail.md)의 `진입과 내용`과 [DDayAdd 화면 스펙](./dday-add.md)의 `진입`을 따른다.
+캘린더 홈 화면, 시간표, TagDetail 디데이 탭, SearchHome과 Spotlight 검색 결과에서 진입한 DDayDetail 화면과 TagDetail 디데이 탭에서 진입한 DDayAdd 화면은 이 배치에 참여하지 않고 단독으로 표시한다. Spotlight 검색 결과에서 진입한 DDayDetail 화면은 DDayHome이나 이 배치의 상세 영역을 보던 중에 골랐어도 [Spotlight 항목 노출 스펙](./spotlight.md)의 `고른 항목 열기`에 따라 단독으로 표시한다. 진입 흐름은 [DDayDetail 화면 스펙](./dday-detail.md)의 `진입과 내용`과 [DDayAdd 화면 스펙](./dday-add.md)의 `진입`을 따른다.
 
 ### 태그 필터
 

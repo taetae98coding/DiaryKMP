@@ -74,6 +74,35 @@ class SettingHolidayBulkActionRetentionTest {
     }
 
     @Test
+    fun `TC-1fa80d56-cef8-4760-b71f-2102d5e9ef2f 앱이 백그라운드에 다녀와도 펼쳐 둔 일괄 선택이 남는다`() {
+        val viewModel = screenTestViewModel(uiState = loadedUiState(holidaySettingList = listOf(holidaySetting(isHoliday = true, isVisible = true))))
+        val lifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        composeRule.setContent {
+            DiaryTheme {
+                CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
+                    SettingHolidayScreen(
+                        navigateUp = {},
+                        componentVisibleProvider = { SettingHolidayScaffoldComponentVisible() },
+                        viewModel = viewModel,
+                    )
+                }
+            }
+        }
+        composeRule.expandBulkAction()
+        composeRule.onNodeWithText(DEFAULT_SELECT_ALL).assertExists()
+
+        composeRule.runOnIdle { lifecycleOwner.handleLifecycleEvent(Lifecycle.Event.ON_STOP) }
+        composeRule.waitForIdle()
+        composeRule.runOnIdle { lifecycleOwner.handleLifecycleEvent(Lifecycle.Event.ON_START) }
+        composeRule.runOnIdle { lifecycleOwner.handleLifecycleEvent(Lifecycle.Event.ON_RESUME) }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(DEFAULT_SELECT_ALL).assertExists()
+        composeRule.onNodeWithText(DEFAULT_DESELECT_ALL).assertExists()
+        composeRule.onNodeWithText(DEFAULT_SELECT_DAYS_OFF).assertExists()
+    }
+
+    @Test
     fun `TC-3fa99871-bc87-442e-b30d-05fd0fbb46bb 화면에 다시 들어오거나 앱을 다시 시작하면 일괄 선택이 접힌 상태로 시작한다`() {
         val uiState = loadedUiState(holidaySettingList = listOf(holidaySetting(isHoliday = true, isVisible = true)))
         var nextViewModel = screenTestViewModel(uiState = uiState)
@@ -105,7 +134,7 @@ class SettingHolidayBulkActionRetentionTest {
     }
 
     @Test
-    fun `TC-2102865f-7e39-4fd2-8507-8b05da0d2b3f 화면이 재생성되어도 검색어와 필터링된 목록이 유지된다`() {
+    fun `TC-2102865f-7e39-4fd2-8507-8b05da0d2b3f 화면이 재생성되거나 앱이 되살아나도 검색어가 유지된다`() {
         val matched = holidaySetting(isHoliday = true, isVisible = true)
         val unmatched = holidaySetting(isHoliday = true, isVisible = true)
         val uiState = loadedUiState(holidaySettingList = listOf(matched, unmatched))

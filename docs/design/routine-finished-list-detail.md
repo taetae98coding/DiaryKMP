@@ -2,7 +2,7 @@
 
 기준 스펙: [RoutineFinishedList 목록·상세 배치 스펙](../spec/client/routine-finished-list-detail.md)
 
-배치, 크기 조절, 버튼 노출, 선택 전 상세와 조절 상태 표시의 공통 표현은 [목록·상세 배치 공통 디자인](./list-detail-pane.md)을 따른다.
+배치, 크기 조절, 버튼 노출, 선택 전 상세, 조절 상태 표시, 표시 영역과 소프트 키보드의 공통 표현은 [목록·상세 배치 공통 디자인](./list-detail-pane.md)을 따른다.
 
 ## 두 영역에 두는 화면
 

@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.core.calendar.database.impl.transaction
 
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.calendar.database.api.datasource.HolidayLocalDataSource
 import io.github.taetae98coding.diary.core.calendar.database.api.entity.HolidayCountryLocalEntity
 import io.github.taetae98coding.diary.core.calendar.database.api.entity.HolidayLocalEntity
@@ -9,18 +10,22 @@ import io.github.taetae98coding.diary.core.calendar.database.api.transaction.Hol
 import io.github.taetae98coding.diary.core.calendar.database.impl.CalendarDatabase
 import io.github.taetae98coding.diary.core.calendar.database.impl.datasource.HolidayLocalDataSourceImpl
 import io.github.taetae98coding.diary.core.data.testing.holiday.holidayLocalEntity
+import io.github.taetae98coding.diary.library.fixture.kotlinxLocalDate
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.boolean
+import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.string
 import io.mockk.every
 import io.mockk.spyk
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 class HolidayTransactionImplTest :
     FunSpec({
@@ -50,6 +55,23 @@ class HolidayTransactionImplTest :
             transaction.upsert(country = KOREA, year = YEAR, holidayList = replacementHolidayList)
 
             dataSource.get(countrySet = setOf(KOREA), year = YEAR).first() shouldBe replacementHolidayList
+        }
+
+        test("TC-dcf8725d-a87b-4f29-b2b6-a5f403e1fe32 교체하는 동안 일부만 바뀐 공휴일이 보이지 않는다") {
+            val start = Arb.kotlinxLocalDate().next()
+            val keptStart = start.plus(Arb.int(1..10).next(), DateTimeUnit.DAY)
+            val previousHolidayList = listOf(holiday(start = start), holiday(start = keptStart))
+            val replacementHolidayList = listOf(holiday(start = keptStart), holiday(start = keptStart.plus(Arb.int(1..10).next(), DateTimeUnit.DAY)))
+            transaction.upsert(country = KOREA, year = YEAR, holidayList = previousHolidayList)
+
+            dataSource.get(countrySet = setOf(KOREA), year = YEAR).test {
+                awaitItem() shouldBe previousHolidayList
+
+                transaction.upsert(country = KOREA, year = YEAR, holidayList = replacementHolidayList)
+
+                awaitItem() shouldBe replacementHolidayList
+                expectNoEvents()
+            }
         }
 
         test("TC-f7a9f8b2-4608-4967-a5a3-7140b4e722b5 빈 목록 저장 시 해당 연도의 기존 목록을 제거한다") {

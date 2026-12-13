@@ -537,19 +537,19 @@
         }
       }
     },
-    "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months. When editing, they replace all current intervals; an empty list removes them all.": {
+    "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months and can be at most 99999, counting months that are a multiple of 12 as years. When editing, they replace all current intervals; an empty list removes them all.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months. When editing, they replace all current intervals; an empty list removes them all."
+            "value": "Enter each interval like P100D (100 days), P3M (3 months) or P1Y (1 year). One interval can't mix days with months and can be at most 99999, counting months that are a multiple of 12 as years. When editing, they replace all current intervals; an empty list removes them all."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "간격 하나를 `P100D`(100일), `P3M`(3개월), `P1Y`(1년)처럼 넣습니다. 한 간격에 일과 개월을 함께 넣을 수 없습니다. 수정에서는 넣은 간격으로 모두 바뀌고, 빈 목록이면 모두 지웁니다."
+            "value": "간격 하나를 `P100D`(100일), `P3M`(3개월), `P1Y`(1년)처럼 넣습니다. 한 간격에 일과 개월을 함께 넣을 수 없고, 간격의 값은 99,999까지이며 12의 배수인 개월은 년으로 셉니다. 수정에서는 넣은 간격으로 모두 바뀌고, 빈 목록이면 모두 지웁니다."
           }
         }
       }
@@ -1225,23 +1225,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "개월 간격의 기념일이 그 달에 없는 날짜에 걸릴 때의 처리. 추가에서 고르지 않으면 말일로 당김입니다."
-          }
-        }
-      }
-    },
-    "What's the D-Day title?": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What's the D-Day title?"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "디데이 제목이 뭔가요?"
           }
         }
       }

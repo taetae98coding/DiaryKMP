@@ -9,6 +9,9 @@ import io.github.taetae98coding.diary.core.testing.dday.ddayDetail
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.dday.DDayInput
+import io.github.taetae98coding.diary.domain.dday.exception.DDayRepeatInvalidException
+import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatInput
+import io.github.taetae98coding.diary.domain.dday.repeat.DDayRepeatUnit
 import io.github.taetae98coding.diary.domain.dday.repeat.toRepeatSetOrNull
 import io.github.taetae98coding.diary.domain.dday.usecase.AddDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.DeleteDDayUseCase
@@ -180,6 +183,36 @@ class DDayAppActionTest :
             }
         }
 
+        test("TC-429ee72a-44e7-4821-8ebf-9af2733d5b2f 값이 상한을 넘는 반복 간격을 담으면 요청이 실패한다") {
+            runTest {
+                listOf(
+                    "P100000D" to DDayRepeatInput(number = 100_000, unit = DDayRepeatUnit.DAY),
+                    "P100000Y" to DDayRepeatInput(number = 1_200_000, unit = DDayRepeatUnit.MONTH),
+                ).forEach { (requested, passed) ->
+                    val parameter = slot<AddDDayUseCase.Parameter>()
+                    val addDDayUseCase = mockk<AddDDayUseCase>()
+                    coEvery { addDDayUseCase(parameter = capture(parameter)) } returns Result.failure(DDayRepeatInvalidException())
+                    val action = ddayAppActionOf(addDDayUseCase, clockAt(date = Arb.kotlinxLocalDate().next()))
+
+                    shouldThrow<AppActionException.Failure> {
+                        action.add(
+                            title = Arb.nonBlankString().next(),
+                            description = null,
+                            color = null,
+                            baseDate = null,
+                            countsBaseDay = null,
+                            repeats = listOf(requested),
+                            endDate = null,
+                            overflowPolicy = null,
+                            primaryTagId = null,
+                            tagIds = emptyList(),
+                        )
+                    }
+                    parameter.captured.input.repeatList shouldBe listOf(passed)
+                }
+            }
+        }
+
         test("TC-edf2f510-aac0-4a31-afdb-2f9368763906 추가 요청에 담은 태그를 함께 연결한다") {
             runTest {
                 val tagIdSet = setOf(Arb.kotlinUuid().next(), Arb.kotlinUuid().next())
@@ -271,6 +304,34 @@ class DDayAppActionTest :
                 parameterList.single().id shouldBe stored.id
                 parameterList.single().input.recordedDetail() shouldBe
                     stored.detail.copy(color = 0xFF000000.toInt().toLong(), countsBaseDay = false, endDate = null, overflowPolicy = DDayOverflowPolicy.NEXT_MONTH_FIRST_DAY)
+            }
+        }
+
+        test("TC-554e833e-af16-4760-bec0-f9dd413b4fae 상한을 넘는 간격이 저장된 디데이는 간격을 담지 않은 수정도 실패한다") {
+            runTest {
+                val stored = Arb.dday().next().copy(isDeleted = false, detail = Arb.ddayDetail(baseDate = LocalDate(2026, 1, 1), repeats = setOf(DateTimeUnit.DayBased(days = 100_000))).next())
+                val parameter = slot<UpdateDDayUseCase.Parameter>()
+                val findDDayUseCase = mockk<FindDDayUseCase>()
+                val updateDDayUseCase = mockk<UpdateDDayUseCase>()
+                every { findDDayUseCase(parameter = stored.id) } returns flowOf(Result.success(stored))
+                coEvery { updateDDayUseCase(parameter = capture(parameter)) } returns Result.failure(DDayRepeatInvalidException())
+                val action = ddayAppActionOf(findDDayUseCase, updateDDayUseCase, clockAt(date = LocalDate(2026, 3, 20)))
+
+                shouldThrow<AppActionException.Failure> {
+                    action.update(
+                        ddayId = stored.id.toString(),
+                        title = Arb.nonBlankString().next(),
+                        description = null,
+                        color = null,
+                        baseDate = null,
+                        countsBaseDay = null,
+                        repeats = null,
+                        endDate = null,
+                        clearEndDate = null,
+                        overflowPolicy = null,
+                    )
+                }
+                parameter.captured.input.repeatList shouldBe listOf(DDayRepeatInput(number = 100_000, unit = DDayRepeatUnit.DAY))
             }
         }
 

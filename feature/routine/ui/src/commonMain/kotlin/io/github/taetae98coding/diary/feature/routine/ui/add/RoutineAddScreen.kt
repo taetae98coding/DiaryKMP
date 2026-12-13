@@ -21,6 +21,7 @@ internal fun RoutineAddScreen(
     navigateToTagDetail: (Uuid) -> Unit,
     tagAddRequestKey: Uuid,
     componentVisibleProvider: () -> RoutineAddScaffoldComponentVisible,
+    isTitleFocusedOnEntry: Boolean,
     addViewModel: RoutineAddViewModel,
     tagViewModel: EntityAddTagViewModel,
     modifier: Modifier = Modifier,
@@ -32,7 +33,9 @@ internal fun RoutineAddScreen(
     val state = rememberRoutineAddFormState()
     val scrollState = rememberScrollState()
 
-    DiaryTitleInputFocusEffect(state = state.titleState)
+    if (isTitleFocusedOnEntry) {
+        DiaryTitleInputFocusEffect(state = state.titleState)
+    }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::add,

@@ -5,5 +5,7 @@ internal sealed interface DDayDetailEffect {
 
     data object RepeatBlank : DDayDetailEffect
 
+    data object RepeatOverLimit : DDayDetailEffect
+
     data object DeleteSucceeded : DDayDetailEffect
 }

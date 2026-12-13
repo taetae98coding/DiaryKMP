@@ -72,7 +72,7 @@ class AccountDDaySyncTransactionImplTest :
             ddayId: Uuid,
         ): DDayLocalEntity? = dataSource.find(accountId = accountId, ddayId = ddayId).first()
 
-        test("TC-11e51a31-7a79-4ddc-8eac-ef6b45a9caa5 디데이 추가·수정·삭제·실행 취소는 업로드 대기 상태가 된다") {
+        test("TC-11e51a31-7a79-4ddc-8eac-ef6b45a9caa5 디데이 추가·수정·삭제·실행 취소·대표 태그 지정과 해제는 업로드 대기 상태가 된다") {
             val accountId = Arb.kotlinUuid().next()
             val dday = Arb.localDDay(isDeleted = false).next().copy(updatedAt = Instant.fromEpochMilliseconds(1_000))
             val detail = Arb.ddayDetailLocalEntity().next()
@@ -99,6 +99,17 @@ class AccountDDaySyncTransactionImplTest :
             ddayTransaction.updateDeleted(accountId = accountId, ddayId = dday.id, isDeleted = false, updatedAt = Instant.fromEpochMilliseconds(4_000)) shouldBe 1
             syncDataSource.readPendingList(accountId = accountId) shouldBe
                 listOf(dday.copy(detail = detail, isDeleted = false, updatedAt = Instant.fromEpochMilliseconds(4_000)))
+
+            val primaryTagId = Arb.kotlinUuid().next()
+            markUploaded()
+            ddayTransaction.updatePrimaryTagId(accountId = accountId, ddayId = dday.id, primaryTagId = primaryTagId, updatedAt = Instant.fromEpochMilliseconds(5_000)) shouldBe 1
+            syncDataSource.readPendingList(accountId = accountId) shouldBe
+                listOf(dday.copy(detail = detail, isDeleted = false, primaryTagId = primaryTagId, updatedAt = Instant.fromEpochMilliseconds(5_000)))
+
+            markUploaded()
+            ddayTransaction.updatePrimaryTagId(accountId = accountId, ddayId = dday.id, primaryTagId = null, updatedAt = Instant.fromEpochMilliseconds(6_000)) shouldBe 1
+            syncDataSource.readPendingList(accountId = accountId) shouldBe
+                listOf(dday.copy(detail = detail, isDeleted = false, primaryTagId = null, updatedAt = Instant.fromEpochMilliseconds(6_000)))
         }
 
         test("TC-36179c3a-4170-42bc-beda-73aa6e1b75a0 로그인한 계정의 업로드 대상에 게스트 상태에서 만든 디데이는 포함되지 않는다") {

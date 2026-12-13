@@ -7,6 +7,7 @@ import io.github.taetae98coding.diary.core.model.holiday.Holiday
 import io.github.taetae98coding.diary.core.testing.holiday.holiday
 import io.github.taetae98coding.diary.domain.holiday.usecase.FetchHolidayUseCase
 import io.github.taetae98coding.diary.domain.holiday.usecase.GetCalendarHolidayUseCase
+import io.github.taetae98coding.diary.library.coroutines.flow.UI_STOP_TIMEOUT_MILLIS
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -24,11 +25,13 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -309,6 +312,40 @@ class RoutineHomeHolidayViewModelTest : FunSpec() {
                 advanceUntilIdle()
 
                 coVerify(exactly = 2) { useCase(parameter = 2026) }
+            }
+        }
+
+        test("TC-975cc59c-ac5a-41ec-8dd2-825107139a4f 기기 지역이 바뀐 뒤 달력 보기가 보이지 않은 시간에 따라 공휴일을 다시 표시한다") {
+            val caseMap =
+                mapOf(
+                    UI_STOP_TIMEOUT_MILLIS - 1 to false,
+                    UI_STOP_TIMEOUT_MILLIS + 1 to true,
+                )
+
+            caseMap.forEach { (hiddenMillis, isRegionChangeShown) ->
+                runTest(mainDispatcher) {
+                    val year = Arb.int(HOLIDAY_YEAR_RANGE).next()
+                    val koreaHoliday = Arb.holiday(year = year).next()
+                    val unitedStatesHoliday = Arb.holiday(year = year).next()
+                    var isKoreaRegion = true
+                    val getCalendarHolidayUseCase = mockk<GetCalendarHolidayUseCase>()
+                    every { getCalendarHolidayUseCase(parameter = any()) } answers {
+                        flow { emit(Result.success(if (firstArg<Int>() == year) listOf(if (isKoreaRegion) koreaHoliday else unitedStatesHoliday) else emptyList())) }
+                    }
+                    val viewModel = holidayViewModel(getCalendarHolidayUseCase = getCalendarHolidayUseCase)
+                    viewModel.fetch(yearMonth = YearMonth(year = year, month = Month.JULY))
+                    val shownJob = backgroundScope.launch { viewModel.uiState.collect {} }
+                    advanceUntilIdle()
+                    viewModel.uiState.value.holidayList shouldBe listOf(koreaHoliday)
+
+                    shownJob.cancel()
+                    isKoreaRegion = false
+                    advanceTimeBy(hiddenMillis)
+                    backgroundScope.launch { viewModel.uiState.collect {} }
+                    runCurrent()
+
+                    viewModel.uiState.value.holidayList shouldBe listOf(if (isRegionChangeShown) unitedStatesHoliday else koreaHoliday)
+                }
             }
         }
 

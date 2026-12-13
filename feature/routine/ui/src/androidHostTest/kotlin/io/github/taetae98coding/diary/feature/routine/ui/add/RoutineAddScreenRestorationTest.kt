@@ -61,6 +61,7 @@ class RoutineAddScreenRestorationTest {
         restorationTester.setContent {
             RoutineTestTheme {
                 RoutineAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -91,6 +92,7 @@ class RoutineAddScreenRestorationTest {
             // 이 화면은 화면 상태를 들고 있는 별도 객체 없이 저장 가능한 입력 상태만 쓰므로, 복원하면 입력 상태도 저장된 값에서 새로 만들어진다.
             RoutineTestTheme {
                 RoutineAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -136,6 +138,7 @@ class RoutineAddScreenRestorationTest {
             key(launchCount) {
                 RoutineTestTheme {
                     RoutineAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = {},
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},

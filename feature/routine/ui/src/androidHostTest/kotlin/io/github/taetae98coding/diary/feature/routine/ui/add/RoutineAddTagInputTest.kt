@@ -143,6 +143,7 @@ class RoutineAddTagInputTest {
                 }
             RoutineTestTheme {
                 RoutineAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -200,6 +201,7 @@ class RoutineAddTagInputTest {
         composeRule.setContent {
             RoutineTestTheme {
                 RoutineAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},

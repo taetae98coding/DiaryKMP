@@ -22,6 +22,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -47,6 +48,7 @@ import io.github.taetae98coding.diary.core.testing.memo.calendarMemo
 import io.github.taetae98coding.diary.core.testing.weather.calendarWeather
 import io.github.taetae98coding.diary.domain.memo.usecase.GetCalendarMemoUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.MoveMemoUseCase
+import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CALENDAR_HOME_MOVE_GHOST_TEST_TAG
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoUiState
 import io.github.taetae98coding.diary.feature.calendar.ui.home.memo.CalendarHomeMemoViewModel
 import io.github.taetae98coding.diary.feature.calendar.ui.resetAndroidUiDispatcher
@@ -932,13 +934,27 @@ class CalendarHomeScreenMoveTest {
     fun `이동이 진행되는 동안 모든 조각의 고스트 아이템이 함께 표시되고 완료하면 사라진다`() {
         val memo = memo(title = TRIP_TITLE, start = july(day = 15), endInclusive = july(day = 22))
         setCalendarHomeScreen(memoListFlow = MutableStateFlow(listOf(memo)))
-        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(2)
+        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(PIECE_COUNT)
 
         performLongPress(memoPressPosition(title = TRIP_TITLE, day = 16))
-        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(PIECE_COUNT + GHOST_COUNT)
+        composeRule.onAllNodesWithTag(CALENDAR_HOME_MOVE_GHOST_TEST_TAG).assertCountEquals(GHOST_COUNT)
 
         performUp()
-        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(2)
+        composeRule.onAllNodesWithTag(CALENDAR_HOME_MOVE_GHOST_TEST_TAG).assertCountEquals(0)
+        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(PIECE_COUNT)
+    }
+
+    @Test
+    fun `이동하는 동안 고스트 아이템은 화면 낭독 도구에 메모 제목을 더 알리지 않는다`() {
+        val memo = memo(title = TRIP_TITLE, start = july(day = 15), endInclusive = july(day = 22))
+        setCalendarHomeScreen(memoListFlow = MutableStateFlow(listOf(memo)))
+
+        performLongPress(memoPressPosition(title = TRIP_TITLE, day = 16))
+
+        composeRule.onAllNodesWithTag(CALENDAR_HOME_MOVE_GHOST_TEST_TAG).assertCountEquals(GHOST_COUNT)
+        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(PIECE_COUNT)
+        composeRule.onAllNodesWithText(TRIP_TITLE, useUnmergedTree = true).assertCountEquals(PIECE_COUNT)
+        performUp()
     }
 
     @Test
@@ -951,9 +967,9 @@ class CalendarHomeScreenMoveTest {
         composeRule.runOnIdle { memoListFlow.value = emptyList() }
         composeRule.waitForIdle()
 
-        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(GHOST_COUNT)
+        composeRule.onAllNodesWithTag(CALENDAR_HOME_MOVE_GHOST_TEST_TAG).assertCountEquals(GHOST_COUNT)
         performUp()
-        composeRule.onAllNodesWithText(TRIP_TITLE).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(CALENDAR_HOME_MOVE_GHOST_TEST_TAG).assertCountEquals(0)
     }
 
     @Test

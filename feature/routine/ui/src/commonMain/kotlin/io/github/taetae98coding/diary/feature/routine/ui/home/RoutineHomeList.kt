@@ -220,7 +220,7 @@ private fun RoutineAmountDialogFocusReturnEffect(
 
         snapshotFlow { amountDialogState.target?.routineId == routineId }.collect { isOpened ->
             if (wasOpened && !isOpened) {
-                // Scaffold의 keyShortcut이 창이 닫히는 순간 화면 루트로 초점을 가져가므로, 그 뒤 프레임에 창을 연 버튼으로 초점을 돌려준다.
+                // 창이 닫힌 뒤 앞 화면의 초점을 되살리는지는 플랫폼의 다이얼로그 구현이 정하므로, 창이 사라진 뒤 프레임에 창을 연 버튼으로 초점을 돌려준다.
                 withFrameNanos { }
                 focusRequester.requestFocus()
             }

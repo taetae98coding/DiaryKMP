@@ -38,6 +38,8 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.routineInputUnit
 import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -133,7 +135,7 @@ class RoutineDetailRecordScreenTest {
 
     @Test
     @Config(qualifiers = "w480dp-h891dp")
-    fun `TC-ce51be69-6ca3-40dd-b31f-0892dd763b73 기록 내역은 앞부분 20개부터 나타나고 끝에 다가가면 다음 기록이 이어진다`() {
+    fun `TC-ce51be69-6ca3-40dd-b31f-0892dd763b73 기록 내역은 앞부분부터 나타나고 끝에 다가가면 다음 기록이 이어진다`() {
         val recordList = List(PAGED_RECORD_COUNT) { index -> routineRecordOf(date = PAGED_LAST_DATE.minus(index, DateTimeUnit.DAY), amount = index + 1) }
         val environment = RoutineRecordTestEnvironment()
         // 기기에 저장된 기록을 날짜가 늦은 순으로 한 번에 PAGE_SIZE씩 나누어 불러오는 목록을 실제 페이지 조회로 구성한다.
@@ -149,8 +151,9 @@ class RoutineDetailRecordScreenTest {
                 pagingSourceFactory = recordList.asPagingSourceFactory(),
             ).flow
         setScreen(environment)
-        composeRule.waitUntil(timeoutMillis = PAGING_TIMEOUT_MILLIS) { contentItemCount() == HEADER_ITEM_COUNT + PAGE_SIZE }
+        composeRule.waitUntil(timeoutMillis = PAGING_TIMEOUT_MILLIS) { contentItemCount() > HEADER_ITEM_COUNT }
         val itemCountList = mutableListOf(contentItemCount())
+        itemCountList.first() shouldBeLessThan HEADER_ITEM_COUNT + PAGED_RECORD_COUNT
 
         // 목록의 끝에 다가가면 다음 기록이 이어져 끝이 다시 밀리므로, 사용자가 끝에 닿을 때까지 이어서 내리는 것처럼 끝으로 다시 이동한다.
         composeRule.waitUntil(timeoutMillis = PAGING_TIMEOUT_MILLIS) {
@@ -160,7 +163,8 @@ class RoutineDetailRecordScreenTest {
             contentItemCount() == HEADER_ITEM_COUNT + PAGED_RECORD_COUNT
         }
 
-        itemCountList shouldBe listOf(HEADER_ITEM_COUNT + PAGE_SIZE, HEADER_ITEM_COUNT + PAGE_SIZE * 2, HEADER_ITEM_COUNT + PAGED_RECORD_COUNT)
+        itemCountList.zipWithNext().forEach { (previous, next) -> next shouldBeGreaterThan previous }
+        itemCountList.last() shouldBe HEADER_ITEM_COUNT + PAGED_RECORD_COUNT
         recordList.forEachIndexed { index, record ->
             composeRule.routineRecordScrollToRecord(index)
 

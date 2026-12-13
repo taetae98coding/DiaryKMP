@@ -61,7 +61,7 @@ class HolidayHomeScaffoldGoldenHolidayTest {
                 ),
         )
 
-        composeRule.onNodeWithText("1 leave").assertExists()
+        composeRule.onNodeWithText("1 day leave").assertExists()
         // 연차 이름이 2월 6일 열 안에 놓였는지를 이웃한 5일, 7일 열과의 경계로 확인한다.
         val leaveX = composeRule.centerX(DEFAULT_ANNUAL_LEAVE_ITEM_LABEL)
         val day5X = composeRule.centerX("5")
@@ -69,6 +69,24 @@ class HolidayHomeScaffoldGoldenHolidayTest {
         val day7X = composeRule.centerX("7")
         leaveX shouldBeGreaterThan (day5X + day6X) / 2
         leaveX shouldBeLessThan (day6X + day7X) / 2
+    }
+
+    @Test
+    fun `사용 연차가 2일 이상이면 영어 문구를 복수형으로 표시한다`() {
+        val holiday = holiday(name = HOLIDAY_NAME, start = february(day = 5))
+        setGoldenHoliday(
+            optionList =
+                listOf(
+                    goldenHoliday(
+                        holidayList = listOf(holiday),
+                        start = february(day = 4),
+                        endInclusive = february(day = 8),
+                        annualLeaveDateRangeList = listOf(february(day = 4)..february(day = 4), february(day = 6)..february(day = 6)),
+                    ),
+                ),
+        )
+
+        composeRule.onNodeWithText("2 days leave").assertExists()
     }
 
     @Test
@@ -85,7 +103,7 @@ class HolidayHomeScaffoldGoldenHolidayTest {
                 ),
         )
 
-        composeRule.onNodeWithText("1 leave").assertDoesNotExist()
+        composeRule.onNodeWithText("1 day leave").assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_ANNUAL_LEAVE_ITEM_LABEL).assertDoesNotExist()
     }
 

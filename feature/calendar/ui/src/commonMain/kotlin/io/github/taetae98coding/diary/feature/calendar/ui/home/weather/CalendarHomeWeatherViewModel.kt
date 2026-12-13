@@ -42,6 +42,7 @@ internal class CalendarHomeWeatherViewModel(
             CalendarHomeWeatherUiState(
                 weatherReport = weatherReport,
                 isLoading = isLoading,
+                isWeatherLoaded = true,
             )
         }.stateIn(
             scope = viewModelScope,

@@ -1733,6 +1733,7 @@ public abstract class DiaryAppFunctionServiceEntryPoint : AppFunctionService() {
      * @param baseDate Base date of the D-Day, like 2026-01-31. Today is used when omitted.
      * @param countsBaseDay Whether the base date counts as day 1. True when omitted.
      * @param repeats Intervals of anniversaries after the base date. Each interval is an ISO 8601 period of days only or of years and months only, 1 or greater, like P100D (100 days), P3M (3 months) or P1Y (1 year). Weeks and times are not accepted.
+     *   Each interval can be at most 99999, counting months that are a multiple of 12 as years.
      * @param endDate Last date anniversaries are shown, like 2026-12-31.
      * @param overflowPolicy What to do when a monthly anniversary falls on a date the month does not have. clamp_to_month_end uses the last day of the month, skip does not show it, next_month_first_day uses the 1st of the next month.
      * @param primaryTagId Id of the primary tag. It is linked too.
@@ -1779,6 +1780,7 @@ public abstract class DiaryAppFunctionServiceEntryPoint : AppFunctionService() {
      * @param baseDate New base date, like 2026-01-31.
      * @param countsBaseDay Whether the base date counts as day 1.
      * @param repeats New repeat intervals. They replace all current intervals; pass an empty list to remove them. Each interval is an ISO 8601 period of days only or of years and months only, 1 or greater, like P100D (100 days), P3M (3 months) or P1Y (1 year). Weeks and times are not accepted.
+     *   Each interval can be at most 99999, counting months that are a multiple of 12 as years.
      * @param endDate New end date, like 2026-12-31.
      * @param clearEndDate Set true to remove the end date. It wins over endDate.
      * @param overflowPolicy What to do when a monthly anniversary falls on a date the month does not have. clamp_to_month_end uses the last day of the month, skip does not show it, next_month_first_day uses the 1st of the next month.

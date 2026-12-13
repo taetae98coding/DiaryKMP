@@ -4,7 +4,7 @@
 
 국가 설정이 동기화에 적용되는 결과는 [공휴일 동기화 테스트 케이스](./holiday-fetch.md)에서, 캘린더 공휴일 조회에 적용되는 결과는 [공휴일 노출 설정 테스트 케이스](./holiday-visibility.md)에서, 국가를 고르는 화면의 표시와 조작은 [SettingHoliday 테스트 케이스](./setting-holiday.md)에서 다룬다.
 
-기기 지역을 바꾸고 다른 앱에 다녀왔을 때 화면이 바뀐 지역으로 다시 표시되는 시점은 [HolidayHome 테스트 케이스](./holiday-home.md)의 TC-a297cd36-c2ff-4065-9037-4c34460ef8b0, TC-254e8814-7a28-45bc-89f6-189a1792d1e1, TC-a8bb0295-cca6-41fa-9feb-3e2d8a6fa19a와 [SettingHoliday 테스트 케이스](./setting-holiday.md)의 TC-2fa1eea2-8ede-4799-b2e7-3a256656639b, TC-b5eb4725-954e-40a1-9757-74836d837235, [CalendarHome 테스트 케이스](./calendar-home.md)의 TC-8cbc8664-568f-41cf-b728-4fdcf8d58248에서 다룬다.
+기기 지역을 바꾸고 다른 앱에 다녀왔을 때 화면이 바뀐 지역으로 다시 표시되는 시점은 [HolidayHome 테스트 케이스](./holiday-home.md)의 TC-a297cd36-c2ff-4065-9037-4c34460ef8b0, TC-254e8814-7a28-45bc-89f6-189a1792d1e1, TC-a8bb0295-cca6-41fa-9feb-3e2d8a6fa19a와 [SettingHoliday 테스트 케이스](./setting-holiday.md)의 TC-2fa1eea2-8ede-4799-b2e7-3a256656639b, TC-b5eb4725-954e-40a1-9757-74836d837235, [CalendarHome 테스트 케이스](./calendar-home.md)의 TC-8cbc8664-568f-41cf-b728-4fdcf8d58248, [RoutineHome 테스트 케이스](./routine-home.md)의 TC-975cc59c-ac5a-41ec-8dd2-825107139a4f에서 다룬다.
 
 ## domain
 
@@ -62,14 +62,6 @@
 - Given: `기기값`만 고른 상태이고 기기 지역이 한국인 채로 적용 국가를 계속 조회하고 있다.
 - When: 고른 선택지는 그대로 둔 채 기기 지역을 미국으로 바꾼다.
 - Then: 이어지는 결과가 제공되지 않아 적용 국가는 한국으로 남는다. 다시 조회하면 미국이 되는 결과는 TC-313e4e58-2c09-4cf8-98d3-fcb288929f01이 확인한다.
-
-### TC-3c616acf-8a6e-4db5-be36-495b5b4dbcee: 기기 지역은 언어 설정이 아니라 지역 설정으로 정한다
-
-- 근거: `domain > 적용 국가`
-- Given: Android 또는 iOS 기기의 언어 설정은 영어, 지역 설정은 한국이고, 국가 선택지로 `기기값`만 고른 상태다.
-- When: 적용 국가를 정한다.
-- Then: 적용 국가는 한국이다.
-- 작성하지 않는 이유: 언어 설정과 지역 설정의 구분은 실제 기기의 설정과 플랫폼 SDK를 거쳐야 나타나고, 현재 유닛 테스트 환경은 데스크톱 앱 환경에서만 실행된다. 기기 지역으로 적용 국가를 정하는 단계는 TC-809d9bb5-a454-4f34-81b5-91619a9881b9이 확인한다. Android·iOS 실행 환경에서 기기의 언어와 지역 설정을 따로 바꿔 실행할 수 있는 테스트 환경이 갖춰지면 자동화한다.
 
 ## data
 

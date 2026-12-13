@@ -6,9 +6,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -95,6 +97,15 @@ class RoutineAddScreenTest {
     }
 
     @Test
+    fun `TC-d9c5be41-5059-41f5-8d1f-d75f07b37684 선택 전 자리에 놓이면 진입할 때 초점을 두지 않는다`() {
+        setRoutineAddScreen(isTitleFocusedOnEntry = false)
+
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(isFocused()).assertCountEquals(0)
+    }
+
+    @Test
     fun `TC-c184ab41-d30d-4136-8434-2a5d1b8fd176 입력한 제목과 설명을 화면에 유지한다`() {
         val title = TYPED_TITLE
         val description = TYPED_DESCRIPTION
@@ -135,10 +146,12 @@ class RoutineAddScreenTest {
     private fun setRoutineAddScreen(
         navigateUp: () -> Unit = {},
         componentVisible: RoutineAddScaffoldComponentVisible = RoutineAddScaffoldComponentVisible(),
+        isTitleFocusedOnEntry: Boolean = true,
     ) {
         composeRule.setContent {
             RoutineTestTheme {
                 RoutineAddScreen(
+                    isTitleFocusedOnEntry = isTitleFocusedOnEntry,
                     navigateUp = navigateUp,
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},

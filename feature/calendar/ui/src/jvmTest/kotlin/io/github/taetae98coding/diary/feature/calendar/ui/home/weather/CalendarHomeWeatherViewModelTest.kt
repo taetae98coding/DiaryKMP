@@ -50,6 +50,17 @@ class CalendarHomeWeatherViewModelTest : FunSpec() {
             Dispatchers.resetMain()
         }
 
+        test("저장된 날씨를 읽기 전에는 읽지 않은 상태로, 읽은 뒤에는 읽은 상태로 알린다") {
+            runTest(mainDispatcher) {
+                val viewModel = weatherViewModel()
+
+                viewModel.uiState.test {
+                    awaitItem().isWeatherLoaded shouldBe false
+                    awaitItem().isWeatherLoaded shouldBe true
+                }
+            }
+        }
+
         test("TC-b42c8d89-6747-4104-a560-b1d2ea5f6a8f 동기화를 시작하면 현재 위치의 날씨 동기화를 한 번 요청한다") {
             runTest(mainDispatcher) {
                 val useCase = successfulFetchCurrentWeatherUseCase()
@@ -62,7 +73,7 @@ class CalendarHomeWeatherViewModelTest : FunSpec() {
             }
         }
 
-        test("TC-69660e5e-fee8-4287-935a-ba292b18c4f6 TC-6c9103e0-62b8-4abe-98bb-dbd98e9a377c 날씨 동기화가 진행 중이면 새 동기화를 시작하지 않는다") {
+        test("TC-69660e5e-fee8-4287-935a-ba292b18c4f6 날씨 동기화가 진행 중이면 새 동기화를 시작하지 않는다") {
             runTest(mainDispatcher) {
                 val completion = CompletableDeferred<Result<Unit>>()
                 val useCase = mockk<FetchCurrentWeatherUseCase>()
@@ -326,6 +337,9 @@ class CalendarHomeWeatherViewModelTest : FunSpec() {
                     viewModel.uiState.test {
                         awaitItem().weatherReport shouldBe CalendarWeatherReport()
                         advanceUntilIdle()
+                        val loadedUiState = awaitItem()
+                        loadedUiState.isWeatherLoaded shouldBe true
+                        loadedUiState.weatherReport shouldBe CalendarWeatherReport()
                         expectNoEvents()
                     }
                 }

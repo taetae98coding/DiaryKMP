@@ -19,6 +19,7 @@ internal fun DDayAddScreen(
     navigateToTagDetail: (Uuid) -> Unit,
     tagAddRequestKey: Uuid,
     componentVisibleProvider: () -> DDayAddScaffoldComponentVisible,
+    isTitleFocusedOnEntry: Boolean,
     addViewModel: DDayAddViewModel,
     tagViewModel: DDayAddTagViewModel,
     modifier: Modifier = Modifier,
@@ -29,7 +30,9 @@ internal fun DDayAddScreen(
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
     val state = rememberDDayAddFormState()
 
-    DiaryTitleInputFocusEffect(state = state.titleState)
+    if (isTitleFocusedOnEntry) {
+        DiaryTitleInputFocusEffect(state = state.titleState)
+    }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::selectTag,

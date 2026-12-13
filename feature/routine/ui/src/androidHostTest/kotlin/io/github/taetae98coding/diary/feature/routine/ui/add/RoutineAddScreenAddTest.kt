@@ -175,6 +175,7 @@ class RoutineAddScreenAddTest {
             if (isEntered) {
                 RoutineTestTheme {
                     RoutineAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = { isEntered = false },
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -496,6 +497,7 @@ class RoutineAddScreenAddTest {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 RoutineTestTheme {
                     RoutineAddScreen(
+                        isTitleFocusedOnEntry = true,
                         navigateUp = {},
                         navigateToTagAdd = {},
                         navigateToTagDetail = {},
@@ -558,6 +560,7 @@ class RoutineAddScreenAddTest {
         stateRestorationTester.setContent {
             RoutineTestTheme {
                 RoutineAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -687,6 +690,7 @@ class RoutineAddScreenAddTest {
         composeRule.setContent {
             RoutineTestTheme {
                 RoutineAddScreen(
+                    isTitleFocusedOnEntry = true,
                     navigateUp = navigateUp,
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},

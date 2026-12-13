@@ -84,6 +84,7 @@ internal fun dDayHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>): Ma
                     navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
                     tagAddRequestKey = tagAddRequestKey,
                     componentVisibleProvider = { DDayAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
+                    isTitleFocusedOnEntry = false,
                     addViewModel = metroViewModel(),
                     tagViewModel = assistedMetroViewModel<DDayAddTagViewModel, DDayAddTagViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPrimaryTagId = null) },
                 )
@@ -114,6 +115,7 @@ private fun EntryProviderScope<ScreenNavKey>.dDayAddEntry(backStack: NavBackStac
             navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
             tagAddRequestKey = tagAddRequestKey,
             componentVisibleProvider = { DDayAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
+            isTitleFocusedOnEntry = true,
             addViewModel = metroViewModel(),
             tagViewModel = assistedMetroViewModel<DDayAddTagViewModel, DDayAddTagViewModel.Factory> { extras -> create(savedStateHandle = extras.createSavedStateHandle(), initialPrimaryTagId = key.initialTagId) },
         )

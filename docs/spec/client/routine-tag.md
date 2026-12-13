@@ -8,7 +8,7 @@
 
 ### 연결의 의미
 
-[항목 태그 연결 공통 스펙](../common/entity-tag.md)의 `연결의 의미`는 루틴에서 다음에 적용된다.
+[항목 태그 연결 앱 스펙](./entity-tag.md)의 `연결의 의미`는 루틴에서 다음에 적용된다.
 
 - [RoutineHome 화면 스펙](./routine-home.md)과 [RoutineFinishedList 화면 스펙](./routine-finished-list.md)의 목록 노출 기준과 순서. 사용자가 고른 태그 필터는 예외이며, 그 판정은 같은 문서의 `태그 필터 기준`을 따른다.
 - [캘린더 루틴 기록 표시 스펙](./calendar-routine.md)의 노출 기준. RoutineHome의 달력 보기가 목록 보기와 함께 쓰는 태그 필터를 루틴 기록 표시에 더하는 기준은 [RoutineHome 화면 스펙](./routine-home.md)의 `태그 필터 기준`을 따른다.

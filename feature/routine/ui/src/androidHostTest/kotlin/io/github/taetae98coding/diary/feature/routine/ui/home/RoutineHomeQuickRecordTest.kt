@@ -47,7 +47,7 @@ class RoutineHomeQuickRecordTest {
     fun `TC-240ed16d-72da-4867-b62a-6a28da5b6a08 빠른 기록을 누르면 되묻지 않고 오늘 기록이 저장되고 카드 문구가 바뀐다`() {
         val water = waterSummary(cycleAmount = 1_500L)
         setRoutineHome(water)
-        composeRule.onNode(routineHomeQuickRecordCard(WATER_TITLE, "오늘 1500 / 2000ml", "75%")).assertExists()
+        composeRule.onNode(routineHomeQuickRecordCard(WATER_TITLE, TODAY_1500_OF_2000_ML_TEXT, "75%")).assertExists()
 
         composeRule.clickRoutineHomeQuickRecord(WATER_TITLE)
 
@@ -214,6 +214,34 @@ class RoutineHomeQuickRecordTest {
         environment.savedRecordList.count { record -> record.routineId == routineB.routine.id } shouldBe 1
     }
 
+    @Test
+    fun `TC-2b60a7e5-af87-4138-8500-bd361b035fa8 기록이 저장되지 않으면 카드 문구가 그대로이고 안내가 없다`() {
+        environment.isRecordSaveSuccess = false
+        setRoutineHome(waterSummary(cycleAmount = 1_500L))
+
+        composeRule.clickRoutineHomeQuickRecord(WATER_TITLE)
+
+        environment.recordParameterList.size shouldBe 1
+        environment.savedRecordList.shouldBeEmpty()
+        composeRule.onNode(routineHomeQuickRecordCard(WATER_TITLE, TODAY_1500_OF_2000_ML_TEXT, "75%")).assertExists()
+        assertNoRecordNotice()
+    }
+
+    @Test
+    fun `TC-ea83a6c0-2edc-4171-8b04-a1d3846983b1 TC-23b3f4f7-13eb-4898-a4af-b704e6d69481 확인 때 기록할 수 없으면 창이 닫히고 안내가 없다`() {
+        setRoutineHome(waterSummary(cycleAmount = 1_500L))
+        composeRule.longPressRoutineHomeQuickRecord(WATER_TITLE)
+        environment.isRecordSaveSuccess = false
+
+        composeRule.onNode(routineAmountDialogButton(ROUTINE_AMOUNT_DIALOG_CONFIRM)).performClick()
+        composeRule.waitForIdle()
+
+        environment.recordParameterList.size shouldBe 1
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        environment.savedRecordList.shouldBeEmpty()
+        assertNoRecordNotice()
+    }
+
     private fun assertRecordRetryAfterFailure(
         expectedAmount: Int,
         record: () -> Unit,
@@ -223,7 +251,7 @@ class RoutineHomeQuickRecordTest {
 
         record()
 
-        composeRule.onNode(routineHomeQuickRecordCard(WATER_TITLE, "오늘 1500 / 2000ml", "75%")).assertExists()
+        composeRule.onNode(routineHomeQuickRecordCard(WATER_TITLE, TODAY_1500_OF_2000_ML_TEXT, "75%")).assertExists()
         environment.savedRecordList.shouldBeEmpty()
         assertNoRecordNotice()
 
@@ -272,5 +300,7 @@ class RoutineHomeQuickRecordTest {
 }
 
 private const val TODAY_250_OF_2000_ML_TEXT = "오늘 250 / 2000ml"
+
+private const val TODAY_1500_OF_2000_ML_TEXT = "오늘 1500 / 2000ml"
 
 private const val WATER_250_ML_RECORDED_TEXT = "물 마시기 250ml 기록"

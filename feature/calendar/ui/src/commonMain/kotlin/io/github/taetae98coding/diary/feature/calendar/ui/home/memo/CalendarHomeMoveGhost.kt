@@ -12,6 +12,8 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
 import io.github.taetae98coding.diary.compose.calendar.CalendarDefaults
@@ -20,6 +22,8 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.core.model.memo.CalendarMemo
 import io.github.taetae98coding.diary.feature.calendar.ui.previewCalendarMemo
+
+internal const val CALENDAR_HOME_MOVE_GHOST_TEST_TAG: String = "CalendarHomeMoveGhost"
 
 @Composable
 internal fun CalendarHomeMoveGhost(
@@ -49,7 +53,9 @@ internal fun CalendarHomeMoveGhost(
 
                             coordinates.windowToLocal(pieceBounds.topLeft + dragDelta).round()
                         }.size(with(density) { pieceBounds.size.toDpSize() })
-                        .shadow(elevation = CalendarHomeMoveGhostDefaults.Elevation, shape = CalendarDefaults.itemShape),
+                        .shadow(elevation = CalendarHomeMoveGhostDefaults.Elevation, shape = CalendarDefaults.itemShape)
+                        .testTag(CALENDAR_HOME_MOVE_GHOST_TEST_TAG)
+                        .clearAndSetSemantics {},
             )
         }
     }
