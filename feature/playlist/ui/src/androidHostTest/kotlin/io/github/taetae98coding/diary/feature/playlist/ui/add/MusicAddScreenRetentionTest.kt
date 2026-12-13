@@ -31,6 +31,7 @@ class MusicAddScreenRetentionTest {
         restorationTester.setContent {
             MusicTagTestTheme {
                 MusicAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     componentVisibleProvider = { MusicAddScaffoldComponentVisible() },
                     addViewModel = fetchEffectViewModel(fetchedEffect()),
@@ -63,6 +64,7 @@ class MusicAddScreenRetentionTest {
 
             MusicTagTestTheme {
                 MusicAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     componentVisibleProvider = { MusicAddScaffoldComponentVisible() },
                     addViewModel = viewModel,
@@ -95,6 +97,7 @@ class MusicAddScreenRetentionTest {
 
                 MusicTagTestTheme {
                     MusicAddScreen(
+                        isEntryFocusRequested = true,
                         navigateUp = {},
                         componentVisibleProvider = { MusicAddScaffoldComponentVisible() },
                         addViewModel = viewModel,

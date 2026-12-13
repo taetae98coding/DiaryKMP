@@ -4,6 +4,7 @@ import dev.zacsweers.metro.createGraph
 import io.github.taetae98coding.diary.app.shared.di.JvmAppGraph
 import io.github.taetae98coding.diary.core.navigation.ScreenDeepLink
 import io.github.taetae98coding.diary.library.usernotifications.UserNotificationOpenHandler
+import io.github.taetae98coding.diary.work.fileupload.report.FILE_UPLOAD_RESULT_NOTIFICATION_IDENTIFIER
 
 public object StartupInitializer {
     public fun initialize(isDebug: Boolean): JvmAppGraph {
@@ -12,7 +13,10 @@ public object StartupInitializer {
         val graph = createGraph<JvmAppGraph>()
 
         // 알림을 선택해 앱을 시작한 응답은 창을 만들기 전에 알림 대리 객체가 있어야 전달된다.
-        UserNotificationOpenHandler.install(userInfoKey = ScreenDeepLink.NOTIFICATION_DATA_KEY) { deepLink ->
+        UserNotificationOpenHandler.install(
+            userInfoKey = ScreenDeepLink.NOTIFICATION_DATA_KEY,
+            listOnlyIdentifierSet = setOf(FILE_UPLOAD_RESULT_NOTIFICATION_IDENTIFIER),
+        ) { deepLink ->
             graph.appDeepLink.open(deepLink = deepLink)
         }
 

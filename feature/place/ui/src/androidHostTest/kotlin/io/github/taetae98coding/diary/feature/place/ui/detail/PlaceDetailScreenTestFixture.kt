@@ -120,7 +120,7 @@ internal const val DEFAULT_OPEN_GOOGLE_MAP_BUTTON_DESCRIPTION = "Open in Google 
 internal const val DEFAULT_MAP_DESCRIPTION = "Place location map"
 internal const val DEFAULT_UPDATE_SUCCEEDED_MESSAGE = "Place updated."
 internal const val DEFAULT_COORDINATE_INVALID_MESSAGE =
-    "Select a location on the map, or enter a latitude between -90 and 90 and a longitude between -180 and 180."
+    "Enter a latitude between -90 and 90 and a longitude between -180 and 180."
 
 internal const val TITLE_INDEX = 0
 internal const val DESCRIPTION_INDEX = 1

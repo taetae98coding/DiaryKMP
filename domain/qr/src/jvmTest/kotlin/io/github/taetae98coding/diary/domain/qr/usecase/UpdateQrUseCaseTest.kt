@@ -10,6 +10,7 @@ import io.github.taetae98coding.diary.core.testing.qr.qrDetail
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
+import io.github.taetae98coding.diary.domain.qr.exception.QrValueTooLongException
 import io.github.taetae98coding.diary.domain.qr.repository.AccountQrRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
@@ -82,6 +83,56 @@ class UpdateQrUseCaseTest :
 
                     coVerify(exactly = 0) { accountQrRepository.updateDetail(account = any(), qrId = any(), detail = any(), updatedAt = any()) }
                     coVerify(exactly = 0) { requestSyncUseCase(parameter = any()) }
+                }
+            }
+        }
+
+        Given("제목 회사, 설명 출입용, QR 값 hello인 QR이 저장되어 있고 고칠 QR 값이 QR 하나에 담을 수 없을 만큼 길다") {
+            val account = Arb.accountUser().next()
+            val stored = Arb.qr(isDeleted = false).next().copy(detail = QrDetail(title = "회사", description = "출입용", value = "hello"))
+            val accountQrRepository = accountQrRepository(account = account, stored = stored)
+            val requestSyncUseCase = requestSyncUseCase()
+            val useCase = useCase(account = account, accountQrRepository = accountQrRepository, requestSyncUseCase = requestSyncUseCase)
+
+            When("제목 학교, 설명 정문과 그 QR 값으로 수정한다") {
+                Then("TC-331c6546-2890-4602-8ee9-28c247cbaeb1 QR 값 길이 예외로 실패하고 어떤 내용도 수정하지 않는다") {
+                    useCase(parameter = UpdateQrUseCase.Parameter(id = stored.id, detail = QrDetail(title = "학교", description = "정문", value = "1".repeat(7090))))
+                        .shouldBeFailure()
+                        .shouldBeInstanceOf<QrValueTooLongException>()
+
+                    coVerify(exactly = 0) { accountQrRepository.updateDetail(account = any(), qrId = any(), detail = any(), updatedAt = any()) }
+                    coVerify(exactly = 0) { requestSyncUseCase(parameter = any()) }
+                }
+            }
+        }
+
+        Given("QR 하나에 담을 수 없는 길이의 QR 값이 기록된 QR이 저장되어 있다") {
+            val account = Arb.accountUser().next()
+            val storedValue = "1".repeat(7090)
+            val stored = Arb.qr(isDeleted = false).next().copy(detail = QrDetail(title = "회사", description = "출입용", value = storedValue))
+
+            When("제목만 학교로 바꾸고 QR 값은 기록된 그대로 수정한다") {
+                Then("TC-5077b3e9-6523-4bd4-af9f-fd5af0662d93 QR 값 길이 예외로 실패하고 어떤 내용도 수정하지 않는다") {
+                    val accountQrRepository = accountQrRepository(account = account, stored = stored)
+                    val useCase = useCase(account = account, accountQrRepository = accountQrRepository, requestSyncUseCase = requestSyncUseCase())
+
+                    useCase(parameter = UpdateQrUseCase.Parameter(id = stored.id, detail = stored.detail.copy(title = "학교")))
+                        .shouldBeFailure()
+                        .shouldBeInstanceOf<QrValueTooLongException>()
+
+                    coVerify(exactly = 0) { accountQrRepository.updateDetail(account = any(), qrId = any(), detail = any(), updatedAt = any()) }
+                }
+            }
+
+            When("제목을 학교로 바꾸고 QR 값을 hello로 줄여 수정한다") {
+                Then("TC-5077b3e9-6523-4bd4-af9f-fd5af0662d93 줄인 QR 값으로 수정한다") {
+                    val accountQrRepository = accountQrRepository(account = account, stored = stored)
+                    val useCase = useCase(account = account, accountQrRepository = accountQrRepository, requestSyncUseCase = requestSyncUseCase())
+                    val detail = QrDetail(title = "학교", description = "출입용", value = "hello")
+
+                    useCase(parameter = UpdateQrUseCase.Parameter(id = stored.id, detail = detail)).shouldBeSuccess()
+
+                    coVerify(exactly = 1) { accountQrRepository.updateDetail(account = account, qrId = stored.id, detail = detail.trimmed(), updatedAt = any()) }
                 }
             }
         }

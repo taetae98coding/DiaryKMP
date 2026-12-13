@@ -35,15 +35,6 @@ class AndroidContentSharerTest {
     }
 
     @Test
-    fun `TC-debcbba1-3ab4-4edf-aa10-861dfa9fff9e Android는 글과 모든 파일 공유를 제공한다`() =
-        runTest {
-            val sharer = AndroidContentSharer(context = application, dispatcher = StandardTestDispatcher(testScheduler))
-
-            sharer.share(content = ShareContent.Text(text = Arb.nonBlankString().next())) shouldBe ShareResult.COMPLETED
-            ShareFileType.entries.forEach { type -> sharer.isFileSupported(type = type) shouldBe true }
-        }
-
-    @Test
     fun `TC-425c65e5-12a0-4083-abf1-b6b284a6f676 글과 공유 제목을 담아 공유 시트를 연다`() =
         runTest {
             val sharer = AndroidContentSharer(context = application, dispatcher = StandardTestDispatcher(testScheduler))

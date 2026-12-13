@@ -14,15 +14,17 @@ import java.lang.foreign.ValueLayout
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
 
-// UNNotificationPresentationOptionList | UNNotificationPresentationOptionBanner.
-private const val PRESENTATION_OPTIONS = (1L shl 3) or (1L shl 4)
+// UNNotificationPresentationOptionList, UNNotificationPresentationOptionBanner.
+private const val PRESENTATION_OPTION_LIST = 1L shl 3
+private const val PRESENTATION_OPTION_BANNER = 1L shl 4
 
 // 대리 메서드는 객체 셋을 받고 반환하지 않는다: self, _cmd, center, 알림 또는 응답, completion handler.
 private const val DELEGATE_METHOD_TYPE_ENCODING = "v@:@@@?"
 
 /**
  * 알림 센터의 대리 객체를 맡아, 앱이 앞에 있어도 알림을 배너로 표시하고 사용자가 알림을 선택하면
- * 알림의 userInfo에서 [userInfoKey]의 값을 꺼내 [onOpen]으로 넘긴다.
+ * 알림의 userInfo에서 [userInfoKey]의 값을 꺼내 [onOpen]으로 넘긴다. 요청 식별자가 [listOnlyIdentifierSet]에 있는 알림은
+ * 앱이 앞에 있을 때 배너 없이 알림 센터에만 남긴다.
  *
  * 시스템은 앱이 실행을 마치기 전에 대리 객체가 있어야 알림을 선택해 앱을 시작한 응답을 전달하므로,
  * 앱 창을 만들기 전에 [install]을 한 번 부른다.
@@ -34,6 +36,9 @@ public object UserNotificationOpenHandler {
     @Volatile
     private var onOpen: (String) -> Unit = {}
 
+    @Volatile
+    private var listOnlyIdentifierSet: Set<String> = emptySet()
+
     // 알림 센터는 대리 객체를 약하게 참조하므로 프로세스가 끝날 때까지 해제하지 않는다.
     private var delegate: MemorySegment? = null
 
@@ -42,9 +47,11 @@ public object UserNotificationOpenHandler {
     @Synchronized
     public fun install(
         userInfoKey: String,
+        listOnlyIdentifierSet: Set<String>,
         onOpen: (String) -> Unit,
     ) {
         this.userInfoKey = userInfoKey
+        this.listOnlyIdentifierSet = listOnlyIdentifierSet
         this.onOpen = onOpen
 
         if (delegate != null || !UserNotificationCenter.isAvailable) return
@@ -106,7 +113,11 @@ public object UserNotificationOpenHandler {
         notification: MemorySegment,
         completionHandler: MemorySegment,
     ) {
-        runCatchingUncaught { ObjCBlockCall.callLong(block = completionHandler, value = PRESENTATION_OPTIONS) }
+        runCatchingUncaught {
+            val identifier = ObjCRuntime.withAutoreleasePool { notification.requestIdentifier() }
+
+            ObjCBlockCall.callLong(block = completionHandler, value = presentationOptions(requestIdentifier = identifier, listOnlyIdentifierSet = listOnlyIdentifierSet))
+        }
     }
 
     // 선택한 알림을 앱이 처리한 뒤 completion handler를 반드시 불러야 시스템이 응답 처리를 끝낸다.
@@ -121,6 +132,13 @@ public object UserNotificationOpenHandler {
         runCatchingUncaught { ObjCRuntime.withAutoreleasePool { response.userInfoValue(key = userInfoKey) }?.let(onOpen) }
         runCatchingUncaught { ObjCBlockCall.callVoid(block = completionHandler) }
     }
+
+    private fun MemorySegment.requestIdentifier(): String =
+        send(ObjCRuntime.selector("request"))
+            .send(ObjCRuntime.selector("identifier"))
+            .takeIf { identifier -> !identifier.isNil() }
+            ?.utf8String()
+            .orEmpty()
 
     private fun MemorySegment.userInfoValue(key: String): String? {
         val value =
@@ -141,3 +159,13 @@ public object UserNotificationOpenHandler {
         }
     }
 }
+
+internal fun presentationOptions(
+    requestIdentifier: String,
+    listOnlyIdentifierSet: Set<String>,
+): Long =
+    if (requestIdentifier in listOnlyIdentifierSet) {
+        PRESENTATION_OPTION_LIST
+    } else {
+        PRESENTATION_OPTION_LIST or PRESENTATION_OPTION_BANNER
+    }

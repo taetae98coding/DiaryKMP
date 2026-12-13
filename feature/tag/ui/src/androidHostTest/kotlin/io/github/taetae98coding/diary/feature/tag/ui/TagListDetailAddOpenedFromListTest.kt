@@ -201,6 +201,7 @@ class TagListDetailAddOpenedFromListTest {
                                         val tagAddRequestKey = rememberResultRequestKey()
 
                                         TagAddScreen(
+                                            isEntryFocusRequested = true,
                                             navigateUp = { backStack.removeLastOrNull() },
                                             navigateToTagAdd = { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
                                             navigateToDetail = { id -> backStack.add(TagDetailNavKey(id)) },

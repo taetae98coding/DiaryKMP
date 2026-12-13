@@ -4,8 +4,11 @@ import androidx.compose.animation.VectorConverter
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.github.taetae98coding.diary.library.compose.ui.color.randomColor
@@ -14,17 +17,21 @@ import io.github.taetae98coding.diary.library.compose.ui.color.randomColor
 public class DiaryColorInputState(
     initialColor: Color,
 ) {
-    private val animatable =
+    public var color: Color by mutableStateOf(initialColor)
+        private set
+
+    private val backgroundAnimatable =
         Animatable(
             initialValue = initialColor,
             typeConverter = Color.VectorConverter(initialColor.colorSpace),
         )
 
-    public val color: Color
-        get() = animatable.value
+    internal val backgroundColor: Color
+        get() = backgroundAnimatable.value
 
     public suspend fun animateTo(color: Color) {
-        animatable.animateTo(targetValue = color)
+        this.color = color
+        backgroundAnimatable.animateTo(targetValue = color)
     }
 
     public companion object {

@@ -107,6 +107,7 @@ internal fun ComposeContentTestRule.setPrimaryTagPickerDialog(
     tagPagingData: PagingData<Tag> = tagPagingDataOf(tagList),
     tagPagingDataFlow: Flow<PagingData<Tag>> = MutableStateFlow(tagPagingData),
     query: String = "",
+    appliedQuery: String = query,
     onDismissRequest: () -> Unit = {},
     onTagSelect: (Uuid) -> Unit = {},
     onTagUnselect: (Uuid) -> Unit = {},
@@ -119,7 +120,7 @@ internal fun ComposeContentTestRule.setPrimaryTagPickerDialog(
             PrimaryTagPickerDialog(
                 searchFieldState = rememberDiaryPickerSearchFieldState(initialText = query),
                 tagPagingItems = remember(tagPagingDataFlow) { tagPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
                 onDismissRequest = onDismissRequest,
                 onEvent = { event ->
                     when (event) {
@@ -148,6 +149,8 @@ internal fun ComposeContentTestRule.setPrimaryTagPickerDialogHost(
 ) {
     setContent {
         DiaryTheme {
+            var appliedQuery by remember { mutableStateOf("") }
+
             PrimaryTagPickerDialogHost(
                 dialogState = dialogState,
                 onEvent = { event ->
@@ -158,7 +161,10 @@ internal fun ComposeContentTestRule.setPrimaryTagPickerDialogHost(
 
                         is PrimaryTagPickerEvent.ClickAdd -> onTagAdd()
 
-                        is PrimaryTagPickerEvent.ChangeQuery -> onQueryChange(event.query)
+                        is PrimaryTagPickerEvent.ChangeQuery -> {
+                            appliedQuery = event.query
+                            onQueryChange(event.query)
+                        }
 
                         is PrimaryTagPickerEvent.Unselect,
                         is PrimaryTagPickerEvent.UnselectPrimary,
@@ -166,7 +172,7 @@ internal fun ComposeContentTestRule.setPrimaryTagPickerDialogHost(
                     }
                 },
                 tagPagingItems = remember(tagPagingDataFlow) { tagPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
             )
         }
     }

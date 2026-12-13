@@ -16,7 +16,6 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.web.WebListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
-import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.core.model.web.Web
 import io.github.taetae98coding.diary.domain.web.usecase.DeleteWebUseCase
 import io.github.taetae98coding.diary.domain.web.usecase.PageTagWebUseCase
@@ -28,7 +27,6 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScope
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -41,6 +39,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class TagDetailWebViewModel(
     @Assisted tagId: Uuid,
+    @Assisted val scopeUiState: StateFlow<TagDetailScopeUiState>,
     @Assisted savedStateHandle: SavedStateHandle,
     pageTagWebUseCase: PageTagWebUseCase,
     deleteWebUseCase: DeleteWebUseCase,
@@ -52,6 +51,7 @@ internal class TagDetailWebViewModel(
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(
             tagId: Uuid,
+            scopeUiState: StateFlow<TagDetailScopeUiState>,
             savedStateHandle: SavedStateHandle,
         ): TagDetailWebViewModel
     }
@@ -64,9 +64,6 @@ internal class TagDetailWebViewModel(
             started = SharingStarted.WhileUiSubscribed,
             initialValue = sortState.currentUiState,
         )
-
-    val scopeUiState: StateFlow<TagDetailScopeUiState>
-        field = MutableStateFlow(TagDetailScopeUiState())
 
     val webPagingData: Flow<PagingData<Web>> =
         combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
@@ -86,10 +83,6 @@ internal class TagDetailWebViewModel(
 
     fun select(sort: ListSort) {
         sortState.select(sort = sort)
-    }
-
-    fun select(scope: TagScope) {
-        scopeUiState.value = TagDetailScopeUiState(scope = scope)
     }
 
     fun delete(id: Uuid) {

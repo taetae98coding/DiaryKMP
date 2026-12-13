@@ -90,24 +90,6 @@ class WebDetailShareTest {
     }
 
     @Test
-    fun `TC-c1ee70e8-66f1-4fd2-b13b-11b42b1d22b7 복사로 대신하면 화면을 유지하고 복사했다고 알린다`() {
-        val detail = testWebDetail()
-
-        setWebDetailScreen(uiState = testContentUiState(detail = detail), contentSharer = webDetailContentSharer(result = ShareResult.COPIED))
-        composeRule.selectFormTab()
-        composeRule.titleInput().performTextReplacement(TYPED_TITLE)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(DEFAULT_SHARE_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertExists()
-        composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.titleInput().assert(hasText(TYPED_TITLE))
-        composeRule.urlInput().assert(hasText(detail.url))
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).assertExists()
-    }
-
-    @Test
     fun `TC-a427c325-0fcc-4585-b222-4c9c602ba43a 공유를 마치면 아무것도 안내하지 않는다`() {
         assertNoFeedbackAfterShare(result = ShareResult.COMPLETED)
     }

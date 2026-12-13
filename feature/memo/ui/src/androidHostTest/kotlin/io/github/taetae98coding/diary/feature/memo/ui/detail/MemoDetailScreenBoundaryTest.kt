@@ -170,6 +170,30 @@ class MemoDetailScreenBoundaryTest {
     }
 
     @Test
+    fun `TC-33c5f0e4-ce33-435c-85f2-2162ade9ece4 화면이 재생성되면 표시 중이던 수정 안내를 다시 표시하지 않는다`() {
+        val effectChannel = Channel<MemoDetailEffect>(capacity = Channel.BUFFERED)
+        val viewModel =
+            screenTestViewModel(
+                uiState = MutableStateFlow(memoDetailUiState(id = FIRST_MEMO_ID, detail = memoDetail(MEMO_TITLE))),
+                effect = effectChannel.receiveAsFlow(),
+            )
+        every { viewModel.update(any()) } answers { effectChannel.trySend(MemoDetailEffect.UpdateSucceeded).getOrThrow() }
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent { Detail(viewModel = viewModel) }
+        composeRule.waitForIdle()
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(DEFAULT_UPDATE_SUCCEEDED_MESSAGE).assertExists()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(DEFAULT_UPDATE_SUCCEEDED_MESSAGE).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-99521be8-d19f-4211-8d1a-f7d766a9ad09 삭제 저장에 실패하면 안내 없이 화면에 남는다`() {
         var navigateUpCount = 0
         val viewModel = screenTestViewModel(uiState = MutableStateFlow(memoDetailUiState(id = FIRST_MEMO_ID, detail = memoDetail(MEMO_TITLE))))

@@ -27,7 +27,6 @@ private val mcpItemList =
         SettingHomeItem.HOLIDAY,
         SettingHomeItem.MAP,
         SettingHomeItem.GEMINI,
-        SettingHomeItem.FILE,
         SettingHomeItem.MCP,
     )
 
@@ -44,7 +43,7 @@ class SettingHomeViewModelTest : FunSpec() {
             Dispatchers.resetMain()
         }
 
-        test("TC-26463de7-89f3-4930-ba91-c3c650a71ea0 TC-5a53040e-4d56-49b3-93be-c2a4a640f7d7 MCP를 제공하지 않으면 네 항목을 선언된 순서로 제공한다") {
+        test("TC-26463de7-89f3-4930-ba91-c3c650a71ea0 TC-5a53040e-4d56-49b3-93be-c2a4a640f7d7 MCP를 제공하지 않으면 세 항목을 선언된 순서로 제공한다") {
             runTest(mainDispatcher) {
                 val viewModel =
                     viewModel(mcpUseCase = mcpSupportUseCase(Result.success(false)))
@@ -58,14 +57,13 @@ class SettingHomeViewModelTest : FunSpec() {
                                     SettingHomeItem.HOLIDAY,
                                     SettingHomeItem.MAP,
                                     SettingHomeItem.GEMINI,
-                                    SettingHomeItem.FILE,
                                 ),
                         )
                 }
             }
         }
 
-        test("TC-1fe41076-3740-428d-b240-224b26682451 TC-e9af706e-728b-4f16-ae34-5f73e606809e MCP를 제공하면 MCP를 마지막에 둔 다섯 항목을 제공한다") {
+        test("TC-1fe41076-3740-428d-b240-224b26682451 TC-e9af706e-728b-4f16-ae34-5f73e606809e MCP를 제공하면 MCP를 마지막에 둔 네 항목을 제공한다") {
             runTest(mainDispatcher) {
                 val viewModel =
                     viewModel(mcpUseCase = mcpSupportUseCase(Result.success(true)))
@@ -79,7 +77,6 @@ class SettingHomeViewModelTest : FunSpec() {
                                     SettingHomeItem.HOLIDAY,
                                     SettingHomeItem.MAP,
                                     SettingHomeItem.GEMINI,
-                                    SettingHomeItem.FILE,
                                     SettingHomeItem.MCP,
                                 ),
                         )

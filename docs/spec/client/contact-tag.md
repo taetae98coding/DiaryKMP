@@ -8,7 +8,7 @@
 
 ### 연결의 의미
 
-[항목 태그 연결 공통 스펙](../common/entity-tag.md)의 `연결의 의미`는 연락처에서 다음 목록에 적용된다.
+[항목 태그 연결 앱 스펙](./entity-tag.md)의 `연결의 의미`는 연락처에서 다음 목록에 적용된다.
 
 - [ContactHome 화면 스펙](./contact-home.md)의 목록 노출 기준과 정렬. 유무 필터의 축에도 태그 연결은 쓰이지 않는다.
 - [캘린더 연락처 생일 표시 스펙](./calendar-contact-birthday.md)의 노출 기준. [CalendarHome 스펙](./calendar-home.md)에서 사용자가 고른 태그 필터도 생일 표시에는 적용하지 않는다.

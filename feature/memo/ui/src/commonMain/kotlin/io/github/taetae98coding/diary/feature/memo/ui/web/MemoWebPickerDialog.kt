@@ -49,6 +49,7 @@ internal fun MemoWebPickerDialog(
         modifier = modifier,
         searchFieldState = searchFieldState,
         pagingItems = webPagingItems,
+        appliedQueryProvider = { uiStateProvider().appliedQuery },
         isSearchFocusRequested = true,
     ) { web, itemModifier ->
         MemoWebPickerRow(

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -140,6 +141,14 @@ class WebListDetailPlaceholderTest {
         composeRule.onNodeWithText(WEB_HOME_CONTENT).assertIsDisplayed()
         composeRule.titleInput().assertIsDisplayed()
         composeRule.urlInput().assertIsDisplayed()
+    }
+
+    @Test
+    fun `TC-4244d23b-d272-4911-8f93-bbd6a41285ab 상세 영역에 놓인 웹 추가는 진입할 때 입력 초점을 두지 않는다`() {
+        setWebNavDisplay(input = placeholderInput())
+
+        composeRule.titleInput().assertIsDisplayed()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
     }
 
     @Test

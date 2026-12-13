@@ -18,7 +18,6 @@ import io.github.taetae98coding.diary.compose.place.PlaceListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.location.CoordinateBounds
 import io.github.taetae98coding.diary.core.model.place.Place
-import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.domain.place.usecase.DeletePlaceUseCase
 import io.github.taetae98coding.diary.domain.place.usecase.GetTagPlaceListUseCase
 import io.github.taetae98coding.diary.domain.place.usecase.PageTagPlaceUseCase
@@ -44,6 +43,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class TagDetailPlaceViewModel(
     @Assisted tagId: Uuid,
+    @Assisted val scopeUiState: StateFlow<TagDetailScopeUiState>,
     @Assisted savedStateHandle: SavedStateHandle,
     getTagPlaceListUseCase: GetTagPlaceListUseCase,
     pageTagPlaceUseCase: PageTagPlaceUseCase,
@@ -56,6 +56,7 @@ internal class TagDetailPlaceViewModel(
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(
             tagId: Uuid,
+            scopeUiState: StateFlow<TagDetailScopeUiState>,
             savedStateHandle: SavedStateHandle,
         ): TagDetailPlaceViewModel
     }
@@ -70,9 +71,6 @@ internal class TagDetailPlaceViewModel(
             started = SharingStarted.WhileUiSubscribed,
             initialValue = sortState.currentUiState,
         )
-
-    val scopeUiState: StateFlow<TagDetailScopeUiState>
-        field = MutableStateFlow(TagDetailScopeUiState())
 
     val placeListUiState: StateFlow<TagDetailPlaceListUiState> =
         combine(visibleBounds, sortState.uiState, scopeUiState) { bounds, sortUiState, scopeUiState -> Triple(bounds, sortUiState.sort, scopeUiState.scope) }
@@ -117,10 +115,6 @@ internal class TagDetailPlaceViewModel(
 
     fun select(sort: ListSort) {
         sortState.select(sort = sort)
-    }
-
-    fun select(scope: TagScope) {
-        scopeUiState.value = TagDetailScopeUiState(scope = scope)
     }
 
     fun delete(id: Uuid) {

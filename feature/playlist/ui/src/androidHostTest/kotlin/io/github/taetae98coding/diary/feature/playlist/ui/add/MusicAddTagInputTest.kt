@@ -81,6 +81,7 @@ class MusicAddTagInputTest {
         restorationTester.setContent {
             MusicTagTestTheme {
                 MusicAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -150,6 +151,7 @@ class MusicAddTagInputTest {
         composeRule.setContent {
             MusicTagTestTheme(resultEventBus = resultEventBus) {
                 MusicAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     navigateToTagAdd = navigateToTagAdd,
                     navigateToTagDetail = {},
@@ -181,6 +183,7 @@ class MusicAddTagInputTest {
 
             MusicTagTestTheme {
                 MusicAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},

@@ -12,7 +12,6 @@ class SettingHomeItemListTest :
                     SettingHomeItem.HOLIDAY,
                     SettingHomeItem.MAP,
                     SettingHomeItem.GEMINI,
-                    SettingHomeItem.FILE,
                     SettingHomeItem.MCP,
                 )
         }

@@ -1,7 +1,6 @@
 package io.github.taetae98coding.diary.feature.checklist.ui.add
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -27,7 +26,6 @@ internal class ChecklistAddFormState(
     val titleState: DiaryTitleInputState,
     val descriptionState: DiaryDescriptionInputState,
     val itemInputState: ChecklistItemInputState,
-    val itemInputBringIntoViewRequester: BringIntoViewRequester,
     val scrollState: ScrollState,
     val snackbarHostState: SnackbarHostState,
     val tagPickerDialogState: DialogState,
@@ -50,12 +48,11 @@ internal class ChecklistAddFormState(
                 if (itemInputState.isAddable) add(itemInputState.content)
             }
 
-    fun addItem(): Boolean {
-        if (!itemInputState.isAddable) return false
+    fun addItem() {
+        if (!itemInputState.isAddable) return
 
         itemStateList.add(ChecklistAddItem(key = Uuid.random().toString(), content = itemInputState.content))
         itemInputState.clear()
-        return true
     }
 
     fun removeItem(key: String) {
@@ -75,18 +72,16 @@ internal fun rememberChecklistAddFormState(initialItemList: List<ChecklistAddIte
     val titleState = rememberDiaryTitleInputState()
     val descriptionState = rememberDiaryDescriptionInputState()
     val itemInputState = rememberChecklistItemInputState()
-    val itemInputBringIntoViewRequester = remember { BringIntoViewRequester() }
     val scrollState = rememberScrollState()
     val snackbarHostState = remember { SnackbarHostState() }
     val tagPickerDialogState = rememberDialogState()
     val itemStateList = rememberSaveable(saver = ChecklistAddItemListSaver) { mutableStateListOf(*initialItemList.toTypedArray()) }
 
-    return remember(titleState, descriptionState, itemInputState, itemInputBringIntoViewRequester, scrollState, snackbarHostState, tagPickerDialogState, itemStateList) {
+    return remember(titleState, descriptionState, itemInputState, scrollState, snackbarHostState, tagPickerDialogState, itemStateList) {
         ChecklistAddFormState(
             titleState = titleState,
             descriptionState = descriptionState,
             itemInputState = itemInputState,
-            itemInputBringIntoViewRequester = itemInputBringIntoViewRequester,
             scrollState = scrollState,
             snackbarHostState = snackbarHostState,
             tagPickerDialogState = tagPickerDialogState,

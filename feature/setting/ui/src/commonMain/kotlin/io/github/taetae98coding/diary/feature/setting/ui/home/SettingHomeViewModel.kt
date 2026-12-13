@@ -42,7 +42,7 @@ internal class SettingHomeViewModel(
 
     private fun SettingHomeItem.isProvided(isMcpServerSupported: Boolean): Boolean =
         when (this) {
-            SettingHomeItem.HOLIDAY, SettingHomeItem.MAP, SettingHomeItem.GEMINI, SettingHomeItem.FILE -> true
+            SettingHomeItem.HOLIDAY, SettingHomeItem.MAP, SettingHomeItem.GEMINI -> true
             SettingHomeItem.MCP -> isMcpServerSupported
         }
 }

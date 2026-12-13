@@ -110,19 +110,6 @@ class PlaceDetailShareTest {
     }
 
     @Test
-    fun `TC-8ca05126-bcaf-4820-be86-dabc4c550ae8 복사로 대신해도 좌표가 성립하지 않으면 복사하지 않는다`() {
-        val contentSharer = testContentSharer(result = ShareResult.COPIED)
-        setScreen(contentSharer = contentSharer)
-
-        composeRule.input(LATITUDE_INDEX).performTextReplacement("")
-        clickShare()
-
-        composeRule.onNodeWithText(DEFAULT_COORDINATE_INVALID_MESSAGE).assertIsDisplayed()
-        composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertDoesNotExist()
-        composeRule.runOnIdle { coVerify(exactly = 0) { contentSharer.share(any()) } }
-    }
-
-    @Test
     fun `TC-2c39f883-bffa-4e37-abee-88c1f9b2c401 좌표 오류로 공유해도 초점을 옮기지 않는다`() {
         setScreen()
 
@@ -181,22 +168,6 @@ class PlaceDetailShareTest {
         clickShare()
 
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertIsDisplayed()
-        composeRule.input(TITLE_INDEX).assert(hasText(CHANGED_TITLE))
-        composeRule.input(LATITUDE_INDEX).assert(hasText(SAVED_LATITUDE_TEXT))
-        composeRule.onMoreButton().assertIsDisplayed()
-    }
-
-    @Test
-    fun `TC-957d93ca-a945-4ec6-b4cb-f36b0b28bdf4 복사로 대신하면 클립보드에 복사했다고 알린다`() {
-        val contentSharer = testContentSharer(result = ShareResult.COPIED)
-        setScreen(contentSharer = contentSharer)
-
-        composeRule.input(TITLE_INDEX).performTextReplacement(CHANGED_TITLE)
-        clickShare()
-
-        composeRule.runOnIdle { coVerify(exactly = 1) { contentSharer.share(any()) } }
-        composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertIsDisplayed()
-        composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
         composeRule.input(TITLE_INDEX).assert(hasText(CHANGED_TITLE))
         composeRule.input(LATITUDE_INDEX).assert(hasText(SAVED_LATITUDE_TEXT))
         composeRule.onMoreButton().assertIsDisplayed()
@@ -306,7 +277,6 @@ class PlaceDetailShareTest {
 
         composeRule.runOnIdle { coVerify(exactly = 1) { contentSharer.share(any()) } }
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_COORDINATE_INVALID_MESSAGE).assertDoesNotExist()
         composeRule.onMoreButton().assertIsDisplayed()
     }

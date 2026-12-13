@@ -14,7 +14,7 @@
 
 ### 연결의 의미
 
-[항목 연결 공통 스펙](../common/entity-link.md)의 `연결의 의미`는 메모와 연락처의 연결에서 다음 목록에 적용된다.
+[항목 연결 앱 스펙](./entity-link.md)의 `연결의 의미`는 메모와 연락처의 연결에서 다음 목록에 적용된다.
 
 - [MemoHome 목록 스펙](./memo-home.md)의 목록 노출 기준과 정렬. 연락처 연결 여부는 [태그 필터 스펙](./tag-filter.md)과 MemoHome의 유무 필터 대상도 아니다.
 - [ContactHome 화면 스펙](./contact-home.md)의 목록 노출 기준과 정렬

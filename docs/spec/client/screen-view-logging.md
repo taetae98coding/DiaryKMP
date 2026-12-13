@@ -104,7 +104,6 @@ stateDiagram-v2
 | `RoutineHome` | [RoutineHome 화면](./routine-home.md) |
 | `RoutineHomeFilter` | [RoutineHome 화면](./routine-home.md) |
 | `SearchHome` | [SearchHome 화면](./search-home.md) |
-| `SettingFile` | [SettingFile 화면](./setting-file.md) |
 | `SettingGemini` | [SettingGemini 화면](./setting-gemini.md) |
 | `SettingHoliday` | [SettingHoliday 화면](./setting-holiday.md) |
 | `SettingHome` | [SettingHome 화면](./setting-home.md) |

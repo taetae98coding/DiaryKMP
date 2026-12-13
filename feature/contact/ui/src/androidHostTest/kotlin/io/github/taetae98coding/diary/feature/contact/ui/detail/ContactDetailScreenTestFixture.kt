@@ -197,7 +197,7 @@ internal fun ComposeContentTestRule.setContactDetailScreen(
     waitForIdle()
 }
 
-// 공유를 다루지 않는 테스트는 공유를 제공하지 않는 환경으로 둔다.
+// 공유를 다루지 않는 테스트는 아무 일도 하지 않는 공유 도구를 둔다.
 internal fun testContentSharerFactory(contentSharer: ContentSharer = mockk(relaxed = true)): ContentSharerFactory =
     object : ContentSharerFactory {
         @Composable

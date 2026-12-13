@@ -29,6 +29,7 @@ class QrScanStartTest :
 
                 startQrScan(
                     permissionManager = permissionManager,
+                    requiresCameraPermission = true,
                     onGranted = { grantedCount += 1 },
                     onDenied = { deniedCount += 1 },
                 )
@@ -39,6 +40,23 @@ class QrScanStartTest :
             }
         }
 
+        test("TC-e149950f-40cc-4a6d-8e54-7a6e1087bb24 카메라 권한이 필요 없는 스캐너는 권한을 요청하지 않고 허용으로 처리한다") {
+            val permissionManager = mockk<PermissionManager>()
+            var grantedCount = 0
+            var deniedCount = 0
+
+            startQrScan(
+                permissionManager = permissionManager,
+                requiresCameraPermission = false,
+                onGranted = { grantedCount += 1 },
+                onDenied = { deniedCount += 1 },
+            )
+
+            grantedCount shouldBe 1
+            deniedCount shouldBe 0
+            coVerify(exactly = 0) { permissionManager.request(any()) }
+        }
+
         test("카메라 권한이 거부되면 거부로 한 번 처리한다") {
             val permissionManager = mockk<PermissionManager>()
             coEvery { permissionManager.request(Permission.CAMERA) } returns PermissionResult.DENIED
@@ -47,6 +65,7 @@ class QrScanStartTest :
 
             startQrScan(
                 permissionManager = permissionManager,
+                requiresCameraPermission = true,
                 onGranted = { grantedCount += 1 },
                 onDenied = { deniedCount += 1 },
             )
@@ -60,7 +79,7 @@ class QrScanStartTest :
                 val response = CompletableDeferred<PermissionResult>()
                 val permissionManager = mockk<PermissionManager>()
                 coEvery { permissionManager.request(Permission.CAMERA) } coAnswers { response.await() }
-                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner())
+                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner(), requiresCameraPermission = true)
                 var grantedCount = 0
 
                 launch { starter.startIfIdle(onGranted = { grantedCount += 1 }, onDenied = {}) }
@@ -79,7 +98,7 @@ class QrScanStartTest :
             runTest {
                 val permissionManager = mockk<PermissionManager>()
                 coEvery { permissionManager.request(Permission.CAMERA) } returns PermissionResult.DENIED
-                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner())
+                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner(), requiresCameraPermission = true)
                 var deniedCount = 0
 
                 starter.startIfIdle(onGranted = {}, onDenied = { deniedCount += 1 })
@@ -95,7 +114,7 @@ class QrScanStartTest :
                 val response = CompletableDeferred<PermissionResult>()
                 val permissionManager = mockk<PermissionManager>()
                 coEvery { permissionManager.request(Permission.CAMERA) } coAnswers { response.await() }
-                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner())
+                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner(), requiresCameraPermission = true)
                 var grantedCount = 0
 
                 val job = launch { starter.startIfIdle(onGranted = { grantedCount += 1 }, onDenied = {}) }
@@ -118,11 +137,11 @@ class QrScanStartTest :
                 val waitingOwner = scanWaitingOwner()
                 var grantedCount = 0
 
-                val job = launch { QrScanStarter(permissionManager = permissionManager, waitingOwner = waitingOwner).startIfIdle(onGranted = { grantedCount += 1 }, onDenied = {}) }
+                val job = launch { QrScanStarter(permissionManager = permissionManager, waitingOwner = waitingOwner, requiresCameraPermission = true).startIfIdle(onGranted = { grantedCount += 1 }, onDenied = {}) }
                 runCurrent()
                 job.cancel()
                 runCurrent()
-                launch { QrScanStarter(permissionManager = permissionManager, waitingOwner = waitingOwner).resumeIfWaiting(onGranted = { grantedCount += 1 }, onDenied = {}) }
+                launch { QrScanStarter(permissionManager = permissionManager, waitingOwner = waitingOwner, requiresCameraPermission = true).resumeIfWaiting(onGranted = { grantedCount += 1 }, onDenied = {}) }
                 runCurrent()
                 response.complete(PermissionResult.GRANTED)
                 runCurrent()
@@ -135,7 +154,7 @@ class QrScanStartTest :
         test("기다리던 권한 요청이 없으면 다시 만들어진 화면은 요청하지 않는다") {
             runTest {
                 val permissionManager = mockk<PermissionManager>()
-                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner())
+                val starter = QrScanStarter(permissionManager = permissionManager, waitingOwner = scanWaitingOwner(), requiresCameraPermission = true)
 
                 starter.resumeIfWaiting(onGranted = {}, onDenied = {})
 

@@ -6,9 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import io.github.taetae98coding.diary.library.compose.ui.color.parseHexColorOrNull
 import io.github.taetae98coding.diary.library.compose.ui.color.toHexString
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 @Composable
@@ -17,30 +16,23 @@ internal fun ColorPickerSyncEffect(state: ColorPickerState) {
         launch {
             snapshotFlow { state.hexTextFieldState.text.toString() }
                 .collect { text ->
-                    if (state.isAnimating) {
-                        return@collect
-                    }
-
                     val color =
                         parseHexColorOrNull(text)
-                            ?.takeIf { it != state.color }
+                            ?.takeIf { it != state.editingColor }
                             ?: return@collect
 
-                    try {
-                        state.animateColorTo(value = color)
-                    } catch (_: CancellationException) {
-                        // 무작위 컬러 버튼이 진행 중인 애니메이션을 취소해도 Hex 입력 수집은 유지한다.
-                        currentCoroutineContext().ensureActive()
-                    }
+                    // 전환을 기다리지 않아야 전환 중에 들어온 다음 유효한 입력이 새 전환으로 이어지고,
+                    // 곧바로 시작해야 목표가 정해지기 전에 아래 수집기가 입력을 중간 컬러로 덮어쓰지 않는다.
+                    launch(start = CoroutineStart.UNDISPATCHED) { state.animateColorTo(value = color) }
                 }
         }
 
         launch {
-            snapshotFlow { state.color }
+            // 다시 시작할 때 처음 읽은 값으로 덮어쓰면 복원된 입력 중인 글이 사라지므로, 편집 컬러가 바뀔 때만 맞춘다.
+            snapshotFlow { state.editingColor }
+                .drop(1)
                 .collect { color ->
-                    val hexColor = parseHexColorOrNull(state.hexTextFieldState.text)
-
-                    if (hexColor != color && hexColor != state.targetColor) {
+                    if (parseHexColorOrNull(state.hexTextFieldState.text) != color) {
                         state.hexTextFieldState.setTextAndPlaceCursorAtEnd(color.toHexString())
                     }
                 }

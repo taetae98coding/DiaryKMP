@@ -45,7 +45,7 @@ internal class JvmQrActionLauncher(
                     is QrAction.Call -> browse(uri = action.telUri())
                     is QrAction.SendEmail -> browse(uri = action.mailtoUri())
                     is QrAction.SendSms -> browse(uri = action.smsUri(bodySeparator = '?'))
-                    is QrAction.ShowLocation -> browse(uri = action.coordinate.googleMapWebUri())
+                    is QrAction.ShowLocation -> browse(uri = action.coordinate.appleMapUri())
                     is QrAction.AddContact -> openFile(content = action.vCard, suffix = CONTACT_FILE_SUFFIX)
                     is QrAction.AddEvent -> openFile(content = action.calendarFile, suffix = EVENT_FILE_SUFFIX)
                     is QrAction.JoinWifi -> false

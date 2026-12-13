@@ -33,6 +33,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.form.format
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.rememberQrAddFormState
 import io.github.taetae98coding.diary.feature.qr.ui.addTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannedResult
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -179,7 +180,7 @@ class QrAddRawTest {
     }
 
     @Test
-    fun `TC-efe28016-74d1-4182-bde1-52dc53de2817 QrScan 화면에서 QR을 읽어 돌아오면 QR 값을 바꾸고 알아본 포맷을 보여 준다`() {
+    fun `TC-efe28016-74d1-4182-bde1-52dc53de2817 QR 스캐너가 QR을 읽어 값을 넘기면 QR 값을 바꾸고 알아본 포맷을 보여 준다`() {
         val detail = Arb.qrDetail().next()
         val resultEventBus = ResultEventBus()
         setQrAddScreen(resultEventBus = resultEventBus)
@@ -482,8 +483,9 @@ class QrAddRawTest {
     ) {
         DiaryTheme {
             QrAddScreen(
+                isEntryFocusRequested = true,
                 navigateUp = {},
-                navigateToScan = {},
+                scanner = remember { qrScanner() },
                 permissionManager = rememberPermissionManager(),
                 resultEventBus = resultEventBus,
                 componentVisibleProvider = { QrAddScaffoldComponentVisible() },
@@ -511,6 +513,6 @@ class QrAddRawTest {
         const val UNDO_DESCRIPTION = "Undo"
         const val ADD_DESCRIPTION = "Add QR code"
         const val KOREAN_ADD_DESCRIPTION = "QR 추가"
-        const val COORDINATE_MESSAGE = "지도에서 위치를 선택하거나, 위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요."
+        const val COORDINATE_MESSAGE = "위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요."
     }
 }

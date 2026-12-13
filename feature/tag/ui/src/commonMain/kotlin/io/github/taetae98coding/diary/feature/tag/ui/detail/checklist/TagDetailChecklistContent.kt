@@ -16,9 +16,9 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.compose.checklist.ChecklistListEvent
 import io.github.taetae98coding.diary.compose.checklist.ChecklistListUndoSnackbarEffect
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeEffect
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -26,14 +26,14 @@ internal fun TagDetailChecklistContent(
     id: Uuid,
     viewModelStoreProvider: ViewModelStoreProvider,
     navigateToChecklistDetail: (Uuid) -> Unit,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.CHECKLIST, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val checklistViewModel = assistedMetroViewModel<TagDetailChecklistViewModel, TagDetailChecklistViewModel.Factory> { create(tagId = id) }
+        val checklistViewModel = assistedMetroViewModel<TagDetailChecklistViewModel, TagDetailChecklistViewModel.Factory> { create(tagId = id, scopeUiState = scopeUiState) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val checklistPagingItems = checklistViewModel.checklistPagingData.collectAsLazyPagingItems()
@@ -43,11 +43,6 @@ internal fun TagDetailChecklistContent(
             onRestore = checklistViewModel::restore,
             effect = checklistViewModel.effect,
             snackbarHostState = snackbarHostState,
-        )
-
-        TagDetailScopeEffect(
-            onSelect = { scope -> checklistViewModel.select(scope = scope) },
-            state = scopeState,
         )
 
         TagDetailChecklistTab(

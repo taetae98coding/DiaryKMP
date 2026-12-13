@@ -78,7 +78,7 @@ internal class AccountTagContactLocalDataSourceImplTest :
     FunSpec({
         include(
             tagEntityTabLocalDataSourceTests(case = ContactTagTabCase) { context ->
-                test("즐겨찾기인 연락처를 먼저 놓고 묶음 안에서 고른 정렬을 적용한다") {
+                test("TC-744d282a-d99c-4524-8331-c95968a9abde 즐겨찾기인 연락처를 먼저 놓고 묶음 안에서 고른 정렬을 적용한다") {
                     val accountId = Arb.kotlinUuid().next()
                     val targetTag = context.tag()
                     val favoriteOld = TagTabItem(title = "b-favorite", isFavorite = true, updatedAt = Instant.fromEpochMilliseconds(1_000))

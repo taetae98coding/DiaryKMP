@@ -8,6 +8,7 @@ import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.qr.exception.QrTitleBlankException
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
+import io.github.taetae98coding.diary.domain.qr.exception.QrValueTooLongException
 import io.github.taetae98coding.diary.domain.qr.repository.AccountQrRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
@@ -72,6 +73,30 @@ class AddQrUseCaseTest :
                         result.shouldBeFailure().shouldBeInstanceOf<QrTitleBlankException>()
                         coVerify(exactly = 0) { accountQrRepository.upsert(account = any(), qr = any(), tagIdSet = any()) }
                     }
+                }
+            }
+        }
+
+        Given("제목은 있지만 QR 값이 QR 하나에 담을 수 없을 만큼 길다") {
+            val getAccountUseCase = mockk<GetAccountUseCase>()
+            val accountQrRepository = mockk<AccountQrRepository>(relaxed = true)
+            val requestSyncUseCase = requestSyncUseCase()
+            val useCase =
+                AddQrUseCase(
+                    getAccountUseCase = getAccountUseCase,
+                    requestSyncUseCase = requestSyncUseCase,
+                    accountQrRepository = accountQrRepository,
+                    clock = Clock.System,
+                )
+
+            When("QR을 추가한다") {
+                Then("TC-0c225a64-03f4-4bd9-9a30-d02b8dbdcd22 QR 값 길이 예외로 실패하고 QR을 저장하지 않으며 동기화를 요청하지 않는다") {
+                    val result = useCase(parameter = AddQrUseCase.Parameter(detail = Arb.qrDetail(title = "회사", value = "1".repeat(7090)).next(), tagIdSet = emptySet()))
+
+                    result.shouldBeFailure().shouldBeInstanceOf<QrValueTooLongException>()
+                    verify(exactly = 0) { getAccountUseCase() }
+                    coVerify(exactly = 0) { accountQrRepository.upsert(account = any(), qr = any(), tagIdSet = any()) }
+                    coVerify(exactly = 0) { requestSyncUseCase(parameter = any()) }
                 }
             }
         }

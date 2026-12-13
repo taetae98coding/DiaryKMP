@@ -16,7 +16,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.test.platform.app.InstrumentationRegistry
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDiaryPickerSearchFieldState
@@ -51,7 +50,6 @@ class TagLinkPickerDialogSearchTest {
 
     @Test
     fun `TC-ef864e12-e253-4ebe-8a47-ef1754ce8355 목록을 열어도 검색어 입력에 초점이 놓이지 않고 검색어 입력을 누르면 초점을 받는다`() {
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
         val dialogState = DialogState(isVisible = false)
         composeRule.setTagLinkPickerDialogHost(
             dialogState = dialogState,

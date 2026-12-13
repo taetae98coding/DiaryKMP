@@ -18,9 +18,9 @@ import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.music.MusicListEvent
 import io.github.taetae98coding.diary.compose.music.MusicListUndoSnackbarEffect
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeEffect
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -28,14 +28,14 @@ internal fun TagDetailMusicContent(
     id: Uuid,
     viewModelStoreProvider: ViewModelStoreProvider,
     navigateToMusicDetail: (Uuid) -> Unit,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.MUSIC, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val musicViewModel = assistedMetroViewModel<TagDetailMusicViewModel, TagDetailMusicViewModel.Factory> { extras -> create(tagId = id, savedStateHandle = extras.createSavedStateHandle()) }
+        val musicViewModel = assistedMetroViewModel<TagDetailMusicViewModel, TagDetailMusicViewModel.Factory> { extras -> create(tagId = id, scopeUiState = scopeUiState, savedStateHandle = extras.createSavedStateHandle()) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val musicPagingItems = musicViewModel.musicPagingData.collectAsLazyPagingItems()
@@ -47,11 +47,6 @@ internal fun TagDetailMusicContent(
             onRestore = musicViewModel::restore,
             effect = musicViewModel.effect,
             snackbarHostState = snackbarHostState,
-        )
-
-        TagDetailScopeEffect(
-            onSelect = { scope -> musicViewModel.select(scope = scope) },
-            state = scopeState,
         )
 
         TagDetailMusicTab(

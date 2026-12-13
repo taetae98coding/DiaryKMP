@@ -147,6 +147,7 @@ class TagAddScreenTest {
         restorationTester.setContent {
             TagAddScreenTestTheme {
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateToTagAdd = {},
                     addedResultRequestKey = null,
                     tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -195,6 +196,7 @@ class TagAddScreenTest {
             linkViewModel = remember { nextLinkViewModel }
             TagAddScreenTestTheme {
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateToTagAdd = {},
                     addedResultRequestKey = null,
                     tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -247,6 +249,7 @@ class TagAddScreenTest {
         composeRule.setContent {
             TagAddScreenTestTheme {
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateToTagAdd = {},
                     addedResultRequestKey = null,
                     tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -339,6 +342,7 @@ class TagAddScreenTest {
             key(launchCount) {
                 TagAddScreenTestTheme {
                     TagAddScreen(
+                        isEntryFocusRequested = true,
                         navigateToTagAdd = {},
                         addedResultRequestKey = null,
                         tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -382,6 +386,7 @@ class TagAddScreenTest {
             key(entryCount) {
                 TagAddScreenTestTheme {
                     TagAddScreen(
+                        isEntryFocusRequested = true,
                         navigateToTagAdd = {},
                         addedResultRequestKey = null,
                         tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -524,6 +529,7 @@ class TagAddScreenTest {
         composeRule.setContent {
             TagAddScreenTestTheme {
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateToTagAdd = {},
                     addedResultRequestKey = null,
                     tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -602,6 +608,7 @@ class TagAddScreenMessageTest {
         composeRule.setContent {
             TagAddScreenTestTheme {
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateToTagAdd = {},
                     addedResultRequestKey = null,
                     tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,

@@ -9,15 +9,12 @@ import dev.zacsweers.metro.binding
 import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
-import io.github.taetae98coding.diary.feature.setting.ui.file.picker.DirectoryPickerFactory
 
 @Inject
 @SingleIn(AppScope::class)
 @ContributesIntoSet(AppScope::class, binding = binding<ScreenEntryInstaller>())
-internal class SettingEntryInstaller(
-    private val directoryPickerFactory: DirectoryPickerFactory,
-) : ScreenEntryInstaller {
+internal class SettingEntryInstaller : ScreenEntryInstaller {
     override fun EntryProviderScope<ScreenNavKey>.install(navigator: ScreenNavigator) {
-        settingEntry(backStack = navigator.backStack, directoryPickerFactory = directoryPickerFactory)
+        settingEntry(backStack = navigator.backStack)
     }
 }

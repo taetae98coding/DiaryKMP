@@ -1,11 +1,13 @@
 package io.github.taetae98coding.diary.core.database.impl.memoplace.datasource
 
+import androidx.paging.PagingSource
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.github.taetae98coding.diary.core.data.testing.memo.memoLocalEntity
 import io.github.taetae98coding.diary.core.data.testing.place.placeDetailLocalEntity
 import io.github.taetae98coding.diary.core.data.testing.place.placeLocalEntity
 import io.github.taetae98coding.diary.core.database.api.entitytag.entity.EntityTagLocalEntity
+import io.github.taetae98coding.diary.core.database.api.list.entity.ListSortLocalEntity
 import io.github.taetae98coding.diary.core.database.api.memo.entity.MemoLocalEntity
 import io.github.taetae98coding.diary.core.database.api.memoplace.entity.MemoPlaceLocalEntity
 import io.github.taetae98coding.diary.core.database.api.memotag.entity.MemoTagLocalEntity
@@ -14,6 +16,7 @@ import io.github.taetae98coding.diary.core.database.api.place.entity.PlaceLocalE
 import io.github.taetae98coding.diary.core.database.impl.DiaryDatabase
 import io.github.taetae98coding.diary.core.database.impl.memo.transaction.AccountMemoTransactionImpl
 import io.github.taetae98coding.diary.core.database.impl.memoplace.transaction.AccountMemoPlaceSyncTransactionImpl
+import io.github.taetae98coding.diary.core.database.impl.place.datasource.AccountPlaceLocalDataSourceImpl
 import io.github.taetae98coding.diary.core.database.impl.place.transaction.AccountPlaceSyncTransactionImpl
 import io.github.taetae98coding.diary.core.database.impl.place.transaction.AccountPlaceTransactionImpl
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
@@ -21,11 +24,14 @@ import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.string
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import kotlin.uuid.Uuid
 
 class AccountMemoPlaceLocalDataSourceImplTest :
@@ -34,6 +40,7 @@ class AccountMemoPlaceLocalDataSourceImplTest :
         lateinit var dataSource: AccountMemoPlaceLocalDataSourceImpl
         lateinit var memoTransaction: AccountMemoTransactionImpl
         lateinit var placeTransaction: AccountPlaceTransactionImpl
+        lateinit var placeDataSource: AccountPlaceLocalDataSourceImpl
         lateinit var syncTransaction: AccountMemoPlaceSyncTransactionImpl
 
         beforeTest {
@@ -45,6 +52,7 @@ class AccountMemoPlaceLocalDataSourceImplTest :
             dataSource = AccountMemoPlaceLocalDataSourceImpl(database = database)
             memoTransaction = AccountMemoTransactionImpl(database = database)
             placeTransaction = AccountPlaceTransactionImpl(database = database)
+            placeDataSource = AccountPlaceLocalDataSourceImpl(database = database)
             syncTransaction = AccountMemoPlaceSyncTransactionImpl(database = database)
         }
 
@@ -249,10 +257,38 @@ class AccountMemoPlaceLocalDataSourceImplTest :
 
             dataSource.getPlaceList(accountId = accountId, memoId = memo.id).first() shouldBe listOf(place)
         }
+
+        test("TC-c9b75125-e635-4006-9059-36132919b6e0 검색어로 좁힌 장소 선택 목록은 주소가 바뀌면 바뀐 값으로 다시 걸러지고 연결은 바뀌지 않는다") {
+            val accountId = Arb.kotlinUuid().next()
+            val memo = memo()
+            val unmatchedAddress = "other-${Arb.string().next()}"
+            val leavingPlace = place(title = FIRST_PLACE_TITLE).withAddress(address = SEARCH_QUERY)
+            val joiningPlace = place(title = LAST_PLACE_TITLE).withAddress(address = unmatchedAddress)
+            insertMemoWithPlaceList(accountId = accountId, memo = memo, placeList = listOf(leavingPlace))
+            placeTransaction.upsert(accountId = accountId, placeList = listOf(joiningPlace), placeTagList = emptyList())
+
+            fun searchPage(): PagingSource<Int, PlaceLocalEntity> = placeDataSource.page(accountId = accountId, query = SEARCH_QUERY, sort = ListSortLocalEntity.DEFAULT)
+
+            val pagingSource = searchPage()
+            pagingSource.loadAll() shouldBe listOf(leavingPlace)
+            val invalidated = CompletableDeferred<Unit>()
+            pagingSource.registerInvalidatedCallback { invalidated.complete(Unit) }
+            val leftPlace = leavingPlace.withAddress(address = unmatchedAddress)
+            val joinedPlace = joiningPlace.withAddress(address = SEARCH_QUERY)
+
+            placeTransaction.upsert(accountId = accountId, placeList = listOf(leftPlace, joinedPlace), placeTagList = emptyList())
+
+            withTimeout(INVALIDATION_TIMEOUT_MILLIS) { invalidated.await() }
+            searchPage().loadAll() shouldBe listOf(joinedPlace)
+            dataSource.getPlaceList(accountId = accountId, memoId = memo.id).first() shouldBe listOf(leftPlace)
+        }
     }) {
     public companion object {
         private const val FIRST_PLACE_TITLE = "ApplePlace"
         private const val LAST_PLACE_TITLE = "ZebraPlace"
+        private const val SEARCH_QUERY = "searchable"
+        private const val INVALIDATION_TIMEOUT_MILLIS = 30_000L
+        private const val PAGE_SIZE = 20
 
         private fun memo(): MemoLocalEntity =
             Arb
@@ -273,6 +309,14 @@ class AccountMemoPlaceLocalDataSourceImplTest :
                     updatedAt = Arb.secondPrecisionInstant().next(),
                     createdAt = Arb.secondPrecisionInstant().next(),
                 )
+
+        // 검색어 판정은 제목·설명·주소를 함께 보므로, 주소만 판정에 걸리도록 설명을 비운다.
+        private fun PlaceLocalEntity.withAddress(address: String): PlaceLocalEntity = copy(detail = detail.copy(description = "", address = address))
+
+        private suspend fun PagingSource<Int, PlaceLocalEntity>.loadAll(): List<PlaceLocalEntity> =
+            load(PagingSource.LoadParams.Refresh(key = null, loadSize = PAGE_SIZE, placeholdersEnabled = false))
+                .shouldBeInstanceOf<PagingSource.LoadResult.Page<Int, PlaceLocalEntity>>()
+                .data
 
         private fun placeDetail(title: String): PlaceDetailLocalEntity =
             Arb

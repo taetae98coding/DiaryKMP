@@ -2,6 +2,7 @@
 
 package io.github.taetae98coding.diary.compose.core.input
 
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.ImeAction
@@ -64,6 +66,23 @@ class DiaryTitleInputTest {
         composeRule.onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Enter) }
 
         composeRule.runOnIdle { state.text.toString() shouldBe INITIAL_TEXT }
+    }
+
+    @Test
+    fun `TC-8df8ab42-439e-4746-b70d-5769edc28a60 줄바꿈이 섞인 글을 붙여 넣으면 공백으로 바꾼다`() {
+        lateinit var state: DiaryTitleInputState
+        setDiaryTitleInput(onState = { state = it })
+
+        listOf(
+            "장보기\n우유" to "장보기 우유",
+            "장보기\n\n우유" to "장보기  우유",
+            "장보기\r\n우유" to "장보기 우유",
+        ).forEach { (pasted, expected) ->
+            composeRule.runOnIdle { state.textFieldState.clearText() }
+            composeRule.onNode(hasSetTextAction()).performTextInput(pasted)
+
+            composeRule.runOnIdle { state.text.toString() shouldBe expected }
+        }
     }
 
     @Test

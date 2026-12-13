@@ -11,7 +11,6 @@ internal fun SettingHomeScreen(
     navigateToHoliday: () -> Unit,
     navigateToMap: () -> Unit,
     navigateToGemini: () -> Unit,
-    navigateToFile: () -> Unit,
     navigateToMcp: () -> Unit,
     viewModel: SettingHomeViewModel,
     modifier: Modifier = Modifier,
@@ -30,7 +29,6 @@ internal fun SettingHomeScreen(
                         SettingHomeItem.HOLIDAY -> navigateToHoliday()
                         SettingHomeItem.MAP -> navigateToMap()
                         SettingHomeItem.GEMINI -> navigateToGemini()
-                        SettingHomeItem.FILE -> navigateToFile()
                         SettingHomeItem.MCP -> navigateToMcp()
                     }
                 }

@@ -21,6 +21,7 @@ import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
 import io.github.taetae98coding.diary.domain.qr.usecase.AddQrUseCase
 import io.github.taetae98coding.diary.feature.qr.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.qr.ui.addTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -219,8 +220,9 @@ class QrAddScreenAddTest {
     private fun QrAddScreenContent(viewModel: QrAddViewModel) {
         DiaryTheme {
             QrAddScreen(
+                isEntryFocusRequested = true,
                 navigateUp = {},
-                navigateToScan = {},
+                scanner = remember { qrScanner() },
                 permissionManager = rememberPermissionManager(),
                 resultEventBus = remember { ResultEventBus() },
                 componentVisibleProvider = { QrAddScaffoldComponentVisible() },

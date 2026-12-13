@@ -2,6 +2,8 @@ package io.github.taetae98coding.diary.feature.place.ui.search
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -68,6 +70,27 @@ class PlaceSearchRetentionTest {
     @Test
     fun `TC-777314f9-d099-4fe6-96f4-05652d702f7a PlaceDetail 화면을 떠났다 다시 들어오면 다이얼로그가 닫힌 상태로 시작한다`() {
         assertDialogClosedAfterReentry { rememberPlaceDetailFormState(initialDetail = PlaceDetail.EMPTY) }
+    }
+
+    @Test
+    fun `TC-d41979ad-51c0-4751-8d53-6443f983c5a9 앱을 새로 시작하면 다이얼로그가 닫힌 상태다`() {
+        var launchCount by mutableIntStateOf(0)
+        lateinit var state: PlaceFormState
+
+        // 앱을 새로 시작하면 이전 실행의 화면 상태가 남지 않으므로, 저장 상태 없이 새 키로 화면을 다시 구성한다.
+        composeRule.setContent {
+            key(launchCount) {
+                DiaryTheme {
+                    state = rememberPlaceAddFormState()
+                }
+            }
+        }
+        composeRule.runOnIdle { state.searchDialogState.show() }
+        composeRule.runOnIdle { state.searchDialogState.isVisible shouldBe true }
+
+        composeRule.runOnIdle { launchCount += 1 }
+
+        composeRule.runOnIdle { state.searchDialogState.isVisible shouldBe false }
     }
 
     private fun assertDialogClosedAfterReentry(rememberState: @Composable () -> PlaceFormState) {

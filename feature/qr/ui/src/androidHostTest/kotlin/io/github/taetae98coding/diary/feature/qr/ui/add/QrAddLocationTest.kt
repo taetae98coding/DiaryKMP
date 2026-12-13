@@ -39,6 +39,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.form.WriteQrFieldsEffect
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.rememberQrAddFormState
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.rememberQrContentFormState
 import io.github.taetae98coding.diary.feature.qr.ui.addTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.kotest.assertions.withClue
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -219,8 +220,9 @@ class QrAddLocationTest {
         composeRule.setContent {
             DiaryTheme {
                 QrAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
-                    navigateToScan = {},
+                    scanner = remember { qrScanner() },
                     permissionManager = rememberPermissionManager(),
                     resultEventBus = remember { ResultEventBus() },
                     componentVisibleProvider = { QrAddScaffoldComponentVisible() },

@@ -1,17 +1,24 @@
 package io.github.taetae98coding.diary.feature.web.ui.detail
 
+import android.content.ActivityNotFoundException
+import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
@@ -23,12 +30,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.Lifecycle
 import io.github.taetae98coding.diary.core.model.web.Web
 import io.github.taetae98coding.diary.core.model.web.WebDetail
 import io.github.taetae98coding.diary.core.model.web.WebHeader
 import io.github.taetae98coding.diary.core.model.web.WebPage
 import io.github.taetae98coding.diary.core.testing.web.webPage
+import io.github.taetae98coding.diary.core.webcookie.api.WebViewVisitedUrlRegistry
 import io.github.taetae98coding.diary.domain.web.usecase.FetchWebPageUseCase
 import io.github.taetae98coding.diary.domain.web.usecase.FindWebUseCase
 import io.github.taetae98coding.diary.feature.web.ui.TEST_TAG_ADD_REQUEST_KEY
@@ -36,12 +45,18 @@ import io.github.taetae98coding.diary.feature.web.ui.add.detailTagScreenTestView
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageUiState
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageViewModel
+import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
+import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
+import io.kotest.property.arbitrary.positiveLong
 import io.kotest.property.arbitrary.string
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -51,6 +66,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,6 +80,11 @@ import kotlin.time.Instant
 class WebDetailScreenWebViewTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun setUp() {
+        resetAndroidUiDispatcher()
+    }
 
     @Test
     fun `TC-bf42a2a8-5753-490b-8398-15339b3e2d41 URL 방식에서는 저장된 URL만 넘기고 요청 헤더는 넘기지 않는다`() {
@@ -106,6 +127,111 @@ class WebDetailScreenWebViewTest {
         // 스크립트 실행은 웹 표시 수단이 하므로, 웹 표시 수단의 스크립트 실행 설정으로 판정한다.
         val webView = awaitPageWebView(page = page)
         webView.settings.javaScriptEnabled shouldBe true
+    }
+
+    @Test
+    fun `TC-380d3e51-3d4e-49ac-b30a-f4630976ee49 URL 방식의 웹 표시 수단은 웹 링크 이동을 그 안에서 연다`() {
+        setWebDetailScreen(webViewModel = webViewModel(detail = testWebDetail()))
+
+        val webView = findWebViewList().single()
+        shadowOf(webView).webViewClient.shouldNotBeNull().shouldOverrideUrlLoading(webView, navigatedRequest()) shouldBe false
+    }
+
+    @Test
+    fun `TC-380d3e51-3d4e-49ac-b30a-f4630976ee49 응답 본문 방식의 웹 표시 수단은 웹 링크 이동을 그 안에서 연다`() {
+        val detail = testWebDetail()
+        val page = Arb.webPage().next()
+        setWebDetailScreen(
+            webViewModel = webViewModel(detail = detail),
+            pageViewModel = pageViewModel(detail = detail, fetchWebPageUseCase = fetchWebPageUseCase(page = page)),
+        )
+
+        composeRule.selectViewMode(label = DEFAULT_RESPONSE_VIEW_MODE_LABEL)
+
+        val webView = awaitPageWebView(page = page)
+        shadowOf(webView).webViewClient.shouldNotBeNull().shouldOverrideUrlLoading(webView, navigatedRequest()) shouldBe false
+    }
+
+    @Test
+    fun `TC-dd029d75-2d62-4ae8-bc53-f49b3b4f6d6e URL 방식의 웹 표시 수단은 웹이 아닌 주소를 그 안에서 열지 않고 기기가 주소를 여는 방법으로 넘긴다`() {
+        val uriHandler = mockk<UriHandler>(relaxed = true)
+        setWebDetailScreen(webViewModel = webViewModel(detail = testWebDetail()), uriHandler = uriHandler)
+
+        assertOtherAppUrlHandedOver(webView = findWebViewList().single(), uriHandler = uriHandler)
+    }
+
+    @Test
+    fun `TC-dd029d75-2d62-4ae8-bc53-f49b3b4f6d6e 응답 본문 방식의 웹 표시 수단은 웹이 아닌 주소를 그 안에서 열지 않고 기기가 주소를 여는 방법으로 넘긴다`() {
+        val uriHandler = mockk<UriHandler>(relaxed = true)
+        val detail = testWebDetail()
+        val page = Arb.webPage().next()
+        setWebDetailScreen(
+            webViewModel = webViewModel(detail = detail),
+            pageViewModel = pageViewModel(detail = detail, fetchWebPageUseCase = fetchWebPageUseCase(page = page)),
+            uriHandler = uriHandler,
+        )
+        composeRule.selectViewMode(label = DEFAULT_RESPONSE_VIEW_MODE_LABEL)
+
+        assertOtherAppUrlHandedOver(webView = awaitPageWebView(page = page), uriHandler = uriHandler)
+    }
+
+    @Test
+    fun `TC-bdd3cd2c-5a43-4787-986f-22967ecaadb7 URL 방식에서 웹이 아닌 주소를 받을 앱이 없으면 웹 페이지를 유지하고 링크를 열지 못했다고 알린다`() {
+        val uriHandler = unopenableUriHandler()
+        setWebDetailScreen(webViewModel = webViewModel(detail = testWebDetail()), uriHandler = uriHandler)
+
+        assertOtherAppUrlOpenFailed(webView = findWebViewList().single(), uriHandler = uriHandler)
+    }
+
+    @Test
+    fun `TC-bdd3cd2c-5a43-4787-986f-22967ecaadb7 응답 본문 방식에서 웹이 아닌 주소를 받을 앱이 없으면 웹 페이지를 유지하고 링크를 열지 못했다고 알린다`() {
+        val uriHandler = unopenableUriHandler()
+        val detail = testWebDetail()
+        val page = Arb.webPage().next()
+        setWebDetailScreen(
+            webViewModel = webViewModel(detail = detail),
+            pageViewModel = pageViewModel(detail = detail, fetchWebPageUseCase = fetchWebPageUseCase(page = page)),
+            uriHandler = uriHandler,
+        )
+        composeRule.selectViewMode(label = DEFAULT_RESPONSE_VIEW_MODE_LABEL)
+
+        assertOtherAppUrlOpenFailed(webView = awaitPageWebView(page = page), uriHandler = uriHandler)
+    }
+
+    @Test
+    fun `TC-611702e5-253a-44e1-8463-36df5c6e072c URL 방식에서는 저장된 URL과 옮겨 간 페이지의 주소를 세션 쿠키를 확인할 주소로 남긴다`() {
+        val detail = testWebDetail(url = uniquePageUrl())
+        setWebDetailScreen(webViewModel = webViewModel(detail = detail))
+        val webView = findWebViewList().single()
+        val webViewClient = shadowOf(webView).webViewClient.shouldNotBeNull()
+        val linkedUrl = uniquePageUrl()
+        val redirectedUrl = uniquePageUrl()
+        val otherAppUrl = "tel:+${Arb.positiveLong().next()}"
+
+        webViewClient.doUpdateVisitedHistory(webView, linkedUrl, false)
+        webViewClient.shouldOverrideUrlLoading(webView, redirectRequest(target = redirectedUrl)) shouldBe false
+        webViewClient.shouldOverrideUrlLoading(webView, redirectRequest(target = otherAppUrl)) shouldBe true
+        composeRule.waitForIdle()
+
+        WebViewVisitedUrlRegistry.read() shouldContainAll listOf(detail.url, linkedUrl, redirectedUrl)
+        WebViewVisitedUrlRegistry.read() shouldNotContain otherAppUrl
+    }
+
+    @Test
+    fun `TC-611702e5-253a-44e1-8463-36df5c6e072c 응답 본문 방식에서는 응답을 받은 주소와 옮겨 간 페이지의 주소를 세션 쿠키를 확인할 주소로 남긴다`() {
+        val detail = testWebDetail()
+        val page = Arb.webPage().next().copy(baseUrl = uniquePageUrl())
+        setWebDetailScreen(
+            webViewModel = webViewModel(detail = detail),
+            pageViewModel = pageViewModel(detail = detail, fetchWebPageUseCase = fetchWebPageUseCase(page = page)),
+        )
+        composeRule.selectViewMode(label = DEFAULT_RESPONSE_VIEW_MODE_LABEL)
+        val webView = awaitPageWebView(page = page)
+        val linkedUrl = uniquePageUrl()
+
+        shadowOf(webView).webViewClient.shouldNotBeNull().doUpdateVisitedHistory(webView, linkedUrl, false)
+
+        WebViewVisitedUrlRegistry.read() shouldContainAll listOf(page.baseUrl, linkedUrl)
     }
 
     @Test
@@ -365,6 +491,69 @@ class WebDetailScreenWebViewTest {
             .fetchSemanticsNodes()
             .isNotEmpty()
 
+    @Test
+    fun `TC-fb21c40f-c1a9-4078-9f88-e6ff80f9140e URL 방식은 창 너비가 바뀌어도 다시 그리지 않는다`() {
+        val detail = testWebDetail()
+        val containerSize = setResizableWebDetailScreen(webViewModel = webViewModel(detail = detail))
+        val webView = findWebViewList().single()
+        moveInsideDocument(webView = webView)
+
+        assertKeptAcrossWidths(webView = webView, containerSize = containerSize)
+    }
+
+    @Test
+    fun `TC-fb21c40f-c1a9-4078-9f88-e6ff80f9140e 응답 본문 방식은 창 너비가 바뀌어도 다시 그리지 않는다`() {
+        val detail = testWebDetail()
+        val page = Arb.webPage().next()
+        val containerSize =
+            setResizableWebDetailScreen(
+                webViewModel = webViewModel(detail = detail),
+                pageViewModel = pageViewModel(detail = detail, fetchWebPageUseCase = fetchWebPageUseCase(page = page)),
+            )
+        composeRule.selectViewMode(label = DEFAULT_RESPONSE_VIEW_MODE_LABEL)
+        val webView = awaitPageWebView(page = page)
+        moveInsideDocument(webView = webView)
+
+        assertKeptAcrossWidths(webView = webView, containerSize = containerSize)
+    }
+
+    private fun assertKeptAcrossWidths(
+        webView: WebView,
+        containerSize: MutableState<IntSize>,
+    ) {
+        // 응답 본문을 다시 넘기면 새 기록이 남으므로, 바뀌기 전의 기록과 같은지로 다시 그리지 않았는지 판정한다.
+        val loadedPage = shadowOf(webView).lastLoadDataWithBaseURL
+
+        listOf(EXPANDED_WINDOW_SIZE, COMPACT_WINDOW_SIZE).forEach { size ->
+            composeRule.runOnIdle { containerSize.value = size }
+            composeRule.waitForIdle()
+
+            findWebViewList().single() shouldBeSameInstanceAs webView
+            webView.scrollY shouldBe SCROLLED_Y
+            shadowOf(webView).lastLoadedUrl shouldBe NAVIGATED_URL
+            shadowOf(webView).lastLoadDataWithBaseURL shouldBeSameInstanceAs loadedPage
+        }
+    }
+
+    private fun setResizableWebDetailScreen(
+        webViewModel: WebDetailViewModel,
+        pageViewModel: WebDetailPageViewModel = memoScreenPageViewModel(),
+    ): MutableState<IntSize> {
+        val containerSize = mutableStateOf(COMPACT_WINDOW_SIZE)
+        val windowInfo = mockk<WindowInfo>()
+        every { windowInfo.containerSize } answers { containerSize.value }
+        every { windowInfo.isWindowFocused } returns true
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalWindowInfo provides windowInfo) {
+                WebDetailScreenUnderTest(webViewModel = webViewModel, pageViewModel = pageViewModel)
+            }
+        }
+        composeRule.waitForIdle()
+
+        return containerSize
+    }
+
     // 문서 안의 링크 이동과 스크롤은 앱을 거치지 않고 웹 표시 수단 안에서 일어나므로, 웹 표시 수단을 직접 다른 주소로 옮기고 스크롤한다.
     private fun moveInsideDocument(webView: WebView) {
         composeRule.runOnUiThread {
@@ -389,6 +578,72 @@ class WebDetailScreenWebViewTest {
     private fun awaitPageWebView(page: WebPage): WebView {
         composeRule.waitUntil(timeoutMillis = PAGE_TIMEOUT_MILLIS) { findWebViewList().any { webView -> webView.isShowing(page = page) } }
         return findWebViewList().single { webView -> webView.isShowing(page = page) }
+    }
+
+    // Android의 UriHandler는 받을 앱이 없는 주소를 예외로 알린다.
+    private fun unopenableUriHandler(): UriHandler = mockk { every { openUri(any()) } throws ActivityNotFoundException() }
+
+    private fun navigatedRequest(): WebResourceRequest = request(target = NAVIGATED_URL)
+
+    private fun request(target: String): WebResourceRequest = mockk(relaxed = true) { every { url } returns Uri.parse(target) }
+
+    private fun redirectRequest(target: String): WebResourceRequest =
+        mockk(relaxed = true) {
+            every { url } returns Uri.parse(target)
+            every { isForMainFrame } returns true
+            every { isRedirect } returns true
+        }
+
+    // 세션 쿠키를 확인할 주소 목록은 앱 전체에 하나라 테스트마다 다른 사이트의 주소를 쓴다.
+    private fun uniquePageUrl(): String = "https://${Arb.kotlinUuid().next().toHexString()}.example.com/page"
+
+    private fun assertOtherAppUrlHandedOver(
+        webView: WebView,
+        uriHandler: UriHandler,
+    ) {
+        val number = Arb.positiveLong().next()
+        val otherAppUrlList = listOf("tel:+$number", "mailto:user-$number@example.com", "diaryapp$number://open")
+
+        openInPage(webView = webView, urlList = otherAppUrlList)
+
+        otherAppUrlList.forEach { url -> verify(exactly = 1) { uriHandler.openUri(url) } }
+        composeRule.onNodeWithText(OPEN_FAILED_MESSAGE).assertDoesNotExist()
+    }
+
+    private fun assertOtherAppUrlOpenFailed(
+        webView: WebView,
+        uriHandler: UriHandler,
+    ) {
+        val number = Arb.positiveLong().next()
+
+        listOf("tel:+$number", "intent://open/$number#Intent;scheme=diaryapp;end").forEach { url ->
+            openInPage(webView = webView, urlList = listOf(url))
+
+            verify(exactly = 1) { uriHandler.openUri(url) }
+            composeRule.onNodeWithText(OPEN_FAILED_MESSAGE).assertExists()
+
+            // 다음 주소의 안내가 새로 표시되는지 가리려고, 앞 안내가 사라질 때까지 시간을 보낸다.
+            composeRule.mainClock.advanceTimeBy(SNACKBAR_DISMISS_MILLIS)
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText(OPEN_FAILED_MESSAGE).assertDoesNotExist()
+        }
+    }
+
+    // 다른 앱으로 넘긴 주소는 웹 페이지 영역에서 열리지 않으므로, 웹뷰가 보던 페이지를 그대로 두는지 함께 본다.
+    private fun openInPage(
+        webView: WebView,
+        urlList: List<String>,
+    ) {
+        val loadedUrl = shadowOf(webView).lastLoadedUrl
+        val loadedPage = shadowOf(webView).lastLoadDataWithBaseURL
+        val webViewClient = shadowOf(webView).webViewClient.shouldNotBeNull()
+
+        urlList.forEach { url -> webViewClient.shouldOverrideUrlLoading(webView, request(target = url)) shouldBe true }
+        composeRule.waitForIdle()
+
+        findWebViewList().single() shouldBeSameInstanceAs webView
+        shadowOf(webView).lastLoadedUrl shouldBe loadedUrl
+        shadowOf(webView).lastLoadDataWithBaseURL shouldBe loadedPage
     }
 
     private fun WebView.isShowing(page: WebPage): Boolean = shadowOf(this).lastLoadDataWithBaseURL?.data == page.body
@@ -450,6 +705,10 @@ class WebDetailScreenWebViewTest {
         const val HEADER_COUNT = 2
         const val LAUNCH_COUNT = 2
         const val NAVIGATED_URL = "https://kotlinlang.org/"
+        const val OPEN_FAILED_MESSAGE = "Couldn't open the link."
+        const val SNACKBAR_DISMISS_MILLIS = 10_000L
+        val COMPACT_WINDOW_SIZE = IntSize(width = 400, height = 800)
+        val EXPANDED_WINDOW_SIZE = IntSize(width = 2_000, height = 800)
         const val SCROLLED_Y = 480
         const val PAGE_TIMEOUT_MILLIS = 5_000L
         const val PAGE_FAILURE_TITLE = "Unable to load the web page"

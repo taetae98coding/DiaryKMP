@@ -47,15 +47,13 @@ internal fun MemoGeminiGeneratingPage(
 
 @Composable
 private fun MemoGeminiGeneratingWaiting(modifier: Modifier = Modifier) {
-    val message = stringResource(Res.string.memo_gemini_generating_message)
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DiaryTheme.dimens.itemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        DiaryLoadingBox(contentDescription = message)
-        Text(text = message)
+        DiaryLoadingBox()
+        Text(text = stringResource(Res.string.memo_gemini_generating_message))
     }
 }
 

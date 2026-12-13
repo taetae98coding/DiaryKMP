@@ -49,6 +49,7 @@ internal fun TagLinkPickerDialog(
         modifier = modifier,
         searchFieldState = searchFieldState,
         pagingItems = tagPagingItems,
+        appliedQueryProvider = { uiStateProvider().appliedQuery },
     ) { tag, itemModifier ->
         TagLinkPickerRow(
             onEvent = onEvent,

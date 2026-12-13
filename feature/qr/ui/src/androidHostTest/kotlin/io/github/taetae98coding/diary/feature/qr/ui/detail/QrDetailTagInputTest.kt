@@ -34,6 +34,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.clickEntityTagInput
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.feature.qr.ui.sendTagAddedResult
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
@@ -239,7 +240,7 @@ class QrDetailTagInputTest {
         DiaryTheme {
             QrDetailScreen(
                 navigateUp = {},
-                navigateToScan = {},
+                scanner = remember { qrScanner() },
                 navigateToTagAdd = navigateToTagAdd,
                 navigateToTagDetail = navigateToTagDetail,
                 tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,

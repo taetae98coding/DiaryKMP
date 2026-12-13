@@ -1,13 +1,20 @@
 package io.github.taetae98coding.diary.feature.memo.ui.contact
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.paging.compose.collectAsLazyPagingItems
+import io.github.taetae98coding.diary.compose.core.dialog.DIARY_PAGING_PICKER_LIST_TEST_TAG
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
+import io.github.taetae98coding.diary.feature.memo.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,6 +24,11 @@ import org.robolectric.RobolectricTestRunner
 class MemoContactPickerDialogRestorationTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun setUp() {
+        resetAndroidUiDispatcher()
+    }
 
     @Test
     fun `TC-376cdf7d-d21a-45ef-ba87-d760f31352d5 화면이 회전해도 열려 있는 목록의 검색어와 좁힌 결과가 유지된다`() {
@@ -56,7 +68,40 @@ class MemoContactPickerDialogRestorationTest {
         composeRule.contactDialogNodeWithText(SECOND_CONTACT_PHONE_NUMBER).assertDoesNotExist()
     }
 
+    @Test
+    fun `TC-a1c4ba0d-d49c-4a95-b9df-950310b5ed9c 목록이 열린 채 다시 만들어져도 보던 목록 위치가 유지된다`() {
+        val phoneNumberList = List(POSITION_ITEM_COUNT) { index -> "010-0000-${index.toString().padStart(PHONE_SUFFIX_LENGTH, '0')}" }
+        val contactList = phoneNumberList.mapIndexed { index, phoneNumber -> testContact(name = "PositionContact-$index", phoneNumber = phoneNumber) }
+        val contactPagingDataFlow = MutableStateFlow(contactPagingDataOf(contactList))
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            DiaryTheme {
+                MemoContactPickerDialogHost(
+                    dialogState = rememberDialogState(initialVisible = true),
+                    onEvent = {},
+                    contactPagingItems = contactPagingDataFlow.collectAsLazyPagingItems(),
+                )
+            }
+        }
+        composeRule.awaitContactPickerRows()
+        val firstPhoneNumber = phoneNumberList.first()
+        val lastPhoneNumber = phoneNumberList.last()
+        composeRule.onNode(hasTestTag(DIARY_PAGING_PICKER_LIST_TEST_TAG)).performScrollToNode(hasText(lastPhoneNumber))
+        composeRule.waitForIdle()
+        composeRule.contactDialogNodeWithText(lastPhoneNumber).assertIsDisplayed()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = PAGING_TIMEOUT_MILLIS) { composeRule.onAllNodes(hasText(lastPhoneNumber)).fetchSemanticsNodes().isNotEmpty() }
+
+        composeRule.contactDialogNodeWithText(lastPhoneNumber).assertIsDisplayed()
+        composeRule.contactDialogNodeWithText(firstPhoneNumber).assertDoesNotExist()
+    }
+
     public companion object {
+        private const val POSITION_ITEM_COUNT = 30
+        private const val PAGING_TIMEOUT_MILLIS = 5_000L
+        private const val PHONE_SUFFIX_LENGTH = 4
         private const val SEARCH_QUERY = "MemoContactRestoredQuery"
     }
 }

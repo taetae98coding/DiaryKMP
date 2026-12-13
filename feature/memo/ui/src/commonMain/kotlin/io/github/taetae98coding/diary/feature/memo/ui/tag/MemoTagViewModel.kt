@@ -65,12 +65,14 @@ internal class MemoTagViewModel(
         combine(
             getMemoTagUseCase(parameter = id),
             findMemoUseCase(parameter = id).map { result -> result.getOrNull()?.primaryTagId },
-        ) { memoTagResult, primaryTagId ->
+            selectablePaging.appliedQuery,
+        ) { memoTagResult, primaryTagId, appliedQuery ->
             val selectedTagList = memoTagResult.getOrNull().orEmpty()
 
             PrimaryTagInputUiState(
                 selectedTagList = selectedTagList,
                 primaryTagId = primaryTagId?.takeIf { tagId -> selectedTagList.any { tag -> tag.id == tagId } },
+                appliedQuery = appliedQuery,
             )
         }.stateIn(
             scope = viewModelScope,

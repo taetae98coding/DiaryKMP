@@ -7,18 +7,14 @@ import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -27,13 +23,11 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -444,31 +438,6 @@ class ChecklistDetailScreenTest {
 
         composeRule.onNode(itemRow(itemList.last().content)).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(DEFAULT_SORT).assertIsDisplayed()
-    }
-
-    @Test
-    fun `TC-09be81b8-e806-42c4-8c71-80af9399557d 항목을 넣어 항목 입력이 화면 아래로 밀려나도 화면을 옮기지 않고 이어서 적으면 다시 보인다`() {
-        val itemList = scrollItemList()
-        val environment = ChecklistDetailTestEnvironment(itemList = itemList)
-        setScreen(environment)
-        // 맨 아래로 내리면 제목·설명 입력이 화면에서 빠져 항목 입력이 남은 글자 입력 가운데 마지막이 된다.
-        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(index = FORM_ITEM_COUNT + itemList.size)
-        composeRule.lastTextInput().performTextInput(UMBRELLA)
-        composeRule.waitForIdle()
-        composeRule.onNode(itemRow(itemList.last().content)).assertIsDisplayed()
-
-        composeRule.onNodeWithContentDescription(DEFAULT_ITEM_ADD).performClick()
-        environment.itemUiState.value = environment.itemUiState.value.copy(itemList = itemList + List(ADDED_ITEM_COUNT) { index -> item("added-$index") })
-        environment.itemEffect.trySend(ChecklistDetailItemEffect.AddSucceeded)
-        composeRule.waitForIdle()
-
-        composeRule.onNode(itemRow(itemList.last().content)).assertIsDisplayed()
-        composeRule.lastTextInput().assertIsNotDisplayed()
-        composeRule.lastTextInput().assertIsFocused()
-
-        composeRule.lastTextInput().performTextInput(HAT)
-        composeRule.waitForIdle()
-        composeRule.lastTextInput().assertIsDisplayed()
     }
 
     @Test
@@ -1100,8 +1069,6 @@ class ChecklistDetailScreenTest {
         composeRule.rowContentList() shouldBe listOf("B", "A")
     }
 
-    private fun SemanticsNodeInteractionsProvider.lastTextInput(): SemanticsNodeInteraction = onAllNodes(hasSetTextAction()).onLast()
-
     private fun assertItemAdded(add: () -> Unit) {
         val environment = ChecklistDetailTestEnvironment(itemList = listOf(item(PASSPORT)))
         setScreen(environment)
@@ -1205,10 +1172,7 @@ class ChecklistDetailScreenTest {
         const val SUMMER = "여름"
         const val SCROLL_ITEM_COUNT = 40
         const val SCROLL_TARGET_INDEX = 30
-        const val ADDED_ITEM_COUNT = 10
-        const val FORM_ITEM_COUNT = 3
         const val UMBRELLA_AND_RAINCOAT = "우산과 우비"
-        const val HAT = "모자"
         val DEFAULT_DESCRIPTION_TAB_LIST = listOf("Input", "Preview")
     }
 }

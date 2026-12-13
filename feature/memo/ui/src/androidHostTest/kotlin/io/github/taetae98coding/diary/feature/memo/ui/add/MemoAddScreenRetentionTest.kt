@@ -1,6 +1,8 @@
 package io.github.taetae98coding.diary.feature.memo.ui.add
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
+import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -8,6 +10,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
@@ -34,7 +38,10 @@ import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.string
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -119,6 +126,89 @@ class MemoAddScreenRetentionTest {
         coVerify(exactly = 2) { addMemoUseCase(any<AddMemoUseCase.Parameter>()) }
     }
 
+    @Test
+    fun `TC-b0a211ff-74a0-4b92-bb58-1ace0c91aab4 화면이 재생성되면 표시 중이던 추가 성공 안내를 다시 표시하지 않는다`() {
+        assertFeedbackNotRestored(effect = MemoAddEffect.AddSucceeded, message = DEFAULT_ADD_SUCCEEDED_MESSAGE)
+    }
+
+    @Test
+    fun `TC-b0a211ff-74a0-4b92-bb58-1ace0c91aab4 화면이 재생성되면 표시 중이던 제목 미입력 안내를 다시 표시하지 않는다`() {
+        assertFeedbackNotRestored(effect = MemoAddEffect.TitleBlank, message = DEFAULT_TITLE_BLANK_MESSAGE)
+    }
+
+    private fun assertFeedbackNotRestored(
+        effect: MemoAddEffect,
+        message: String,
+    ) {
+        val effectChannel = Channel<MemoAddEffect>(capacity = Channel.BUFFERED)
+        val viewModels = screenTestViewModel(effect = effectChannel.receiveAsFlow())
+        every { viewModels.viewModel.add(detail = any(), tagSelection = any(), webIdSet = any(), contactIdSet = any(), placeIdSet = any()) } answers {
+            effectChannel.trySend(effect).getOrThrow()
+        }
+        val restorationTester = StateRestorationTester(composeRule)
+        // 화면이 다시 만들어지는 동안에는 저장 상태와 retain 값이 함께 남는다.
+        val store = ManagedRetainedValuesStore()
+        restorationTester.setContent {
+            LocalRetainedValuesStoreProvider(store = store) {
+                MemoAddScreenTestTheme {
+                    TestMemoAddScreen(viewModels = viewModels)
+                }
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(DEFAULT_ADD_BUTTON_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(message).assertExists()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(message).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-e51cf05e-9137-4ec1-a8fe-be53183e2e9e 화면이 재생성되면 제목 입력에 초점을 다시 두지 않는다`() {
+        // 화면이 다시 만들어지는 동안에는 저장 상태와 retain 값이 함께 남는다.
+        assertTitleFocusAfterRestore(store = ManagedRetainedValuesStore(), isTitleFocused = false)
+    }
+
+    @Test
+    fun `TC-a968f53f-57b0-48cc-abcc-fb0db77bd94c 시스템이 앱을 정리한 뒤 복원하면 제목 입력에 다시 초점을 둔다`() {
+        // 시스템이 앱을 정리하면 retain 값은 남지 않고 저장 상태만 되살아난다.
+        assertTitleFocusAfterRestore(store = null, isTitleFocused = true)
+    }
+
+    private fun assertTitleFocusAfterRestore(
+        store: ManagedRetainedValuesStore?,
+        isTitleFocused: Boolean,
+    ) {
+        val viewModels = screenTestViewModel()
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            if (store == null) {
+                MemoAddScreenTestTheme { TestMemoAddScreen(viewModels = viewModels) }
+            } else {
+                LocalRetainedValuesStoreProvider(store = store) {
+                    MemoAddScreenTestTheme { TestMemoAddScreen(viewModels = viewModels) }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertIsFocused()
+        composeRule.onAllNodes(hasSetTextAction())[1].performClick()
+        composeRule.waitForIdle()
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertIsNotFocused()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        if (isTitleFocused) {
+            composeRule.onAllNodes(hasSetTextAction()).onFirst().assertIsFocused()
+        } else {
+            composeRule.onAllNodes(hasSetTextAction()).onFirst().assertIsNotFocused()
+        }
+    }
+
     public companion object {
         private const val DEFAULT_ADD_BUTTON_DESCRIPTION = "Add memo"
         private const val DEFAULT_ADD_SUCCEEDED_MESSAGE = "Memo added."
@@ -158,5 +248,6 @@ private fun TestMemoAddScreen(viewModels: MemoAddScreenViewModels) {
         initialDateTime = null,
         componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
         isStandalone = true,
+        isEntryFocusRequested = true,
     )
 }

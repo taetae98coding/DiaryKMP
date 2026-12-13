@@ -15,12 +15,15 @@ internal fun FileAddScreen(
     filePicker: FilePicker,
     uploadViewModel: FileAddViewModel,
     accountViewModel: FileAddAccountViewModel,
+    isEntryFocusRequested: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberFileAddFormState()
     val uiState by uploadViewModel.uiState.collectAsStateWithLifecycle()
 
-    DiaryTitleInputFocusEffect(state = state.titleState)
+    if (isEntryFocusRequested) {
+        DiaryTitleInputFocusEffect(state = state.titleState)
+    }
     FileAddScreenEffect(
         effect = uploadViewModel.effect,
         state = state,

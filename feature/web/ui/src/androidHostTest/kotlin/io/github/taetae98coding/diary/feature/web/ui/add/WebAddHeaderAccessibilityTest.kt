@@ -101,6 +101,7 @@ class WebAddHeaderAccessibilityTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = screenTestViewModel(),
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = addTagScreenTestViewModel(),
                 )

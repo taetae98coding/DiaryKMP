@@ -182,7 +182,7 @@ class AccountMusicRepositoryImplTest :
             } shouldBeSameInstanceAs throwable
         }
 
-        test("선택한 정렬을 로컬 정렬로 변환해 조회한다") {
+        test("TC-bef95943-2950-4781-affc-6ac642c55d5e 선택한 정렬을 로컬 정렬로 변환해 조회한다") {
             val account = Arb.accountUser().next()
             val localMusicList = List(2) { localMusic() }
             val localDataSource = mockk<AccountMusicLocalDataSource>()

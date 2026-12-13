@@ -16,7 +16,6 @@ import io.github.taetae98coding.diary.compose.core.snackbar.showImmediate
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.core.permission.PermissionManager
 import io.github.taetae98coding.diary.domain.qr.content.QrAction
-import io.github.taetae98coding.diary.domain.qr.content.QrFormat
 import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.core.tag.TagAddedResultEffect
 import io.github.taetae98coding.diary.feature.core.tag.handleEntityTagInputEvent
@@ -26,14 +25,14 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.QrScannedResultEffect
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.QrAddFormState
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.ReflectQrCoordinateEffect
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.rememberQrAddFormState
-import io.github.taetae98coding.diary.feature.qr.ui.add.qrValueEmptyMessageMap
 import io.github.taetae98coding.diary.feature.qr.ui.add.rememberQrScanStarter
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.QrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.rememberQrActionController
 import io.github.taetae98coding.diary.feature.qr.ui.detail.share.QrCodePngEncoder
-import io.github.taetae98coding.diary.feature.qr.ui.detail.share.QrShareController
 import io.github.taetae98coding.diary.feature.qr.ui.detail.share.rememberQrShareController
 import io.github.taetae98coding.diary.feature.qr.ui.qr_camera_permission_denied_message
+import io.github.taetae98coding.diary.feature.qr.ui.qr_scan_unavailable_message
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanner
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
@@ -41,7 +40,7 @@ import kotlin.uuid.Uuid
 @Composable
 internal fun QrDetailScreen(
     navigateUp: () -> Unit,
-    navigateToScan: () -> Unit,
+    scanner: QrScanner,
     navigateToTagAdd: () -> Unit,
     navigateToTagDetail: (Uuid) -> Unit,
     tagAddRequestKey: Uuid,
@@ -61,11 +60,11 @@ internal fun QrDetailScreen(
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
     val content = uiState as? QrDetailUiState.Content
-    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager, waitingOwner = qrViewModel)
+    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager, waitingOwner = qrViewModel, requiresCameraPermission = scanner.requiresCameraPermission)
     val permissionDeniedMessage = stringResource(Res.string.qr_camera_permission_denied_message)
+    val scannerUnavailableMessage = stringResource(Res.string.qr_scan_unavailable_message)
     val actionController = rememberQrActionController(launcherFactory = qrActionLauncherFactory)
     val shareController = rememberQrShareController(sharerFactory = contentSharerFactory, encoder = qrCodePngEncoder)
-    val emptyMessageMap = qrValueEmptyMessageMap()
 
     TagAddedResultEffect(requestKey = tagAddRequestKey, onTagAdded = tagViewModel::add, resultEventBus = resultEventBus)
 
@@ -85,8 +84,9 @@ internal fun QrDetailScreen(
             derivedStateOf { actionController.actionOf(qrValue = state.contentState.qrValue) }
         }
         val showPermissionDenied: () -> Unit = { coroutineScope.launch { state.snackbarHostState.showImmediate(message = permissionDeniedMessage) } }
+        val showScannerUnavailable: () -> Unit = { coroutineScope.launch { state.snackbarHostState.showImmediate(message = scannerUnavailableMessage) } }
 
-        LaunchedEffect(scanStarter) { scanStarter.resumeIfWaiting(onGranted = navigateToScan, onDenied = showPermissionDenied) }
+        LaunchedEffect(scanStarter) { scanStarter.resumeIfWaiting(onGranted = { scanner.start(onUnavailable = showScannerUnavailable) }, onDenied = showPermissionDenied) }
 
         ReflectQrCoordinateEffect(state = state.contentState)
         QrScannedResultEffect(
@@ -101,8 +101,8 @@ internal fun QrDetailScreen(
                     state = state,
                     qrViewModel = qrViewModel,
                     launchAction = { action -> coroutineScope.launch { actionController.launch(action = action, snackbarHostState = state.snackbarHostState) } },
-                    share = { coroutineScope.launch { shareQr(state = state, savedTitle = content?.detail?.title.orEmpty(), shareController = shareController, emptyMessageMap = emptyMessageMap) } },
-                    startScan = { coroutineScope.launch { scanStarter.startIfIdle(onGranted = navigateToScan, onDenied = showPermissionDenied) } },
+                    share = { coroutineScope.launch { shareController.share(state = state, savedTitle = content?.detail?.title.orEmpty()) } },
+                    startScan = { coroutineScope.launch { scanStarter.startIfIdle(onGranted = { scanner.start(onUnavailable = showScannerUnavailable) }, onDenied = showPermissionDenied) } },
                     navigateUp = navigateUp,
                 )
             },
@@ -114,7 +114,7 @@ internal fun QrDetailScreen(
             uiStateProvider = { uiState },
             tagUiStateProvider = { tagUiState },
             actionProvider = { action },
-            componentVisibleProvider = { componentVisibleProvider().copy(isShareButtonVisible = shareController.isSupported) },
+            componentVisibleProvider = componentVisibleProvider,
         )
     }
 }
@@ -136,27 +136,5 @@ private fun handleQrDetailScaffoldEvent(
         is QrDetailScaffoldEvent.ClickScan -> startScan()
         is QrDetailScaffoldEvent.ClickDelete -> qrViewModel.delete()
         is QrDetailScaffoldEvent.ClickUpdate -> qrViewModel.update(detail = state.detail)
-    }
-}
-
-private suspend fun shareQr(
-    state: QrAddFormState,
-    savedTitle: String,
-    shareController: QrShareController,
-    emptyMessageMap: Map<QrFormat, String>,
-) {
-    val qrValue = state.contentState.qrValue
-
-    if (qrValue.isEmpty()) {
-        val message = emptyMessageMap.getValue(state.contentState.format)
-
-        state.focusEmptyValue()
-        state.snackbarHostState.showImmediate(message = message)
-    } else {
-        shareController.share(
-            title = state.detail.title.ifBlank { savedTitle },
-            qrValue = qrValue,
-            snackbarHostState = state.snackbarHostState,
-        )
     }
 }

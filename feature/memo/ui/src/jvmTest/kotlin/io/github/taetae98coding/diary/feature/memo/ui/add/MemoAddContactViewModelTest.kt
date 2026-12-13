@@ -396,7 +396,7 @@ class MemoAddContactViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    expectMostRecentItem() shouldBe MemoContactInputUiState(selectedContactList = listOf(contact), appliedQuery = SEARCH_QUERY)
                     cancelAndIgnoreRemainingEvents()
                 }
             }

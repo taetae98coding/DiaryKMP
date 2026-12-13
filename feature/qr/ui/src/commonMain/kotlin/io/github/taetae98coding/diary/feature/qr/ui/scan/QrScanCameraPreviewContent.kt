@@ -7,7 +7,6 @@ internal interface QrScanCameraPreviewContent {
     @Composable
     fun Content(
         onDetect: (String) -> Unit,
-        adjustState: QrScanCameraAdjustState,
         modifier: Modifier,
     )
 }

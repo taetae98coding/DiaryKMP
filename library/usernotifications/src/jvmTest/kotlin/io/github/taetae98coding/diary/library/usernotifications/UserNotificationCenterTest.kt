@@ -30,6 +30,6 @@ class UserNotificationCenterTest :
                 body = Arb.nonBlankString().next(),
                 userInfo = mapOf(key to Arb.nonBlankString().next()),
             )
-            UserNotificationOpenHandler.install(userInfoKey = key) {}
+            UserNotificationOpenHandler.install(userInfoKey = key, listOnlyIdentifierSet = emptySet()) {}
         }
     })

@@ -15,6 +15,7 @@ import io.github.taetae98coding.diary.domain.dday.usecase.DeleteDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.PageTagDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.RestoreDDayUseCase
 import io.github.taetae98coding.diary.feature.tag.ui.appendFailingPagingData
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -62,7 +63,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val itemList = List(3) { item() }
                 val page = mockk<PageTagDDayUseCase>()
                 every { page(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.success(PagingData.from(itemList)))
-                val viewModel = TagDetailDDayViewModel(tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
 
                 viewModel.ddayPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe itemList
@@ -84,7 +85,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 every { page(parameter = PageTagDDayUseCase.Parameter(tagId = secondTagId, scope = TagScope.SELF)) } returns flowOf(Result.success(PagingData.from(secondList)))
 
                 // 화면은 상세 대상 태그마다 따로 ViewModel을 얻으므로 대상이 바뀌면 새 태그의 ViewModel이 목록을 낸다.
-                val secondViewModel = TagDetailDDayViewModel(tagId = secondTagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
+                val secondViewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = secondTagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
 
                 secondViewModel.ddayPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe secondList
@@ -103,15 +104,16 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val page = mockk<PageTagDDayUseCase>()
                 every { page(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.success(PagingData.from(selfList)))
                 every { page(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD)) } returns flowOf(Result.success(PagingData.from(childList)))
-                val viewModel = TagDetailDDayViewModel(tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = scopeUiState, tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
 
                 viewModel.ddayPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
 
-                    viewModel.select(scope = TagScope.CHILD)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
                     flowOf(awaitItem()).asSnapshot() shouldBe childList
 
-                    viewModel.select(scope = TagScope.SELF)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.SELF)
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
                     cancelAndIgnoreRemainingEvents()
                 }
@@ -123,7 +125,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val tagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagDDayUseCase>()
                 every { page(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.failure(IllegalStateException(Arb.string().next())))
-                val viewModel = TagDetailDDayViewModel(tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
 
                 viewModel.ddayPagingData.test {
                     advanceUntilIdle()
@@ -144,7 +146,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val page = mockk<PageTagDDayUseCase>()
                 every { page(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns
                     appendFailingPagingData(firstPage = itemList).map { pagingData -> Result.success(pagingData) }
-                val viewModel = TagDetailDDayViewModel(tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
 
                 val snapshot =
                     flowOf(viewModel.ddayPagingData.first()).asSnapshot(onError = { ErrorRecovery.RETURN_CURRENT_SNAPSHOT }) {
@@ -162,7 +164,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val page = mockk<PageTagDDayUseCase>()
                 val resultFlow = MutableStateFlow<Result<PagingData<DDay>>>(Result.success(PagingData.from(itemList)))
                 every { page(parameter = PageTagDDayUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns resultFlow
-                val viewModel = TagDetailDDayViewModel(tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageTagDDayUseCase = page, deleteDDayUseCase = mockk(), restoreDDayUseCase = mockk())
 
                 viewModel.ddayPagingData.test {
                     advanceUntilIdle()
@@ -184,7 +186,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteDDayUseCase>()
                 coEvery { delete(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailDDayViewModel(tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = delete, restoreDDayUseCase = mockk())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = delete, restoreDDayUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -201,7 +203,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteDDayUseCase>()
                 coEvery { delete(parameter = id) } returns Result.failure(IllegalStateException(Arb.string().next()))
-                val viewModel = TagDetailDDayViewModel(tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = delete, restoreDDayUseCase = mockk())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = delete, restoreDDayUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -217,7 +219,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val restore = mockk<RestoreDDayUseCase>()
                 coEvery { restore(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailDDayViewModel(tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = mockk(), restoreDDayUseCase = restore)
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = mockk(), restoreDDayUseCase = restore)
 
                 viewModel.restore(id = id)
                 advanceUntilIdle()
@@ -235,7 +237,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailDDayViewModel(tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = delete, restoreDDayUseCase = mockk())
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = delete, restoreDDayUseCase = mockk())
 
                 viewModel.delete(id = id)
                 viewModel.delete(id = id)
@@ -256,7 +258,7 @@ class TagDetailDDayViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailDDayViewModel(tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = mockk(), restoreDDayUseCase = restore)
+                val viewModel = TagDetailDDayViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageTagDDayUseCase = mockk(), deleteDDayUseCase = mockk(), restoreDDayUseCase = restore)
 
                 viewModel.restore(id = id)
                 viewModel.restore(id = id)

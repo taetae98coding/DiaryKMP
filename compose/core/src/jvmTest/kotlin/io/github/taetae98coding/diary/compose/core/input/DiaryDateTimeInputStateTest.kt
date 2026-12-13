@@ -184,6 +184,12 @@ class DiaryDateTimeInputStateTest : FunSpec() {
                         endTime = LocalTime(hour = 15, minute = 30),
                     ),
                     DefaultPeriodTestData(
+                        now = LocalTime(hour = 14, minute = 0, second = 20),
+                        startTime = LocalTime(hour = 14, minute = 30),
+                        endDayOffset = 0,
+                        endTime = LocalTime(hour = 15, minute = 30),
+                    ),
+                    DefaultPeriodTestData(
                         now = LocalTime(hour = 23, minute = 0),
                         startTime = LocalTime(hour = 23, minute = 0),
                         endDayOffset = 1,

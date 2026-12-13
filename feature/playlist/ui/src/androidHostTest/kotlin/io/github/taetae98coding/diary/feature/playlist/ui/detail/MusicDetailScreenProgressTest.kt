@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -38,6 +39,21 @@ class MusicDetailScreenProgressTest {
         setMusicDetailScreen(uiState = MutableStateFlow(MusicDetailUiState.Loading))
 
         composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
+    }
+
+    @Test
+    fun `TC-9bdb22d5-313d-4e81-82f8-2a57afefa14c 기본 환경에서 조회 중의 로딩 진행 표시는 접근성 이름으로 제공된다`() {
+        setMusicDetailScreen(uiState = MutableStateFlow(MusicDetailUiState.Loading))
+
+        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate) and hasContentDescription(DEFAULT_LOADING_DESCRIPTION)).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "ko-w411dp-h891dp")
+    fun `TC-9bdb22d5-313d-4e81-82f8-2a57afefa14c 한국어 환경에서 조회 중의 로딩 진행 표시는 접근성 이름으로 제공된다`() {
+        setMusicDetailScreen(uiState = MutableStateFlow(MusicDetailUiState.Loading))
+
+        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate) and hasContentDescription(KOREAN_LOADING_DESCRIPTION)).assertExists()
     }
 
     @Test
@@ -203,6 +219,8 @@ class MusicDetailScreenProgressTest {
 
     private companion object {
         private const val DEFAULT_UPDATE_SUCCEEDED_MESSAGE = "Music updated."
+        private const val DEFAULT_LOADING_DESCRIPTION = "Loading music"
+        private const val KOREAN_LOADING_DESCRIPTION = "곡 불러오는 중"
         private const val DEFAULT_FETCH_BUTTON_LABEL = "Fetch"
     }
 }

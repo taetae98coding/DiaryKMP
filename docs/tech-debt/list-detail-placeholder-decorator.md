@@ -19,13 +19,14 @@
 ## 지금 처리
 
 - `compose/core/src/commonMain/kotlin/io/github/taetae98coding/diary/compose/core/scene/ListDetailPlaceholderStateHolder.kt`: 목록 entry의 contentKey마다 placeholder 전용 저장 상태와 ViewModelStore를 두고, 목록 entry가 back stack에서 빠질 때 decorator(`rememberListDetailPlaceholderNavEntryDecorator`)가 비운다.
+- 같은 파일의 `PlaceholderStateProvider`: `ListDetailFocusNavEntryDecorator`가 entry마다 하는 초점 추적(초점이 있던 상세 영역 화면이 사라지면 목록에 초점을 다시 두는 일)을 placeholder에도 한다.
 - `app/shared/src/commonMain/kotlin/io/github/taetae98coding/diary/app/shared/navigation/AppNavigation.kt`: `NavDisplay` 위에서 결과 버스와 `LocalListDetailPlaceholderStateHolder`를 한 번 더 제공한다(`FIXME` 주석 위치).
 - 각 feature의 목록·상세 placeholder 테스트(`*ListDetailPlaceholderTest` 등)가 이 범위에 기대고 있다.
 
 ## 해소 방법
 
 1. `jetbrainsComposeMaterial3Adaptive`를 올릴 때 `ListDetailSceneStrategy`·`listDetailPlaceholder`(KDoc 포함)가 placeholder에 entry decorator를 적용하는지 본다.
-2. 적용하면 `ListDetailPlaceholderStateHolder.kt`와 그 decorator, `AppNavigation`의 추가 제공과 `FIXME` 주석을 지운다.
+2. 적용하면 `ListDetailPlaceholderStateHolder.kt`와 그 decorator, `AppNavigation`의 추가 제공과 `FIXME` 주석을 지운다. `ListDetailFocusNavEntryDecorator`는 holder 대신 자기 상태를 갖게 바꾸고, placeholder의 초점 추적은 decorator가 맡게 한다.
 3. `compose:core`의 `ListDetailPlaceholderStateHolderTest`를 지우고, feature의 placeholder 테스트(`MemoListDetailPlaceholderTest` 등)와 `app:shared`의 `TagRoutineFinishedListDetailPaneTest`가 그대로 통과하는지 본다. 이 항목의 상태를 `해소`로 바꾼다.
 
 ## 근거

@@ -39,7 +39,7 @@ internal class QrAddFormState(
             QrDetail(
                 title = titleState.text.toString(),
                 description = descriptionState.text.toString(),
-                value = contentState.qrValue,
+                value = contentState.raw,
             )
 
     fun applyScannedValue(value: String) {

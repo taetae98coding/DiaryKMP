@@ -363,7 +363,7 @@ class MemoWebViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    expectMostRecentItem() shouldBe MemoWebInputUiState(selectedWebList = connectedWebList, appliedQuery = SEARCH_QUERY)
                     cancelAndIgnoreRemainingEvents()
                 }
             }

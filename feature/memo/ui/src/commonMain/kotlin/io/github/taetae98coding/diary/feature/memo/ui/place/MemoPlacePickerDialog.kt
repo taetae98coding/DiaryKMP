@@ -2,6 +2,8 @@ package io.github.taetae98coding.diary.feature.memo.ui.place
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -41,6 +43,7 @@ internal fun MemoPlacePickerDialog(
     modifier: Modifier = Modifier,
     state: MemoPlacePickerState = rememberMemoPlacePickerState(),
     searchFieldState: DiaryPickerSearchFieldState = rememberDiaryPickerSearchFieldState(),
+    listState: LazyListState = rememberLazyListState(),
     mapState: DiaryMapState? = null,
     placePagingItems: LazyPagingItems<Place> = remember { flowOf(PagingData.empty<Place>()) }.collectAsLazyPagingItems(),
     uiStateProvider: () -> MemoPlaceInputUiState = { MemoPlaceInputUiState() },
@@ -73,6 +76,7 @@ internal fun MemoPlacePickerDialog(
                         .fillMaxWidth()
                         .weight(weight = 1F, fill = false),
                 searchFieldState = searchFieldState,
+                listState = listState,
                 mapState = mapState,
                 placePagingItems = placePagingItems,
                 uiStateProvider = uiStateProvider,
@@ -95,6 +99,7 @@ private fun MemoPlacePickerDialogBody(
     state: MemoPlacePickerState,
     modifier: Modifier = Modifier,
     searchFieldState: DiaryPickerSearchFieldState = rememberDiaryPickerSearchFieldState(),
+    listState: LazyListState = rememberLazyListState(),
     mapState: DiaryMapState? = null,
     placePagingItems: LazyPagingItems<Place> = remember { flowOf(PagingData.empty<Place>()) }.collectAsLazyPagingItems(),
     uiStateProvider: () -> MemoPlaceInputUiState = { MemoPlaceInputUiState() },
@@ -111,7 +116,9 @@ private fun MemoPlacePickerDialogBody(
                     itemKey = { place -> place.id },
                     modifier = Modifier.fillMaxWidth(),
                     searchFieldState = searchFieldState,
+                    listState = listState,
                     pagingItems = placePagingItems,
+                    appliedQueryProvider = { uiStateProvider().appliedQuery },
                     isSearchFocusRequested = !state.isMapViewVisited,
                 ) { place, itemModifier ->
                     MemoPlacePickerRow(

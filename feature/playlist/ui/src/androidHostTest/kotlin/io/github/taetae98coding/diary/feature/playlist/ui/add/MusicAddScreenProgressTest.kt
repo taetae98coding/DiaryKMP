@@ -68,6 +68,7 @@ class MusicAddScreenProgressTest {
         composeRule.setContent {
             MusicTagTestTheme {
                 MusicAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     componentVisibleProvider = { MusicAddScaffoldComponentVisible() },
                     addViewModel = viewModel,

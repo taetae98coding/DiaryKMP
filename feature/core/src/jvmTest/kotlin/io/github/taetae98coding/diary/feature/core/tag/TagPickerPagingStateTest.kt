@@ -51,6 +51,25 @@ class TagPickerPagingStateTest : FunSpec() {
             }
         }
 
+        test("TC-f29af24b-81af-4bfc-a39f-2fd918d675d1 TC-bf038341-d489-4b1d-9a81-3f4a09aa0ee7 반영한 검색어는 빈 값에서 시작하고 받은 검색어는 입력 정지 대기 시간 뒤에 반영된다") {
+            runTest {
+                val query = Arb.nonBlankString().next()
+                val state = TagPickerPagingState(pageTag = { flowOf(Result.success(PagingData.empty())) })
+
+                state.appliedQuery.test {
+                    awaitItem() shouldBe ""
+
+                    state.updateQuery(query = query)
+                    advanceTimeBy(INPUT_IDLE_DELAY / 2)
+                    expectNoEvents()
+
+                    advanceUntilIdle()
+                    awaitItem() shouldBe query
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
         test("선택할 태그 목록은 검색어와 관계없이 빈 검색어로 조회한다") {
             runTest {
                 val query = Arb.nonBlankString().next()
@@ -97,7 +116,6 @@ class TagPickerPagingStateTest : FunSpec() {
                 val state = TagPickerPagingState(pageTag = pageTag)
 
                 flowOf(state.tagPagingData.first()).asSnapshot().shouldBeEmpty()
-                flowOf(state.selectableTagPagingData.first()).asSnapshot().shouldBeEmpty()
             }
         }
     }

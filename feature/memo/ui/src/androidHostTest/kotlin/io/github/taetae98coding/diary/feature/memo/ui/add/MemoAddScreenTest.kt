@@ -76,16 +76,6 @@ class MemoAddScreenTest {
     }
 
     @Test
-    fun `TC-6156db00-1c47-4908-af8c-c81dab335a25 목록과 함께 표시되는 메모 추가는 진입할 때 입력 초점을 두지 않는다`() {
-        setMemoAddScreen(viewModels = screenTestViewModel(), isStandalone = false)
-
-        composeRule.waitForIdle()
-
-        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertIsNotFocused()
-        composeRule.onAllNodes(hasSetTextAction())[1].assertIsNotFocused()
-    }
-
-    @Test
     fun `TC-bac34989-87b8-422d-b009-6f614d170163 설명을 미리보기로 보던 중 추가에 성공하면 설명 입력 상태로 돌아간다`() {
         val effect = Channel<MemoAddEffect>(capacity = Channel.BUFFERED)
         val viewModels = screenTestViewModel(effect = effect.receiveAsFlow())
@@ -299,7 +289,6 @@ class MemoAddScreenTest {
     private fun setMemoAddScreen(
         viewModels: MemoAddScreenViewModels,
         navigateUp: () -> Unit = {},
-        isStandalone: Boolean = true,
     ) {
         composeRule.setContent {
             MemoAddScreenTestTheme {
@@ -327,7 +316,8 @@ class MemoAddScreenTest {
                     initialDescription = "",
                     initialDateTime = null,
                     componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
-                    isStandalone = isStandalone,
+                    isStandalone = true,
+                    isEntryFocusRequested = true,
                 )
             }
         }
@@ -516,6 +506,7 @@ private fun InitialDateTimeMemoAddScreen(
             initialDateTime = initialDateTime,
             componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
             isStandalone = true,
+            isEntryFocusRequested = true,
         )
     }
 }
@@ -581,6 +572,7 @@ class MemoAddScreenMessageTest {
                     initialDateTime = null,
                     componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                     isStandalone = true,
+                    isEntryFocusRequested = true,
                 )
             }
         }

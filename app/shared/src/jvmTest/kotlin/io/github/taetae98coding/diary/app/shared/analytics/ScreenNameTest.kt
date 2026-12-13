@@ -49,7 +49,6 @@ import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeFilterNavKe
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
 import io.github.taetae98coding.diary.feature.search.api.SearchHomeNavKey
 import io.github.taetae98coding.diary.feature.search.api.SearchHomeType
-import io.github.taetae98coding.diary.feature.setting.api.SettingFileNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingGeminiNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHolidayNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHomeNavKey
@@ -223,7 +222,6 @@ class ScreenNameTest :
                 RoutineHomeNavKey to "RoutineHome",
                 RoutineHomeFilterNavKey to "RoutineHomeFilter",
                 SearchHomeNavKey() to "SearchHome",
-                SettingFileNavKey to "SettingFile",
                 SettingGeminiNavKey to "SettingGemini",
                 SettingHolidayNavKey to "SettingHoliday",
                 SettingHomeNavKey to "SettingHome",

@@ -49,6 +49,7 @@ internal fun MemoContactPickerDialog(
         modifier = modifier,
         searchFieldState = searchFieldState,
         pagingItems = contactPagingItems,
+        appliedQueryProvider = { uiStateProvider().appliedQuery },
         isSearchFocusRequested = true,
     ) { contact, itemModifier ->
         MemoContactPickerRow(

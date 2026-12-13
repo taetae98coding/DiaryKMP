@@ -34,7 +34,6 @@ internal class JvmQrScanCameraPreviewContent(
     @Composable
     override fun Content(
         onDetect: (String) -> Unit,
-        adjustState: QrScanCameraAdjustState,
         modifier: Modifier,
     ) {
         QrScanCameraPreview(

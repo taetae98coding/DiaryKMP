@@ -15,6 +15,7 @@ import io.github.taetae98coding.diary.domain.checklist.usecase.DeleteChecklistUs
 import io.github.taetae98coding.diary.domain.checklist.usecase.PageTagChecklistUseCase
 import io.github.taetae98coding.diary.domain.checklist.usecase.RestoreChecklistUseCase
 import io.github.taetae98coding.diary.feature.tag.ui.appendFailingPagingData
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -63,7 +64,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val itemList = List(3) { Arb.checklistSummary().next() }
                 val page = mockk<PageTagChecklistUseCase>()
                 every { page(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.success(PagingData.from(itemList)))
-                val viewModel = TagDetailChecklistViewModel(tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
 
                 viewModel.checklistPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe itemList
@@ -80,7 +81,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val otherTagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagChecklistUseCase>()
                 every { page(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<ChecklistSummary>())))
-                val viewModel = TagDetailChecklistViewModel(tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
 
                 viewModel.checklistPagingData.test {
                     flowOf(awaitItem()).asSnapshot().shouldBeEmpty()
@@ -100,15 +101,16 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val page = mockk<PageTagChecklistUseCase>()
                 every { page(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.success(PagingData.from(selfList)))
                 every { page(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD)) } returns flowOf(Result.success(PagingData.from(childList)))
-                val viewModel = TagDetailChecklistViewModel(tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = scopeUiState, tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
 
                 viewModel.checklistPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
 
-                    viewModel.select(scope = TagScope.CHILD)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
                     flowOf(awaitItem()).asSnapshot() shouldBe childList
 
-                    viewModel.select(scope = TagScope.SELF)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.SELF)
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
                     cancelAndIgnoreRemainingEvents()
                 }
@@ -120,7 +122,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val tagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagChecklistUseCase>()
                 every { page(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.failure(IllegalStateException(Arb.string().next())))
-                val viewModel = TagDetailChecklistViewModel(tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
 
                 viewModel.checklistPagingData.test {
                     advanceUntilIdle()
@@ -141,7 +143,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val page = mockk<PageTagChecklistUseCase>()
                 every { page(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns
                     appendFailingPagingData(firstPage = itemList).map { pagingData -> Result.success(pagingData) }
-                val viewModel = TagDetailChecklistViewModel(tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
 
                 val snapshot =
                     flowOf(viewModel.checklistPagingData.first()).asSnapshot(onError = { ErrorRecovery.RETURN_CURRENT_SNAPSHOT }) {
@@ -159,7 +161,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val page = mockk<PageTagChecklistUseCase>()
                 val resultFlow = MutableStateFlow<Result<PagingData<ChecklistSummary>>>(Result.success(PagingData.from(itemList)))
                 every { page(parameter = PageTagChecklistUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns resultFlow
-                val viewModel = TagDetailChecklistViewModel(tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageChecklistUseCase = page, deleteChecklistUseCase = mockk(), restoreChecklistUseCase = mockk())
 
                 viewModel.checklistPagingData.test {
                     advanceUntilIdle()
@@ -185,7 +187,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailChecklistViewModel(tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = delete, restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = delete, restoreChecklistUseCase = mockk())
 
                 viewModel.delete(id = id)
                 viewModel.delete(id = id)
@@ -206,7 +208,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailChecklistViewModel(tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = mockk(), restoreChecklistUseCase = restore)
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = mockk(), restoreChecklistUseCase = restore)
 
                 viewModel.restore(id = id)
                 viewModel.restore(id = id)
@@ -223,7 +225,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteChecklistUseCase>()
                 coEvery { delete(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailChecklistViewModel(tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = delete, restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = delete, restoreChecklistUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -240,7 +242,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteChecklistUseCase>()
                 coEvery { delete(parameter = id) } returns Result.failure(IllegalStateException(Arb.string().next()))
-                val viewModel = TagDetailChecklistViewModel(tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = delete, restoreChecklistUseCase = mockk())
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = delete, restoreChecklistUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -256,7 +258,7 @@ class TagDetailChecklistViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val restore = mockk<RestoreChecklistUseCase>()
                 coEvery { restore(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailChecklistViewModel(tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = mockk(), restoreChecklistUseCase = restore)
+                val viewModel = TagDetailChecklistViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageChecklistUseCase = mockk(), deleteChecklistUseCase = mockk(), restoreChecklistUseCase = restore)
 
                 viewModel.restore(id = id)
                 advanceUntilIdle()

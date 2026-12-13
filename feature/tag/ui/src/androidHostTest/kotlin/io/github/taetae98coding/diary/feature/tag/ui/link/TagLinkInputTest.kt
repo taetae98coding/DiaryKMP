@@ -57,8 +57,8 @@ class TagLinkInputTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(sdk = [36])
     fun `연결한 태그의 컬러가 바뀌면 칩의 컬러 표시에 반영된다`() {
-        val tag = testTag(title = WORK_TAG_TITLE)
-        val originalColor = Color(tag.detail.color)
+        val tag = testTag(title = WORK_TAG_TITLE).let { workTag -> workTag.copy(detail = workTag.detail.copy(color = ORIGINAL_TAG_COLOR)) }
+        val originalColor = Color(ORIGINAL_TAG_COLOR)
         val changedColor = Color(CHANGED_TAG_COLOR)
         val setTagList = composeRule.setTagLinkInputWithLink()
         setTagList(listOf(tag))
@@ -167,6 +167,8 @@ class TagLinkInputTest {
     }
 }
 
+// 화면 캡처의 픽셀과 그대로 비교하려면 불투명한 컬러여야 한다.
+private const val ORIGINAL_TAG_COLOR: Long = 0xFF3A7BD5
 private const val CHANGED_TAG_COLOR: Long = 0xFFE53935
 
 private fun ComposeContentTestRule.chipContainsColor(

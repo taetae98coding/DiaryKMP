@@ -82,7 +82,7 @@ class PlaceAddScreenMessageTest {
         private const val DEFAULT_TITLE_BLANK_MESSAGE = "Please enter a title."
         private const val KOREAN_TITLE_BLANK_MESSAGE = "제목을 입력해 주세요."
         private const val DEFAULT_COORDINATE_INVALID_MESSAGE =
-            "Select a location on the map, or enter a latitude between -90 and 90 and a longitude between -180 and 180."
-        private const val KOREAN_COORDINATE_INVALID_MESSAGE = "지도에서 위치를 선택하거나, 위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요."
+            "Enter a latitude between -90 and 90 and a longitude between -180 and 180."
+        private const val KOREAN_COORDINATE_INVALID_MESSAGE = "위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요."
     }
 }

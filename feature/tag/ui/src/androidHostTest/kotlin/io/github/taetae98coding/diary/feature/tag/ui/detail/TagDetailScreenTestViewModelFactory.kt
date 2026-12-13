@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -18,6 +19,7 @@ import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.compose.checklist.ChecklistListEffect
 import io.github.taetae98coding.diary.compose.contact.ContactListEffect
@@ -63,6 +65,8 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlace
 import io.github.taetae98coding.diary.feature.tag.ui.detail.qr.TagDetailQrViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.routine.TagDetailRoutineViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.rememberTagDetailScopeViewModelKey
 import io.github.taetae98coding.diary.feature.tag.ui.detail.web.TagDetailWebViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.link.TagLinkInputUiState
 import io.mockk.every
@@ -103,6 +107,8 @@ internal var linkViewModelRef: TagDetailLinkViewModel? = null
 
 internal var memoViewModelRef: TagDetailMemoViewModel? = null
     private set
+
+internal val memoViewModelTagIdList: MutableList<Uuid> = mutableListOf()
 
 // 탭이 같은 SyncRefreshViewModel 타입을 쓰므로 메모 탭의 참조도 같은 대역이다.
 internal val memoSyncViewModelRef: SyncRefreshViewModel?
@@ -168,98 +174,101 @@ private val tabManualAssistedFactoryProviders: Map<KClass<out ManualViewModelAss
             }
         },
         TagDetailMemoViewModel.Factory::class to {
-            TagDetailMemoViewModel.Factory { _, _ ->
+            TagDetailMemoViewModel.Factory { tagId, scope, _ ->
                 mockk<TagDetailMemoViewModel>(relaxed = true)
                     .apply {
                         every { memoPagingData } returns memoPagingDataFlow
                         every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.DEFAULT))
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                         every { effect } returns memoEffectFlow
-                    }.also { memoViewModelRef = it }
+                    }.also {
+                        memoViewModelRef = it
+                        memoViewModelTagIdList += tagId
+                    }
             }
         },
         TagDetailWebViewModel.Factory::class to {
-            TagDetailWebViewModel.Factory { _, _ ->
+            TagDetailWebViewModel.Factory { _, scope, _ ->
                 mockk<TagDetailWebViewModel>(relaxed = true)
                     .apply {
                         every { webPagingData } returns webPagingDataFlow
                         every { effect } returns webEffectFlow
                         every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.TITLE))
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { webViewModelRef = it }
             }
         },
         TagDetailPlaceViewModel.Factory::class to {
-            TagDetailPlaceViewModel.Factory { _, _ ->
+            TagDetailPlaceViewModel.Factory { _, scope, _ ->
                 mockk<TagDetailPlaceViewModel>(relaxed = true)
                     .apply {
                         every { placePagingData } returns placePagingDataFlow
                         every { placeListUiState } returns placeListUiStateFlow
                         every { effect } returns placeEffectFlow
                         every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.TITLE))
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { placeViewModelRef = it }
             }
         },
         TagDetailContactViewModel.Factory::class to {
-            TagDetailContactViewModel.Factory { _, _ ->
+            TagDetailContactViewModel.Factory { _, scope, _ ->
                 mockk<TagDetailContactViewModel>(relaxed = true)
                     .apply {
                         every { contactPagingData } returns contactPagingDataFlow
                         every { effect } returns contactEffectFlow
                         every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.NAME))
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { contactViewModelRef = it }
             }
         },
         TagDetailChecklistViewModel.Factory::class to {
-            TagDetailChecklistViewModel.Factory { _ ->
+            TagDetailChecklistViewModel.Factory { _, scope ->
                 mockk<TagDetailChecklistViewModel>(relaxed = true)
                     .apply {
                         every { checklistPagingData } returns checklistPagingDataFlow
                         every { effect } returns checklistEffectFlow
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { checklistViewModelRef = it }
             }
         },
         TagDetailMusicViewModel.Factory::class to {
-            TagDetailMusicViewModel.Factory { _, _ ->
+            TagDetailMusicViewModel.Factory { _, scope, _ ->
                 mockk<TagDetailMusicViewModel>(relaxed = true)
                     .apply {
                         every { musicPagingData } returns musicPagingDataFlow
                         every { effect } returns musicEffectFlow
                         every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.TITLE))
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { musicViewModelRef = it }
             }
         },
         TagDetailQrViewModel.Factory::class to {
-            TagDetailQrViewModel.Factory { _ ->
+            TagDetailQrViewModel.Factory { _, scope ->
                 mockk<TagDetailQrViewModel>(relaxed = true)
                     .apply {
                         every { qrPagingData } returns qrPagingDataFlow
                         every { effect } returns qrEffectFlow
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { qrViewModelRef = it }
             }
         },
         TagDetailDDayViewModel.Factory::class to {
-            TagDetailDDayViewModel.Factory { _ ->
+            TagDetailDDayViewModel.Factory { _, scope ->
                 mockk<TagDetailDDayViewModel>(relaxed = true)
                     .apply {
                         every { ddayPagingData } returns ddayPagingDataFlow
                         every { effect } returns ddayEffectFlow
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { ddayViewModelRef = it }
             }
         },
         TagDetailRoutineViewModel.Factory::class to {
-            TagDetailRoutineViewModel.Factory { _ ->
+            TagDetailRoutineViewModel.Factory { _, scope ->
                 mockk<TagDetailRoutineViewModel>(relaxed = true)
                     .apply {
                         every { routinePagingData } returns routinePagingDataFlow
                         every { effect } returns routineEffectFlow
-                        every { scopeUiState } returns MutableStateFlow(TagDetailScopeUiState())
+                        every { scopeUiState } returns scope
                     }.also { routineViewModelRef = it }
             }
         },
@@ -272,7 +281,14 @@ internal fun tagDetailTabViewModelFactory(
 ): TestViewModelFactory =
     TestViewModelFactory(
         viewModelProviders = tabViewModelProviders + viewModelProviders,
+        assistedFactoryProviders = tabAssistedFactoryProviders,
         manualAssistedFactoryProviders = tabManualAssistedFactoryProviders + manualAssistedFactoryProviders,
+    )
+
+// 실제 entry로 화면을 여는 테스트를 위해 표시 범위 ViewModel은 실제 팩토리로 만든다.
+private val tabAssistedFactoryProviders: Map<KClass<out ViewModel>, () -> ViewModelAssistedFactory> =
+    mapOf(
+        TagDetailScopeViewModel::class to { TagDetailScopeViewModel.Factory { savedStateHandle -> TagDetailScopeViewModel(savedStateHandle = savedStateHandle) } },
     )
 
 internal fun ComposeContentTestRule.setTagDetailScreen(
@@ -349,6 +365,7 @@ internal fun ComposeContentTestRule.setTagDetailScreen(
                 id = currentId,
                 componentVisibleProvider = { componentVisible },
                 detailViewModel = remember(currentId) { viewModelFor(currentId) },
+                scopeViewModel = remember(rememberTagDetailScopeViewModelKey(id = currentId)) { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                 placeMapViewModel = metroViewModel(),
                 navigateToWebAdd = navigateToWebAdd,
                 navigateToWebDetail = navigateToWebDetail,
@@ -404,6 +421,7 @@ internal fun prepareTagDetailTabViewModels(
     syncUiStateFlow.value = if (isRefreshing) SyncRefreshUiState(isRefreshing = true) else memoListUiState
     linkViewModelRef = null
     memoViewModelRef = null
+    memoViewModelTagIdList.clear()
     webViewModelRef = null
     placeViewModelRef = null
     contactViewModelRef = null

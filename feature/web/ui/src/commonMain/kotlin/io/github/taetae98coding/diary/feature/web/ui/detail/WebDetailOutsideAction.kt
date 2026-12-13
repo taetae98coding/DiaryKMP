@@ -44,9 +44,13 @@ internal class WebDetailOutsideAction(
     private val shareResultMessage: ShareResultMessage,
 ) {
     suspend fun openInNew(url: String?) {
-        if (url != null && !uriHandler.tryOpenUri(url)) {
-            snackbarHostState.showImmediate(message = openFailedMessage)
+        if (url != null) {
+            open(url = url)
         }
+    }
+
+    suspend fun openOtherAppUrl(url: String) {
+        open(url = url)
     }
 
     suspend fun share(
@@ -58,6 +62,12 @@ internal class WebDetailOutsideAction(
                 result = contentSharer.share(content = webShareContentOf(input = input, saved = saved)),
                 message = shareResultMessage,
             )
+        }
+    }
+
+    private suspend fun open(url: String) {
+        if (!uriHandler.tryOpenUri(url)) {
+            snackbarHostState.showImmediate(message = openFailedMessage)
         }
     }
 }

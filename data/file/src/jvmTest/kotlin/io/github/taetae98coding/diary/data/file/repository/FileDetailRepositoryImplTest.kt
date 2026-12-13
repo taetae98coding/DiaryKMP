@@ -5,17 +5,15 @@ package io.github.taetae98coding.diary.data.file.repository
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.data.testing.file.fileRemoteEntity
+import io.github.taetae98coding.diary.core.datastore.api.setting.datasource.LegacyFileDownloadSettingLocalDataSource
 import io.github.taetae98coding.diary.core.file.api.datasource.FileDownloadLocalDataSource
-import io.github.taetae98coding.diary.core.file.api.exception.FileDownloadDirectoryUnavailableException
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
-import io.github.taetae98coding.diary.core.model.file.FileDownloadDirectory
-import io.github.taetae98coding.diary.core.model.file.FileDownloadResult
 import io.github.taetae98coding.diary.core.network.api.file.datasource.FileRemoteDataSource
 import io.github.taetae98coding.diary.core.network.api.file.entity.FileRemoteEntity
 import io.github.taetae98coding.diary.core.network.api.file.exception.FileNotFoundRemoteException
 import io.github.taetae98coding.diary.core.testing.file.diaryFile
 import io.github.taetae98coding.diary.core.testing.file.diaryFileDetail
-import io.github.taetae98coding.diary.core.testing.file.fileDownloadDirectory
+import io.github.taetae98coding.diary.core.testing.file.downloadedFile
 import io.github.taetae98coding.diary.data.file.update.FileUpdateHolder
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.nonBlankString
@@ -25,9 +23,9 @@ import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
-import io.kotest.property.arbitrary.string
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.CompletableDeferred
@@ -38,7 +36,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.RawSink
 import kotlin.uuid.Uuid
-import io.github.taetae98coding.diary.domain.file.exception.FileDownloadDirectoryUnavailableException as DomainFileDownloadDirectoryUnavailableException
 
 class FileDetailRepositoryImplTest :
     FunSpec({
@@ -169,52 +166,83 @@ class FileDetailRepositoryImplTest :
             holder.updated.test { awaitItem().keys shouldBe setOf(file.id) }
         }
 
-        test("TC-c8dace87-717c-4c9c-a6af-7c9edef184b1 내려받기는 고른 위치와 이름 후보를 저장 위치에 넘기고, 받는 내용은 그 파일의 식별자로 요청해 쓴다") {
+        test("TC-c8dace87-717c-4c9c-a6af-7c9edef184b1 내려받기는 그 파일의 식별자로 받는 내용을 요청해 앱 임시 공간에 쓴다") {
             val id = Arb.kotlinUuid().next()
-            val directory = Arb.fileDownloadDirectory().next()
-            val result = FileDownloadResult(name = Arb.string().next())
+            val downloaded = Arb.downloadedFile().next()
+            val name = downloaded.name
             val sink = mockk<RawSink>()
-            val nameCandidate: (Int) -> String = { index -> "name-$index" }
             val fileRemoteDataSource = mockk<FileRemoteDataSource>(relaxUnitFun = true)
-            val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>()
+            val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>(relaxUnitFun = true)
             val write = slot<suspend (RawSink) -> Unit>()
-            coEvery { fileDownloadLocalDataSource.save(directory = directory, nameCandidate = nameCandidate, write = capture(write)) } coAnswers {
+            coEvery { fileDownloadLocalDataSource.saveTemporary(name = name, write = capture(write)) } coAnswers {
                 write.captured(sink)
-                result
+                downloaded
             }
             val repository = repository(fileRemoteDataSource = fileRemoteDataSource, fileDownloadLocalDataSource = fileDownloadLocalDataSource)
 
-            repository.download(id = id, directory = directory, nameCandidate = nameCandidate) shouldBe result
+            repository.download(id = id, name = name) shouldBe downloaded
             coVerify(exactly = 1) { fileRemoteDataSource.download(id = id, sink = sink) }
         }
 
-        test("TC-fc37bb69-7a4c-4aac-821c-bfd475e902b5 저장 위치에 쓸 수 없으면 저장 위치 실패로 바꿔 알린다") {
-            val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>()
-            coEvery { fileDownloadLocalDataSource.save(directory = any(), nameCandidate = any(), write = any()) } throws FileDownloadDirectoryUnavailableException()
-            val fileRemoteDataSource = mockk<FileRemoteDataSource>()
-            val repository = repository(fileRemoteDataSource = fileRemoteDataSource, fileDownloadLocalDataSource = fileDownloadLocalDataSource)
+        test("TC-c40f1e1c-ff6c-4862-89b6-b6f3cf0121ae TC-2466fab5-57fd-4c44-8264-f754b5ee9bed 내려받기를 시작하면 받기 전에 남은 임시 파일과 이전 버전의 다운로드 위치 설정을 지운다") {
+            val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>(relaxUnitFun = true)
+            coEvery { fileDownloadLocalDataSource.saveTemporary(name = any(), write = any()) } returns Arb.downloadedFile().next()
+            val legacyFileDownloadSettingLocalDataSource = mockk<LegacyFileDownloadSettingLocalDataSource>(relaxUnitFun = true)
+            val repository =
+                repository(
+                    fileRemoteDataSource = mockk(),
+                    fileDownloadLocalDataSource = fileDownloadLocalDataSource,
+                    legacyFileDownloadSettingLocalDataSource = legacyFileDownloadSettingLocalDataSource,
+                )
 
-            shouldThrow<DomainFileDownloadDirectoryUnavailableException> {
-                repository.download(id = Arb.kotlinUuid().next(), directory = Arb.fileDownloadDirectory().next(), nameCandidate = { "" })
+            val _ = repository.download(id = Arb.kotlinUuid().next(), name = Arb.nonBlankString().next())
+
+            coVerifyOrder {
+                fileDownloadLocalDataSource.clearLeftovers()
+                legacyFileDownloadSettingLocalDataSource.delete()
+                fileDownloadLocalDataSource.saveTemporary(name = any(), write = any())
             }
-            coVerify(exactly = 0) { fileRemoteDataSource.download(id = any(), sink = any()) }
         }
 
         test("TC-eff813ca-20ff-4336-a492-fa49b3a3374e TC-bd547743-fcaa-4315-bc47-4e245b504ba3 서버에서 받지 못하면 그 실패를 그대로 알리고 다시 요청하지 않는다") {
             listOf(FileNotFoundRemoteException(), IllegalStateException("connection")).forEach { exception ->
                 val fileRemoteDataSource = mockk<FileRemoteDataSource>()
                 coEvery { fileRemoteDataSource.download(id = any(), sink = any()) } throws exception
-                val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>()
+                val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>(relaxUnitFun = true)
                 val write = slot<suspend (RawSink) -> Unit>()
-                coEvery { fileDownloadLocalDataSource.save(directory = any(), nameCandidate = any(), write = capture(write)) } coAnswers {
+                coEvery { fileDownloadLocalDataSource.saveTemporary(name = any(), write = capture(write)) } coAnswers {
                     write.captured(mockk())
-                    FileDownloadResult(name = Arb.string().next())
+                    Arb.downloadedFile().next()
                 }
                 val repository = repository(fileRemoteDataSource = fileRemoteDataSource, fileDownloadLocalDataSource = fileDownloadLocalDataSource)
 
-                shouldThrow<Exception> { repository.download(id = Arb.kotlinUuid().next(), directory = null, nameCandidate = { "" }) }::class shouldBe exception::class
+                shouldThrow<Exception> { repository.download(id = Arb.kotlinUuid().next(), name = Arb.nonBlankString().next()) }::class shouldBe exception::class
                 coVerify(exactly = 1) { fileRemoteDataSource.download(id = any(), sink = any()) }
             }
+        }
+
+        test("TC-d77245dc-0e8e-45b6-87c3-c54b29860c5b TC-272920b8-5136-4bce-acd7-0d380baf9213 받은 파일을 고른 곳에 쓰고, 쓰지 못하면 그 실패를 그대로 알린다") {
+            val file = Arb.downloadedFile().next()
+            val destination = Arb.nonBlankString().next()
+            val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>(relaxUnitFun = true)
+            val repository = repository(fileRemoteDataSource = mockk(), fileDownloadLocalDataSource = fileDownloadLocalDataSource)
+
+            repository.upsertDownloaded(file = file, destination = destination)
+            coVerify(exactly = 1) { fileDownloadLocalDataSource.copyTemporary(file = file, destination = destination) }
+
+            val exception = IllegalStateException("write")
+            coEvery { fileDownloadLocalDataSource.copyTemporary(file = any(), destination = any()) } throws exception
+
+            shouldThrow<IllegalStateException> { repository.upsertDownloaded(file = file, destination = destination) } shouldBe exception
+        }
+
+        test("TC-ec0039e1-410e-4183-b31f-39ed1bc37a35 받은 임시 파일 지우기를 앱 임시 공간에 넘긴다") {
+            val file = Arb.downloadedFile().next()
+            val fileDownloadLocalDataSource = mockk<FileDownloadLocalDataSource>(relaxUnitFun = true)
+
+            repository(fileRemoteDataSource = mockk(), fileDownloadLocalDataSource = fileDownloadLocalDataSource).deleteDownloaded(file = file)
+
+            coVerify(exactly = 1) { fileDownloadLocalDataSource.deleteTemporary(file = file) }
         }
     })
 
@@ -222,11 +250,13 @@ private fun repository(
     fileRemoteDataSource: FileRemoteDataSource,
     fileUpdateHolder: FileUpdateHolder = FileUpdateHolder(),
     fileDownloadLocalDataSource: FileDownloadLocalDataSource = mockk(),
+    legacyFileDownloadSettingLocalDataSource: LegacyFileDownloadSettingLocalDataSource = mockk(relaxUnitFun = true),
 ): FileDetailRepositoryImpl =
     FileDetailRepositoryImpl(
         fileRemoteDataSource = fileRemoteDataSource,
         fileUpdateHolder = fileUpdateHolder,
         fileDownloadLocalDataSource = fileDownloadLocalDataSource,
+        legacyFileDownloadSettingLocalDataSource = legacyFileDownloadSettingLocalDataSource,
     )
 
 private fun listRepository(

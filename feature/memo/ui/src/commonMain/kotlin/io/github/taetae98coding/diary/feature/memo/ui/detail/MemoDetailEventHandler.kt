@@ -52,7 +52,7 @@ internal fun handleMemoDetailShareEvent(
         is MemoDetailScaffoldEvent.ClickShare -> {
             when {
                 savedTitle == null -> Unit
-                detail.dateTime != null && sharer.isCalendarFileSupported -> shareSheetState.show()
+                detail.dateTime != null -> shareSheetState.show()
                 else -> share(memoShareTextOf(detail = detail, savedTitle = savedTitle, periodText = periodText))
             }
         }

@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import io.github.taetae98coding.diary.compose.core.format.toDisplayText
@@ -66,8 +65,6 @@ private fun FileDetailNameInput(
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
-    val keyboardController = LocalSoftwareKeyboardController.current
-
     TextField(
         state = state,
         modifier = modifier.focusRequester(focusRequester),
@@ -79,7 +76,6 @@ private fun FileDetailNameInput(
                 autoCorrectEnabled = false,
                 imeAction = ImeAction.Done,
             ),
-        onKeyboardAction = { keyboardController?.hide() },
         lineLimits = TextFieldLineLimits.SingleLine,
         colors =
             TextFieldDefaults

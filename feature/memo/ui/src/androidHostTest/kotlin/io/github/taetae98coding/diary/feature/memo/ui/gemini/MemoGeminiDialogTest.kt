@@ -70,7 +70,7 @@ class MemoGeminiDialogTest {
     fun `TC-b1c391bd-de35-495f-8346-0a07ef6f7fe6 생성하는 동안 진행 표시와 취소를 보여 준다`() {
         setDialog(uiState = MemoGeminiUiState(step = MemoGeminiStep.GENERATING))
 
-        composeRule.onAllNodesWithContentDescription(DEFAULT_GENERATING_MESSAGE).fetchSemanticsNodes().size shouldBe 1
+        composeRule.onNodeWithText(DEFAULT_GENERATING_MESSAGE).assertExists()
         composeRule.onNodeWithText(DEFAULT_CANCEL_ACTION).assert(hasClickAction())
         composeRule.onNodeWithText(DEFAULT_GENERATE_ACTION).assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_PROMPT_LABEL).assertDoesNotExist()
@@ -158,7 +158,7 @@ class MemoGeminiDialogTest {
     fun `TC-3f6d23cc-4f42-41fd-8e46-754b028658fd 화면이 재생성되어도 진행 중인 생성 표시를 유지한다`() {
         setRestorableDialog(uiState = MemoGeminiUiState(step = MemoGeminiStep.GENERATING)).emulateSavedInstanceStateRestore()
 
-        composeRule.onAllNodesWithContentDescription(DEFAULT_GENERATING_MESSAGE).fetchSemanticsNodes().size shouldBe 1
+        composeRule.onNodeWithText(DEFAULT_GENERATING_MESSAGE).assertExists()
         composeRule.onNodeWithText(DEFAULT_CANCEL_ACTION).assert(hasClickAction())
     }
 

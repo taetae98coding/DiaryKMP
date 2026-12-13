@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -69,6 +70,7 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.DEFAULT_DETAIL_TAB_D
 import io.github.taetae98coding.diary.feature.tag.ui.detail.TAG_TITLE
 import io.github.taetae98coding.diary.feature.tag.ui.detail.TagDetailScreen
 import io.github.taetae98coding.diary.feature.tag.ui.detail.prepareTagDetailTabViewModels
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.screenTestViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tagDetail
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tagDetailTabViewModelFactory
@@ -111,6 +113,15 @@ class TagListDetailPlaceholderTest {
     private var launchCount by mutableIntStateOf(0)
     private val addTagUseCase = mockk<AddTagUseCase>()
     private val resultEventBus = spyk(ResultEventBus())
+
+    @Test
+    fun `TC-094ff755-22b0-4c79-9bdb-007142999f68 선택이 없을 때 상세 영역의 태그 추가는 진입할 때 입력 초점을 두지 않는다`() {
+        setTagNavDisplay(input = placeholderInput())
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertExists()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
+    }
 
     @Test
     fun `TC-41f7589c-0d82-4bc5-9be2-db34cbf70264 TC-93946645-7dc1-438b-85b4-b5b84a926dbb 선택한 태그가 없으면 목록과 함께 상세 영역에 태그 추가 화면이 표시된다`() {
@@ -470,6 +481,7 @@ class TagListDetailPlaceholderTest {
             id = key.id,
             componentVisibleProvider = { backStack.tagDetailScaffoldComponentVisible(key = key, isListPaneVisible = isListPaneVisible) },
             detailViewModel = remember(key) { screenTestViewModel(MutableStateFlow(tagDetailUiState(id = key.id, detail = tagDetail(TAG_TITLE)))) },
+            scopeViewModel = remember(key) { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
             placeMapViewModel = metroViewModel(),
             navigateToWebAdd = {},
             navigateToWebDetail = {},

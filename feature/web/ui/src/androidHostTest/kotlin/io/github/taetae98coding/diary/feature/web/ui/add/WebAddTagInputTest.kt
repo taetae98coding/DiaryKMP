@@ -55,6 +55,7 @@ class WebAddTagInputTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = effectViewModel(effect = WebAddEffect.AddSucceeded(id = Uuid.random())),
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = addTagScreenTestViewModel(tagList = listOf(tag)),
                 )
@@ -93,6 +94,7 @@ class WebAddTagInputTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = remember { WebAddViewModel(addWebUseCase = addWebUseCase) },
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel =
                         remember {
@@ -145,6 +147,7 @@ class WebAddTagInputTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = screenTestViewModel(),
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = tagViewModel,
                 )

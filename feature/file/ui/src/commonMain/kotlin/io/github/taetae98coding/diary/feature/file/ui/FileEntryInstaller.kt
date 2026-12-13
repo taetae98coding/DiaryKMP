@@ -10,14 +10,16 @@ import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
 import io.github.taetae98coding.diary.feature.file.ui.picker.FilePickerFactory
+import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaverFactory
 
 @Inject
 @SingleIn(AppScope::class)
 @ContributesIntoSet(AppScope::class, binding = binding<ScreenEntryInstaller>())
 internal class FileEntryInstaller(
     private val filePickerFactory: FilePickerFactory,
+    private val fileSaverFactory: FileSaverFactory,
 ) : ScreenEntryInstaller {
     override fun EntryProviderScope<ScreenNavKey>.install(navigator: ScreenNavigator) {
-        fileEntry(backStack = navigator.backStack, filePickerFactory = filePickerFactory)
+        fileEntry(backStack = navigator.backStack, filePickerFactory = filePickerFactory, fileSaverFactory = fileSaverFactory)
     }
 }

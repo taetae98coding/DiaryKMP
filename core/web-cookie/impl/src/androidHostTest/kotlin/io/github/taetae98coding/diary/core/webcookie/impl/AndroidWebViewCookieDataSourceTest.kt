@@ -8,7 +8,10 @@ import io.github.taetae98coding.diary.core.webcookie.api.WebViewCookieSameSiteEn
 import io.github.taetae98coding.diary.core.webcookie.api.WebViewSessionCookieEntity
 import io.github.taetae98coding.diary.core.webcookie.api.WebViewVisitedUrlRegistry
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -26,7 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-// 쿠키의 이름과 사이트가 판정 대상이고, 직접 연 주소 목록은 앱 전체에 하나라 테스트마다 다른 사이트를 쓴다.
+// 쿠키의 이름과 사이트가 판정 대상이고, 웹 표시 수단이 연 주소 목록은 앱 전체에 하나라 테스트마다 다른 사이트를 쓴다.
 @RunWith(RobolectricTestRunner::class)
 class AndroidWebViewCookieDataSourceTest {
     private val cookieManager = mockk<CookieManager>(relaxed = true)
@@ -46,7 +49,7 @@ class AndroidWebViewCookieDataSourceTest {
     }
 
     @Test
-    fun `TC-4f4af7a4-f3ec-45bc-9a06-36ba0812e50d 직접 연 페이지의 주소에 해당하는 세션 쿠키만 보관한다`() {
+    fun `TC-4f4af7a4-f3ec-45bc-9a06-36ba0812e50d 웹 표시 수단이 연 페이지의 주소에 해당하는 세션 쿠키만 보관한다`() {
         val visitedHost = uniqueHost()
         val otherHost = uniqueHost()
         val visitedUrl = url(host = visitedHost, path = "/page")
@@ -118,17 +121,60 @@ class AndroidWebViewCookieDataSourceTest {
     }
 
     @Test
-    fun `같은 쿠키가 여러 주소에서 나오면 하나로 보관한다`() {
+    fun `TC-229f13d1-a55a-4f0d-b6aa-62aba66c4efd 주소의 질의와 조각을 떼고 세션 쿠키를 확인한다`() {
+        val pageUrl = uniqueUrl()
+        WebViewVisitedUrlRegistry.record(url = "$pageUrl?tab=1#top")
+        every { CookieManagerCompat.getCookieInfo(cookieManager, pageUrl) } returns listOf("sid=page; Path=/")
+
+        val result = runBlocking { dataSource.readSessionCookie(siteUrlSet = emptySet()) }
+
+        result?.cookieList?.map { cookie -> cookie.value } shouldBe listOf("page")
+        result?.siteUrlSet shouldBe setOf(pageUrl)
+        WebViewVisitedUrlRegistry.read().none { url -> url.startsWith("$pageUrl?") || url.startsWith("$pageUrl#") } shouldBe true
+    }
+
+    @Test
+    fun `TC-9417ab3d-34f4-479c-97aa-059c8cf1a1c3 같은 쿠키만 찾는 두 주소는 하나만 보관한다`() {
         val host = uniqueHost()
         val firstUrl = url(host = host, path = "/first")
         val secondUrl = url(host = host, path = "/second")
-        every { CookieManagerCompat.getCookieInfo(cookieManager, firstUrl) } returns listOf("sid=1; Path=/")
-        every { CookieManagerCompat.getCookieInfo(cookieManager, secondUrl) } returns listOf("sid=1; Path=/")
+        every { CookieManagerCompat.getCookieInfo(cookieManager, firstUrl) } returns listOf(FIRST_SESSION_COOKIE)
+        every { CookieManagerCompat.getCookieInfo(cookieManager, secondUrl) } returns listOf(FIRST_SESSION_COOKIE)
 
-        val result = runBlocking { dataSource.readSessionCookie(siteUrlSet = setOf(firstUrl, secondUrl)) }
+        val result = runBlocking { dataSource.readSessionCookie(siteUrlSet = setOf(firstUrl, secondUrl)) }.shouldNotBeNull()
 
-        result?.cookieList?.size shouldBe 1
-        result?.siteUrlSet shouldBe setOf(firstUrl, secondUrl)
+        result.cookieList.map { cookie -> cookie.name } shouldBe listOf("s1")
+        result.siteUrlSet shouldHaveSize 1
+        setOf(firstUrl, secondUrl).containsAll(result.siteUrlSet) shouldBe true
+    }
+
+    @Test
+    fun `TC-9417ab3d-34f4-479c-97aa-059c8cf1a1c3 다른 주소가 찾는 쿠키를 모두 찾는 주소만 보관한다`() {
+        val host = uniqueHost()
+        val wideUrl = url(host = host, path = "/wide")
+        val narrowUrl = url(host = host, path = "/narrow")
+        every { CookieManagerCompat.getCookieInfo(cookieManager, wideUrl) } returns listOf(FIRST_SESSION_COOKIE, SECOND_SESSION_COOKIE)
+        every { CookieManagerCompat.getCookieInfo(cookieManager, narrowUrl) } returns listOf(FIRST_SESSION_COOKIE)
+
+        val result = runBlocking { dataSource.readSessionCookie(siteUrlSet = setOf(wideUrl, narrowUrl)) }.shouldNotBeNull()
+
+        result.cookieList.map { cookie -> cookie.name }.toSet() shouldBe setOf("s1", "s2")
+        result.siteUrlSet shouldBe setOf(wideUrl)
+    }
+
+    @Test
+    fun `TC-9417ab3d-34f4-479c-97aa-059c8cf1a1c3 저마다 다른 쿠키도 찾는 주소는 모두 보관한다`() {
+        val host = uniqueHost()
+        val firstUrl = url(host = host, path = "/first")
+        val secondUrl = url(host = host, path = "/second")
+        every { CookieManagerCompat.getCookieInfo(cookieManager, firstUrl) } returns listOf(FIRST_SESSION_COOKIE, SECOND_SESSION_COOKIE)
+        every { CookieManagerCompat.getCookieInfo(cookieManager, secondUrl) } returns listOf(SECOND_SESSION_COOKIE, THIRD_SESSION_COOKIE)
+
+        val result = runBlocking { dataSource.readSessionCookie(siteUrlSet = setOf(firstUrl, secondUrl)) }.shouldNotBeNull()
+
+        result.cookieList.map { cookie -> cookie.name }.toSet() shouldBe setOf("s1", "s2", "s3")
+        result.siteUrlSet shouldBe setOf(firstUrl, secondUrl)
+        result.siteUrlSet.size shouldBeLessThanOrEqual result.cookieList.size
     }
 
     private fun uniqueHost(): String = "${Arb.kotlinUuid().next().toHexString()}.example.com"
@@ -139,4 +185,10 @@ class AndroidWebViewCookieDataSourceTest {
         host: String,
         path: String,
     ): String = "https://$host$path"
+
+    private companion object {
+        const val FIRST_SESSION_COOKIE = "s1=1; Path=/"
+        const val SECOND_SESSION_COOKIE = "s2=2; Path=/"
+        const val THIRD_SESSION_COOKIE = "s3=3; Path=/"
+    }
 }

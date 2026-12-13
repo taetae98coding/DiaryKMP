@@ -14,6 +14,7 @@ iOS에서는 다음 컴포넌트만 iOS 26의 시스템 Liquid Glass 표현으�
 | 상단 바의 뒤로가기 버튼 | [상단 바](./top-bar.md) |
 | 상단 바의 동작 버튼 | [상단 바](./top-bar.md) |
 | 상단 바의 검색 입력 | [상단 바](./top-bar.md) |
+| 공통 내비게이션(탭 막대와 사이드바) | [TopLevelNavigation 디자인](./top-level-navigation.md)의 `iOS 내비게이션` |
 
 이 목록에 없는 컴포넌트는 iOS에서도 다른 플랫폼과 같은 Material 3 표현을 쓴다. 새 컴포넌트를 iOS 시스템 표현으로 그리려면 이 목록에 먼저 더한다.
 

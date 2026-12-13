@@ -9,7 +9,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import io.github.taetae98coding.diary.compose.core.share.ContentSharer
 import io.github.taetae98coding.diary.compose.core.share.ContentSharerFactory
 import io.github.taetae98coding.diary.compose.core.share.ShareContent
-import io.github.taetae98coding.diary.compose.core.share.ShareFileType
 import io.github.taetae98coding.diary.compose.core.share.ShareResultMessage
 import io.github.taetae98coding.diary.compose.core.share.rememberShareResultMessage
 import io.github.taetae98coding.diary.compose.core.share.showShareResult
@@ -20,8 +19,6 @@ internal class MemoDetailSharer(
     private val snackbarHostState: SnackbarHostState,
     private val resultMessageProvider: () -> ShareResultMessage,
 ) {
-    val isCalendarFileSupported: Boolean = contentSharer.isFileSupported(type = ShareFileType.CALENDAR)
-
     suspend fun share(content: ShareContent) {
         snackbarHostState.showShareResult(result = contentSharer.share(content = content), message = resultMessageProvider())
     }

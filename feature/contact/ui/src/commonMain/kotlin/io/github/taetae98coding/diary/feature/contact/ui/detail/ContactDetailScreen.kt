@@ -93,7 +93,6 @@ internal fun ContactDetailScreen(
         uiStateProvider = { uiState },
         tagUiStateProvider = { tagUiState },
         componentVisibleProvider = componentVisibleProvider,
-        isShareSupported = share != null,
         tabFloatingActionButton = { tab ->
             ContactDetailTabFloatingActionButton(
                 tab = tab,
@@ -125,11 +124,11 @@ private fun handleContactDetailScaffoldEvent(
     contactViewModel: ContactDetailViewModel,
     state: ContactFormState,
     navigateUp: () -> Unit,
-    share: (() -> Unit)?,
+    share: () -> Unit,
 ) {
     when (event) {
         is ContactDetailScaffoldEvent.ClickNavigateUp -> navigateUp()
-        is ContactDetailScaffoldEvent.ClickShare -> share?.invoke()
+        is ContactDetailScaffoldEvent.ClickShare -> share()
         is ContactDetailScaffoldEvent.ClickUpdate -> contactViewModel.update(detail = state.detail)
         is ContactDetailScaffoldEvent.ClickFavorite -> contactViewModel.toggleFavorite()
         is ContactDetailScaffoldEvent.ClickDelete -> contactViewModel.delete()
@@ -185,12 +184,10 @@ private fun rememberShareContact(
     state: ContactFormState,
     contentSharer: ContentSharer,
     storedNameProvider: () -> String,
-): (() -> Unit)? {
+): () -> Unit {
     val coroutineScope = rememberCoroutineScope()
     val failedMessage = shareFailedMessage()
     val latestStoredNameProvider by rememberUpdatedState(storedNameProvider)
-
-    if (!contentSharer.isFileSupported(type = ShareFileType.VCARD)) return null
 
     return remember(state, contentSharer, coroutineScope, failedMessage) {
         {

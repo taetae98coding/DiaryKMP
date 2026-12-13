@@ -13,7 +13,8 @@ private struct DiaryComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         DiaryComposeViewController(
             topBarRenderer: DiaryTopBarRendererImpl(),
-            floatingActionButtonRenderer: DiaryFloatingActionButtonRendererImpl()
+            floatingActionButtonRenderer: DiaryFloatingActionButtonRendererImpl(),
+            qrScanner: DiaryQrScannerImpl()
         )
     }
 

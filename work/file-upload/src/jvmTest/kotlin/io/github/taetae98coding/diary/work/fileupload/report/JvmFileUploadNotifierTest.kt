@@ -30,7 +30,7 @@ class JvmFileUploadNotifierTest :
 
                         verify(exactly = 1) {
                             poster.post(
-                                identifier = RESULT_NOTIFICATION_IDENTIFIER,
+                                identifier = FILE_UPLOAD_RESULT_NOTIFICATION_IDENTIFIER,
                                 content = content,
                                 userInfo = mapOf(ScreenDeepLink.NOTIFICATION_DATA_KEY to ScreenDeepLink.FILE_HOME),
                             )
@@ -53,7 +53,7 @@ class JvmFileUploadNotifierTest :
 
                     verify(exactly = 1) {
                         poster.post(
-                            identifier = RESULT_NOTIFICATION_IDENTIFIER,
+                            identifier = FILE_UPLOAD_RESULT_NOTIFICATION_IDENTIFIER,
                             content = FileUploadNotificationContent(title = "File uploaded", body = name),
                             userInfo = any(),
                         )
@@ -71,7 +71,7 @@ class JvmFileUploadNotifierTest :
                     notifier.notifyResult(result = FileUploadResult.Failed(name = Arb.nonBlankString().next()))
                     notifier.notifyResult(result = FileUploadResult.Succeeded(name = Arb.nonBlankString().next(), fileId = Arb.kotlinUuid().next()))
 
-                    verify(exactly = 2) { poster.post(identifier = RESULT_NOTIFICATION_IDENTIFIER, content = any(), userInfo = any()) }
+                    verify(exactly = 2) { poster.post(identifier = FILE_UPLOAD_RESULT_NOTIFICATION_IDENTIFIER, content = any(), userInfo = any()) }
                     confirmVerified(poster)
                 }
             }

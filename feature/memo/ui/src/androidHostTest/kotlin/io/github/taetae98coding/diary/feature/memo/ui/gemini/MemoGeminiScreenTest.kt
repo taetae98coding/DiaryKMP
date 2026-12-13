@@ -443,6 +443,7 @@ class MemoGeminiScreenTest {
                 initialDateTime = null,
                 componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                 isStandalone = true,
+                isEntryFocusRequested = true,
             )
         }
     }

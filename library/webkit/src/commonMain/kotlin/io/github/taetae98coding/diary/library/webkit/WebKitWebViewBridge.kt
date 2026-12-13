@@ -27,9 +27,11 @@ internal class WebKitLoadCommand(
  */
 internal class WebKitWebViewBridge(
     private val onIpcMessage: (String) -> Unit,
+    private val shouldCancelNavigation: ((url: String) -> Boolean)?,
 ) {
     private var webView: MemorySegment? = null
     private var messageHandler: WebKitScriptMessageHandler? = null
+    private var navigationDelegate: WebKitNavigationDelegate? = null
     private var appliedLoad: WebKitLoadCommand? = null
     private val pendingOperations = ArrayDeque<(MemorySegment) -> Unit>()
 
@@ -107,12 +109,17 @@ internal class WebKitWebViewBridge(
 
         configuration.release()
 
+        val navigationDelegate = shouldCancelNavigation?.let { shouldCancel -> WebKitNavigationDelegate.create(shouldCancel = shouldCancel) }
+
+        navigationDelegate?.let { delegate -> webView.sendVoid(ObjCRuntime.selector("setNavigationDelegate:"), delegate.pointer) }
+
         val contentView = MemorySegment.ofAddress(nsWindowHandle).send(ObjCRuntime.selector("contentView"))
 
         contentView.sendVoid(ObjCRuntime.selector("addSubview:"), webView)
 
         this.webView = webView
         this.messageHandler = messageHandler
+        this.navigationDelegate = navigationDelegate
 
         lastLoad?.let { command ->
             appliedLoad = command
@@ -134,10 +141,13 @@ internal class WebKitWebViewBridge(
         val contentController = configuration.send(ObjCRuntime.selector("userContentController"))
 
         contentController.sendVoid(ObjCRuntime.selector("removeScriptMessageHandlerForName:"), nsString(IPC_HANDLER_NAME))
+        webView.sendVoid(ObjCRuntime.selector("setNavigationDelegate:"), MemorySegment.NULL)
         webView.sendVoid(ObjCRuntime.selector("removeFromSuperview"))
         webView.release()
 
         messageHandler?.dispose()
         messageHandler = null
+        navigationDelegate?.dispose()
+        navigationDelegate = null
     }
 }

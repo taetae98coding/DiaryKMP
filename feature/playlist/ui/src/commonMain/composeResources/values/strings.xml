@@ -19,6 +19,7 @@
     <string name="music_detail_open_in_new_button_content_description">Open externally</string>
     <string name="music_detail_delete_button_content_description">Delete music</string>
     <string name="music_detail_update_button_content_description">Update music</string>
+    <string name="music_detail_loading_content_description">Loading music</string>
     <string name="music_detail_update_succeeded_message">Music updated.</string>
     <string name="music_detail_open_failed_message">Couldn't open the link.</string>
 </resources>

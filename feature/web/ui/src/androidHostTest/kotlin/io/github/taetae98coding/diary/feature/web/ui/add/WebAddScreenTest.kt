@@ -244,6 +244,7 @@ class WebAddScreenTest {
                     navigateUp = navigateUp,
                     componentVisibleProvider = { componentVisible },
                     addViewModel = viewModel,
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = addTagScreenTestViewModel(),
                 )

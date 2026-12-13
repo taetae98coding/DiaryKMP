@@ -299,7 +299,9 @@ class WebDetailTagViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    val searchedUiState = expectMostRecentItem()
+                    searchedUiState.appliedQuery shouldBe SEARCH_QUERY
+                    searchedUiState.tagList shouldBe tagList
                     cancelAndIgnoreRemainingEvents()
                 }
             }

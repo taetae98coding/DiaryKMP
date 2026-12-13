@@ -175,6 +175,7 @@ class MusicAddScreenTest {
         composeRule.setContent {
             MusicTagTestTheme {
                 MusicAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = navigateUp,
                     componentVisibleProvider = { componentVisible },
                     addViewModel = viewModel,

@@ -80,6 +80,7 @@ class ChecklistAddTagInputTest {
         restorationTester.setContent {
             ChecklistTagTestTheme {
                 ChecklistAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -150,6 +151,7 @@ class ChecklistAddTagInputTest {
 
             ChecklistTagTestTheme {
                 ChecklistAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     navigateToTagAdd = {},
                     navigateToTagDetail = {},
@@ -196,6 +198,7 @@ class ChecklistAddTagInputTest {
         composeRule.setContent {
             ChecklistTagTestTheme(resultEventBus = resultEventBus) {
                 ChecklistAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     navigateToTagAdd = navigateToTagAdd,
                     navigateToTagDetail = {},

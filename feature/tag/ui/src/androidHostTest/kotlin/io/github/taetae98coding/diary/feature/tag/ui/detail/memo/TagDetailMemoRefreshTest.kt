@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
+import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
 import io.github.taetae98coding.diary.compose.memo.list.MemoListEvent
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.compose.memo.list.rememberMemoListState
@@ -46,6 +47,20 @@ class TagDetailMemoRefreshTest {
         )
 
         composeRule.refreshableList().performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+
+        eventList shouldBe listOf(MemoListEvent.Refresh)
+    }
+
+    @Test
+    fun `TC-f217e038-6ab6-44bf-89ec-53c3927453cc 빈 상태에서도 목록을 당기면 새로고침을 요청한다`() {
+        val eventList = mutableListOf<MemoListEvent>()
+        setTagDetailMemoTab(
+            pagingData = tagMemoPagingData(itemList = emptyList()),
+            onMemoListEvent = { event -> eventList += event },
+        )
+
+        composeRule.onNodeWithTag(DIARY_EMPTY_BOX_TEST_TAG).performTouchInput { swipeDown() }
         composeRule.waitForIdle()
 
         eventList shouldBe listOf(MemoListEvent.Refresh)

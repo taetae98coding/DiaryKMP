@@ -33,6 +33,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.editableText
 import io.github.taetae98coding.diary.feature.qr.ui.add.isTabSelected
 import io.github.taetae98coding.diary.feature.qr.ui.add.onQrFieldInput
 import io.github.taetae98coding.diary.feature.qr.ui.add.onQrTextInput
+import io.github.taetae98coding.diary.feature.qr.ui.add.qrCodeValue
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrTextInputText
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectFormat
 import io.github.taetae98coding.diary.feature.qr.ui.add.selectTab
@@ -42,6 +43,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
@@ -125,6 +127,18 @@ class QrDetailActionTest {
                 composeRule.actionNameList() shouldContainAll listOf(UNDO, SCAN, DELETE)
             }
         }
+    }
+
+    @Test
+    fun `TC-084e44d5-ba13-411d-a0d4-72b65e125a33 QR 하나에 담을 수 없는 웹 주소가 기록된 QR은 그림 자리를 비우고 QR 실행 버튼을 두지 않는다`() {
+        val fake = setScreen()
+
+        fake.reload(detail = Arb.qrDetail(value = "$EXAMPLE_URL/" + "a".repeat(TOO_LONG_PATH_LENGTH)).next())
+
+        composeRule.qrCodeValue() shouldBe ""
+        composeRule.actionButtonNameList() shouldBe emptyList()
+        composeRule.openMoreMenu()
+        composeRule.actionNameList() shouldContainAll listOf(UNDO, SCAN, DELETE)
     }
 
     @Test
@@ -298,7 +312,7 @@ class QrDetailActionTest {
         DiaryTheme {
             QrDetailScreen(
                 navigateUp = navigateUp,
-                navigateToScan = {},
+                scanner = remember { qrScanner() },
                 permissionManager = rememberPermissionManager(),
                 qrActionLauncherFactory = remember { AndroidQrActionLauncherFactory() },
                 contentSharerFactory = remember { testContentSharerFactory() },
@@ -329,6 +343,7 @@ class QrDetailActionTest {
 
     private companion object {
         const val HELLO = "hello"
+        const val TOO_LONG_PATH_LENGTH = 3000
         const val EXAMPLE_URL = "https://example.com"
         const val TEXT_FORMAT = "텍스트"
         const val URL_LABEL = "URL"

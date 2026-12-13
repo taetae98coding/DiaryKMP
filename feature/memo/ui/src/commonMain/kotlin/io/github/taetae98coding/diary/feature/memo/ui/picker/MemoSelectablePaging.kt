@@ -2,9 +2,8 @@
 
 package io.github.taetae98coding.diary.feature.memo.ui.picker
 
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
+import io.github.taetae98coding.diary.feature.core.paging.refreshFailedPagingData
 import io.github.taetae98coding.diary.library.coroutines.flow.debounceSearchQuery
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -17,9 +16,10 @@ internal class MemoSelectablePaging<T : Any>(
 ) {
     private val query = MutableStateFlow("")
 
+    val appliedQuery: Flow<String> = query.debounceSearchQuery()
+
     val pagingData: Flow<PagingData<T>> =
-        query
-            .debounceSearchQuery()
+        appliedQuery
             .flatMapLatest { value -> page(value) }
             .map { result -> result.getOrElse { PagingData.empty() } }
 
@@ -30,13 +30,3 @@ internal class MemoSelectablePaging<T : Any>(
         this.query.value = query
     }
 }
-
-private fun <T : Any> refreshFailedPagingData(throwable: Throwable): PagingData<T> =
-    PagingData.empty(
-        sourceLoadStates =
-            LoadStates(
-                refresh = LoadState.Error(throwable),
-                prepend = LoadState.NotLoading(endOfPaginationReached = false),
-                append = LoadState.NotLoading(endOfPaginationReached = false),
-            ),
-    )

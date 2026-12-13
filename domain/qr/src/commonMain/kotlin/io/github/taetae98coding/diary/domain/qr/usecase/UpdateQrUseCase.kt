@@ -8,6 +8,8 @@ import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
+import io.github.taetae98coding.diary.domain.qr.exception.QrValueTooLongException
+import io.github.taetae98coding.diary.domain.qr.fitsInQrCode
 import io.github.taetae98coding.diary.domain.qr.repository.AccountQrRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
@@ -25,6 +27,7 @@ public class UpdateQrUseCase internal constructor(
     override suspend fun execute(parameter: Parameter): Int {
         val inputDetail = parameter.detail.trimmed()
         if (inputDetail.value.isEmpty()) throw QrValueEmptyException()
+        if (!inputDetail.value.fitsInQrCode()) throw QrValueTooLongException()
 
         val account = getAccountUseCase.requireAccount()
         val detail = inputDetail.withStoredTitleForBlank(account = account, id = parameter.id).trimmed()

@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import io.github.taetae98coding.diary.compose.core.dialog.DialogState
+import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.core.scaffold.DiaryScaffoldDefaults
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
@@ -17,8 +19,7 @@ import io.github.taetae98coding.diary.core.model.tag.TagDetail
 import io.github.taetae98coding.diary.feature.tag.ui.detail.form.TagDetailFormFloatingActionButton
 import io.github.taetae98coding.diary.feature.tag.ui.detail.form.TagDetailFormTab
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeBottomSheetHost
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.rememberTagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTabRow
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTabState
@@ -34,7 +35,8 @@ internal fun TagDetailScaffold(
     uiStateProvider: () -> TagDetailUiState = { TagDetailUiState.Loading },
     state: TagFormState = rememberTagDetailFormState(initialDetail = TagDetail.EMPTY),
     tabState: TagDetailTabState = rememberTagDetailTabState(),
-    scopeState: TagDetailScopeState = rememberTagDetailScopeState(),
+    scopeSheetState: DialogState = rememberDialogState(),
+    scopeUiStateProvider: () -> TagDetailScopeUiState = { TagDetailScopeUiState() },
     componentVisibleProvider: () -> TagDetailScaffoldComponentVisible = { TagDetailScaffoldComponentVisible() },
     tabFloatingActionButton: @Composable (TagDetailTab) -> Unit,
     tabContent: @Composable (TagDetailTab) -> Unit,
@@ -46,7 +48,7 @@ internal fun TagDetailScaffold(
                 uiStateProvider = uiStateProvider,
                 onEvent = onEvent,
                 componentVisibleProvider = componentVisibleProvider,
-                isScopeAppliedProvider = { scopeState.isApplied },
+                isScopeAppliedProvider = { scopeUiStateProvider().isApplied },
             )
         },
         snackbarHost = { SnackbarHost(hostState = state.snackbarHostState) },
@@ -75,8 +77,9 @@ internal fun TagDetailScaffold(
     }
 
     TagDetailScopeBottomSheetHost(
-        onSelect = { scope -> scopeState.select(scope) },
-        state = scopeState,
+        onSelect = { scope -> onEvent(TagDetailScaffoldEvent.SelectScope(scope = scope)) },
+        sheetState = scopeSheetState,
+        scopeProvider = { scopeUiStateProvider().scope },
     )
 }
 

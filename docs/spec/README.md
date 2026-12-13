@@ -36,7 +36,7 @@
 
 ## 플랫폼
 
-Android, iOS, 데스크톱 앱은 같은 스펙을 따른다. 스펙은 플랫폼마다 다른 행위나 결과를 정하지 않으며, 플랫폼 이름은 그 플랫폼에 기능을 제공할 수단이 없을 때(카메라, 다른 앱으로 공유, 같은 기기의 AI 도구 연결처럼 기기나 운영체제가 제공하지 않는 것), 플랫폼이 제공하는 표시 요소나 외부 서비스 인증처럼 플랫폼 밖에서 정해진 차이를 적을 때, 기기를 쓰는 방식이 달라 제품이 일부러 다르게 정한 차이를 적을 때만 쓴다. 마지막 경우에는 그 스펙에 차이를 둔 근거를 적는다. 이때도 그 차이 밖의 행위와 결과는 다른 플랫폼과 같게 적는다. 표현이 플랫폼마다 달라도 되는 범위는 [플랫폼별 컴포넌트 표현 범위](../design/platform-presentation.md)가 정한다.
+Android, iOS, 데스크톱 앱은 같은 스펙을 따른다. 스펙은 플랫폼마다 다른 행위나 결과를 정하지 않으며, 플랫폼 이름은 그 플랫폼에 기능을 제공할 수단이 없을 때(카메라, 다른 앱의 공유 받기, 같은 기기의 AI 도구 연결처럼 기기나 운영체제가 제공하지 않는 것), 플랫폼이 제공하는 표시 요소나 외부 서비스 인증처럼 플랫폼 밖에서 정해진 차이를 적을 때, 기기를 쓰는 방식이 달라 제품이 일부러 다르게 정한 차이를 적을 때만 쓴다. 마지막 경우에는 그 스펙에 차이를 둔 근거를 적는다. 이때도 그 차이 밖의 행위와 결과는 다른 플랫폼과 같게 적는다. 표현이 플랫폼마다 달라도 되는 범위는 [플랫폼별 컴포넌트 표현 범위](../design/platform-presentation.md)가 정한다.
 
 화면이 다시 만들어지거나 앱이 정리되었다가 되살아날 때 남는 상태는 모든 화면이 [화면 상태 유지 스펙](./client/screen-state-retention.md)을 따른다.
 
@@ -120,7 +120,6 @@ Android, iOS, 데스크톱 앱은 같은 스펙을 따른다. 스펙은 플랫�
 | RoutineHome 화면 | [client](./client/routine-home.md) | — | — | [RoutineHome 디자인](../design/routine-home.md) |
 | SearchHome 화면 | [client](./client/search-home.md) | — | — | [SearchHome 디자인](../design/search-home.md) |
 | Setting 목록·상세 배치 | [client](./client/setting-list-detail.md) | — | — | [Setting 목록·상세 배치 디자인](../design/setting-list-detail.md) |
-| SettingFile 화면 | [client](./client/setting-file.md) | — | — | [SettingFile 디자인](../design/setting-file.md) |
 | SettingGemini 화면 | [client](./client/setting-gemini.md) | — | — | [SettingGemini 디자인](../design/setting-gemini.md) |
 | SettingHoliday 화면 | [client](./client/setting-holiday.md) | — | — | [SettingHoliday 디자인](../design/setting-holiday.md) |
 | SettingHome 화면 | [client](./client/setting-home.md) | — | — | [SettingHome 디자인](../design/setting-home.md) |
@@ -210,7 +209,7 @@ Android, iOS, 데스크톱 앱은 같은 스펙을 따른다. 스펙은 플랫�
 | 위치 권한 요청 | [client](./client/location-permission.md) | — | — | — |
 | 음력 자료 동기화 | [client](./client/lunar-fetch.md) | — | — | — |
 | 일일 알림 | [client](./client/daily-notification.md) | [common](./common/daily-notification.md) | [server](./server/daily-notification.md) | [일일 알림 디자인](../design/daily-notification.md) |
-| 입력 글자 다듬기 | — | [common](./common/text-input.md) | — | — |
+| 입력 글자 다듬기 | [client](./client/text-input.md) | [common](./common/text-input.md) | [server](./server/text-input.md) | — |
 | 입력 정지 대기 시간 | [client](./client/input-idle-delay.md) | — | — | — |
 | 장소 | [client](./client/place.md) | [common](./common/place.md) | — | — |
 | 장소 검색 공통 | [client](./client/place-search.md) | — | — | — |

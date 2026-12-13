@@ -66,32 +66,48 @@ internal fun WebDetailScaffoldContent(
             }
         }
 
+    // 창 너비가 바뀌어 배치가 달라져도 계속 보이는 웹 페이지는 새로 만들지 않고 새 배치로 옮겨, 페이지 안에서 보던 위치와 이동한 결과를 잇는다.
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val currentUiStateProvider by rememberUpdatedState(uiStateProvider)
+    val currentPageUiStateProvider by rememberUpdatedState(pageUiStateProvider)
+    val movablePageArea =
+        remember(webViewContent, state) {
+            movableContentOf { pageModifier: Modifier ->
+                WebDetailPageArea(
+                    onEvent = { event -> currentOnEvent(event) },
+                    webViewContent = webViewContent,
+                    modifier = pageModifier,
+                    state = state,
+                    uiStateProvider = { currentUiStateProvider() },
+                    pageUiStateProvider = { currentPageUiStateProvider() },
+                )
+            }
+        }
+
     if (isCompactWidth()) {
         CompactContent(
             onEvent = onEvent,
             onFormEvent = onFormEvent,
-            webViewContent = webViewContent,
             modifier = modifier,
             state = state,
             formState = formState,
             isChangedProvider = isChangedProvider,
             uiStateProvider = uiStateProvider,
-            pageUiStateProvider = pageUiStateProvider,
             tagUiStateProvider = tagUiStateProvider,
+            pageContent = movablePageArea,
             memoContent = movableMemoContent,
         )
     } else {
         WideContent(
             onEvent = onEvent,
             onFormEvent = onFormEvent,
-            webViewContent = webViewContent,
             modifier = modifier,
             state = state,
             formState = formState,
             isChangedProvider = isChangedProvider,
             uiStateProvider = uiStateProvider,
-            pageUiStateProvider = pageUiStateProvider,
             tagUiStateProvider = tagUiStateProvider,
+            pageContent = movablePageArea,
             memoContent = movableMemoContent,
         )
     }
@@ -101,14 +117,13 @@ internal fun WebDetailScaffoldContent(
 private fun CompactContent(
     onEvent: (WebDetailScaffoldEvent) -> Unit,
     onFormEvent: (EntityTagInputEvent) -> Unit,
-    webViewContent: WebViewContent,
     modifier: Modifier,
     state: WebDetailScaffoldState,
     formState: WebFormState,
     isChangedProvider: () -> Boolean,
     uiStateProvider: () -> WebDetailUiState,
-    pageUiStateProvider: () -> WebDetailPageUiState,
     tagUiStateProvider: () -> EntityTagInputUiState,
+    pageContent: @Composable (Modifier) -> Unit,
     memoContent: @Composable () -> Unit,
 ) {
     Column(modifier = modifier) {
@@ -138,15 +153,7 @@ private fun CompactContent(
                             tagUiStateProvider = tagUiStateProvider,
                         )
 
-                    WebDetailTab.PAGE ->
-                        WebDetailPageArea(
-                            onEvent = onEvent,
-                            webViewContent = webViewContent,
-                            modifier = Modifier.fillMaxSize(),
-                            state = state,
-                            uiStateProvider = uiStateProvider,
-                            pageUiStateProvider = pageUiStateProvider,
-                        )
+                    WebDetailTab.PAGE -> pageContent(Modifier.fillMaxSize())
 
                     WebDetailTab.MEMO -> memoContent()
                 }
@@ -170,14 +177,13 @@ private fun CompactContent(
 private fun WideContent(
     onEvent: (WebDetailScaffoldEvent) -> Unit,
     onFormEvent: (EntityTagInputEvent) -> Unit,
-    webViewContent: WebViewContent,
     modifier: Modifier,
     state: WebDetailScaffoldState,
     formState: WebFormState,
     isChangedProvider: () -> Boolean,
     uiStateProvider: () -> WebDetailUiState,
-    pageUiStateProvider: () -> WebDetailPageUiState,
     tagUiStateProvider: () -> EntityTagInputUiState,
+    pageContent: @Composable (Modifier) -> Unit,
     memoContent: @Composable () -> Unit,
 ) {
     Row(modifier = modifier) {
@@ -210,16 +216,10 @@ private fun WideContent(
                 memoContent = memoContent,
             )
         }
-        WebDetailPageArea(
-            onEvent = onEvent,
-            webViewContent = webViewContent,
-            modifier =
-                Modifier
-                    .fillMaxHeight()
-                    .weight(1F),
-            state = state,
-            uiStateProvider = uiStateProvider,
-            pageUiStateProvider = pageUiStateProvider,
+        pageContent(
+            Modifier
+                .fillMaxHeight()
+                .weight(1F),
         )
     }
 }

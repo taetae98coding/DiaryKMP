@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.compose.tag.entity
 
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,14 +17,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.test.platform.app.InstrumentationRegistry
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDiaryPickerSearchFieldState
+import io.github.taetae98coding.diary.compose.tag.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +37,11 @@ import kotlin.uuid.Uuid
 class EntityTagPickerDialogSearchTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun setUp() {
+        resetAndroidUiDispatcher()
+    }
 
     @Test
     fun `TC-e152c9e0-4a2c-4eb0-9a20-c18807ef0728 목록을 열면 검색어가 비어 있고 대상 태그가 모두 나타난다`() {
@@ -51,7 +58,6 @@ class EntityTagPickerDialogSearchTest {
 
     @Test
     fun `TC-d28a8eb9-5fee-4821-919a-86359d23dd03 목록을 열어도 검색어 입력에 초점이 놓이지 않고 검색어 입력을 누르면 초점을 받는다`() {
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
         val dialogState = DialogState(isVisible = false)
         composeRule.setEntityTagPickerDialogHost(
             dialogState = dialogState,
@@ -161,6 +167,93 @@ class EntityTagPickerDialogSearchTest {
         composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertExists()
         composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_DESCRIPTION).assertExists()
         composeRule.onAllNodes(isToggleable() and hasAnyAncestor(isDialog())).assertCountEquals(0)
+    }
+
+    @Test
+    fun `TC-f29af24b-81af-4bfc-a39f-2fd918d675d1 입력한 검색어가 목록에 반영되기 전에는 결과 없음을 알리지 않는다`() {
+        var appliedQuery by mutableStateOf("")
+        composeRule.setContent {
+            DiaryTheme {
+                EntityTagPickerDialog(
+                    onDismissRequest = {},
+                    onEvent = {},
+                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
+                    uiStateProvider = { EntityTagInputUiState(appliedQuery = appliedQuery) },
+                )
+            }
+        }
+
+        composeRule.dialogSearchField().performTextInput(WORK_TAG_QUERY)
+        composeRule.waitForIdle()
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertDoesNotExist()
+
+        composeRule.runOnIdle { appliedQuery = WORK_TAG_QUERY }
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertExists()
+    }
+
+    @Test
+    fun `TC-631904f3-a51e-4b82-82f4-ae7689b81f14 결과 없음 안내가 보이는 채로 화면이 회전해도 안내가 사라지지 않는다`() {
+        // 목록을 가진 쪽은 화면 재생성에서 남으므로 복원 범위 밖에 둔다.
+        var appliedQuery by mutableStateOf("")
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            DiaryTheme {
+                EntityTagPickerDialogHost(
+                    dialogState = rememberDialogState(initialVisible = true),
+                    onEvent = { event -> if (event is EntityTagPickerEvent.ChangeQuery) appliedQuery = event.query },
+                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
+                    uiStateProvider = { EntityTagInputUiState(appliedQuery = appliedQuery) },
+                )
+            }
+        }
+        composeRule.dialogSearchField().performTextInput(WORK_TAG_QUERY)
+        composeRule.awaitEntityTagPickerRow(title = DEFAULT_PICKER_SEARCH_EMPTY_TITLE)
+
+        // 시계를 멈춘 채로는 복원이 다시 구성되지 않으므로, 복원을 마친 뒤 시계를 멈추고 대기 시간 동안의 시점을 본다.
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.dialogNodeWithText(WORK_TAG_QUERY).assertExists()
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertExists()
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertExists()
+        composeRule.mainClock.advanceTimeBy(BEFORE_APPLIED_MILLIS)
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertExists()
+        composeRule.mainClock.advanceTimeBy(AFTER_APPLIED_MILLIS)
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertExists()
+    }
+
+    @Test
+    fun `TC-bf038341-d489-4b1d-9a81-3f4a09aa0ee7 메모리 정리 뒤 복원하면 목록이 검색어를 반영하기 전에는 결과 없음을 알리지 않는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        val receivedQueryList = mutableListOf<String>()
+        lateinit var appliedQueryState: MutableState<String>
+        restorationTester.setContent {
+            // 메모리 정리 뒤에는 목록을 가진 쪽도 새로 만들어지므로 복원 범위 안에 둔다.
+            appliedQueryState = remember { mutableStateOf("") }
+
+            DiaryTheme {
+                EntityTagPickerDialogHost(
+                    dialogState = rememberDialogState(initialVisible = true),
+                    onEvent = { event -> if (event is EntityTagPickerEvent.ChangeQuery) receivedQueryList += event.query },
+                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
+                    uiStateProvider = { EntityTagInputUiState(appliedQuery = appliedQueryState.value) },
+                )
+            }
+        }
+        composeRule.dialogSearchField().performTextInput(WORK_TAG_QUERY)
+        composeRule.runOnIdle { appliedQueryState.value = WORK_TAG_QUERY }
+        composeRule.awaitEntityTagPickerRow(title = DEFAULT_PICKER_SEARCH_EMPTY_TITLE)
+        receivedQueryList.clear()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+
+        receivedQueryList.last() shouldBe WORK_TAG_QUERY
+        composeRule.dialogNodeWithText(WORK_TAG_QUERY).assertExists()
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertDoesNotExist()
+
+        composeRule.runOnIdle { appliedQueryState.value = receivedQueryList.last() }
+        composeRule.dialogNodeWithText(DEFAULT_PICKER_SEARCH_EMPTY_TITLE).assertExists()
     }
 
     @Test
@@ -317,3 +410,7 @@ class EntityTagPickerDialogSearchTest {
         }
     }
 }
+
+// 입력을 멈춘 뒤 검색어를 반영하기까지 기다리는 시간(입력 정지 대기 시간 스펙의 200밀리초)의 앞뒤다.
+private const val BEFORE_APPLIED_MILLIS = 100L
+private const val AFTER_APPLIED_MILLIS = 200L

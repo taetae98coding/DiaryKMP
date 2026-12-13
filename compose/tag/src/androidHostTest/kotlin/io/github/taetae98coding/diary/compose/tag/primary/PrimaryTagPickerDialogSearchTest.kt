@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.compose.tag.primary
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -11,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
-import androidx.test.platform.app.InstrumentationRegistry
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.compose.tag.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.tag.Tag
@@ -52,12 +52,18 @@ class PrimaryTagPickerDialogSearchTest {
     }
 
     @Test
-    fun `TC-a1b40d85-b5a8-45bd-9621-3f1393fe158d 목록을 열면 검색어 입력에 초점이 놓인다`() {
-        // 터치 모드가 아니면 대화상자가 첫 입력에 스스로 초점을 주므로, 휴대폰과 같은 터치 모드에서 확인한다.
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
-        composeRule.setPrimaryTagPickerDialogHost(tagList = listOf(Arb.tag(title = WORK_TAG_TITLE, isFinished = false).next(), Arb.tag(title = EXERCISE_TAG_TITLE, isFinished = false).next()))
+    fun `TC-516dc680-4bd1-4b64-9cf7-fdb06b458734 목록을 열어도 검색어 입력에 초점이 놓이지 않고 검색어 입력을 누르면 초점을 받는다`() {
+        val dialogState = DialogState(isVisible = false)
+        composeRule.setPrimaryTagPickerDialogHost(
+            dialogState = dialogState,
+            tagList = listOf(Arb.tag(title = WORK_TAG_TITLE, isFinished = false).next(), Arb.tag(title = EXERCISE_TAG_TITLE, isFinished = false).next()),
+        )
+
+        composeRule.runOnIdle { dialogState.show() }
         composeRule.awaitTagPickerRows()
 
+        composeRule.dialogSearchField().assertIsNotFocused()
+        composeRule.dialogSearchField().performClick()
         composeRule.dialogSearchField().assertIsFocused()
     }
 

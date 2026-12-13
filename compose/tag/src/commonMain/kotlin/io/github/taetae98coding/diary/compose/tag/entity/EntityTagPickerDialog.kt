@@ -49,6 +49,7 @@ internal fun EntityTagPickerDialog(
         modifier = modifier,
         searchFieldState = searchFieldState,
         pagingItems = tagPagingItems,
+        appliedQueryProvider = { uiStateProvider().appliedQuery },
     ) { tag, itemModifier ->
         EntityTagPickerRow(
             onEvent = onEvent,

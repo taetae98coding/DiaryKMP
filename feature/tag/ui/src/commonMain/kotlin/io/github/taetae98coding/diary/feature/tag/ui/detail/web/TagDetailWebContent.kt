@@ -18,9 +18,9 @@ import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.web.WebListEvent
 import io.github.taetae98coding.diary.compose.web.WebListUndoSnackbarEffect
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeEffect
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -28,14 +28,14 @@ internal fun TagDetailWebContent(
     id: Uuid,
     viewModelStoreProvider: ViewModelStoreProvider,
     navigateToWebDetail: (Uuid) -> Unit,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.WEB, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val webViewModel = assistedMetroViewModel<TagDetailWebViewModel, TagDetailWebViewModel.Factory> { extras -> create(tagId = id, savedStateHandle = extras.createSavedStateHandle()) }
+        val webViewModel = assistedMetroViewModel<TagDetailWebViewModel, TagDetailWebViewModel.Factory> { extras -> create(tagId = id, scopeUiState = scopeUiState, savedStateHandle = extras.createSavedStateHandle()) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val webPagingItems = webViewModel.webPagingData.collectAsLazyPagingItems()
@@ -47,11 +47,6 @@ internal fun TagDetailWebContent(
             onRestore = webViewModel::restore,
             effect = webViewModel.effect,
             snackbarHostState = snackbarHostState,
-        )
-
-        TagDetailScopeEffect(
-            onSelect = { scope -> webViewModel.select(scope = scope) },
-            state = scopeState,
         )
 
         TagDetailWebTab(

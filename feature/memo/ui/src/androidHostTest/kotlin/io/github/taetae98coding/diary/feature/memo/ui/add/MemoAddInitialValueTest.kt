@@ -268,6 +268,7 @@ private fun InitialValueMemoAddScreen(
             addRequestKey = TEST_ADD_REQUEST_KEY,
             componentVisibleProvider = { MemoAddScaffoldComponentVisible(isNavigateUpButtonVisible = true) },
             isStandalone = true,
+            isEntryFocusRequested = true,
             addViewModel = viewModels.viewModel,
             tagViewModel = viewModels.tagViewModel,
             webViewModel = viewModels.webViewModel,

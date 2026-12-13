@@ -13,7 +13,7 @@ internal fun placeShareContent(
     address: String,
 ): ShareContent.Text {
     val title = externalMapTitle(inputTitle = inputTitle, savedTitle = savedTitle)
-    val mapUri = externalMapWebUri(provider = provider, coordinate = coordinate, title = title, address = address)
+    val mapUri = externalMapWebUri(provider = provider, coordinate = coordinate, title = title, address = externalMapAddress(inputAddress = address))
 
     return ShareContent.Text(text = shareTextOf(title, address, mapUri), title = title)
 }

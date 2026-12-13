@@ -90,6 +90,21 @@ class DiaryColorInputTest {
     }
 
     @Test
+    fun `TC-c0f0cdd2-379c-4ab8-b49d-e31dd07ae25f 확인하면 카드의 선택 컬러 값이 전환을 기다리지 않고 바뀐다`() {
+        setDiaryColorInput(initialColor = Color.Black)
+
+        composeRule.onNode(hasText(BLACK_HEX, substring = true) and hasClickAction()).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextReplacement(TYPED_HEX)
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithText(DEFAULT_CONFIRM).performClick()
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.mainClock.advanceTimeByFrame()
+
+        composeRule.onNode(hasText(TYPED_HEX) and hasText(TYPED_RGB) and hasClickAction()).assertExists()
+    }
+
+    @Test
     fun `TC-f4fe4d15-5a7f-470a-9839-165a2253c5e7 취소하면 카드는 기존 컬러를 유지한다`() {
         setDiaryColorInput(initialColor = TYPED_COLOR)
 
@@ -156,6 +171,26 @@ class DiaryColorInputTest {
 
         composeRule.onNodeWithText(DEFAULT_CONFIRM).assertExists()
         composeRule.onNode(hasSetTextAction()).assert(hasText(TYPED_HEX))
+    }
+
+    @Test
+    fun `TC-585a5773-70d4-44f9-884f-63a60bc1c6f4 재생성되어도 입력 중이던 유효하지 않은 Hex가 유지된다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        setDiaryColorInput(restorationTester = restorationTester, initialColor = Color.Black)
+
+        composeRule.onNode(hasText(BLACK_HEX, substring = true) and hasClickAction()).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextReplacement(TYPED_HEX)
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).performTextReplacement(INVALID_HEX)
+        composeRule.waitForIdle()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasSetTextAction()).assert(hasText(INVALID_HEX))
+        composeRule.onNodeWithText(DEFAULT_CONFIRM).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(hasText(TYPED_HEX) and hasText(TYPED_RGB) and hasClickAction()).assertExists()
     }
 
     @Test

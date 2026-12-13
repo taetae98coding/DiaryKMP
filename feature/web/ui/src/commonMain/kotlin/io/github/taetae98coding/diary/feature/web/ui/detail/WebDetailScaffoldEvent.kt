@@ -20,6 +20,10 @@ internal sealed interface WebDetailScaffoldEvent {
 
     data object ClickViewMode : WebDetailScaffoldEvent
 
+    data class OpenOtherAppUrl(
+        val url: String,
+    ) : WebDetailScaffoldEvent
+
     data class SelectTab(
         val tab: WebDetailTab,
     ) : WebDetailScaffoldEvent

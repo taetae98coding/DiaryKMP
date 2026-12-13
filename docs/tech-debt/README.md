@@ -74,9 +74,13 @@
 | [supabase-kt의 내부 API `httpConfig`로 Ktor 플러그인을 설치함](supabase-internal-http-config.md) | 우회 | supabase-kt 3.9.0 | 공개 플러그인 API, 또는 `@SupabaseInternal` 제거 |
 | [coil의 Skia 디코더가 EXIF 방향을 무시함](coil-skia-exif-orientation.md) | 우회 | coil 3.6.3 | non-Android `SkiaImageDecoder`의 EXIF 반영 |
 | [목록·상세 배치의 상세 placeholder를 entry decorator가 감싸지 않음](list-detail-placeholder-decorator.md) | 우회 | adaptive-navigation3 1.4.0-alpha01 | placeholder가 decorator 범위를 받는 릴리스 |
+| [목록·상세 배치에서 entry의 영역을 공개 API로 알 수 없음](list-detail-pane-role-metadata.md) | 우회 | adaptive-navigation3 1.4.0-alpha01 | entry의 영역을 읽는 공개 API를 내놓는 릴리스 |
 | [navigation3의 `rememberNavBackStack`이 요소 타입을 `NavKey`로 고정함](nav-back-stack-element-type.md) | 우회 | Navigation 3 1.2.0 | 요소 타입을 받는 오버로드 |
 | [Robolectric NATIVE 픽셀 테스트를 SDK 36으로 고정함](robolectric-sdk-37-marquee-capture.md) | 우회 | Robolectric 4.18.1, Compose foundation 1.13.0 | Robolectric이나 Compose foundation 업데이트 |
 | [Compose 1.13에서 다이얼로그 입력 칸을 처음 열 때 키보드가 간헐적으로 열리지 않음](compose-dialog-keyboard-intermittent.md) | 보류 | Compose Multiplatform 1.13.0 | 고쳐진 Compose foundation |
+| [iOS 상태 표시줄 누름을 받으려고 Compose 본문마다 대신 받을 스크롤 뷰를 붙임](ios-status-bar-scroll-to-top-mirror.md) | 보류 | Compose Multiplatform 1.13.0 | Compose가 스크롤 영역을 `scrollsToTop` 대상에 올리거나 떠 있는 창을 알려 주는 공개 수단 제공 |
+| [데스크톱 WebDetail에서 웹 페이지 영역과 겹친 스낵바가 웹 페이지에 가려짐](desktop-webview-snackbar-overlap.md) | 보류 | Compose Multiplatform 1.13.0 | Compose Desktop이 `SwingPanel` 위에 Compose 내용을 겹쳐 그리는 수단 제공 |
+| [Android 파일 올리기가 고른 파일을 영구 읽기 허락으로 다시 읽음](android-file-upload-reread-copy.md) | 보류 | androidx.work, Android 문서 선택 도구 | 50MB 사본 복사의 시간과 공간이 받아들일 만한지 확인 |
 
 ### 해소
 

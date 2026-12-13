@@ -11,16 +11,11 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.compose.core.scene.LIST_DETAIL_PANE_WIDTH_FRACTION
 import io.github.taetae98coding.diary.compose.core.scene.isPaneVisible
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
-import io.github.taetae98coding.diary.feature.setting.api.SettingFileNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingGeminiNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHolidayNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHomeNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingMapNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingMcpNavKey
-import io.github.taetae98coding.diary.feature.setting.ui.file.SettingFileScaffoldComponentVisible
-import io.github.taetae98coding.diary.feature.setting.ui.file.SettingFileScreen
-import io.github.taetae98coding.diary.feature.setting.ui.file.SettingFileViewModel
-import io.github.taetae98coding.diary.feature.setting.ui.file.picker.DirectoryPickerFactory
 import io.github.taetae98coding.diary.feature.setting.ui.gemini.SettingGeminiScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.setting.ui.gemini.SettingGeminiScreen
 import io.github.taetae98coding.diary.feature.setting.ui.holiday.SettingHolidayScaffoldComponentVisible
@@ -31,15 +26,11 @@ import io.github.taetae98coding.diary.feature.setting.ui.map.SettingMapScreen
 import io.github.taetae98coding.diary.feature.setting.ui.mcp.SettingMcpScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.setting.ui.mcp.SettingMcpScreen
 
-internal fun EntryProviderScope<ScreenNavKey>.settingEntry(
-    backStack: NavBackStack<ScreenNavKey>,
-    directoryPickerFactory: DirectoryPickerFactory,
-) {
+internal fun EntryProviderScope<ScreenNavKey>.settingEntry(backStack: NavBackStack<ScreenNavKey>) {
     settingHomeEntry(backStack = backStack)
     settingHolidayEntry(backStack = backStack)
     settingMapEntry(backStack = backStack)
     settingGeminiEntry(backStack = backStack)
-    settingFileEntry(backStack = backStack, directoryPickerFactory = directoryPickerFactory)
     settingMcpEntry(backStack = backStack)
 }
 
@@ -56,7 +47,6 @@ private fun EntryProviderScope<ScreenNavKey>.settingHomeEntry(backStack: NavBack
             navigateToHoliday = { backStack.navigateToSettingDetail(SettingHolidayNavKey) },
             navigateToMap = { backStack.navigateToSettingDetail(SettingMapNavKey) },
             navigateToGemini = { backStack.navigateToSettingDetail(SettingGeminiNavKey) },
-            navigateToFile = { backStack.navigateToSettingDetail(SettingFileNavKey) },
             navigateToMcp = { backStack.navigateToSettingDetail(SettingMcpNavKey) },
             viewModel = metroViewModel(),
         )
@@ -108,27 +98,6 @@ private fun EntryProviderScope<ScreenNavKey>.settingGeminiEntry(backStack: NavBa
             },
             settingViewModel = metroViewModel(),
             modelViewModel = metroViewModel(),
-        )
-    }
-}
-
-private fun EntryProviderScope<ScreenNavKey>.settingFileEntry(
-    backStack: NavBackStack<ScreenNavKey>,
-    directoryPickerFactory: DirectoryPickerFactory,
-) {
-    entry<SettingFileNavKey>(
-        metadata = { key -> backStack.settingDetailPaneMetadata(key) },
-    ) {
-        val isListPaneVisible = isPaneVisible(role = ListDetailPaneScaffoldRole.List)
-        val viewModel = metroViewModel<SettingFileViewModel>()
-
-        SettingFileScreen(
-            navigateUp = backStack::removeLastOrNull,
-            componentVisibleProvider = {
-                SettingFileScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible)
-            },
-            directoryPicker = directoryPickerFactory.rememberDirectoryPicker(onPick = viewModel::setDirectory),
-            viewModel = viewModel,
         )
     }
 }

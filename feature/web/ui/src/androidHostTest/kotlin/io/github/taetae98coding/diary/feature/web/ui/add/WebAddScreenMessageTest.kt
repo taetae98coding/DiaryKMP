@@ -81,6 +81,7 @@ class WebAddScreenMessageTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = effectViewModel(effect = effect),
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = addTagScreenTestViewModel(),
                 )

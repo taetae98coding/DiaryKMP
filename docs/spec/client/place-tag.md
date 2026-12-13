@@ -8,7 +8,7 @@
 
 ### 연결의 의미
 
-[항목 태그 연결 공통 스펙](../common/entity-tag.md)의 `연결의 의미`는 장소에서 다음 목록에 적용된다.
+[항목 태그 연결 앱 스펙](./entity-tag.md)의 `연결의 의미`는 장소에서 다음 목록에 적용된다.
 
 - [PlaceHome 화면 스펙](./place-home.md)의 목록·지도 핀 노출 기준과 정렬
 - [SearchHome 화면 스펙](./search-home.md)의 장소 검색 결과

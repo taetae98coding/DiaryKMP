@@ -49,6 +49,7 @@ internal fun MemoAddScreen(
     addRequestKey: Uuid,
     componentVisibleProvider: () -> MemoAddScaffoldComponentVisible,
     isStandalone: Boolean,
+    isEntryFocusRequested: Boolean,
     addViewModel: MemoAddViewModel,
     tagViewModel: MemoAddTagViewModel,
     webViewModel: MemoAddWebViewModel,
@@ -75,7 +76,7 @@ internal fun MemoAddScreen(
     val selectablePagingItems = collectMemoFormSelectablePagingItems(tag = tagViewModel.selectableTagPagingData, web = webViewModel.selectableWebPagingData, contact = contactViewModel.selectableContactPagingData, place = placeViewModel.selectablePlacePagingData)
 
     MemoAddEnterEffect(addRequestKey = addRequestKey, tagViewModel = tagViewModel, webViewModel = webViewModel, contactViewModel = contactViewModel, placeViewModel = placeViewModel, placeMapViewModel = placeMapViewModel)
-    MemoAddFormEffect(scaffoldState = scaffoldState, isStandalone = isStandalone, addViewModel = addViewModel, geminiViewModel = geminiViewModel, navigateToGeminiSetting = navigateToGeminiSetting)
+    MemoAddFormEffect(scaffoldState = scaffoldState, isEntryFocusRequested = isEntryFocusRequested, addViewModel = addViewModel, geminiViewModel = geminiViewModel, navigateToGeminiSetting = navigateToGeminiSetting)
 
     MemoAddScaffold(
         state = scaffoldState,
@@ -141,12 +142,12 @@ private fun MemoAddEnterEffect(
 @Composable
 private fun MemoAddFormEffect(
     scaffoldState: MemoFormState,
-    isStandalone: Boolean,
+    isEntryFocusRequested: Boolean,
     addViewModel: MemoAddViewModel,
     geminiViewModel: MemoGeminiViewModel,
     navigateToGeminiSetting: () -> Unit,
 ) {
-    if (isStandalone) {
+    if (isEntryFocusRequested) {
         DiaryTitleInputFocusEffect(state = scaffoldState.titleState)
     }
     MemoAddScreenEffect(effect = addViewModel.effect, scaffoldState = scaffoldState)

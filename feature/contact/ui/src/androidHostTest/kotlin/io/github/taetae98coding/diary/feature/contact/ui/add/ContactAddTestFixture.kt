@@ -129,6 +129,7 @@ internal fun ComposeContentTestRule.setContactAddScreen(
                 navigateUp = navigateUp,
                 componentVisibleProvider = { componentVisible },
                 addViewModel = viewModel,
+                isEntryFocusRequested = true,
                 navigateToTagAdd = navigateToTagAdd,
                 navigateToTagDetail = {},
                 tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,

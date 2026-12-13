@@ -24,6 +24,7 @@ import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlin.uuid.Uuid
 
@@ -60,11 +61,12 @@ internal class MemoAddTagViewModel(
     val selectableTagPagingData: Flow<PagingData<Tag>> = selectablePaging.selectablePagingData.cachedIn(viewModelScope)
 
     val uiState: StateFlow<PrimaryTagInputUiState> =
-        selectionState.uiState.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileUiSubscribed,
-            initialValue = PrimaryTagInputUiState(),
-        )
+        combine(selectionState.uiState, selectablePaging.appliedQuery) { uiState, appliedQuery -> uiState.copy(appliedQuery = appliedQuery) }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileUiSubscribed,
+                initialValue = PrimaryTagInputUiState(),
+            )
 
     fun currentSelection(): PrimaryTagSelectionUiState = selectionState.selection
 

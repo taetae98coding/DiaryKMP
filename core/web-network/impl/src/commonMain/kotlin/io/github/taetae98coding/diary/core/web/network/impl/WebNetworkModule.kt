@@ -9,6 +9,7 @@ import io.github.taetae98coding.diary.core.web.network.impl.di.WebPageHttpClient
 import io.github.taetae98coding.diary.library.ktor.createPlatformHttpClientEngine
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpRedirect
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -23,4 +24,7 @@ public object WebNetworkModule {
 internal fun createWebPageHttpClient(engine: HttpClientEngine = createPlatformHttpClientEngine()): HttpClient =
     HttpClient(engine) {
         expectSuccess = false
+        install(HttpRedirect) {
+            allowHttpsDowngrade = true
+        }
     }

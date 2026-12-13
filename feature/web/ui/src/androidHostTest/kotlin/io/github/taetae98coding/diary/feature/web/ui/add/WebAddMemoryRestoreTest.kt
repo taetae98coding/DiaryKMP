@@ -86,6 +86,7 @@ class WebAddMemoryRestoreTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = remember { screenTestViewModel() },
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = tagViewModel,
                 )

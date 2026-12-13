@@ -10,6 +10,7 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.contact.TagDetailCon
 import io.github.taetae98coding.diary.feature.tag.ui.detail.memo.TagDetailMemoViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.music.TagDetailMusicViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlaceViewModel
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.web.TagDetailWebViewModel
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.core.spec.style.FunSpec
@@ -19,6 +20,7 @@ import io.kotest.property.arbitrary.next
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
@@ -77,6 +79,7 @@ class TagDetailTabSortRestorationTest : FunSpec() {
             TabCase(name = "메모", sort = ListSort.TITLE) { tagId, savedStateHandle ->
                 TagDetailMemoViewModel(
                     tagId = tagId,
+                    scopeUiState = MutableStateFlow(TagDetailScopeUiState()),
                     savedStateHandle = savedStateHandle,
                     pageTagMemoUseCase = mockk(relaxed = true),
                     finishMemoUseCase = mockk(relaxed = true),
@@ -88,6 +91,7 @@ class TagDetailTabSortRestorationTest : FunSpec() {
             TabCase(name = "웹", sort = ListSort.RECENTLY_UPDATED) { tagId, savedStateHandle ->
                 TagDetailWebViewModel(
                     tagId = tagId,
+                    scopeUiState = MutableStateFlow(TagDetailScopeUiState()),
                     savedStateHandle = savedStateHandle,
                     pageTagWebUseCase = mockk(relaxed = true),
                     deleteWebUseCase = mockk(relaxed = true),
@@ -97,6 +101,7 @@ class TagDetailTabSortRestorationTest : FunSpec() {
             TabCase(name = "장소", sort = ListSort.RECENTLY_UPDATED) { tagId, savedStateHandle ->
                 TagDetailPlaceViewModel(
                     tagId = tagId,
+                    scopeUiState = MutableStateFlow(TagDetailScopeUiState()),
                     savedStateHandle = savedStateHandle,
                     getTagPlaceListUseCase = mockk(relaxed = true),
                     pageTagPlaceUseCase = mockk(relaxed = true),
@@ -107,6 +112,7 @@ class TagDetailTabSortRestorationTest : FunSpec() {
             TabCase(name = "연락처", sort = ListSort.RECENTLY_UPDATED) { tagId, savedStateHandle ->
                 TagDetailContactViewModel(
                     tagId = tagId,
+                    scopeUiState = MutableStateFlow(TagDetailScopeUiState()),
                     savedStateHandle = savedStateHandle,
                     pageContactUseCase = mockk(relaxed = true),
                     deleteContactUseCase = mockk(relaxed = true),
@@ -116,6 +122,7 @@ class TagDetailTabSortRestorationTest : FunSpec() {
             TabCase(name = "곡", sort = ListSort.RECENTLY_UPDATED) { tagId, savedStateHandle ->
                 TagDetailMusicViewModel(
                     tagId = tagId,
+                    scopeUiState = MutableStateFlow(TagDetailScopeUiState()),
                     savedStateHandle = savedStateHandle,
                     pageMusicUseCase = mockk(relaxed = true),
                     deleteMusicUseCase = mockk(relaxed = true),

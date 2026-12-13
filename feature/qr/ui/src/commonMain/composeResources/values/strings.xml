@@ -10,11 +10,12 @@
     <string name="qr_detail_delete_button_content_description">Delete QR code</string>
     <string name="qr_detail_update_button_content_description">Update QR code</string>
     <string name="qr_detail_update_succeeded_message">QR code updated.</string>
+    <string name="qr_detail_value_too_long_message">The QR content is too long for one QR code. Please shorten it.</string>
     <string name="qr_detail_loading_content_description">Loading QR code</string>
     <string name="qr_scan_button_content_description">Scan QR code</string>
     <string name="qr_camera_permission_denied_message">Allow camera access to scan QR codes.</string>
+    <string name="qr_scan_unavailable_message">QR scanning is not available on this device.</string>
     <string name="qr_scan_title">Scan QR code</string>
-    <string name="qr_scan_zoom_ratio">%1$sx</string>
     <string name="qr_add_info_tab_content_description">Info</string>
     <string name="qr_add_qr_tab_content_description">QR</string>
     <string name="qr_format_label">Format</string>
@@ -54,7 +55,7 @@
     <string name="qr_url_empty_message">Please enter a URL.</string>
     <string name="qr_contact_name_empty_message">Please enter a name.</string>
     <string name="qr_wifi_ssid_empty_message">Please enter a network name.</string>
-    <string name="qr_coordinate_invalid_message">Select a location on the map, or enter a latitude between -90 and 90 and a longitude between -180 and 180.</string>
+    <string name="qr_coordinate_invalid_message">Enter a latitude between -90 and 90 and a longitude between -180 and 180.</string>
     <string name="qr_email_to_empty_message">Please enter a recipient.</string>
     <string name="qr_phone_number_empty_message">Please enter a phone number.</string>
     <string name="qr_event_title_empty_message">Please enter an event title.</string>

@@ -5,8 +5,10 @@ import io.github.taetae98coding.diary.core.web.network.api.datasource.WebPageRem
 import io.github.taetae98coding.diary.core.web.network.api.entity.WebPageHeaderRemoteEntity
 import io.github.taetae98coding.diary.core.web.network.impl.WebNetworkTestGraph
 import io.github.taetae98coding.diary.core.web.network.impl.createWebPageHttpClient
+import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -96,10 +98,49 @@ class WebPageRemoteDataSourceImplTest :
             actual.url shouldBe REDIRECTED_URL
             actual.body shouldBe body
         }
+
+        test("TC-4b156dc7-b92b-4d8c-9d93-ce488d71753c 보안 연결에서 일반 연결로 옮겨 가라는 응답도 따라간다") {
+            val body = "<html><body>${Arb.string().next()}</body></html>"
+            val engine =
+                MockEngine { request ->
+                    if (request.url.toString() == URL) {
+                        respond(content = "", status = HttpStatusCode.MovedPermanently, headers = headersOf(HttpHeaders.Location, DOWNGRADED_URL))
+                    } else {
+                        respond(
+                            content = body,
+                            status = HttpStatusCode.OK,
+                            headers = headersOf(HttpHeaders.ContentType, ContentType.Text.Html.toString()),
+                        )
+                    }
+                }
+            val dataSource = createDataSource(engine)
+
+            val actual = dataSource.read(url = URL, headerList = emptyList())
+
+            engine.requestHistory.map { request -> request.url.toString() } shouldBe listOf(URL, DOWNGRADED_URL)
+            actual.url shouldBe DOWNGRADED_URL
+            actual.body shouldBe body
+        }
+
+        test("TC-cdfc3ae2-0726-4aea-affe-0561d96be6a4 옮겨 가라는 응답이 한도를 넘어 이어지면 실패로 끝난다") {
+            val engine =
+                MockEngine { request ->
+                    respond(content = "", status = HttpStatusCode.Found, headers = headersOf(HttpHeaders.Location, "${request.url}next/"))
+                }
+            val dataSource = createDataSource(engine)
+
+            shouldThrowAny { dataSource.read(url = URL, headerList = emptyList()) }
+
+            engine.requestHistory.size shouldBeLessThan REDIRECT_REQUEST_CEILING
+        }
     }) {
     public companion object {
         private const val URL = "https://developer.android.com/"
         private const val REDIRECTED_URL = "https://developer.android.com/redirected/"
+        private const val DOWNGRADED_URL = "http://developer.android.com/downgraded/"
+
+        // 요청 수단의 한도 값을 단정하지 않고, 끝없이 이어지지 않는다는 것만 넉넉한 상한으로 판정한다.
+        private const val REDIRECT_REQUEST_CEILING = 100
 
         private fun createMockEngine(
             body: String = "<html></html>",

@@ -21,7 +21,7 @@ internal class IosFileUploadNotifier : FileUploadNotifier {
             }
         val request =
             UNNotificationRequest.requestWithIdentifier(
-                identifier = RESULT_NOTIFICATION_IDENTIFIER,
+                identifier = FILE_UPLOAD_RESULT_NOTIFICATION_IDENTIFIER,
                 content = content,
                 trigger = null,
             )

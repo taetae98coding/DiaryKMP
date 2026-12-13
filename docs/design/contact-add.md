@@ -6,7 +6,7 @@
 
 ## 화면 구조
 
-ContactAdd 화면은 창 너비에 따라 단독으로 표시하거나 [Contact 목록·상세 배치 디자인](./contact-list-detail.md)에 따라 연락처 목록과 함께 상세 영역에 표시한다. 메모의 연락처 입력이나 [TagDetail 연락처 탭](./tag-detail-contact.md)에서 진입한 ContactAdd 화면은 창 너비와 관계없이 단독으로 표시한다.
+ContactAdd 화면은 창 너비에 따라 단독으로 표시하거나 [Contact 목록·상세 배치 디자인](./contact-list-detail.md)에 따라 연락처 목록과 함께 상세 영역에 표시한다. 목록과 함께 표시하지 않고 창 너비와 관계없이 단독으로 표시하는 진입은 [Contact 목록·상세 배치 스펙](../spec/client/contact-list-detail.md)이 정한다.
 
 뒤로가기 버튼의 노출 조건은 [목록·상세 배치 공통 디자인](./list-detail-pane.md)의 `버튼 노출`을 따른다.
 

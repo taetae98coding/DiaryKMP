@@ -67,7 +67,7 @@ class FileEntryTest :
             backStack: List<ScreenNavKey>,
             key: ScreenNavKey,
         ): Map<String, Any> {
-            val provider = entryProvider<ScreenNavKey> { fileEntry(backStack = NavBackStack(*backStack.toTypedArray()), filePickerFactory = mockk()) }
+            val provider = entryProvider<ScreenNavKey> { fileEntry(backStack = NavBackStack(*backStack.toTypedArray()), filePickerFactory = mockk(), fileSaverFactory = mockk()) }
 
             return provider(key).metadata
         }

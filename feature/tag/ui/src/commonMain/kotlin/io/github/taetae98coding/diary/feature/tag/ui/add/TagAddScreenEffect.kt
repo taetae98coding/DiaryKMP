@@ -20,7 +20,6 @@ import kotlin.uuid.Uuid
 
 @Composable
 internal fun TagAddScreenEffect(
-    clearLink: () -> Unit,
     addedResultRequestKey: Uuid?,
     effect: Flow<TagAddEffect>,
     scaffoldState: TagFormState,
@@ -39,7 +38,6 @@ internal fun TagAddScreenEffect(
                 scaffoldState.emojiState.clearText()
                 scaffoldState.titleState.clearText()
                 scaffoldState.descriptionState.clearText()
-                clearLink()
                 scaffoldState.titleState.requestFocus()
                 coroutineScope.launch {
                     showDiaryFormAdded(

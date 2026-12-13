@@ -43,6 +43,7 @@ internal fun TagAddScreenTestTheme(
 
 internal const val DEFAULT_EMOJI_LABEL = "Emoji"
 internal const val DEFAULT_EMOJI_CONFIRM = "Confirm"
+internal const val DEFAULT_EMOJI_CANCEL = "Cancel"
 
 internal fun screenTestViewModel(effect: Flow<TagAddEffect> = emptyFlow()): TagAddViewModel {
     val viewModel = mockk<TagAddViewModel>()

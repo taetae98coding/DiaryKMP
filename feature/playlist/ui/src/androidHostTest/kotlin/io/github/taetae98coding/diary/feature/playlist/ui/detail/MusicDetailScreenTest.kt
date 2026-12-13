@@ -331,23 +331,6 @@ class MusicDetailScreenTest {
     }
 
     @Test
-    fun `TC-83e89b56-1fa9-41aa-82e3-67156043187b 외부로 열어도 입력 중이던 내용을 유지한다`() {
-        val uriHandler = mockk<UriHandler>(relaxed = true)
-        setMusicDetailScreen(uiState = contentUiState(), uriHandler = uriHandler)
-        composeRule.titleInput().performTextReplacement(EDITING_TITLE)
-        composeRule.artistInput().performTextReplacement(EDITING_ARTIST)
-        composeRule.linkInput().performTextReplacement(CHANGED_LINK)
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithContentDescription(DEFAULT_OPEN_IN_NEW_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.titleInput().assert(hasText(EDITING_TITLE))
-        composeRule.artistInput().assert(hasText(EDITING_ARTIST))
-        composeRule.linkInput().assert(hasText(CHANGED_LINK))
-    }
-
-    @Test
     fun `TC-bab1ec5b-8853-435d-bda1-5f02f6adafdf 앱 밖에서 열지 못하면 화면을 유지하고 링크를 열지 못했다고 알린다`() {
         var navigateUpCount = 0
         val uriHandler =

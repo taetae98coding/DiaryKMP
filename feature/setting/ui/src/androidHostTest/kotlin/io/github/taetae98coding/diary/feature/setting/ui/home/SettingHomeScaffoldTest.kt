@@ -8,7 +8,12 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import io.github.taetae98coding.diary.compose.core.pulltorefresh.PULL_TO_REFRESH_TEST_TAG
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
@@ -60,7 +65,6 @@ class SettingHomeScaffoldTest {
         composeRule.onNodeWithText("공휴일").assertExists()
         composeRule.onNodeWithText("지도").assertExists()
         composeRule.onNodeWithText(DEFAULT_GEMINI_ITEM_LABEL).assertExists()
-        composeRule.onNodeWithText("파일").assertExists()
         composeRule.onNodeWithText(DEFAULT_MCP_ITEM_LABEL).assertDoesNotExist()
     }
 
@@ -71,7 +75,6 @@ class SettingHomeScaffoldTest {
         composeRule.onNodeWithText(DEFAULT_HOLIDAY_ITEM_LABEL).assertExists()
         composeRule.onNodeWithText(DEFAULT_MAP_ITEM_LABEL).assertExists()
         composeRule.onNodeWithText(DEFAULT_GEMINI_ITEM_LABEL).assertExists()
-        composeRule.onNodeWithText(DEFAULT_FILE_ITEM_LABEL).assertExists()
         composeRule.onNodeWithText(DEFAULT_MCP_ITEM_LABEL).assertDoesNotExist()
     }
 
@@ -82,7 +85,6 @@ class SettingHomeScaffoldTest {
         composeRule.onNodeWithText(DEFAULT_HOLIDAY_ITEM_LABEL).assert(hasClickAction())
         composeRule.onNodeWithText(DEFAULT_MAP_ITEM_LABEL).assert(hasClickAction())
         composeRule.onNodeWithText(DEFAULT_GEMINI_ITEM_LABEL).assert(hasClickAction())
-        composeRule.onNodeWithText(DEFAULT_FILE_ITEM_LABEL).assert(hasClickAction())
         composeRule.onNodeWithText(DEFAULT_MCP_ITEM_LABEL).assert(hasClickAction())
         composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size shouldBe CLICKABLE_NODE_COUNT
     }
@@ -92,7 +94,7 @@ class SettingHomeScaffoldTest {
         setSettingHomeScaffold()
 
         displayedItemLabels() shouldBe
-            listOf(DEFAULT_HOLIDAY_ITEM_LABEL, DEFAULT_MAP_ITEM_LABEL, DEFAULT_GEMINI_ITEM_LABEL, DEFAULT_FILE_ITEM_LABEL)
+            listOf(DEFAULT_HOLIDAY_ITEM_LABEL, DEFAULT_MAP_ITEM_LABEL, DEFAULT_GEMINI_ITEM_LABEL)
     }
 
     @Test
@@ -104,7 +106,6 @@ class SettingHomeScaffoldTest {
                 DEFAULT_HOLIDAY_ITEM_LABEL,
                 DEFAULT_MAP_ITEM_LABEL,
                 DEFAULT_GEMINI_ITEM_LABEL,
-                DEFAULT_FILE_ITEM_LABEL,
                 DEFAULT_MCP_ITEM_LABEL,
             )
     }
@@ -116,6 +117,19 @@ class SettingHomeScaffoldTest {
         displayedItemLabels() shouldBe emptyList()
         composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertDoesNotExist()
         composeRule.onNodeWithText(DEFAULT_TITLE).assertExists()
+    }
+
+    @Test
+    fun `TC-ce49fb18-0c62-441a-b069-6fe3ac2d53ef 설정 목록을 당겨도 새로고침하지 않는다`() {
+        setSettingHomeScaffold()
+        val itemLabels = displayedItemLabels()
+
+        composeRule.onRoot().performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(PULL_TO_REFRESH_TEST_TAG).assertDoesNotExist()
+        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertDoesNotExist()
+        displayedItemLabels() shouldBe itemLabels
     }
 
     private fun setSettingHomeScaffold(
@@ -145,11 +159,10 @@ class SettingHomeScaffoldTest {
         private const val DEFAULT_HOLIDAY_ITEM_LABEL = "Holiday"
         private const val DEFAULT_MAP_ITEM_LABEL = "Map"
         private const val DEFAULT_GEMINI_ITEM_LABEL = "Gemini"
-        private const val DEFAULT_FILE_ITEM_LABEL = "Files"
         private const val DEFAULT_MCP_ITEM_LABEL = "MCP"
 
         private const val NAVIGATE_UP_CLICKABLE_COUNT = 1
-        private const val SETTING_ITEM_CLICKABLE_COUNT = 5
+        private const val SETTING_ITEM_CLICKABLE_COUNT = 4
         private const val CLICKABLE_NODE_COUNT = NAVIGATE_UP_CLICKABLE_COUNT + SETTING_ITEM_CLICKABLE_COUNT
     }
 }

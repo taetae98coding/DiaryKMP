@@ -27,7 +27,6 @@ import io.github.taetae98coding.diary.feature.tag.ui.link.dialogNodeWithText
 import io.github.taetae98coding.diary.feature.tag.ui.link.tagLinkPickerList
 import io.github.taetae98coding.diary.feature.tag.ui.link.tagPagingDataOf
 import io.github.taetae98coding.diary.feature.tag.ui.link.testTag
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -147,7 +146,7 @@ class TagAddScreenLinkTest {
     }
 
     @Test
-    fun `TC-5abbd749-b478-4bf4-bc7a-41acac60d31a 추가에 성공하면 고른 연결도 비운다`() {
+    fun `TC-35f428cd-40ce-44ce-a7d7-0de18fe43ea4 추가에 성공해도 고른 연결은 그대로 남는다`() {
         val effect = Channel<TagAddEffect>(capacity = Channel.BUFFERED)
         val viewModel = screenTestViewModel(effect = effect.receiveAsFlow())
         every { viewModel.add(any(), any()) } answers {
@@ -160,8 +159,7 @@ class TagAddScreenLinkTest {
         composeRule.onNodeWithContentDescription(DEFAULT_ADD_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(WORK_TAG_TITLE).assertDoesNotExist()
-        composeRule.onNodeWithText(DEFAULT_TAG_LINK_LABEL).assertExists()
+        composeRule.onNodeWithText(WORK_TAG_TITLE).assertExists()
     }
 
     @Test
@@ -184,7 +182,7 @@ class TagAddScreenLinkTest {
     }
 
     @Test
-    fun `TC-5abbd749-b478-4bf4-bc7a-41acac60d31a 추가에 성공하면 고른 연결의 식별자도 비운다`() {
+    fun `TC-35f428cd-40ce-44ce-a7d7-0de18fe43ea4 추가에 성공해도 고른 연결의 식별자는 그대로 남는다`() {
         val effect = Channel<TagAddEffect>(capacity = Channel.BUFFERED)
         val viewModel = screenTestViewModel(effect = effect.receiveAsFlow())
         val selectionUiState = MutableStateFlow(TagAddLinkSelectionUiState())
@@ -200,7 +198,7 @@ class TagAddScreenLinkTest {
         composeRule.onNodeWithContentDescription(DEFAULT_ADD_BUTTON_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
-        selectionUiState.value.linkedTagIdSet.shouldBeEmpty()
+        selectionUiState.value.linkedTagIdSet shouldBe setOf(tag.id)
     }
 
     @Test
@@ -244,6 +242,7 @@ class TagAddScreenLinkTest {
         restorationTester.setContent {
             TagAddScreenTestTheme {
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateToTagAdd = {},
                     addedResultRequestKey = null,
                     tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -297,6 +296,7 @@ class TagAddScreenLinkTest {
         composeRule.setContent {
             TagAddScreenTestTheme {
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateToTagAdd = navigateToTagAdd,
                     addedResultRequestKey = null,
                     tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -342,10 +342,6 @@ class TagAddScreenLinkTest {
             }
             every { viewModel.unlink(any()) } answers {
                 selectionUiState.value = selectionUiState.value.copy(linkedTagIdSet = selectionUiState.value.linkedTagIdSet - firstArg<Uuid>())
-                reflect()
-            }
-            every { viewModel.clear() } answers {
-                selectionUiState.value = TagAddLinkSelectionUiState()
                 reflect()
             }
 

@@ -10,9 +10,15 @@ import kotlinx.coroutines.flow.StateFlow
 
 internal suspend fun startQrScan(
     permissionManager: PermissionManager,
+    requiresCameraPermission: Boolean,
     onGranted: () -> Unit,
     onDenied: () -> Unit,
 ) {
+    if (!requiresCameraPermission) {
+        onGranted()
+        return
+    }
+
     when (permissionManager.request(Permission.CAMERA)) {
         PermissionResult.ALREADY_GRANTED, PermissionResult.GRANTED -> onGranted()
         PermissionResult.DENIED -> onDenied()
@@ -31,6 +37,7 @@ internal interface QrScanWaitingOwner {
 internal class QrScanStarter(
     private val permissionManager: PermissionManager,
     private val waitingOwner: QrScanWaitingOwner,
+    private val requiresCameraPermission: Boolean,
 ) {
     private var isStarting = false
 
@@ -63,6 +70,7 @@ internal class QrScanStarter(
         try {
             startQrScan(
                 permissionManager = permissionManager,
+                requiresCameraPermission = requiresCameraPermission,
                 onGranted = {
                     waitingOwner.clearScanWaiting()
                     onGranted()
@@ -82,4 +90,8 @@ internal class QrScanStarter(
 internal fun rememberQrScanStarter(
     permissionManager: PermissionManager,
     waitingOwner: QrScanWaitingOwner,
-): QrScanStarter = remember(permissionManager, waitingOwner) { QrScanStarter(permissionManager = permissionManager, waitingOwner = waitingOwner) }
+    requiresCameraPermission: Boolean,
+): QrScanStarter =
+    remember(permissionManager, waitingOwner, requiresCameraPermission) {
+        QrScanStarter(permissionManager = permissionManager, waitingOwner = waitingOwner, requiresCameraPermission = requiresCameraPermission)
+    }

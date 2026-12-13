@@ -111,6 +111,7 @@ private fun ComposeContentTestRule.setMemoAddScreenForContact(
                 initialDateTime = null,
                 componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                 isStandalone = true,
+                isEntryFocusRequested = true,
             )
         }
     }

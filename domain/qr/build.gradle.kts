@@ -9,6 +9,7 @@ kotlin {
                 implementation(projects.domain.account)
                 implementation(projects.domain.sync)
                 implementation(projects.library.kotlin)
+                api(libs.qrose.encoder.matrix)
                 api(libs.androidx.paging.common)
             }
         }

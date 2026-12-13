@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.memo.ui.detail
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -861,6 +862,24 @@ class MemoDetailScreenCopiedResultTest {
     }
 
     @Test
+    fun `TC-33c5f0e4-ce33-435c-85f2-2162ade9ece4 화면이 재생성되면 표시 중이던 복사 안내를 다시 표시하지 않는다`() {
+        val resultEventBus = ResultEventBus()
+        resultEventBus.sendResult(
+            resultKey = memoDetailCopiedResultKey(id = FIRST_MEMO_ID),
+            result = MemoDetailCopiedResult,
+        )
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent { CopiedResultScreen(resultEventBus = resultEventBus) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(DEFAULT_COPY_SUCCEEDED_MESSAGE).assertExists()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(DEFAULT_COPY_SUCCEEDED_MESSAGE).assertDoesNotExist()
+    }
+
+    @Test
     fun `복사본이 아닌 메모의 상세에서는 복사 성공 안내를 표시하지 않는다`() {
         val resultEventBus = ResultEventBus()
         resultEventBus.sendResult(
@@ -888,34 +907,39 @@ class MemoDetailScreenCopiedResultTest {
     }
 
     private fun setMemoDetailScreen(resultEventBus: ResultEventBus) {
-        composeRule.setContent {
-            MemoDetailScreenTestTheme(resultEventBus = resultEventBus) {
-                MemoDetailScreen(
-                    addRequestKey = TEST_ADD_REQUEST_KEY,
-                    detailViewModel = screenTestViewModel(uiState = MutableStateFlow(memoDetailUiState(id = FIRST_MEMO_ID, detail = memoDetail(MEMO_TITLE)))),
-                    tagViewModel = screenTestTagViewModel(),
-                    webViewModel = screenTestWebViewModel(),
-                    contactViewModel = screenTestContactViewModel(),
-                    placeViewModel = screenTestPlaceViewModel(),
-                    placeMapViewModel = screenTestPlaceMapViewModel(),
-                    placePickerMapViewModel = screenTestPlacePickerMapViewModel(),
-                    geminiViewModel = screenTestGeminiViewModel(),
-                    contentSharerFactory = screenTestContentSharerFactory(),
-                    navigateUp = {},
-                    navigateToCopiedMemo = {},
-                    navigateToTagAdd = {},
-                    navigateToTagDetail = {},
-                    navigateToWebAdd = {},
-                    navigateToWebDetail = {},
-                    navigateToContactAdd = {},
-                    navigateToContactDetail = {},
-                    navigateToPlaceAdd = {},
-                    navigateToPlaceDetail = {},
-                    navigateToGeminiSetting = {},
-                    componentVisibleProvider = { MemoDetailScaffoldComponentVisible() },
-                    isStandalone = true,
-                )
-            }
+        composeRule.setContent { CopiedResultScreen(resultEventBus = resultEventBus) }
+    }
+
+    @Composable
+    private fun CopiedResultScreen(resultEventBus: ResultEventBus) {
+        val detailViewModel = remember { screenTestViewModel(uiState = MutableStateFlow(memoDetailUiState(id = FIRST_MEMO_ID, detail = memoDetail(MEMO_TITLE)))) }
+
+        MemoDetailScreenTestTheme(resultEventBus = resultEventBus) {
+            MemoDetailScreen(
+                addRequestKey = TEST_ADD_REQUEST_KEY,
+                detailViewModel = detailViewModel,
+                tagViewModel = screenTestTagViewModel(),
+                webViewModel = screenTestWebViewModel(),
+                contactViewModel = screenTestContactViewModel(),
+                placeViewModel = screenTestPlaceViewModel(),
+                placeMapViewModel = screenTestPlaceMapViewModel(),
+                placePickerMapViewModel = screenTestPlacePickerMapViewModel(),
+                geminiViewModel = screenTestGeminiViewModel(),
+                contentSharerFactory = screenTestContentSharerFactory(),
+                navigateUp = {},
+                navigateToCopiedMemo = {},
+                navigateToTagAdd = {},
+                navigateToTagDetail = {},
+                navigateToWebAdd = {},
+                navigateToWebDetail = {},
+                navigateToContactAdd = {},
+                navigateToContactDetail = {},
+                navigateToPlaceAdd = {},
+                navigateToPlaceDetail = {},
+                navigateToGeminiSetting = {},
+                componentVisibleProvider = { MemoDetailScaffoldComponentVisible() },
+                isStandalone = true,
+            )
         }
     }
 

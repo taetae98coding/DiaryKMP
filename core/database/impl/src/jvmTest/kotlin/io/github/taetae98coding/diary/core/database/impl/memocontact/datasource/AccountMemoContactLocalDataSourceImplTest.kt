@@ -88,9 +88,10 @@ class AccountMemoContactLocalDataSourceImplTest :
 
         suspend fun awaitSelectableContactInvalidated(
             accountId: Uuid,
+            query: String = "",
             change: suspend () -> Unit,
         ) {
-            val pagingSource = dataSource.pageSelectableContact(accountId = accountId, query = "")
+            val pagingSource = dataSource.pageSelectableContact(accountId = accountId, query = query)
             pagingSource.load(PagingSource.LoadParams.Refresh(key = null, loadSize = PAGE_SIZE, placeholdersEnabled = false))
             val invalidated = CompletableDeferred<Unit>()
             pagingSource.registerInvalidatedCallback { invalidated.complete(Unit) }
@@ -579,6 +580,26 @@ class AccountMemoContactLocalDataSourceImplTest :
                 }
         }
 
+        test("TC-d68fd9cb-133b-45b7-babc-0dd39cc2fdfb 검색어로 좁힌 선택 목록은 설명이 바뀌면 바뀐 값으로 다시 걸러지고 연결은 바뀌지 않는다") {
+            val accountId = Arb.kotlinUuid().next()
+            val memo = memo()
+            val unmatchedDescription = "other-${Arb.nonBlankString().next()}"
+            val leavingContact = contact(name = FIRST_CONTACT_NAME).withDescription(description = SEARCH_QUERY)
+            val joiningContact = contact(name = LAST_CONTACT_NAME).withDescription(description = unmatchedDescription)
+            insertMemoWithContactList(accountId = accountId, memo = memo, contactList = listOf(leavingContact))
+            contactTransaction.upsert(accountId = accountId, contactList = listOf(joiningContact), contactTagList = emptyList())
+            loadSelectableContact(accountId = accountId, query = SEARCH_QUERY) shouldBe listOf(leavingContact)
+            val leftContact = leavingContact.withDescription(description = unmatchedDescription)
+            val joinedContact = joiningContact.withDescription(description = SEARCH_QUERY)
+
+            awaitSelectableContactInvalidated(accountId = accountId, query = SEARCH_QUERY) {
+                contactTransaction.upsert(accountId = accountId, contactList = listOf(leftContact, joinedContact), contactTagList = emptyList())
+            }
+
+            loadSelectableContact(accountId = accountId, query = SEARCH_QUERY) shouldBe listOf(joinedContact)
+            dataSource.getContactList(accountId = accountId, memoId = memo.id).contacts().first() shouldBe listOf(leftContact)
+        }
+
         test("검색어의 대소문자는 판정에 영향을 주지 않는다") {
             val accountId = Arb.kotlinUuid().next()
             val contact = contact(name = "AndroidDeveloper")
@@ -619,6 +640,8 @@ class AccountMemoContactLocalDataSourceImplTest :
                     updatedAt = Arb.secondPrecisionInstant().next(),
                     createdAt = Arb.secondPrecisionInstant().next(),
                 )
+
+        private fun ContactLocalEntity.withDescription(description: String): ContactLocalEntity = copy(detail = detail.copy(description = description))
 
         private fun contactDetail(name: String): ContactDetailLocalEntity =
             Arb

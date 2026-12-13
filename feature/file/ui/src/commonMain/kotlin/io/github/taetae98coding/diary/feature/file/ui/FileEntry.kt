@@ -32,14 +32,16 @@ import io.github.taetae98coding.diary.feature.file.ui.detail.FileDetailViewModel
 import io.github.taetae98coding.diary.feature.file.ui.home.FileHomeScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.file.ui.home.FileHomeScreen
 import io.github.taetae98coding.diary.feature.file.ui.picker.FilePickerFactory
+import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaverFactory
 
 internal fun EntryProviderScope<ScreenNavKey>.fileEntry(
     backStack: NavBackStack<ScreenNavKey>,
     filePickerFactory: FilePickerFactory,
+    fileSaverFactory: FileSaverFactory,
 ) {
     fileHomeEntry(backStack = backStack, filePickerFactory = filePickerFactory)
     fileAddEntry(backStack = backStack, filePickerFactory = filePickerFactory)
-    fileDetailEntry(backStack = backStack)
+    fileDetailEntry(backStack = backStack, fileSaverFactory = fileSaverFactory)
 }
 
 private fun EntryProviderScope<ScreenNavKey>.fileHomeEntry(
@@ -91,6 +93,7 @@ private fun FileAddDetailPlaceholder(
         SideEffect(uploadViewModel) { uploadViewModel.clearSelectedFile() }
     } else {
         FileAddScreen(
+            isEntryFocusRequested = false,
             navigateUp = {},
             componentVisibleProvider = { FileAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
             filePicker = filePickerFactory.rememberFilePicker(onPick = uploadViewModel::select),
@@ -111,6 +114,7 @@ private fun EntryProviderScope<ScreenNavKey>.fileAddEntry(
         val uploadViewModel = assistedMetroViewModel<FileAddViewModel>()
 
         FileAddScreen(
+            isEntryFocusRequested = true,
             navigateUp = backStack::removeLastOrNull,
             componentVisibleProvider = { FileAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
             filePicker = filePickerFactory.rememberFilePicker(onPick = uploadViewModel::select),
@@ -120,16 +124,21 @@ private fun EntryProviderScope<ScreenNavKey>.fileAddEntry(
     }
 }
 
-private fun EntryProviderScope<ScreenNavKey>.fileDetailEntry(backStack: NavBackStack<ScreenNavKey>) {
+private fun EntryProviderScope<ScreenNavKey>.fileDetailEntry(
+    backStack: NavBackStack<ScreenNavKey>,
+    fileSaverFactory: FileSaverFactory,
+) {
     entry<FileDetailNavKey>(
         metadata = { key -> backStack.fileListDetailPaneMetadata(key) },
     ) { key ->
         val isListPaneVisible = isPaneVisible(role = ListDetailPaneScaffoldRole.List)
+        val detailViewModel = assistedMetroViewModel<FileDetailViewModel, FileDetailViewModel.Factory> { create(id = key.id) }
 
         FileDetailScreen(
             navigateUp = backStack::removeLastOrNull,
             componentVisibleProvider = { FileDetailScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
-            detailViewModel = assistedMetroViewModel<FileDetailViewModel, FileDetailViewModel.Factory> { create(id = key.id) },
+            fileSaver = fileSaverFactory.rememberFileSaver(onResult = detailViewModel::onSaveResult),
+            detailViewModel = detailViewModel,
             accountViewModel = metroViewModel(),
         )
     }

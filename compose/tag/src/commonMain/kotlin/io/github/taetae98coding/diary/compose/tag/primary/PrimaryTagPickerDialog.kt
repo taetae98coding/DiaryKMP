@@ -49,7 +49,7 @@ internal fun PrimaryTagPickerDialog(
         modifier = modifier,
         searchFieldState = searchFieldState,
         pagingItems = tagPagingItems,
-        isSearchFocusRequested = true,
+        appliedQueryProvider = { uiStateProvider().appliedQuery },
     ) { tag, itemModifier ->
         val uiState = uiStateProvider()
 

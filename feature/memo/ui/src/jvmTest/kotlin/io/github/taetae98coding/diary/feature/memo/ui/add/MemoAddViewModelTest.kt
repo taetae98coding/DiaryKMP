@@ -114,7 +114,7 @@ class MemoAddViewModelTest : FunSpec() {
             }
         }
 
-        test("추가를 처리하는 동안 진행 상태를 유지하고 완료 후 해제한다") {
+        test("TC-684b59e1-a8bd-4eca-82eb-5f2d79e5cad1 추가를 처리하는 동안 진행 상태를 유지하고 완료 후 해제한다") {
             runTest(mainDispatcher) {
                 val detail = detail()
                 val completion = CompletableDeferred<Result<Uuid>>()

@@ -326,7 +326,9 @@ class TagDetailLinkViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    val uiState = expectMostRecentItem()
+                    uiState.linkedTagList shouldBe linkedTagList
+                    uiState.appliedQuery shouldBe SEARCH_QUERY
                     cancelAndIgnoreRemainingEvents()
                 }
             }

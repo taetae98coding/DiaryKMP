@@ -78,7 +78,7 @@ internal fun ColorPickerDialog(
                     TextButton(onClick = onDismissRequest) {
                         Text(text = stringResource(Res.string.color_picker_dialog_cancel))
                     }
-                    TextButton(onClick = { onConfirm(state.color) }) {
+                    TextButton(onClick = { onConfirm(state.editingColor) }) {
                         Text(text = stringResource(Res.string.color_picker_dialog_confirm))
                     }
                 }

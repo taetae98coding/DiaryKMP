@@ -40,8 +40,8 @@ internal class AndroidWebViewCookieDataSource(
             cookieList =
                 cookieListByUrl.values
                     .flatten()
-                    .distinctBy { cookie -> Triple(cookie.name, cookie.domain, cookie.path) },
-            siteUrlSet = cookieListByUrl.filterValues { cookieList -> cookieList.isNotEmpty() }.keys,
+                    .distinctBy { cookie -> cookie.identity() },
+            siteUrlSet = cookieListByUrl.requiredSiteUrlSet(),
         )
     }
 
@@ -56,4 +56,32 @@ internal class AndroidWebViewCookieDataSource(
     override suspend fun flush() {
         withContext(dispatcher) { cookieManager.flush() }
     }
+}
+
+private fun WebViewCookieEntity.identity(): Triple<String, String, String> = Triple(name, domain, path)
+
+// 다른 주소로 모두 찾을 수 있는 쿠키만 찾는 주소를 하나씩 빼, 남은 주소마다 그 주소로만 찾는 쿠키가 남게 한다.
+// 같은 쿠키를 찾는 주소 가운데서는 긴 주소부터 빼서 더 넓은 경로의 주소를 남긴다.
+private fun Map<String, List<WebViewCookieEntity>>.requiredSiteUrlSet(): Set<String> {
+    val identitySetByUrl =
+        filterValues { cookieList -> cookieList.isNotEmpty() }
+            .mapValues { (_, cookieList) -> cookieList.map { cookie -> cookie.identity() }.toSet() }
+            .toMutableMap()
+
+    identitySetByUrl.keys
+        .sortedWith(compareByDescending<String> { url -> url.length }.thenBy { url -> url })
+        .forEach { url ->
+            val otherIdentitySet =
+                identitySetByUrl
+                    .filterKeys { otherUrl -> otherUrl != url }
+                    .values
+                    .flatten()
+                    .toSet()
+
+            if (otherIdentitySet.containsAll(identitySetByUrl.getValue(url))) {
+                identitySetByUrl.remove(url)
+            }
+        }
+
+    return identitySetByUrl.keys
 }

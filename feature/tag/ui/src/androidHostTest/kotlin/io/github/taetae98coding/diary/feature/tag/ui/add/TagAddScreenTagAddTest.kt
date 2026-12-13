@@ -271,6 +271,7 @@ class TagAddScreenTagAddTest {
                 if (isInputScreenComposed) {
                     TagAddScreenTestTheme(resultEventBus = resultEventBus) {
                         TagAddScreen(
+                            isEntryFocusRequested = true,
                             navigateUp = {},
                             navigateToTagAdd = { tagAddCount += 1 },
                             navigateToDetail = {},
@@ -402,6 +403,7 @@ class TagAddScreenTagAddTest {
             TagAddScreenTestTheme(resultEventBus = resultEventBus) {
                 resultCollector()
                 TagAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     navigateToTagAdd = navigateToTagAdd,
                     navigateToDetail = {},
@@ -450,10 +452,6 @@ class TagAddScreenTagAddTest {
                 }
                 every { unlink(id = any()) } answers {
                     selectionUiState.value = selectionUiState.value.copy(linkedTagIdSet = selectionUiState.value.linkedTagIdSet - firstArg<Uuid>())
-                    reflect()
-                }
-                every { clear() } answers {
-                    selectionUiState.value = TagAddLinkSelectionUiState()
                     reflect()
                 }
             }

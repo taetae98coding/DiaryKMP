@@ -16,9 +16,9 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.compose.qr.QrListEvent
 import io.github.taetae98coding.diary.compose.qr.QrListUndoSnackbarEffect
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeEffect
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -26,14 +26,14 @@ internal fun TagDetailQrContent(
     id: Uuid,
     viewModelStoreProvider: ViewModelStoreProvider,
     navigateToQrDetail: (Uuid) -> Unit,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.QR, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val qrViewModel = assistedMetroViewModel<TagDetailQrViewModel, TagDetailQrViewModel.Factory> { create(tagId = id) }
+        val qrViewModel = assistedMetroViewModel<TagDetailQrViewModel, TagDetailQrViewModel.Factory> { create(tagId = id, scopeUiState = scopeUiState) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val qrPagingItems = qrViewModel.qrPagingData.collectAsLazyPagingItems()
@@ -43,11 +43,6 @@ internal fun TagDetailQrContent(
             onRestore = qrViewModel::restore,
             effect = qrViewModel.effect,
             snackbarHostState = snackbarHostState,
-        )
-
-        TagDetailScopeEffect(
-            onSelect = { scope -> qrViewModel.select(scope = scope) },
-            state = scopeState,
         )
 
         TagDetailQrTab(

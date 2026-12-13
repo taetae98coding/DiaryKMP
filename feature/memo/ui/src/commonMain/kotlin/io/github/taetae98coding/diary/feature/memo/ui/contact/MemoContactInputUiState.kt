@@ -4,4 +4,5 @@ import io.github.taetae98coding.diary.core.model.contact.ContactListItem
 
 internal data class MemoContactInputUiState(
     val selectedContactList: List<ContactListItem> = emptyList(),
+    val appliedQuery: String = "",
 )

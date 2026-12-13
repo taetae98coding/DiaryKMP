@@ -17,7 +17,7 @@
     <string name="place_map_content_description">장소 위치 지도</string>
     <string name="place_add_succeeded_message">장소가 추가되었습니다.</string>
     <string name="place_add_title_blank_message">제목을 입력해 주세요.</string>
-    <string name="place_coordinate_invalid_message">지도에서 위치를 선택하거나, 위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요.</string>
+    <string name="place_coordinate_invalid_message">위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요.</string>
     <string name="place_detail_delete_button_content_description">장소 삭제</string>
     <string name="place_detail_open_naver_map_button_content_description">네이버 지도에서 열기</string>
     <string name="place_detail_open_google_map_button_content_description">Google 지도에서 열기</string>

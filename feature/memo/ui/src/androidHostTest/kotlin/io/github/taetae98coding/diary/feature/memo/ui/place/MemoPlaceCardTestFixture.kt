@@ -3,7 +3,10 @@ package io.github.taetae98coding.diary.feature.memo.ui.place
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -158,6 +161,7 @@ internal fun ComposeContentTestRule.setMemoPlacePickerDialog(
     uiStateProvider: () -> MemoPlaceInputUiState = { uiState },
     placePagingData: Flow<PagingData<Place>> = placePagingData(placeList),
     query: String = "",
+    appliedQuery: String = query,
     onDismissRequest: () -> Unit = {},
     onPlaceSelect: (Uuid) -> Unit = {},
     onPlaceUnselect: (Uuid) -> Unit = {},
@@ -167,7 +171,7 @@ internal fun ComposeContentTestRule.setMemoPlacePickerDialog(
         DiaryTheme {
             MemoPlacePickerDialog(
                 searchFieldState = rememberDiaryPickerSearchFieldState(initialText = query),
-                uiStateProvider = uiStateProvider,
+                uiStateProvider = { uiStateProvider().copy(appliedQuery = appliedQuery) },
                 placePagingItems = remember(placePagingData) { placePagingData }.collectAsLazyPagingItems(),
                 onDismissRequest = onDismissRequest,
                 onEvent = { event ->
@@ -195,18 +199,27 @@ internal fun ComposeContentTestRule.setMemoPlacePickerDialogHost(
 ) {
     setContent {
         DiaryTheme {
+            var appliedQuery by remember { mutableStateOf("") }
+
             MemoPlacePickerDialogHost(
                 dialogState = dialogState,
                 onEvent = { event ->
                     when (event) {
                         is MemoPlacePickerEvent.Select -> onPlaceSelect(event.id)
+
                         is MemoPlacePickerEvent.ClickAdd -> onPlaceAdd()
-                        is MemoPlacePickerEvent.ChangeQuery -> onQueryChange(event.query)
+
+                        is MemoPlacePickerEvent.ChangeQuery -> {
+                            appliedQuery = event.query
+                            onQueryChange(event.query)
+                        }
+
                         is MemoPlacePickerEvent.MoveMap -> Unit
+
                         is MemoPlacePickerEvent.Unselect -> Unit
                     }
                 },
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
                 placePagingItems = remember(placePagingData) { placePagingData }.collectAsLazyPagingItems(),
             )
         }

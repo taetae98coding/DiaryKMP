@@ -30,6 +30,7 @@ import io.github.taetae98coding.diary.compose.core.scene.BottomSheetSceneStrateg
 import io.github.taetae98coding.diary.compose.core.scene.ListDetailPlaceholderStateHolder
 import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlaceholderStateHolder
 import io.github.taetae98coding.diary.compose.core.scene.rememberDiaryListDetailSceneStrategy
+import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailFocusNavEntryDecorator
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailImePaddingNavEntryDecorator
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderNavEntryDecorator
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderStateHolder
@@ -89,6 +90,7 @@ private fun rememberAppNavEntryDecorators(
         rememberRetainedValuesStoreNavEntryDecorator(),
         rememberResultEventBusNavEntryDecorator(resultEventBus),
         rememberListDetailPlaceholderNavEntryDecorator(placeholderStateHolder),
+        rememberListDetailFocusNavEntryDecorator(placeholderStateHolder),
         rememberListDetailImePaddingNavEntryDecorator(),
         rememberDiaryTopBarAlphaNavEntryDecorator(),
     )

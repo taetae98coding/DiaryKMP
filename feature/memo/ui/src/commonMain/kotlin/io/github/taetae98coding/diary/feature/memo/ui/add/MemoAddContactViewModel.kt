@@ -25,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -50,18 +51,19 @@ internal class MemoAddContactViewModel(
 
     private val selectedContactIdSet = MemoAddSelectedIdSet(savedStateHandle = savedStateHandle, key = KEY_CONTACT_ID_LIST, initialId = initialContactId)
 
+    private val selectablePaging =
+        MemoSelectablePaging { query -> pageMemoSelectableContactUseCase(parameter = query) }
+
     val uiState: StateFlow<MemoContactInputUiState> =
         selectedContactIdSet.flow
             .flatMapLatest { value -> getSelectedContactUseCase(parameter = value) }
             .map { result -> MemoContactInputUiState(selectedContactList = result.getOrNull().orEmpty()) }
+            .combine(selectablePaging.appliedQuery) { uiState, appliedQuery -> uiState.copy(appliedQuery = appliedQuery) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileUiSubscribed,
                 initialValue = MemoContactInputUiState(),
             )
-
-    private val selectablePaging =
-        MemoSelectablePaging { query -> pageMemoSelectableContactUseCase(parameter = query) }
 
     val contactPagingData: Flow<PagingData<ContactListItem>> = selectablePaging.pagingData.cachedIn(viewModelScope)
 

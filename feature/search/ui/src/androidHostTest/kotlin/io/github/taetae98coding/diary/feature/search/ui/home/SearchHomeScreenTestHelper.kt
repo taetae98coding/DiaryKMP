@@ -199,6 +199,7 @@ internal fun ComposeContentTestRule.setSearchHomeScreen(
     isShownProvider: () -> Boolean = { true },
     lifecycleOwner: LifecycleOwner? = null,
     restorationTester: StateRestorationTester? = null,
+    viewModelStoreOwner: ViewModelStoreOwner? = null,
 ) {
     resetSearchHomeViewModelFake(
         isQueryAppliedImmediately = isQueryAppliedImmediately,
@@ -211,6 +212,7 @@ internal fun ComposeContentTestRule.setSearchHomeScreen(
     )
 
     // 메모리 정리 뒤 복원을 흉내 낼 때는 복원 테스트 도구로 화면을 띄운다. 복원하면 화면 상태만 되살아나고 유형별 ViewModel은 새로 만들어진다.
+    // 화면 재생성처럼 ViewModel이 남는 경계는 ViewModel 저장소를 복원 범위 밖에서 넘겨 흉내 낸다.
     val setScreenContent: (@Composable () -> Unit) -> Unit =
         if (restorationTester != null) {
             { content -> restorationTester.setContent(content) }
@@ -220,10 +222,10 @@ internal fun ComposeContentTestRule.setSearchHomeScreen(
     setScreenContent {
         // 진입 키가 바뀌면 저장 상태와 ViewModel을 남기지 않고 화면을 새로 구성해, 화면을 떠났다가 다시 들어오거나 앱을 다시 실행한 것을 흉내 낸다.
         key(entryKeyProvider()) {
-            val viewModelStoreOwner = rememberSearchHomeTestViewModelStoreOwner()
+            val screenViewModelStoreOwner = viewModelStoreOwner ?: rememberSearchHomeTestViewModelStoreOwner()
 
             CompositionLocalProvider(
-                LocalViewModelStoreOwner provides viewModelStoreOwner,
+                LocalViewModelStoreOwner provides screenViewModelStoreOwner,
                 LocalLifecycleOwner provides (lifecycleOwner ?: LocalLifecycleOwner.current),
                 LocalMetroViewModelFactory provides searchHomeViewModelFactory,
             ) {
@@ -328,9 +330,9 @@ private fun resetSearchHomeViewModelFake(
 }
 
 @Composable
-internal fun rememberSearchHomeTestViewModelStoreOwner(): ViewModelStoreOwner =
-    remember {
-        object : ViewModelStoreOwner {
-            override val viewModelStore: ViewModelStore = ViewModelStore()
-        }
+internal fun rememberSearchHomeTestViewModelStoreOwner(): ViewModelStoreOwner = remember { searchHomeTestViewModelStoreOwner() }
+
+internal fun searchHomeTestViewModelStoreOwner(): ViewModelStoreOwner =
+    object : ViewModelStoreOwner {
+        override val viewModelStore: ViewModelStore = ViewModelStore()
     }

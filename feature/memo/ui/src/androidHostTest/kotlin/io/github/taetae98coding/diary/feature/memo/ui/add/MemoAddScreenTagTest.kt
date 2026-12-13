@@ -278,6 +278,7 @@ class MemoAddScreenTagTest {
                     initialDateTime = null,
                     componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                     isStandalone = true,
+                    isEntryFocusRequested = true,
                 )
             }
         }
@@ -490,6 +491,7 @@ class MemoAddScreenTagPickerOpenTest {
                     initialDateTime = null,
                     componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                     isStandalone = true,
+                    isEntryFocusRequested = true,
                 )
             }
         }
@@ -649,6 +651,7 @@ class MemoAddScreenTagRequestTest {
                     initialDateTime = null,
                     componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                     isStandalone = true,
+                    isEntryFocusRequested = true,
                 )
             }
         }

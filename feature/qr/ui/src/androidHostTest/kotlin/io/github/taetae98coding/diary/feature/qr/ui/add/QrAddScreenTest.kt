@@ -25,6 +25,7 @@ import io.github.taetae98coding.diary.core.testing.qr.qrDetail
 import io.github.taetae98coding.diary.feature.qr.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.qr.ui.addTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannedResult
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -67,48 +68,48 @@ class QrAddScreenTest {
 
     @Test
     @Config(qualifiers = "ko")
-    fun `TC-1f4e8b58-5a2d-4acc-84b5-405bc05b2584 카메라 권한이 이미 허용되어 있으면 QrScan 화면으로 이동한다`() {
+    fun `TC-1f4e8b58-5a2d-4acc-84b5-405bc05b2584 카메라 권한이 이미 허용되어 있으면 QR 스캐너를 연다`() {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.CAMERA)
         val registry = respondingRegistry(isGranted = true)
-        var navigateToScanCount = 0
+        var openScannerCount = 0
         setQrAddScreen(
             registry = registry,
-            navigateToScan = { navigateToScanCount += 1 },
+            openScanner = { openScannerCount += 1 },
         )
 
         composeRule.onNodeWithContentDescription(KOREAN_SCAN_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         registry.verifyLaunchCount(count = 0)
-        navigateToScanCount shouldBe 1
+        openScannerCount shouldBe 1
         composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertDoesNotExist()
     }
 
     @Test
     @Config(qualifiers = "ko")
-    fun `TC-1f4e8b58-5a2d-4acc-84b5-405bc05b2584 카메라 권한 요청을 허용하면 QrScan 화면으로 이동한다`() {
+    fun `TC-1f4e8b58-5a2d-4acc-84b5-405bc05b2584 카메라 권한 요청을 허용하면 QR 스캐너를 연다`() {
         val registry = respondingRegistry(isGranted = true)
-        var navigateToScanCount = 0
+        var openScannerCount = 0
         setQrAddScreen(
             registry = registry,
-            navigateToScan = { navigateToScanCount += 1 },
+            openScanner = { openScannerCount += 1 },
         )
 
         composeRule.onNodeWithContentDescription(KOREAN_SCAN_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
         registry.verifyLaunchCount(count = 1)
-        navigateToScanCount shouldBe 1
+        openScannerCount shouldBe 1
         composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertDoesNotExist()
     }
 
     @Test
     @Config(qualifiers = "ko")
     fun `TC-17c6fa27-e39b-491c-b584-ed87d716dadf 카메라 권한이 허용되지 않으면 화면에 머무르고 권한 안내를 표시한다`() {
-        var navigateToScanCount = 0
+        var openScannerCount = 0
         setQrAddScreen(
             registry = respondingRegistry(isGranted = false),
-            navigateToScan = { navigateToScanCount += 1 },
+            openScanner = { openScannerCount += 1 },
         )
         val detail = Arb.qrDetail(description = "description-${Arb.string().next()}").next()
         composeRule.onTitleInput().performTextInput(detail.title)
@@ -119,7 +120,7 @@ class QrAddScreenTest {
         composeRule.onNodeWithContentDescription(KOREAN_SCAN_DESCRIPTION).performClick()
         composeRule.waitForIdle()
 
-        navigateToScanCount shouldBe 0
+        openScannerCount shouldBe 0
         composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertExists()
         composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
         composeRule.onNode(hasText(KOREAN_FORMAT_LABEL) and hasClickAction()).editableText() shouldBe KOREAN_TEXT_FORMAT_NAME
@@ -152,10 +153,10 @@ class QrAddScreenTest {
     fun `TC-e1081d6e-3f9a-4da8-8f77-a928430ef54a 권한 요청에 응답하기 전에는 다시 선택해도 새 요청을 시작하지 않는다`() {
         val requestCode = slot<Int>()
         val registry = pendingRegistry(requestCode = requestCode)
-        var navigateToScanCount = 0
+        var openScannerCount = 0
         setQrAddScreen(
             registry = registry,
-            navigateToScan = { navigateToScanCount += 1 },
+            openScanner = { openScannerCount += 1 },
         )
 
         composeRule.onNodeWithContentDescription(DEFAULT_SCAN_DESCRIPTION).performClick()
@@ -167,7 +168,7 @@ class QrAddScreenTest {
         composeRule.waitForIdle()
 
         registry.verifyLaunchCount(count = 1)
-        navigateToScanCount shouldBe 1
+        openScannerCount shouldBe 1
     }
 
     @Test
@@ -210,6 +211,24 @@ class QrAddScreenTest {
 
     @Test
     @Config(qualifiers = "ko")
+    fun `TC-fdd7150a-db10-48d2-88cb-73557e638512 화면이 재생성되면 표시 중이던 QR 스캔을 열 수 없다는 안내를 다시 표시하지 않는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            QrAddScreenContent(registry = respondingRegistry(isGranted = true), isScannerAvailable = false)
+        }
+
+        composeRule.onNodeWithContentDescription(KOREAN_SCAN_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(KOREAN_SCANNER_UNAVAILABLE_MESSAGE).assertExists()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(KOREAN_SCANNER_UNAVAILABLE_MESSAGE).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "ko")
     fun `TC-40660b80-8572-44d5-a597-1be94e438bb0 권한 요청을 기다리는 동안 화면이 재생성되어도 허용 응답을 반영한다`() {
         assertResponseAppliedAfterRecreation(isGranted = true)
     }
@@ -218,6 +237,23 @@ class QrAddScreenTest {
     @Config(qualifiers = "ko")
     fun `TC-40660b80-8572-44d5-a597-1be94e438bb0 권한 요청을 기다리는 동안 화면이 재생성되어도 거부 응답을 반영한다`() {
         assertResponseAppliedAfterRecreation(isGranted = false)
+    }
+
+    @Test
+    @Config(qualifiers = "ko")
+    fun `TC-2eb55a7d-47e9-48e0-9fea-eaf35d921e80 스캐너를 열 수 없으면 화면에 머무르고 안내한다`() {
+        setQrAddScreen(registry = respondingRegistry(isGranted = true), isScannerAvailable = false)
+        val detail = Arb.qrDetail(description = "description-${Arb.string().next()}").next()
+        composeRule.onTitleInput().performTextInput(detail.title)
+        composeRule.onQrTextInput().performTextInput(detail.value)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(KOREAN_SCAN_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(KOREAN_SCANNER_UNAVAILABLE_MESSAGE).assertExists()
+        composeRule.titleInputText() shouldBe detail.title
+        composeRule.onQrTextInput().editableText() shouldBe detail.value
     }
 
     @Test
@@ -293,12 +329,12 @@ class QrAddScreenTest {
         val requestCode = slot<Int>()
         val registry = pendingRegistry(requestCode = requestCode)
         val viewModel = screenTestViewModel()
-        var navigateToScanCount = 0
+        var openScannerCount = 0
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
             QrAddScreenContent(
                 registry = registry,
-                navigateToScan = { navigateToScanCount += 1 },
+                openScanner = { openScannerCount += 1 },
                 viewModel = viewModel,
             )
         }
@@ -313,10 +349,10 @@ class QrAddScreenTest {
 
         registry.verifyLaunchCount(count = 1)
         if (isGranted) {
-            navigateToScanCount shouldBe 1
+            openScannerCount shouldBe 1
             composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertDoesNotExist()
         } else {
-            navigateToScanCount shouldBe 0
+            openScannerCount shouldBe 0
             composeRule.onNodeWithText(KOREAN_PERMISSION_DENIED_MESSAGE).assertExists()
         }
     }
@@ -324,15 +360,17 @@ class QrAddScreenTest {
     private fun setQrAddScreen(
         registry: ActivityResultRegistry,
         navigateUp: () -> Unit = {},
-        navigateToScan: () -> Unit = {},
+        openScanner: () -> Unit = {},
         resultEventBus: ResultEventBus = ResultEventBus(),
+        isScannerAvailable: Boolean = true,
     ) {
         composeRule.setContent {
             QrAddScreenContent(
                 registry = registry,
                 navigateUp = navigateUp,
-                navigateToScan = navigateToScan,
+                openScanner = openScanner,
                 resultEventBus = resultEventBus,
+                isScannerAvailable = isScannerAvailable,
             )
         }
     }
@@ -341,9 +379,10 @@ class QrAddScreenTest {
     private fun QrAddScreenContent(
         registry: ActivityResultRegistry,
         navigateUp: () -> Unit = {},
-        navigateToScan: () -> Unit = {},
+        openScanner: () -> Unit = {},
         resultEventBus: ResultEventBus = remember { ResultEventBus() },
         viewModel: QrAddViewModel = remember { screenTestViewModel() },
+        isScannerAvailable: Boolean = true,
     ) {
         val registryOwner =
             object : ActivityResultRegistryOwner {
@@ -353,8 +392,9 @@ class QrAddScreenTest {
         DiaryTheme {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
                 QrAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = navigateUp,
-                    navigateToScan = navigateToScan,
+                    scanner = remember { qrScanner(isAvailable = isScannerAvailable, onStart = openScanner) },
                     permissionManager = rememberPermissionManager(),
                     resultEventBus = resultEventBus,
                     componentVisibleProvider = { QrAddScaffoldComponentVisible() },
@@ -409,6 +449,7 @@ class QrAddScreenTest {
         private const val KOREAN_TEXT_FORMAT_NAME = "텍스트"
         private const val KOREAN_ADD_SUCCEEDED_MESSAGE = "QR이 추가되었습니다."
         private const val SNACKBAR_DISMISS_WAIT_MILLIS = 10_000L
+        private const val KOREAN_SCANNER_UNAVAILABLE_MESSAGE = "이 기기에서는 QR 스캔을 열 수 없습니다."
         private const val KOREAN_PERMISSION_DENIED_MESSAGE = "카메라 권한을 허용해야 QR을 스캔할 수 있습니다."
     }
 }

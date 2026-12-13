@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.lifecycle.Lifecycle
@@ -62,7 +63,7 @@ class SearchHomeDDayTodayTest {
             initialType = SearchHomeType.DDAY,
             isShownProvider = { isShown.value },
         )
-        assertCard(title = EXAM_TITLE, countText = "D-1")
+        assertCard(title = EXAM_TITLE, countText = D_MINUS_ONE_TEXT)
 
         composeRule.runOnIdle { isShown.value = false }
         composeRule.waitForIdle()
@@ -70,7 +71,7 @@ class SearchHomeDDayTodayTest {
         composeRule.runOnIdle { isShown.value = true }
         composeRule.waitForIdle()
 
-        assertCard(title = EXAM_TITLE, countText = "D-Day")
+        assertCard(title = EXAM_TITLE, countText = D_DAY_TEXT)
         cardTitleList() shouldBe listOf(FIRST_TITLE, EXAM_TITLE)
     }
 
@@ -82,14 +83,33 @@ class SearchHomeDDayTodayTest {
             initialType = SearchHomeType.DDAY,
             lifecycleOwner = lifecycleOwner,
         )
-        assertCard(title = EXAM_TITLE, countText = "D-1")
+        assertCard(title = EXAM_TITLE, countText = D_MINUS_ONE_TEXT)
 
         composeRule.runOnIdle { lifecycleOwner.handleLifecycleEvent(Lifecycle.Event.ON_STOP) }
         today = MARCH_20
         composeRule.runOnIdle { lifecycleOwner.handleLifecycleEvent(Lifecycle.Event.ON_START) }
         composeRule.waitForIdle()
 
-        assertCard(title = EXAM_TITLE, countText = "D-Day")
+        assertCard(title = EXAM_TITLE, countText = D_DAY_TEXT)
+        cardTitleList() shouldBe listOf(FIRST_TITLE, EXAM_TITLE)
+    }
+
+    @Test
+    fun `TC-e7db72d4-71c8-4588-a412-2ed4e6f43568 화면이 다시 만들어지면 바뀐 오늘로 카드 문구를 다시 정한다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        composeRule.setSearchHomeScreen(
+            ddayList = examResultList(),
+            initialType = SearchHomeType.DDAY,
+            restorationTester = restorationTester,
+            viewModelStoreOwner = searchHomeTestViewModelStoreOwner(),
+        )
+        assertCard(title = EXAM_TITLE, countText = D_MINUS_ONE_TEXT)
+
+        today = MARCH_20
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        assertCard(title = EXAM_TITLE, countText = D_DAY_TEXT)
         cardTitleList() shouldBe listOf(FIRST_TITLE, EXAM_TITLE)
     }
 
@@ -99,13 +119,13 @@ class SearchHomeDDayTodayTest {
             ddayList = examResultList(),
             initialType = SearchHomeType.DDAY,
         )
-        assertCard(title = EXAM_TITLE, countText = "D-1")
+        assertCard(title = EXAM_TITLE, countText = D_MINUS_ONE_TEXT)
 
         today = MARCH_20
         composeRule.mainClock.advanceTimeBy(DATE_CHANGE_WAIT_MILLIS)
         composeRule.waitForIdle()
 
-        assertCard(title = EXAM_TITLE, countText = "D-1")
+        assertCard(title = EXAM_TITLE, countText = D_MINUS_ONE_TEXT)
     }
 
     @Test
@@ -115,7 +135,7 @@ class SearchHomeDDayTodayTest {
             ddayList = listOf(exam),
             initialType = SearchHomeType.DDAY,
         )
-        assertCard(title = EXAM_TITLE, countText = "D-1")
+        assertCard(title = EXAM_TITLE, countText = D_MINUS_ONE_TEXT)
 
         composeRule.runOnIdle { updateSearchDDayResult(listOf(exam.copy(detail = exam.detail.copy(baseDate = LocalDate(year = 2026, month = 3, day = 21))))) }
         composeRule.waitForIdle()
@@ -169,5 +189,7 @@ class SearchHomeDDayTodayTest {
         const val FIRST_TITLE = "시험 가"
         const val EXAM_TITLE = "시험 수능"
         const val DATE_CHANGE_WAIT_MILLIS = 120_000L
+        const val D_MINUS_ONE_TEXT = "D-1"
+        const val D_DAY_TEXT = "D-Day"
     }
 }

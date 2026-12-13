@@ -1,5 +1,7 @@
 package io.github.taetae98coding.diary.feature.file.ui.detail
 
+import io.github.taetae98coding.diary.core.model.file.DownloadedFile
+
 internal sealed interface FileDetailEffect {
     data object TitleBlank : FileDetailEffect
 
@@ -11,11 +13,13 @@ internal sealed interface FileDetailEffect {
 
     data object UpdateFailed : FileDetailEffect
 
-    data class DownloadSucceeded(
-        val name: String,
+    data class RequestSave(
+        val file: DownloadedFile,
     ) : FileDetailEffect
 
-    data object DownloadDirectoryUnavailable : FileDetailEffect
+    data object DownloadSucceeded : FileDetailEffect
+
+    data object SaveLocationFailed : FileDetailEffect
 
     data object DownloadFailed : FileDetailEffect
 }

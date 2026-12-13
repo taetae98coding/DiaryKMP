@@ -4,7 +4,9 @@ import io.github.taetae98coding.diary.core.network.api.file.entity.ContinuedFile
 import io.github.taetae98coding.diary.core.network.api.file.entity.ContinuedFileUploadResultRemoteEntity
 import io.github.taetae98coding.diary.core.network.api.file.entity.FileRemoteEntity
 import io.github.taetae98coding.diary.core.network.api.file.exception.FileTooLargeRemoteException
+import io.github.taetae98coding.diary.library.ktor.reportRemoteResponse
 import io.ktor.http.HttpStatusCode
+import platform.Foundation.HTTPMethod
 import platform.Foundation.NSError
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSURLSessionTask
@@ -25,6 +27,27 @@ internal fun NSURLSessionTask.toResult(
 
         else -> Result.failure(IllegalStateException("File upload failed. status=$statusCode, body=$responseBody"))
     }
+}
+
+// 운영체제의 전송 수단이 받은 응답은 Ktor의 보고 플러그인을 거치지 않으므로 같은 기준으로 따로 보고한다.
+// 연결이 끊기거나 취소되어 오류로 끝난 전송은 응답을 끝까지 받지 못한 것이므로 보고하지 않는다.
+internal fun NSURLSessionTask.reportResponseFailure(
+    error: NSError?,
+    result: Result<FileRemoteEntity>,
+) {
+    val statusCode = (response as? NSHTTPURLResponse)?.statusCode?.toInt()
+    val request = originalRequest
+    val url = request?.URL
+
+    if (error != null || statusCode == null || url == null) return
+
+    reportRemoteResponse(
+        method = request.HTTPMethod.orEmpty(),
+        host = url.host.orEmpty(),
+        encodedPath = url.path.orEmpty(),
+        statusCode = statusCode,
+        unreadableCause = result.exceptionOrNull(),
+    )
 }
 
 internal fun Result<FileRemoteEntity>.toContinuedResult(name: String): ContinuedFileUploadResultRemoteEntity =

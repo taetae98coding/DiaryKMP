@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,13 +21,14 @@ import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
-import io.github.taetae98coding.diary.core.model.file.FileDownloadResult
+import io.github.taetae98coding.diary.core.model.file.DownloadedFile
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.file.nonBlankDiaryFile
-import io.github.taetae98coding.diary.domain.file.exception.FileDownloadDirectoryUnavailableException
 import io.github.taetae98coding.diary.domain.file.exception.FileNameTooLongException
 import io.github.taetae98coding.diary.domain.file.usecase.UpdateFileUseCase
 import io.github.taetae98coding.diary.feature.file.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaveResult
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.nonBlankString
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -47,8 +47,7 @@ import java.util.TimeZone
 import kotlin.time.Instant
 
 private const val KILOBYTE_SIZE = 1_024L
-private const val MESSAGE_TIMEOUT_MILLIS = 5_000L
-private const val DOWNLOAD_SUCCEEDED_PREFIX = "파일을 내려받았습니다"
+private const val REPORT_NAME = "report.pdf"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "ko-w411dp-h891dp")
@@ -295,14 +294,15 @@ class FileDetailScreenTest {
 
     @Test
     fun `TC-8a9c6995-d9cd-4082-ba1f-e2019e03b8fe 다운로드는 입력 중인 이름이 아니라 저장된 파일 이름으로 내려받는다`() {
-        val file = Arb.nonBlankDiaryFile().next().copy(name = "report.pdf")
+        val file = Arb.nonBlankDiaryFile().next().copy(name = REPORT_NAME)
         val screen = FileDetailTestScreen(mocks = FileDetailMocks(file = file))
 
         setScreen(screen = screen)
         composeRule.nameInput().performTextReplacement("memo.txt")
         composeRule.clickDownload()
 
-        screen.mocks.downloadList.map { target -> target.name } shouldBe listOf("report.pdf")
+        screen.mocks.downloadList.map { target -> target.name } shouldBe listOf(REPORT_NAME)
+        screen.mocks.saveRequestList.map { downloaded -> downloaded.name } shouldBe listOf(REPORT_NAME)
     }
 
     @Test
@@ -319,23 +319,84 @@ class FileDetailScreenTest {
     }
 
     @Test
-    fun `TC-b7301a82-d6ad-41f0-b36b-51306b263a7f 다운로드 결과를 알린다`() {
-        listOf<Pair<Result<FileDownloadResult>, String>>(
-            Result.success(FileDownloadResult(name = "report (1).pdf")) to "파일을 내려받았습니다: report (1).pdf",
-            Result.failure<FileDownloadResult>(FileDownloadDirectoryUnavailableException()) to DOWNLOAD_DIRECTORY_UNAVAILABLE,
-            Result.failure<FileDownloadResult>(IllegalStateException(FAILURE_MESSAGE)) to DOWNLOAD_FAILED,
-        ).forEach { (result, message) ->
+    fun `TC-99e66d44-9cb1-4258-ace5-471ccc5e3015 끝까지 받아 저장 창이 열리면 사용자가 고르기 전에도 진행 중 표시를 거둔다`() {
+        val screen = FileDetailTestScreen()
+        screen.mocks.saverAnswer = { null }
+
+        setScreen(screen = screen)
+        composeRule.clickDownload()
+
+        screen.mocks.saveRequestList.size shouldBe 1
+        composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertDoesNotExist()
+        listOf(DOWNLOAD_SUCCEEDED, SAVE_LOCATION_FAILED, DOWNLOAD_FAILED).forEach { message -> composeRule.textCount(message) shouldBe 0 }
+    }
+
+    @Test
+    fun `TC-af219195-6e2b-4d01-a746-e1c0b05bd4c0 저장할 곳을 고르면 고른 곳에 쓰는 동안 진행 중임을 표시하고 다시 실행해도 처리하지 않는다`() {
+        val screen = FileDetailTestScreen()
+        screen.mocks.saveAnswer = { awaitCancellation() }
+
+        setScreen(screen = screen)
+        composeRule.clickDownload()
+        composeRule.clickDownload()
+
+        composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertExists()
+        screen.mocks.downloadList.size shouldBe 1
+        screen.mocks.saveRequestList.size shouldBe 1
+        listOf(DOWNLOAD_SUCCEEDED, SAVE_LOCATION_FAILED, DOWNLOAD_FAILED).forEach { message -> composeRule.textCount(message) shouldBe 0 }
+    }
+
+    @Test
+    fun `TC-4cbb7ce1-afec-40ab-996f-c7ee4fd52696 끝까지 받으면 저장된 파일 이름을 처음 이름으로 저장 창을 한 번 연다`() {
+        val file = Arb.nonBlankDiaryFile().next().copy(name = REPORT_NAME)
+        val screen = FileDetailTestScreen(mocks = FileDetailMocks(file = file))
+        screen.mocks.saverAnswer = { null }
+
+        setScreen(screen = screen)
+        composeRule.clickDownload()
+
+        screen.mocks.saveRequestList.map { downloaded -> downloaded.name } shouldBe listOf(REPORT_NAME)
+    }
+
+    @Test
+    fun `TC-bdea0fae-415f-47e3-b022-d3966ab26e49 받지 못하면 저장 창을 열지 않는다`() {
+        val screen = FileDetailTestScreen()
+        screen.mocks.downloadAnswer = { Result.failure(IllegalStateException(FAILURE_MESSAGE)) }
+
+        setScreen(screen = screen)
+        composeRule.clickDownload()
+
+        screen.mocks.downloadList.size shouldBe 1
+        screen.mocks.saveRequestList.shouldBeEmpty()
+        composeRule.textCount(DOWNLOAD_FAILED) shouldBe 1
+    }
+
+    @Test
+    fun `TC-cf09617d-c522-4e87-8828-8c8452820ce6 다운로드 결과를 알린다`() {
+        listOf(
+            DownloadResultCase(saverAnswer = { file -> FileSaveResult.Picked(file = file, destination = Arb.alphanumericString(prefix = "destination-").next()) }, message = DOWNLOAD_SUCCEEDED),
+            DownloadResultCase(saverAnswer = { file -> FileSaveResult.Cancelled(file = file) }, message = ""),
+            DownloadResultCase(
+                saverAnswer = { file -> FileSaveResult.Picked(file = file, destination = Arb.alphanumericString(prefix = "destination-").next()) },
+                saveResult = Result.failure(IllegalStateException(FAILURE_MESSAGE)),
+                message = SAVE_LOCATION_FAILED,
+            ),
+            DownloadResultCase(downloadResult = Result.failure(IllegalStateException(FAILURE_MESSAGE)), message = DOWNLOAD_FAILED),
+        ).forEach { case ->
             val screen = FileDetailTestScreen()
-            screen.mocks.downloadAnswer = { result }
+            val downloadResult = case.downloadResult
+            if (downloadResult != null) screen.mocks.downloadAnswer = { downloadResult }
+            val saverAnswer = case.saverAnswer
+            if (saverAnswer != null) screen.mocks.saverAnswer = saverAnswer
+            screen.mocks.saveAnswer = { case.saveResult }
 
             setScreen(screen = screen)
             composeRule.clickDownload()
 
-            // 저장한 이름을 넣은 안내는 문구를 읽어 들인 뒤에 표시되므로 나타날 때까지 기다린다.
-            composeRule.waitUntil(timeoutMillis = MESSAGE_TIMEOUT_MILLIS) {
-                composeRule.onAllNodesWithText(message, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-            }
             composeRule.progressIn(DOWNLOAD_DESCRIPTION).assertDoesNotExist()
+            listOf(DOWNLOAD_SUCCEEDED, SAVE_LOCATION_FAILED, DOWNLOAD_FAILED).forEach { message ->
+                composeRule.textCount(message) shouldBe if (message == case.message) 1 else 0
+            }
         }
     }
 
@@ -442,3 +503,11 @@ private fun SemanticsNodeInteraction.fetchText(): String =
         .getOrElseNullable(SemanticsProperties.EditableText) { null }
         ?.text
         .orEmpty()
+
+// message가 비어 있으면 어떤 안내도 표시되지 않아야 한다.
+private data class DownloadResultCase(
+    val message: String,
+    val downloadResult: Result<DownloadedFile>? = null,
+    val saverAnswer: ((DownloadedFile) -> FileSaveResult)? = null,
+    val saveResult: Result<Unit> = Result.success(Unit),
+)

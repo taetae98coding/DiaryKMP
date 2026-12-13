@@ -27,6 +27,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
 import io.github.taetae98coding.diary.feature.qr.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.qr.ui.addTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -110,8 +111,9 @@ class QrAddScreenRetentionTest {
 
             DiaryTheme {
                 QrAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
-                    navigateToScan = {},
+                    scanner = remember { qrScanner() },
                     permissionManager = rememberPermissionManager(),
                     resultEventBus = remember { ResultEventBus() },
                     componentVisibleProvider = { QrAddScaffoldComponentVisible() },
@@ -183,8 +185,9 @@ class QrAddScreenRetentionTest {
         DiaryTheme {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
                 QrAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
-                    navigateToScan = {},
+                    scanner = remember { qrScanner() },
                     permissionManager = rememberPermissionManager(),
                     resultEventBus = remember { ResultEventBus() },
                     componentVisibleProvider = { QrAddScaffoldComponentVisible() },

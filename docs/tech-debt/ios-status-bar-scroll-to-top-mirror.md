@@ -1,0 +1,27 @@
+# iOS 상태 표시줄 누름을 받으려고 Compose 본문마다 대신 받을 스크롤 뷰를 붙임
+
+| 항목 | 값 |
+| --- | --- |
+| 상태 | 열림 |
+| 종류 | 보류 |
+| 기록 | 2026-12-07, taetae98coding/g4-common-ui |
+| 기준 | Compose Multiplatform 1.13.0 |
+| 해소 신호 | Compose Multiplatform이 iOS에서 Compose 스크롤 영역을 상태 표시줄 누름(`scrollsToTop`) 대상에 올리거나, 화면 위에 다이얼로그·Bottom Sheet·메뉴가 떠 있는지 알려 주는 공개 수단을 제공 |
+
+## 현상
+
+iOS는 상태 표시줄 누름을 `UIScrollView`에만 전달하는데, Compose Multiplatform의 스크롤 영역은 `UIScrollView`가 아니어서 [맨 위로 돌아가기 스펙](../spec/client/scroll-to-top.md)의 조작을 받지 못한다. 또 Compose는 화면 위에 다이얼로그·Bottom Sheet·메뉴가 떠 있는지를 그 아래 화면에 알려 주지 않는다.
+
+## 지금 처리
+
+- `compose/core/src/iosMain/kotlin/io/github/taetae98coding/diary/compose/core/systemscroll/SystemScrollTarget.kt`: 본문마다 높이 0인 `UIScrollView`를 붙이고, 자리와 맨 위 여부를 Compose 본문과 같게 맞춰 iOS가 고르게 한다.
+- 같은 파일의 `isUnderOverlay`: first responder가 루트 화면 밖에 있으면 Compose 창이 떠 있는 것으로 추정한다. Compose가 창을 루트 화면의 형제로 붙이고 first responder를 가져가는 내부 구조에 기댄다.
+- `compose/core/src/iosMain/kotlin/io/github/taetae98coding/diary/compose/core/systemscroll/SystemScroll.ios.kt`: 본문에 붙이는 `Modifier.systemScroll`의 iOS 구현. Android와 데스크톱 구현(`androidJvmMain`)은 아무것도 하지 않는다.
+
+## 해소 방법
+
+신호가 오면 대신 받을 스크롤 뷰와 first responder 추정을 지우고 Compose가 제공하는 수단으로 바꾼다. Compose Multiplatform을 올릴 때마다 iPhone에서 다이얼로그를 띄운 채 상태 표시줄을 눌러 본문이 돌아가지 않는지, 탭 바가 대신 받을 스크롤 뷰를 따라 움직이지 않는지 확인한다.
+
+## 근거
+
+- [scrollsToTop – Apple Developer](https://developer.apple.com/documentation/uikit/uiscrollview/scrollstotop)

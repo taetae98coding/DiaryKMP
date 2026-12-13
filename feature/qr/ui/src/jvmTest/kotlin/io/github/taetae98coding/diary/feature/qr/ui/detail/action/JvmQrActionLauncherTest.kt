@@ -74,7 +74,7 @@ class JvmQrActionLauncherTest :
                 "tel:010" to "tel:010",
                 "mailto:a@example.com" to "mailto:a@example.com",
                 "SMSTO:010:hi" to "sms:010?body=hi",
-                "geo:37.5665,126.978" to "https://www.google.com/maps/search/?api=1&query=37.566500%2C126.978000",
+                "geo:37.5665,126.978" to "https://maps.apple.com/?ll=37.566500,126.978000&q=37.566500,126.978000",
             ).forEach { (qrValue, expectedUri) ->
                 val launcher = JvmQrActionLauncher(dispatcher = UnconfinedTestDispatcher())
 

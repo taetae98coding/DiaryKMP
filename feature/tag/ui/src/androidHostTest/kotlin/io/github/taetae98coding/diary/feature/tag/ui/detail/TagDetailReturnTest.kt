@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.feature.tag.ui.detail
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.lifecycle.SavedStateHandle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.compose.checklist.CHECKLIST_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.checklist.ChecklistListEffect
@@ -38,6 +40,7 @@ import io.github.taetae98coding.diary.compose.web.WEB_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.web.WebListEffect
 import io.github.taetae98coding.diary.core.testing.checklist.checklistSummary
 import io.github.taetae98coding.diary.feature.tag.ui.TEST_TAG_ADD_REQUEST_KEY
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.refreshableList
 import io.github.taetae98coding.diary.feature.tag.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.tag.ui.tagContact
@@ -679,6 +682,7 @@ class TagDetailReturnTest {
                             id = FIRST_TAG_ID,
                             componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                             detailViewModel = detailViewModel,
+                            scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                             placeMapViewModel = metroViewModel(),
                             navigateToWebAdd = { leaveTo(WEB_ADD) },
                             navigateToWebDetail = { leaveTo(WEB_DETAIL) },

@@ -671,6 +671,7 @@ class MemoAddScreenPlaceMapTest {
                                 initialDateTime = null,
                                 componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                                 isStandalone = true,
+                                isEntryFocusRequested = true,
                             )
                         }
                     }

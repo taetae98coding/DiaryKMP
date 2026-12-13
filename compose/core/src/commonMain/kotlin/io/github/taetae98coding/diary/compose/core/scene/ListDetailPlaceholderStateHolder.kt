@@ -17,11 +17,14 @@ import androidx.navigation3.runtime.NavEntryDecorator
  * 목록·상세 배치의 상세 placeholder는 NavEntry가 아니어서 entry decorator가 감싸지 않으므로,
  * 그대로 두면 placeholder의 저장 상태는 placeholder가 화면에서 빠질 때 사라지고 ViewModel은 앱 전체 범위에 남는다.
  * 목록 entry의 contentKey마다 저장 상태와 ViewModelStore를 따로 두고, 목록 entry가 back stack에서 빠질 때 함께 비운다.
+ * [ListDetailFocusNavEntryDecorator]가 entry에 하는 초점 추적도 placeholder에는 이 holder가 대신 한다.
  */
 public class ListDetailPlaceholderStateHolder internal constructor(
     private val saveableStateHolder: SaveableStateHolder,
     private val viewModelStoreProvider: ViewModelStoreProvider,
 ) {
+    internal val focusState: ListDetailFocusState = ListDetailFocusState()
+
     public fun removeState(listContentKey: Any) {
         val key = placeholderKey(listContentKey)
 
@@ -39,7 +42,9 @@ public class ListDetailPlaceholderStateHolder internal constructor(
         saveableStateHolder.SaveableStateProvider(key = key) {
             val viewModelStoreOwner = rememberViewModelStoreOwner(key = key, provider = viewModelStoreProvider)
 
-            CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner, content = content)
+            CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
+                focusState.DetailAreaFocusScope(key = key, content = content)
+            }
         }
     }
 }

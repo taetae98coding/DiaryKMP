@@ -14,6 +14,8 @@ import io.github.taetae98coding.diary.domain.memo.usecase.AddMemoContactUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.GetMemoContactUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.PageMemoSelectableContactUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.RemoveMemoContactUseCase
+import io.github.taetae98coding.diary.library.coroutines.flow.INPUT_IDLE_DELAY
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.core.spec.style.FunSpec
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -333,6 +336,59 @@ class MemoContactViewModelTest : FunSpec() {
             }
         }
 
+        test("TC-3a355d5c-6acc-4813-a7b5-461fbd441eb0 입력하는 동안에는 다시 조회하지 않고 입력을 멈추면 마지막 검색어로 조회한다") {
+            runTest(mainDispatcher) {
+                val typingQuery = Arb.alphanumericString(prefix = "Typing").next()
+                val searchQuery = Arb.alphanumericString(prefix = "Search").next()
+                val pageMemoSelectableContactUseCase = mockk<PageMemoSelectableContactUseCase>()
+                every { pageMemoSelectableContactUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.empty()))
+                val viewModel = viewModel(pageMemoSelectableContactUseCase = pageMemoSelectableContactUseCase)
+
+                viewModel.contactPagingData.test {
+                    advanceUntilIdle()
+                    viewModel.updateQuery(typingQuery)
+                    advanceTimeBy(INPUT_IDLE_DELAY / 2)
+                    viewModel.updateQuery(searchQuery)
+                    advanceTimeBy(INPUT_IDLE_DELAY / 2)
+
+                    verify(exactly = 0) { pageMemoSelectableContactUseCase(parameter = typingQuery) }
+                    verify(exactly = 0) { pageMemoSelectableContactUseCase(parameter = searchQuery) }
+
+                    advanceUntilIdle()
+
+                    verify(exactly = 1) { pageMemoSelectableContactUseCase(parameter = searchQuery) }
+                    verify(exactly = 0) { pageMemoSelectableContactUseCase(parameter = typingQuery) }
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+        test("TC-29cb9419-1930-4017-9c59-0b0b3c57a2ba 검색어를 비우거나 공백만 남기면 기다리지 않고 곧바로 반영한다") {
+            listOf("", BLANK_QUERY).forEach { clearedQuery ->
+                runTest(mainDispatcher) {
+                    val requestedQueryList = mutableListOf<String>()
+                    val pageMemoSelectableContactUseCase = mockk<PageMemoSelectableContactUseCase>()
+                    every { pageMemoSelectableContactUseCase(parameter = any()) } answers {
+                        requestedQueryList += firstArg<String>()
+                        flowOf(Result.success(PagingData.empty()))
+                    }
+                    val viewModel = viewModel(pageMemoSelectableContactUseCase = pageMemoSelectableContactUseCase)
+
+                    viewModel.contactPagingData.test {
+                        viewModel.updateQuery(SEARCH_QUERY)
+                        advanceUntilIdle()
+                        requestedQueryList.last() shouldBe SEARCH_QUERY
+
+                        viewModel.updateQuery(clearedQuery)
+                        runCurrent()
+
+                        requestedQueryList.last() shouldBe clearedQuery
+                        cancelAndIgnoreRemainingEvents()
+                    }
+                }
+            }
+        }
+
         test("TC-073c5c69-bb62-4817-9055-1eb79103686f 검색어를 바꿔 다시 조회하다 실패하면 이전 연락처을 남기지 않고 빈 목록을 노출한다") {
             runTest(mainDispatcher) {
                 val contactList = List(2) { contact() }
@@ -366,7 +422,7 @@ class MemoContactViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    expectMostRecentItem() shouldBe MemoContactInputUiState(selectedContactList = connectedContactList, appliedQuery = SEARCH_QUERY)
                     cancelAndIgnoreRemainingEvents()
                 }
             }
@@ -394,6 +450,7 @@ class MemoContactViewModelTest : FunSpec() {
 
     public companion object {
         private const val SEARCH_QUERY = "Wiki"
+        private const val BLANK_QUERY = "   "
 
         private fun contact(): ContactListItem =
             Arb

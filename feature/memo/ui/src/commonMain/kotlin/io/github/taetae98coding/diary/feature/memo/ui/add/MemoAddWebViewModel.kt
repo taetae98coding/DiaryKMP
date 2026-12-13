@@ -25,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -50,18 +51,19 @@ internal class MemoAddWebViewModel(
 
     private val selectedWebIdSet = MemoAddSelectedIdSet(savedStateHandle = savedStateHandle, key = KEY_WEB_ID_LIST, initialId = initialWebId)
 
+    private val selectablePaging =
+        MemoSelectablePaging { query -> pageMemoSelectableWebUseCase(parameter = query) }
+
     val uiState: StateFlow<MemoWebInputUiState> =
         selectedWebIdSet.flow
             .flatMapLatest { value -> getSelectedWebUseCase(parameter = value) }
             .map { result -> MemoWebInputUiState(selectedWebList = result.getOrNull().orEmpty()) }
+            .combine(selectablePaging.appliedQuery) { uiState, appliedQuery -> uiState.copy(appliedQuery = appliedQuery) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileUiSubscribed,
                 initialValue = MemoWebInputUiState(),
             )
-
-    private val selectablePaging =
-        MemoSelectablePaging { query -> pageMemoSelectableWebUseCase(parameter = query) }
 
     val webPagingData: Flow<PagingData<Web>> = selectablePaging.pagingData.cachedIn(viewModelScope)
 

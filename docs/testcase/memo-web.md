@@ -2,7 +2,7 @@
 
 기준 스펙: [메모 웹 앱 스펙](../spec/client/memo-web.md), [메모 웹 스펙](../spec/common/memo-web.md)
 
-이 문서에서 `domain > 연결된 웹 항목의 정렬`, `domain > 연결의 의미`, `data > 메모별 웹 항목 표시` 절은 [메모 웹 앱 스펙](../spec/client/memo-web.md)이, `data > 연결의 저장` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 내려받기 순서와 표시`, `data > 동기화`, `domain > 연결의 성질`, `domain > 연결할 수 있는 항목`, `domain > 연결된 항목의 조회`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. 나머지 케이스의 절은 [메모 웹 스펙](../spec/common/memo-web.md)이 소유한다.
+이 문서에서 `domain > 연결된 웹 항목의 정렬`, `domain > 연결의 의미`, `data > 메모별 웹 항목 표시` 절은 [메모 웹 앱 스펙](../spec/client/memo-web.md)이, `data > 연결의 저장`, `data > 연결된 항목의 조회`, `data > 내려받기 순서와 표시` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 동기화`, `domain > 연결의 성질`, `domain > 연결할 수 있는 항목`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. 나머지 케이스의 절은 [메모 웹 스펙](../spec/common/memo-web.md)이 소유한다.
 
 서버가 계정과 연결되지 않은 항목을 가리키는 연결을 받아들이지 않는 것은 [데이터 동기화 테스트 케이스](./data-sync.md)의 `TC-d0f9a9e3-564c-4cfe-85ac-0b73339e2903`가 연결 종류별로 다룬다.
 
@@ -87,7 +87,7 @@
 
 ### TC-64fc31a2-f638-495f-a203-b0497272caef: 삭제된 웹 항목은 메모의 연결된 웹 항목 조회에서 빠진다
 
-- 근거: `domain > 연결된 항목의 조회`
+- 근거: `data > 연결된 항목의 조회`
 - Given: 한 메모에 삭제되지 않은 웹 항목과 삭제된 웹 항목이 각각 해제되지 않은 연결로 연결되어 있다.
 - When: 그 메모에 연결된 웹 항목을 조회한다.
 - Then: 삭제되지 않은 웹 항목만 조회되고 삭제된 웹 항목은 조회되지 않는다.

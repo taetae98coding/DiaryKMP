@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.feature.playlist.ui.form
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -40,7 +41,10 @@ internal fun MusicForm(
         EntityTagInput(
             onTagClick = { id -> onEvent(EntityTagInputEvent.ClickTag(id = id)) },
             onAddClick = { onEvent(EntityTagInputEvent.ClickAdd) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = DiaryTheme.dimens.floatingActionButtonClearance - DiaryTheme.dimens.screenVerticalPadding),
             uiStateProvider = tagUiStateProvider,
         )
     }

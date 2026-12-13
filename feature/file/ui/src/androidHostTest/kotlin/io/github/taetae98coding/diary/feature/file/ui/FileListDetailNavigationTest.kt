@@ -21,9 +21,11 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -83,6 +85,7 @@ import io.github.taetae98coding.diary.feature.file.ui.home.FileHomeUiState
 import io.github.taetae98coding.diary.feature.file.ui.home.FileHomeUploadViewModel
 import io.github.taetae98coding.diary.feature.file.ui.home.FileHomeViewModel
 import io.github.taetae98coding.diary.feature.file.ui.picker.AndroidFilePickerFactory
+import io.github.taetae98coding.diary.feature.file.ui.saver.AndroidFileSaverFactory
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -144,6 +147,15 @@ class FileListDetailNavigationTest {
     @After
     fun tearDown() {
         pagingScope.cancel()
+    }
+
+    @Test
+    fun `TC-42d38c39-4f72-4ad0-89eb-a9cf8b1198d9 선택이 없을 때 상세 영역의 FileAdd는 진입할 때 입력 초점을 두지 않는다`() {
+        setFileNavDisplay(fileList = listOf(testFile()))
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertExists()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
     }
 
     @Test
@@ -862,7 +874,7 @@ class FileListDetailNavigationTest {
                         entryProvider =
                             entryProvider {
                                 entry<NavigationTestMoreNavKey> { Text(text = MORE_CONTENT) }
-                                fileEntry(backStack = backStack, filePickerFactory = AndroidFilePickerFactory())
+                                fileEntry(backStack = backStack, filePickerFactory = AndroidFilePickerFactory(), fileSaverFactory = AndroidFileSaverFactory())
                             },
                     )
                 }

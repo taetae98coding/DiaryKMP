@@ -73,6 +73,7 @@ internal fun playlistHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>)
                 val tagAddRequestKey = rememberResultRequestKey()
 
                 MusicAddScreen(
+                    isEntryFocusRequested = false,
                     navigateUp = {},
                     navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
                     navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
@@ -93,6 +94,7 @@ private fun EntryProviderScope<ScreenNavKey>.musicAddEntry(backStack: NavBackSta
         val tagAddRequestKey = rememberResultRequestKey()
 
         MusicAddScreen(
+            isEntryFocusRequested = true,
             navigateUp = backStack::removeLastOrNull,
             navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
             navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },

@@ -6,7 +6,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import io.github.taetae98coding.diary.core.file.impl.di.AppFileDirectory
 import io.github.taetae98coding.diary.core.file.impl.di.AppFileDirectoryName
-import io.github.taetae98coding.diary.core.file.impl.di.FileDownloadDefaultDirectory
+import io.github.taetae98coding.diary.core.file.impl.di.FileDownloadTemporaryDirectory
 import io.github.taetae98coding.diary.library.applicationsupport.applicationSupportDirectory
 import io.github.taetae98coding.diary.library.applicationsupport.userHomeDirectory
 import java.nio.file.Path
@@ -25,11 +25,11 @@ public object JvmFileModule {
             .toString()
 
     @Provides
-    @FileDownloadDefaultDirectory
-    internal fun providesFileDownloadDefaultDirectory(): String =
-        resolveFileDownloadDefaultDirectory(userHome = userHomeDirectory())
-            .toAbsolutePath()
-            .toString()
+    @FileDownloadTemporaryDirectory
+    internal fun providesFileDownloadTemporaryDirectory(
+        @AppFileDirectory
+        appFileDirectory: String,
+    ): String = resolveFileDownloadTemporaryDirectory(appFileDirectory = Path.of(appFileDirectory)).toString()
 }
 
 internal fun resolveAppFileDirectory(
@@ -37,6 +37,6 @@ internal fun resolveAppFileDirectory(
     directoryName: String,
 ): Path = applicationSupportDirectory(directoryName = directoryName, userHome = userHome)
 
-internal fun resolveFileDownloadDefaultDirectory(userHome: Path): Path = userHome.resolve(DOWNLOADS_DIRECTORY_NAME)
+internal fun resolveFileDownloadTemporaryDirectory(appFileDirectory: Path): Path = appFileDirectory.resolve(DOWNLOAD_TEMPORARY_DIRECTORY_NAME)
 
-private const val DOWNLOADS_DIRECTORY_NAME = "Downloads"
+private const val DOWNLOAD_TEMPORARY_DIRECTORY_NAME = "DownloadTemporary"

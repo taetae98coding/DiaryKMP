@@ -2,8 +2,9 @@ package io.github.taetae98coding.diary.core.testing.file
 
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
-import io.github.taetae98coding.diary.core.model.file.FileDownloadDirectory
+import io.github.taetae98coding.diary.core.model.file.DownloadedFile
 import io.github.taetae98coding.diary.core.model.file.FileUploadState
+import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.property.Arb
@@ -22,12 +23,13 @@ public fun Arb.Companion.diaryFileDetail(): Arb<DiaryFileDetail> =
         )
     }
 
-public fun Arb.Companion.fileDownloadDirectory(): Arb<FileDownloadDirectory> =
+public fun Arb.Companion.downloadedFile(): Arb<DownloadedFile> =
     arbitrary {
-        FileDownloadDirectory(
-            uri = Arb.string().bind(),
-            name = Arb.string().bind(),
-            bookmark = Arb.string().bind(),
+        val name = Arb.alphanumericString(prefix = "file-").bind()
+
+        DownloadedFile(
+            path = "${Arb.alphanumericString(prefix = "temporary-").bind()}/$name",
+            name = name,
         )
     }
 

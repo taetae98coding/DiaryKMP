@@ -48,8 +48,6 @@ internal class IosContentSharer(
     private val viewController: UIViewController,
     private val dispatcher: CoroutineDispatcher,
 ) : ContentSharer {
-    override fun isFileSupported(type: ShareFileType): Boolean = true
-
     override suspend fun share(content: ShareContent): ShareResult {
         val items = content.activityItems()
         // 화면 위에 이미 띄운 창이 있으면 그 창이 새 화면을 띄워야 한다. 창에 붙지 않은 화면은 띄워도 완료를 알리지 않는다.

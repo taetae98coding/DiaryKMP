@@ -46,7 +46,6 @@ internal fun ContactDetailScaffold(
     uiStateProvider: () -> ContactDetailUiState = { ContactDetailUiState.Loading },
     tagUiStateProvider: () -> EntityTagInputUiState = { EntityTagInputUiState() },
     componentVisibleProvider: () -> ContactDetailScaffoldComponentVisible = { ContactDetailScaffoldComponentVisible() },
-    isShareSupported: Boolean = false,
     tabContent: @Composable (ContactDetailTab) -> Unit,
 ) {
     Scaffold(
@@ -56,7 +55,6 @@ internal fun ContactDetailScaffold(
                 onEvent = onEvent,
                 uiStateProvider = uiStateProvider,
                 componentVisibleProvider = componentVisibleProvider,
-                isShareSupported = isShareSupported,
             )
         },
         snackbarHost = { SnackbarHost(hostState = state.snackbarHostState) },

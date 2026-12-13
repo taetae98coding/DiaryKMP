@@ -145,7 +145,7 @@ class QrScanScreenTest {
     fun `TC-3a0e5054-119a-4651-9923-d44c8fede819 QR을 읽은 뒤 재생성되어도 다시 넘기지 않는다`() {
         val value = Arb.qrDetail().next().value
         val readList = mutableListOf<String>()
-        val previewContent = TestQrScanCameraPreviewContent(control = mockk(relaxed = true), isCameraVisible = false)
+        val previewContent = TestQrScanCameraPreviewContent()
         val restorationTester = StateRestorationTester(composeRule)
         val store = ManagedRetainedValuesStore()
         restorationTester.setContent {

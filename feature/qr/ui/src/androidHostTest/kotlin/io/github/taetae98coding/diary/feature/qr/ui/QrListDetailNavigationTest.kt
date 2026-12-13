@@ -25,6 +25,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -97,6 +98,9 @@ import io.github.taetae98coding.diary.feature.qr.ui.home.QrHomeViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.home.qrPagingDataOf
 import io.github.taetae98coding.diary.feature.qr.ui.home.testQr
 import io.github.taetae98coding.diary.feature.qr.ui.scan.AndroidQrScanCameraPreviewContent
+import io.github.taetae98coding.diary.feature.qr.ui.scan.DeviceQrScannerFactory
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannerFactory
+import io.github.taetae98coding.diary.feature.qr.ui.scan.ScanScreenQrScannerFactory
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -140,6 +144,15 @@ class QrListDetailNavigationTest {
     @Before
     fun setUp() {
         resetAndroidUiDispatcher()
+    }
+
+    @Test
+    fun `TC-aff874e1-a064-4441-93c4-76fea080af6f 선택이 없을 때 상세 영역의 QR 추가는 진입할 때 입력 초점을 두지 않는다`() {
+        setQrNavDisplay(qrList = listOf(testQr(titlePrefix = LIST_PREFIX)))
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertExists()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
     }
 
     @Test
@@ -376,7 +389,7 @@ class QrListDetailNavigationTest {
     }
 
     @Test
-    fun `TC-1976a6bb-5dd0-4256-a91e-da1ee3230f45 선택 전 QR 추가에서 연 QR 스캔은 단독으로 표시하고 돌아오면 같은 배치로 돌아온다`() {
+    fun `TC-1976a6bb-5dd0-4256-a91e-da1ee3230f45 선택 전 QR 추가에서 연 QrScan 화면은 단독으로 표시하고 돌아오면 같은 배치로 돌아온다`() {
         val qr = testQr(titlePrefix = LIST_PREFIX)
         setQrNavDisplay(qrList = listOf(qr))
 
@@ -396,7 +409,7 @@ class QrListDetailNavigationTest {
     }
 
     @Test
-    fun `TC-1976a6bb-5dd0-4256-a91e-da1ee3230f45 QR 상세에서 연 QR 스캔은 단독으로 표시하고 돌아오면 같은 QR 상세가 놓인 배치로 돌아온다`() {
+    fun `TC-1976a6bb-5dd0-4256-a91e-da1ee3230f45 QR 상세에서 연 QrScan 화면은 단독으로 표시하고 돌아오면 같은 QR 상세가 놓인 배치로 돌아온다`() {
         val qr = testQr(titlePrefix = LIST_PREFIX)
         setQrNavDisplay(qrList = listOf(qr))
         selectQr(qr)
@@ -422,6 +435,21 @@ class QrListDetailNavigationTest {
         openQrScan()
 
         composeRule.runOnIdle { backStack.navigateUpWithQrScannedValue(resultEventBus = resultEventBus, value = SCANNED_VALUE) }
+        composeRule.waitForIdle()
+
+        backStack.toList() shouldBe listOf(QrListDetailMoreNavKey, QrHomeNavKey)
+        composeRule.onNode(card(qr)).assertExists()
+        assertAddOnDetailPane()
+        composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
+        composeRule.qrTextInputText() shouldBe SCANNED_VALUE
+    }
+
+    @Test
+    fun `TC-64b617f5-fa25-4fc0-b4fd-d3d1b1482067 선택 전 QR 추가에서 기기의 QR 스캐너가 읽은 값을 넘기면 배치를 그대로 두고 상세 영역의 QR 추가에 반영한다`() {
+        val qr = testQr(titlePrefix = LIST_PREFIX)
+        setQrNavDisplay(qrList = listOf(qr), qrScannerFactory = DeviceQrScannerFactory(scannedValue = SCANNED_VALUE))
+
+        composeRule.onNode(hasContentDescription(DEFAULT_SCAN_DESCRIPTION) and hasClickAction()).performClick()
         composeRule.waitForIdle()
 
         backStack.toList() shouldBe listOf(QrListDetailMoreNavKey, QrHomeNavKey)
@@ -761,6 +789,7 @@ class QrListDetailNavigationTest {
     private fun setQrNavDisplay(
         qrList: List<Qr>,
         tag: Tag? = null,
+        qrScannerFactory: QrScannerFactory = ScanScreenQrScannerFactory,
     ) {
         homeQrList = qrList
         homePagingData.value = qrPagingDataOf(qrList)
@@ -790,6 +819,7 @@ class QrListDetailNavigationTest {
                                 qrEntry(
                                     backStack = backStack,
                                     cameraPreviewContent = AndroidQrScanCameraPreviewContent(),
+                                    qrScannerFactory = qrScannerFactory,
                                     qrActionLauncherFactory = AndroidQrActionLauncherFactory(),
                                     contentSharerFactory = testContentSharerFactory(),
                                     qrCodePngEncoder = testQrCodePngEncoder(),
@@ -837,6 +867,7 @@ class QrListDetailNavigationTest {
                                 qrEntry(
                                     backStack = restorableBackStack,
                                     cameraPreviewContent = AndroidQrScanCameraPreviewContent(),
+                                    qrScannerFactory = ScanScreenQrScannerFactory,
                                     qrActionLauncherFactory = AndroidQrActionLauncherFactory(),
                                     contentSharerFactory = testContentSharerFactory(),
                                     qrCodePngEncoder = testQrCodePngEncoder(),

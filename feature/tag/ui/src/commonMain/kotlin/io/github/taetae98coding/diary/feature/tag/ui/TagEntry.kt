@@ -47,6 +47,8 @@ import io.github.taetae98coding.diary.feature.tag.ui.add.TagAddScaffoldComponent
 import io.github.taetae98coding.diary.feature.tag.ui.add.TagAddScreen
 import io.github.taetae98coding.diary.feature.tag.ui.detail.TagDetailScreen
 import io.github.taetae98coding.diary.feature.tag.ui.detail.TagDetailViewModel
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.rememberTagDetailScopeViewModelKey
 import io.github.taetae98coding.diary.feature.tag.ui.finished.TagFinishedListScreen
 import io.github.taetae98coding.diary.feature.tag.ui.home.ScrollToFirstTagOnReselectEffect
 import io.github.taetae98coding.diary.feature.tag.ui.home.TagHomeScaffoldComponentVisible
@@ -132,6 +134,7 @@ private fun TagAddDetailPlaceholder(backStack: NavBackStack<ScreenNavKey>) {
     val tagAddRequestKey = rememberResultRequestKey()
 
     TagAddScreen(
+        isEntryFocusRequested = false,
         navigateUp = {},
         navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
         navigateToDetail = { id -> backStack.navigateToTagDetail(id) },
@@ -172,6 +175,7 @@ private fun EntryProviderScope<ScreenNavKey>.tagAddEntry(backStack: NavBackStack
         val tagAddRequestKey = rememberResultRequestKey()
 
         TagAddScreen(
+            isEntryFocusRequested = true,
             navigateUp = { backStack.removeLastOrNull() },
             navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
             navigateToDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id)) },
@@ -221,6 +225,7 @@ private fun EntryProviderScope<ScreenNavKey>.tagDetailEntry(backStack: NavBackSt
             componentVisibleProvider = { backStack.tagDetailScaffoldComponentVisible(key = navKey, isListPaneVisible = isListPaneVisible) },
             // 목록에서 다른 태그를 고르면 같은 화면이 대상만 바꿔 이어지므로, 대상마다 따로 ViewModel을 둔다.
             detailViewModel = assistedMetroViewModel<TagDetailViewModel, TagDetailViewModel.Factory>(key = "TagDetailViewModel:${navKey.id}") { create(id = navKey.id) },
+            scopeViewModel = assistedMetroViewModel<TagDetailScopeViewModel>(key = rememberTagDetailScopeViewModelKey(id = navKey.id)),
             placeMapViewModel = metroViewModel(),
         )
     }

@@ -18,6 +18,7 @@ import io.github.taetae98coding.diary.domain.tag.usecase.AddTagLinkUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.GetLinkedTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.PageTagLinkSelectableTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.RemoveTagLinkUseCase
+import io.github.taetae98coding.diary.feature.core.paging.refreshFailedPagingData
 import io.github.taetae98coding.diary.feature.tag.ui.link.TagLinkInputUiState
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import io.github.taetae98coding.diary.library.coroutines.flow.debounceSearchQuery
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -50,9 +52,10 @@ internal class TagDetailLinkViewModel(
 
     private val query = MutableStateFlow("")
 
+    private val appliedQuery: Flow<String> = query.debounceSearchQuery()
+
     val tagPagingData: Flow<PagingData<Tag>> =
-        query
-            .debounceSearchQuery()
+        appliedQuery
             .flatMapLatest { value ->
                 pageTagLinkSelectableTagUseCase(parameter = PageTagLinkSelectableTagUseCase.Parameter(fromTagId = id, query = value))
             }.map { result -> result.getOrElse { PagingData.empty() } }
@@ -62,12 +65,13 @@ internal class TagDetailLinkViewModel(
         flowOf("")
             .flatMapLatest { value ->
                 pageTagLinkSelectableTagUseCase(parameter = PageTagLinkSelectableTagUseCase.Parameter(fromTagId = id, query = value))
-            }.map { result -> result.getOrElse { PagingData.empty() } }
+            }.map { result -> result.getOrElse { throwable -> refreshFailedPagingData(throwable) } }
             .cachedIn(viewModelScope)
 
     val uiState: StateFlow<TagLinkInputUiState> =
         getLinkedTagUseCase(parameter = id)
             .map { result -> TagLinkInputUiState(linkedTagList = result.getOrNull().orEmpty()) }
+            .combine(appliedQuery) { uiState, appliedQuery -> uiState.copy(appliedQuery = appliedQuery) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileUiSubscribed,

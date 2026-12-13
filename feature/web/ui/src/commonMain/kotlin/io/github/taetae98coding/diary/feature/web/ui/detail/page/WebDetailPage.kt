@@ -67,6 +67,7 @@ internal fun WebDetailPage(
             when (mode) {
                 WebDetailViewMode.URL ->
                     UrlWebView(
+                        onEvent = onEvent,
                         webViewContent = webViewContent,
                         modifier = Modifier.fillMaxSize(),
                         urlProvider = urlProvider,
@@ -86,6 +87,7 @@ internal fun WebDetailPage(
 
 @Composable
 private fun UrlWebView(
+    onEvent: (WebDetailScaffoldEvent) -> Unit,
     webViewContent: WebViewContent,
     modifier: Modifier = Modifier,
     urlProvider: () -> String = { "" },
@@ -102,6 +104,7 @@ private fun UrlWebView(
         } else {
             webViewContent.UrlContent(
                 url = url,
+                onOtherAppUrl = { otherAppUrl -> onEvent(WebDetailScaffoldEvent.OpenOtherAppUrl(url = otherAppUrl)) },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -128,6 +131,7 @@ private fun ResponsePage(
 
                 webViewContent.PageContent(
                     page = uiState.page,
+                    onOtherAppUrl = { otherAppUrl -> onEvent(WebDetailScaffoldEvent.OpenOtherAppUrl(url = otherAppUrl)) },
                     modifier =
                         Modifier
                             .fillMaxSize()

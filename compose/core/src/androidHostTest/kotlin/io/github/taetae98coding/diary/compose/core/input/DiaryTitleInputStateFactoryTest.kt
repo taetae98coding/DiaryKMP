@@ -3,13 +3,12 @@ package io.github.taetae98coding.diary.compose.core.input
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.TextField
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
 import androidx.compose.runtime.retain.ManagedRetainedValuesStore
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
@@ -18,6 +17,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
@@ -75,48 +75,77 @@ class DiaryTitleInputStateFactoryTest {
 
     @Test
     fun `TC-ad3aeb0c-4197-4f62-af49-a813f32dba0f 진입할 때 초점을 두도록 정한 화면이 보이면 제목 입력에 초점이 놓인다`() {
-        setFocusEffectContent(store = ManagedRetainedValuesStore(), isShown = { true })
+        setFocusEffectContent(restorationTester = StateRestorationTester(composeRule), store = ManagedRetainedValuesStore())
 
         composeRule.onNode(hasSetTextAction() and hasText(TITLE_LABEL)).assertIsFocused()
     }
 
     @Test
     fun `TC-5e874719-7686-4891-b321-a035de15bc6e 화면이 회전해도 제목 입력으로 초점을 다시 옮기지 않는다`() {
+        val restorationTester = StateRestorationTester(composeRule)
         val store = ManagedRetainedValuesStore()
-        var isShown by mutableStateOf(true)
-        setFocusEffectContent(store = store, isShown = { isShown })
+        setFocusEffectContent(restorationTester = restorationTester, store = store)
         composeRule.onNode(hasSetTextAction() and hasText(TITLE_LABEL)).assertIsFocused()
         composeRule.onNodeWithTag(OTHER_TEST_TAG).performClick()
         composeRule.onNodeWithTag(OTHER_TEST_TAG).assertIsFocused()
 
-        isShown = false
-        composeRule.waitForIdle()
-        isShown = true
+        restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
         composeRule.onNode(hasSetTextAction() and hasText(TITLE_LABEL)).assertIsNotFocused()
     }
 
+    @Test
+    fun `TC-06cb69fc-7cec-49b9-89df-3d2f04c94e8b 시스템이 앱을 정리한 뒤 다시 만들면 제목 입력에 초점을 다시 둔다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        setFocusEffectContent(restorationTester = restorationTester, store = null)
+        composeRule.onNodeWithTag(OTHER_TEST_TAG).performClick()
+        composeRule.onNodeWithTag(OTHER_TEST_TAG).assertIsFocused()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasSetTextAction() and hasText(TITLE_LABEL)).assertIsFocused()
+    }
+
+    @Test
+    fun `TC-0f3295c0-e9dd-44c0-a22d-afee438fe764 시스템이 앱을 정리한 뒤 다시 만들어도 입력 중이던 제목을 되살린다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        setFocusEffectContent(restorationTester = restorationTester, store = null)
+        composeRule.onNode(hasSetTextAction() and hasText(TITLE_LABEL)).performTextReplacement(RESTORED_TEXT)
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasSetTextAction() and hasText(TITLE_LABEL)).assert(hasText(RESTORED_TEXT))
+    }
+
     private fun setFocusEffectContent(
-        store: ManagedRetainedValuesStore,
-        isShown: () -> Boolean,
+        restorationTester: StateRestorationTester,
+        store: ManagedRetainedValuesStore?,
     ) {
-        composeRule.setContent {
+        restorationTester.setContent {
             DiaryTheme {
-                if (isShown()) {
-                    LocalRetainedValuesStoreProvider(store = store) {
-                        val state = rememberDiaryTitleInputState()
-                        DiaryTitleInputFocusEffect(state = state)
-                        Column {
-                            DiaryTitleInput(state = state)
-                            TextField(
-                                state = rememberTextFieldState(),
-                                modifier = Modifier.testTag(OTHER_TEST_TAG),
-                            )
-                        }
-                    }
+                if (store == null) {
+                    FocusEffectContent()
+                } else {
+                    LocalRetainedValuesStoreProvider(store = store) { FocusEffectContent() }
                 }
             }
+        }
+        composeRule.waitForIdle()
+    }
+
+    @Composable
+    private fun FocusEffectContent() {
+        val state = rememberDiaryTitleInputState()
+        DiaryTitleInputFocusEffect(state = state)
+        Column {
+            DiaryTitleInput(state = state)
+            TextField(
+                state = rememberTextFieldState(),
+                modifier = Modifier.testTag(OTHER_TEST_TAG),
+            )
         }
     }
 

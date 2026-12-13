@@ -16,11 +16,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -298,6 +300,52 @@ class MemoListDetailPlaceholderTest {
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(input.title)
         composeRule.onAllNodes(hasSetTextAction()).onFirst().assert(hasText(input.title))
         composeRule.onNodeWithText(ROUTE_CONTENT).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-6156db00-1c47-4908-af8c-c81dab335a25 선택한 메모가 없을 때 놓이는 메모 추가는 진입할 때 입력 초점을 두지 않는다`() {
+        setMemoNavDisplay(input = placeholderInput())
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertIsDisplayed()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
+    }
+
+    @Test
+    fun `TC-d807d01d-3248-406f-b65e-46b04283b444 메모 상세가 놓인 동안 목록의 추가로 연 메모 추가는 진입할 때 제목 입력에 초점을 둔다`() {
+        currentInput = placeholderInput()
+        composeRule.setContent {
+            MemoPlaceholderTestHost {
+                val holder = rememberListDetailPlaceholderStateHolder()
+
+                CompositionLocalProvider(LocalListDetailPlaceholderStateHolder provides holder) {
+                    NavDisplay(
+                        backStack = backStack,
+                        sceneStrategies = listOf(rememberDiaryListDetailSceneStrategy()),
+                        entryDecorators =
+                            listOf(
+                                rememberSaveableStateHolderNavEntryDecorator(),
+                                rememberViewModelStoreNavEntryDecorator(),
+                                rememberListDetailPlaceholderNavEntryDecorator(holder),
+                            ),
+                        entryProvider =
+                            entryProvider {
+                                memoEntry(backStack = backStack, homeReselectEvent = emptyFlow(), contentSharerFactory = screenTestContentSharerFactory())
+                            },
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        // 메모 상세 화면은 이 판정과 관계없으므로 그리지 않고, 메모 상세가 놓인 뒤 목록의 추가를 실행한 백스택으로 한 번에 바꾼다.
+        composeRule.runOnIdle {
+            backStack.add(MemoDetailNavKey(id = Arb.kotlinUuid().next()))
+            backStack.navigateToMemoAddFromHome()
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertIsFocused()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(1)
     }
 
     @Test

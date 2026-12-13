@@ -22,6 +22,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.domain.routine.usecase.PageTagRoutineUseCase
 import io.github.taetae98coding.diary.feature.core.routine.UpdateRoutineTodayEffect
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.tag.ui.tagEntityPagingData
 import io.github.taetae98coding.diary.feature.tag.ui.tagRoutine
@@ -31,6 +32,7 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -109,7 +111,7 @@ class TagDetailRoutineTodayTest {
             flowOf(Result.success(tagEntityPagingData(itemList = listOf(started, starting))))
         every { page(parameter = PageTagRoutineUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, today = MARCH_20)) } returns
             flowOf(Result.success(tagEntityPagingData(itemList = listOf(starting, started))))
-        val viewModel = TagDetailRoutineViewModel(tagId = tagId, pageTagRoutineUseCase = page, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
+        val viewModel = TagDetailRoutineViewModel(tagId = tagId, scopeUiState = MutableStateFlow(TagDetailScopeUiState()), pageTagRoutineUseCase = page, finishRoutineUseCase = mockk(), restartRoutineUseCase = mockk(), deleteRoutineUseCase = mockk(), restoreRoutineUseCase = mockk())
         val state = RoutineListState(initialToday = MARCH_19, clock = clock)
 
         composeRule.setContent {

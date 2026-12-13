@@ -33,8 +33,8 @@
     <string name="file_detail_name_too_long_message">File names can be up to 255 characters.</string>
     <string name="file_detail_update_succeeded_message">File updated.</string>
     <string name="file_detail_update_failed_message">Couldn't update the file.</string>
-    <string name="file_detail_download_succeeded_message">Downloaded: %1$s</string>
-    <string name="file_detail_download_directory_unavailable_message">Couldn't save to the download location. Check it in Settings.</string>
+    <string name="file_detail_download_succeeded_message">File saved.</string>
+    <string name="file_detail_save_location_failed_message">Couldn't save the file to the chosen location.</string>
     <string name="file_detail_download_failed_message">Couldn't download the file.</string>
     <string name="file_detail_supporting_detail_format">%1$s · %2$s %3$s</string>
 </resources>

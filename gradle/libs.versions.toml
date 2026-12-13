@@ -20,7 +20,6 @@ androidxActivity = "1.13.0" # https://developer.android.com/jetpack/androidx/rel
 androidxAppfunctions = "1.0.0" # https://developer.android.com/jetpack/androidx/releases/appfunctions?hl=en
 androidxBenchmark = "1.5.0" # https://developer.android.com/jetpack/androidx/releases/benchmark?hl=en
 androidxBrowser = "1.10.0" # https://developer.android.com/jetpack/androidx/releases/browser?hl=en
-androidxCamerax = "1.7.0" # https://developer.android.com/jetpack/androidx/releases/camera?hl=en
 androidxComposeUi = "1.13.0" # https://developer.android.com/jetpack/androidx/releases/compose-ui?hl=en
 androidxCredentials = "1.6.0" # https://developer.android.com/jetpack/androidx/releases/credentials?hl=en
 androidxDatastore = "1.3.0" # https://developer.android.com/jetpack/androidx/releases/datastore?hl=en
@@ -48,9 +47,9 @@ googleIdIos = "10.1.0" # https://github.com/google/GoogleSignIn-iOS/releases
 googleLocation = "21.4.0" # https://developers.google.com/android/guides/releases?hl=en
 googleMap = "9.0.1" # https://github.com/googlemaps/android-maps-compose/releases
 googleMapIos = "11.4.0" # https://developers.google.com/maps/documentation/ios-sdk/release-notes
-googleMlkitBarcodeScanning = "17.3.0" # https://developers.google.com/ml-kit/release-notes
 googleMaterial = "1.14.0" # https://github.com/material-components/material-components-android/releases
 googlePlayIntegrity = "1.6.0" # https://developer.android.com/google/play/integrity/reference/com/google/android/play/core/release-notes
+googlePlayServicesCodeScanner = "16.1.0" # https://developers.google.com/ml-kit/release-notes
 googleServicesGradlePlugin = "4.6.0" # https://developers.google.com/android/guides/google-services-plugin?hl=en
 kotest = "6.2.7" # https://github.com/kotest/kotest/releases
 kotlinCryptoHash = "0.8.0" # https://github.com/KotlinCrypto/hash/releases
@@ -97,9 +96,6 @@ androidx-appfunctions-compiler = { group = "androidx.appfunctions", name = "appf
 androidx-appfunctions-testing = { group = "androidx.appfunctions", name = "appfunctions-testing", version.ref = "androidxAppfunctions" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "androidxBenchmark" }
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "androidxBrowser" }
-androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "androidxCamerax" }
-androidx-camera-compose = { group = "androidx.camera", name = "camera-compose", version.ref = "androidxCamerax" }
-androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "androidxCamerax" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest", version.ref = "androidxComposeUi" }
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "androidxCredentials" }
 androidx-datastore-core-okio = { group = "androidx.datastore", name = "datastore-core-okio", version.ref = "androidxDatastore" }
@@ -146,9 +142,9 @@ firebase-performance = { group = "com.google.firebase", name = "firebase-perf" }
 
 google-identity-googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleId" }
 google-maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "googleMap" }
-google-mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "googleMlkitBarcodeScanning" }
 google-material = { module = "com.google.android.material:material", version.ref = "googleMaterial" }
 google-play-integrity = { group = "com.google.android.play", name = "integrity", version.ref = "googlePlayIntegrity" }
+google-play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "googlePlayServicesCodeScanner" }
 google-play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "googleLocation" }
 
 metrox-viewmodel = { group = "dev.zacsweers.metro", name = "metrox-viewmodel", version.ref = "metro" }
@@ -167,6 +163,7 @@ mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 naver-map = { module = "com.naver.maps:map-sdk", version.ref = "naverMap" }
 
 qrose = { module = "io.github.alexzhirkevich:qrose", version.ref = "qrose" }
+qrose-encoder-matrix = { module = "io.github.alexzhirkevich:qrose-encoder-matrix", version.ref = "qrose" }
 
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 

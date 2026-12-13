@@ -19,7 +19,7 @@ class JvmAppFileDirectoryTest :
             }
         }
 
-        test("TC-fa368167-d81a-4307-a63d-7e49c56ec884 데스크톱 앱의 기본 다운로드 위치는 사용자 홈의 Downloads 폴더다") {
-            resolveFileDownloadDefaultDirectory(userHome = Paths.get("/Users/user")) shouldBe Paths.get("/Users/user/Downloads")
+        test("데스크톱 앱은 내려받은 파일을 앱 파일 폴더 안의 임시 폴더에 둔다") {
+            resolveFileDownloadTemporaryDirectory(appFileDirectory = Paths.get("/Users/user/Library/Application Support/Diary")) shouldBe Paths.get("/Users/user/Library/Application Support/Diary/DownloadTemporary")
         }
     })

@@ -4,6 +4,7 @@ package io.github.taetae98coding.diary.feature.core.tag
 
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.feature.core.paging.refreshFailedPagingData
 import io.github.taetae98coding.diary.library.coroutines.flow.debounceSearchQuery
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -17,9 +18,10 @@ public class TagPickerPagingState(
 ) {
     private val query = MutableStateFlow("")
 
+    public val appliedQuery: Flow<String> = query.debounceSearchQuery()
+
     public val tagPagingData: Flow<PagingData<Tag>> =
-        query
-            .debounceSearchQuery()
+        appliedQuery
             .flatMapLatest { value -> pageTag(value) }
             .map { result -> result.getOrElse { PagingData.empty() } }
 
@@ -27,7 +29,7 @@ public class TagPickerPagingState(
     public val selectableTagPagingData: Flow<PagingData<Tag>> =
         flowOf("")
             .flatMapLatest { value -> pageTag(value) }
-            .map { result -> result.getOrElse { PagingData.empty() } }
+            .map { result -> result.getOrElse { throwable -> refreshFailedPagingData(throwable) } }
 
     public fun updateQuery(query: String) {
         this.query.value = query

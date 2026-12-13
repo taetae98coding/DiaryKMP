@@ -17,7 +17,6 @@ class RememberShareResultMessageTest {
     fun `영어 안내 문구`() {
         val message = setMessage()
 
-        message.messageOf(result = ShareResult.COPIED) shouldBe "Copied to clipboard."
         message.messageOf(result = ShareResult.FAILED) shouldBe "Couldn't share."
     }
 
@@ -26,7 +25,6 @@ class RememberShareResultMessageTest {
     fun `한국어 안내 문구`() {
         val message = setMessage()
 
-        message.messageOf(result = ShareResult.COPIED) shouldBe "클립보드에 복사했습니다."
         message.messageOf(result = ShareResult.FAILED) shouldBe "공유하지 못했습니다."
     }
 

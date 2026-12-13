@@ -2,7 +2,9 @@ package io.github.taetae98coding.diary.feature.web.ui.detail.page
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.platform.testTag
@@ -16,6 +18,7 @@ import io.github.taetae98coding.diary.core.model.web.WebPage
 import io.github.taetae98coding.diary.library.webkit.WebKitWebViewPanel
 import io.github.taetae98coding.diary.library.webkit.hideWhileCoveredByOverlay
 import io.github.taetae98coding.diary.library.webkit.webKitWebViewOverlayId
+import javax.swing.SwingUtilities
 import kotlin.uuid.Uuid
 
 @Inject
@@ -25,9 +28,11 @@ internal class JvmWebViewContent : WebViewContent {
     @Composable
     override fun UrlContent(
         url: String,
+        onOtherAppUrl: (String) -> Unit,
         modifier: Modifier,
     ) {
         WebKitWebView(
+            onOtherAppUrl = onOtherAppUrl,
             modifier = modifier,
             update = { panel -> panel.loadUrl(url = url) },
         )
@@ -36,9 +41,11 @@ internal class JvmWebViewContent : WebViewContent {
     @Composable
     override fun PageContent(
         page: WebPage,
+        onOtherAppUrl: (String) -> Unit,
         modifier: Modifier,
     ) {
         WebKitWebView(
+            onOtherAppUrl = onOtherAppUrl,
             modifier = modifier,
             update = { panel -> panel.loadHtml(html = page.body, baseUrl = page.baseUrl) },
         )
@@ -47,10 +54,26 @@ internal class JvmWebViewContent : WebViewContent {
 
 @Composable
 private fun WebKitWebView(
+    onOtherAppUrl: (String) -> Unit,
     modifier: Modifier,
     update: (WebKitWebViewPanel) -> Unit,
 ) {
-    val webViewPanel = remember { WebKitWebViewPanel() }
+    val latestOnOtherAppUrl by rememberUpdatedState(onOtherAppUrl)
+    val webViewPanel =
+        remember {
+            WebKitWebViewPanel(
+                shouldCancelNavigation = { url ->
+                    val isOtherAppUrl = url.opensInOtherApp()
+
+                    if (isOtherAppUrl) {
+                        // 이동 판정은 AppKit 메인 스레드에서 불리므로, 화면이 처리하도록 Swing 이벤트 스레드로 넘긴다.
+                        SwingUtilities.invokeLater { latestOnOtherAppUrl(url) }
+                    }
+
+                    isOtherAppUrl
+                },
+            )
+        }
     val overlayId = remember(webViewPanel) { Uuid.random() }
 
     LaunchedEffect(webViewPanel, overlayId) {

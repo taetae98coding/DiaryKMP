@@ -19,7 +19,6 @@ import io.github.taetae98coding.diary.compose.map.DiaryMapState
 import io.github.taetae98coding.diary.compose.map.rememberDiaryMapState
 import io.github.taetae98coding.diary.compose.place.toDiaryMapCoordinate
 import io.github.taetae98coding.diary.compose.place.toDiaryMapProvider
-import io.github.taetae98coding.diary.compose.qr.fitsInQrCode
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.github.taetae98coding.diary.core.model.place.toPlaceCoordinateText
 import io.github.taetae98coding.diary.domain.qr.content.QrContent
@@ -30,6 +29,7 @@ import io.github.taetae98coding.diary.domain.qr.content.detectQrFormat
 import io.github.taetae98coding.diary.domain.qr.content.patch
 import io.github.taetae98coding.diary.domain.qr.content.readContent
 import io.github.taetae98coding.diary.domain.qr.content.recognizes
+import io.github.taetae98coding.diary.domain.qr.fitsInQrCode
 import kotlin.time.Clock
 
 @Stable
@@ -58,8 +58,12 @@ internal class QrContentFormState(
     val content: QrContent
         get() = contentOf(format = format)
 
+    val isQrValueTooLong: Boolean by derivedStateOf {
+        raw.isNotEmpty() && !raw.fitsInQrCode()
+    }
+
     val qrValue: String by derivedStateOf {
-        raw.takeIf { value -> value.isEmpty() || value.fitsInQrCode() }.orEmpty()
+        if (isQrValueTooLong) "" else raw
     }
 
     val canUndo: Boolean
@@ -74,6 +78,9 @@ internal class QrContentFormState(
     // QR 값에 마지막으로 반영한 포맷 입력이다. 다음에 고친 입력만 골라 QR 값에 쓰려고 비교한다.
     private var writtenContent: QrContent = contentOf(format = format)
 
+    // 입력 변환이 기준을 넘은 채로 받은 지우기의 결과다. 지도 지점처럼 입력 변환을 거치지 않고 바뀐 값과 가려, writeFields가 이 값만 되돌리지 않는다.
+    private var shortenedValue: String = ""
+
     private val inputTransformationMap: Map<QrTextField, InputTransformation> =
         QrTextField.entries.associateWith { field ->
             QrFieldInputTransformation(
@@ -81,6 +88,7 @@ internal class QrContentFormState(
                 rawProvider = { raw },
                 writtenContentProvider = { writtenContent },
                 contentOf = { format, editedField, editedText -> contentOf(format = format, editedField = editedField, editedText = editedText) },
+                onShortened = { value -> shortenedValue = value },
             )
         }
 
@@ -107,13 +115,20 @@ internal class QrContentFormState(
     }
 
     fun writeFields(content: QrContent) {
-        if (format == QrFormat.TEXT) return
-        if (content == writtenContent) return
+        if (format == QrFormat.TEXT || content == writtenContent) return
 
-        val isWrittenValue = raw == writtenContent.encode()
-        if (!format.recognizes(raw) && !isWrittenValue) record()
-        rawState.setText(content.patch(raw = raw, previous = writtenContent))
-        writtenContent = content
+        val value = content.patch(raw = raw, previous = writtenContent)
+        val isShortened = value == shortenedValue
+        shortenedValue = ""
+        if (value.isNotEmpty() && !value.fitsInQrCode() && !isShortened) {
+            applyFields(content = writtenContent)
+            mapState.selectSpot(spot)
+        } else {
+            val isWrittenValue = raw == writtenContent.encode()
+            if (!format.recognizes(raw) && !isWrittenValue) record()
+            rawState.setText(value)
+            writtenContent = content
+        }
     }
 
     fun selectSpotOnMap(coordinate: DiaryMapCoordinate) {

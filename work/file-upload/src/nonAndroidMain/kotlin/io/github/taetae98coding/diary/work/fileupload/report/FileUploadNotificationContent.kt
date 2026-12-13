@@ -2,7 +2,9 @@ package io.github.taetae98coding.diary.work.fileupload.report
 
 import io.github.taetae98coding.diary.library.locale.DeviceLocale
 
-internal const val RESULT_NOTIFICATION_IDENTIFIER: String = "fileUploadResult"
+// iosApp의 NotificationDelegate.swift와 데스크톱 앱이 시작할 때 설치하는 알림 대리 객체가 이 값으로 결과 알림을 알아본다.
+// Swift는 이 모듈을 직접 참조하지 않으므로 값을 바꾸면 NotificationDelegate.swift의 값도 함께 바꾼다.
+public const val FILE_UPLOAD_RESULT_NOTIFICATION_IDENTIFIER: String = "fileUploadResult"
 
 private const val KOREAN_LANGUAGE_PREFIX: String = "ko"
 

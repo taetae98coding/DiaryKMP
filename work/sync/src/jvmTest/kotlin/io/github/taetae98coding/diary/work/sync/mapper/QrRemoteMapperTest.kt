@@ -39,6 +39,12 @@ class QrRemoteMapperTest :
                 )
         }
 
+        test("TC-68be837f-0c36-4736-8545-de29ba14dae3 서버에서 받은 QR 값이 QR 하나에 담을 수 없는 길이여도 기기에 그대로 옮긴다") {
+            val remote = Arb.qrDetailRemoteEntity().next().copy(value = "1".repeat(7090))
+
+            remote.toLocal().value shouldBe remote.value
+        }
+
         test("로컬 QR은 원격 모델을 거쳐도 바뀌지 않는다") {
             val local =
                 Arb

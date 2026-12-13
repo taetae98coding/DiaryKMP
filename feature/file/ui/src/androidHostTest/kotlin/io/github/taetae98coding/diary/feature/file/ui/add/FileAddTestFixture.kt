@@ -142,6 +142,7 @@ internal class FileAddTestScreen(
     fun Content() {
         DiaryTheme {
             FileAddScreen(
+                isEntryFocusRequested = true,
                 navigateUp = { navigateUpCount += 1 },
                 componentVisibleProvider = { FileAddScaffoldComponentVisible() },
                 filePicker = picker,

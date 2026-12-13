@@ -93,6 +93,7 @@ internal fun contactHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>):
                     addedResultRequestKey = null,
                     initialDetail = ContactDetail.EMPTY,
                     componentVisibleProvider = { ContactAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
+                    isEntryFocusRequested = false,
                     addViewModel = metroViewModel(),
                     tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = null, savedStateHandle = extras.createSavedStateHandle()) },
                 )
@@ -115,6 +116,7 @@ internal fun EntryProviderScope<ScreenNavKey>.contactAddEntry(backStack: NavBack
             addedResultRequestKey = key.requestKey,
             initialDetail = key.initialDetail(),
             componentVisibleProvider = { ContactAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
+            isEntryFocusRequested = true,
             addViewModel = metroViewModel(),
             tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = key.initialTagId, savedStateHandle = extras.createSavedStateHandle()) },
         )

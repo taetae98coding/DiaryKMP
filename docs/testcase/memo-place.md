@@ -2,7 +2,7 @@
 
 기준 스펙: [메모 장소 앱 스펙](../spec/client/memo-place.md), [메모 장소 스펙](../spec/common/memo-place.md)
 
-이 문서에서 `domain > 연결된 장소의 정렬`, `domain > 연결의 의미`, `data > 메모별 장소 표시` 절은 [메모 장소 앱 스펙](../spec/client/memo-place.md)이, `data > 연결의 저장` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 내려받기 순서와 표시`, `data > 동기화`, `domain > 연결의 성질`, `domain > 연결할 수 있는 항목`, `domain > 연결된 항목의 조회`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. 나머지 케이스의 절은 [메모 장소 스펙](../spec/common/memo-place.md)이 소유한다.
+이 문서에서 `domain > 연결된 장소의 정렬`, `domain > 연결의 의미`, `data > 메모별 장소 표시` 절은 [메모 장소 앱 스펙](../spec/client/memo-place.md)이, `data > 연결의 저장`, `data > 연결된 항목의 조회`, `data > 내려받기 순서와 표시` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 동기화`, `domain > 연결의 성질`, `domain > 연결할 수 있는 항목`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. 나머지 케이스의 절은 [메모 장소 스펙](../spec/common/memo-place.md)이 소유한다.
 
 사용자가 장소를 고르고 해제하는 조작의 케이스는 [메모 장소 카드 테스트 케이스](./memo-place-card.md)에서, 메모를 추가하면서 장소를 연결하는 케이스는 [MemoAdd 테스트 케이스](./memo-add.md)에서, 저장된 메모의 장소 연결을 바꾸는 케이스는 [MemoDetail 테스트 케이스](./memo-detail.md)에서 다룬다.
 
@@ -93,7 +93,7 @@
 
 ### TC-58802184-c880-401d-ae0f-d40db740632a: 삭제된 장소는 메모의 연결된 장소 조회에서 빠진다
 
-- 근거: `domain > 연결된 항목의 조회`
+- 근거: `data > 연결된 항목의 조회`
 - Given: 한 메모에 장소 두 개가 연결되어 있다.
 - When: 그 중 한 장소를 삭제된 상태로 바꾼 뒤 메모에 연결된 장소를 조회한다.
 - Then: 삭제되지 않은 장소만 조회되고 삭제된 장소는 조회되지 않는다.

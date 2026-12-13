@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -268,6 +269,14 @@ class ContactListDetailPlaceholderTest {
         composeRule.onNode(contactCard(contact)).assertIsDisplayed()
         composeRule.nameInput().assertIsDisplayed()
         composeRule.inputCount() shouldBe INPUT_COUNT_WITHOUT_PHONE_NUMBER
+    }
+
+    @Test
+    fun `TC-fbd4fcbb-d974-42eb-ba5e-8ad936fcef7b 선택 전 자리의 연락처 추가는 진입할 때 입력 초점을 두지 않는다`() {
+        setContactNavDisplay(contactList = listOf(listedContact()))
+
+        composeRule.nameInput().assertIsDisplayed()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
     }
 
     @Test

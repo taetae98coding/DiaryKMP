@@ -70,6 +70,7 @@ class WebAddInitialDetailTest {
                     initialDetail = WebAddNavKey(initialTitle = SHARED_TITLE, initialUrl = SHARED_URL, isStandalone = true).initialDetail(),
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = screenTestViewModel(),
+                    isEntryFocusRequested = true,
                     tagViewModel = addTagScreenTestViewModel(),
                 )
             }
@@ -99,6 +100,7 @@ class WebAddInitialDetailTest {
                     initialDetail = key.initialDetail(),
                     componentVisibleProvider = { WebAddScaffoldComponentVisible(isNavigateUpButtonVisible = true) },
                     addViewModel = viewModel,
+                    isEntryFocusRequested = true,
                     tagViewModel = addTagScreenTestViewModel(),
                 )
             }

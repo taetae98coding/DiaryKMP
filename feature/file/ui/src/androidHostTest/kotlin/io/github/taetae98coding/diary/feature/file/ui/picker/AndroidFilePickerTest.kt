@@ -3,25 +3,17 @@ package io.github.taetae98coding.diary.feature.file.ui.picker
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.compose.LocalActivityResultRegistryOwner
-import androidx.activity.result.ActivityResultRegistry
-import androidx.activity.result.ActivityResultRegistryOwner
-import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import io.github.taetae98coding.diary.core.model.file.FileUri
+import io.github.taetae98coding.diary.feature.file.ui.ActivityResultRegistryHarness
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.next
-import io.mockk.Runs
-import io.mockk.every
-import io.mockk.just
-import io.mockk.mockk
-import io.mockk.slot
-import io.mockk.spyk
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,20 +67,4 @@ class AndroidFilePickerTest {
 
         composeRule.runOnIdle { pickedList shouldBe listOf(FileUri(uri.toString())) }
     }
-}
-
-// 선택 도구를 실제로 여는 대신 연 기록만 남기고, 결과 전달과 상태 저장·복원은 결과 전달 수단의 실제 동작을 쓴다.
-private class ActivityResultRegistryHarness {
-    private val requestCodeSlot = slot<Int>()
-
-    val registry: ActivityResultRegistry =
-        spyk<ActivityResultRegistry>().also { registry ->
-            every { registry.onLaunch(capture(requestCodeSlot), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } just Runs
-        }
-
-    val owner: ActivityResultRegistryOwner =
-        mockk<ActivityResultRegistryOwner>().also { owner -> every { owner.activityResultRegistry } returns registry }
-
-    val launchedRequestCode: Int?
-        get() = if (requestCodeSlot.isCaptured) requestCodeSlot.captured else null
 }

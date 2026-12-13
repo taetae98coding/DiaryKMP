@@ -22,6 +22,7 @@ internal fun TagAddScreen(
     componentVisibleProvider: () -> TagAddScaffoldComponentVisible,
     addViewModel: TagAddViewModel,
     linkViewModel: TagAddLinkViewModel,
+    isEntryFocusRequested: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val scaffoldState = rememberTagAddFormState()
@@ -31,7 +32,9 @@ internal fun TagAddScreen(
     val tagPagingItems = linkViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = linkViewModel.selectableTagPagingData.collectAsLazyPagingItems()
 
-    DiaryTitleInputFocusEffect(state = scaffoldState.titleState)
+    if (isEntryFocusRequested) {
+        DiaryTitleInputFocusEffect(state = scaffoldState.titleState)
+    }
     TagLinkAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = linkViewModel::link,
@@ -39,7 +42,6 @@ internal fun TagAddScreen(
     TagAddScreenEffect(
         effect = addViewModel.effect,
         scaffoldState = scaffoldState,
-        clearLink = linkViewModel::clear,
         addedResultRequestKey = addedResultRequestKey,
     )
 

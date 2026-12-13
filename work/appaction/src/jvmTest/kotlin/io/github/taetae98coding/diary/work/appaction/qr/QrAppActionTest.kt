@@ -7,6 +7,7 @@ import io.github.taetae98coding.diary.core.testing.qr.qrDetail
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
+import io.github.taetae98coding.diary.domain.qr.exception.QrValueTooLongException
 import io.github.taetae98coding.diary.domain.qr.usecase.AddQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.DeleteQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.FindQrUseCase
@@ -151,6 +152,48 @@ class QrAppActionTest :
                 val action = qrAppActionOf(addQrUseCase)
 
                 shouldThrow<AppActionException.Failure> { action.add(title = Arb.nonBlankString().next(), description = null, value = "", tagIds = emptyList()) }.message shouldBe "QrValueEmptyException"
+            }
+        }
+
+        test("TC-71a0df19-02b9-4534-a328-39a8f3119407 QR 하나에 담을 수 없는 값을 담은 추가·수정 요청은 앱 기능의 실패를 그대로 알린다") {
+            runTest {
+                val qr = Arb.qr().next().copy(isDeleted = false)
+                val value = "1".repeat(7090)
+                val addQrUseCase = mockk<AddQrUseCase>()
+                coEvery { addQrUseCase(parameter = any()) } returns Result.failure(QrValueTooLongException())
+                val findQrUseCase = mockk<FindQrUseCase>()
+                val updateQrUseCase = mockk<UpdateQrUseCase>()
+                every { findQrUseCase(parameter = qr.id) } returns flowOf(Result.success(qr))
+                coEvery { updateQrUseCase(parameter = any()) } returns Result.failure(QrValueTooLongException())
+
+                shouldThrow<AppActionException.Failure> {
+                    qrAppActionOf(addQrUseCase).add(title = Arb.nonBlankString().next(), description = null, value = value, tagIds = emptyList())
+                }.message shouldBe "QrValueTooLongException"
+                shouldThrow<AppActionException.Failure> {
+                    qrAppActionOf(findQrUseCase, updateQrUseCase).update(qrId = qr.id.toString(), title = null, description = null, value = value)
+                }.message shouldBe "QrValueTooLongException"
+            }
+        }
+
+        test("TC-71a0df19-02b9-4534-a328-39a8f3119407 기준을 넘는 값이 기록된 QR의 제목만 고치는 요청은 기록된 값으로 판단해 실패를 알린다") {
+            runTest {
+                val storedValue = "1".repeat(7090)
+                val qr =
+                    Arb
+                        .qr()
+                        .next()
+                        .copy(isDeleted = false)
+                        .let { stored -> stored.copy(detail = stored.detail.copy(value = storedValue)) }
+                val title = Arb.nonBlankString().next()
+                val findQrUseCase = mockk<FindQrUseCase>()
+                val updateQrUseCase = mockk<UpdateQrUseCase>()
+                every { findQrUseCase(parameter = qr.id) } returns flowOf(Result.success(qr))
+                coEvery { updateQrUseCase(parameter = any()) } returns Result.failure(QrValueTooLongException())
+
+                shouldThrow<AppActionException.Failure> {
+                    qrAppActionOf(findQrUseCase, updateQrUseCase).update(qrId = qr.id.toString(), title = title, description = null, value = null)
+                }.message shouldBe "QrValueTooLongException"
+                coVerify(exactly = 1) { updateQrUseCase(parameter = match { parameter -> parameter.detail.value == storedValue && parameter.detail.title == title }) }
             }
         }
 

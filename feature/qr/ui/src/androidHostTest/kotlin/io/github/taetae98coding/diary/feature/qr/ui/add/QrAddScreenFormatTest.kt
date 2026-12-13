@@ -18,6 +18,7 @@ import io.github.taetae98coding.diary.domain.qr.exception.QrTitleBlankException
 import io.github.taetae98coding.diary.domain.qr.usecase.AddQrUseCase
 import io.github.taetae98coding.diary.feature.qr.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.qr.ui.addTagScreenTestViewModel
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -93,8 +94,9 @@ class QrAddScreenFormatTest {
         composeRule.setContent {
             DiaryTheme {
                 QrAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
-                    navigateToScan = {},
+                    scanner = remember { qrScanner() },
                     permissionManager = rememberPermissionManager(),
                     resultEventBus = remember { resultEventBus },
                     componentVisibleProvider = { QrAddScaffoldComponentVisible() },

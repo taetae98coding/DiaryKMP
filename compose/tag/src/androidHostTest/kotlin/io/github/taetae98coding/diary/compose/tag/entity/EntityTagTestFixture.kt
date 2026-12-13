@@ -174,6 +174,7 @@ internal fun ComposeContentTestRule.setEntityTagPickerDialog(
     tagPagingData: PagingData<Tag> = entityTagPagingDataOf(tagList),
     tagPagingDataFlow: Flow<PagingData<Tag>> = MutableStateFlow(tagPagingData),
     query: String = "",
+    appliedQuery: String = query,
     onDismissRequest: () -> Unit = {},
     onClickAdd: () -> Unit = {},
     onAdd: (Uuid) -> Unit = {},
@@ -189,7 +190,7 @@ internal fun ComposeContentTestRule.setEntityTagPickerDialog(
             EntityTagPickerDialog(
                 searchFieldState = rememberDiaryPickerSearchFieldState(initialText = query),
                 tagPagingItems = tagPagingItems,
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
                 onDismissRequest = onDismissRequest,
                 onEvent = { event ->
                     when (event) {
@@ -216,18 +217,26 @@ internal fun ComposeContentTestRule.setEntityTagPickerDialogHost(
 ) {
     setContent {
         DiaryTheme {
+            var appliedQuery by remember { mutableStateOf("") }
+
             EntityTagPickerDialogHost(
                 dialogState = dialogState,
                 onEvent = { event ->
                     when (event) {
                         is EntityTagPickerEvent.ClickAdd -> onClickAdd()
+
                         is EntityTagPickerEvent.Add -> onAdd(event.id)
+
                         is EntityTagPickerEvent.Remove -> onRemove(event.id)
-                        is EntityTagPickerEvent.ChangeQuery -> onQueryChange(event.query)
+
+                        is EntityTagPickerEvent.ChangeQuery -> {
+                            appliedQuery = event.query
+                            onQueryChange(event.query)
+                        }
                     }
                 },
                 tagPagingItems = remember(tagPagingDataFlow) { tagPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
             )
         }
     }

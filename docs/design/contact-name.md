@@ -28,5 +28,6 @@
 ## 이 문서를 참조하는 문서
 
 - [ContactHome 화면 디자인](./contact-home.md)
+- [TagDetail 연락처 탭 디자인](./tag-detail-contact.md)
 - [메모 연락처 입력 컴포넌트 디자인](./memo-contact-input.md)
 - [CalendarHome 디자인](./calendar-home.md)

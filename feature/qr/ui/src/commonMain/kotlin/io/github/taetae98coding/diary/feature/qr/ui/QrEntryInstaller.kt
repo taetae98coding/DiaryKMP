@@ -13,12 +13,14 @@ import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.QrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detail.share.QrCodePngEncoder
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanCameraPreviewContent
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannerFactory
 
 @Inject
 @SingleIn(AppScope::class)
 @ContributesIntoSet(AppScope::class, binding = binding<ScreenEntryInstaller>())
 internal class QrEntryInstaller(
     private val cameraPreviewContent: QrScanCameraPreviewContent,
+    private val qrScannerFactory: QrScannerFactory,
     private val qrActionLauncherFactory: QrActionLauncherFactory,
     private val contentSharerFactory: ContentSharerFactory,
     private val qrCodePngEncoder: QrCodePngEncoder,
@@ -27,6 +29,7 @@ internal class QrEntryInstaller(
         qrEntry(
             backStack = navigator.backStack,
             cameraPreviewContent = cameraPreviewContent,
+            qrScannerFactory = qrScannerFactory,
             qrActionLauncherFactory = qrActionLauncherFactory,
             contentSharerFactory = contentSharerFactory,
             qrCodePngEncoder = qrCodePngEncoder,

@@ -5,5 +5,7 @@ internal sealed interface QrDetailEffect {
 
     data object ValueEmpty : QrDetailEffect
 
+    data object ValueTooLong : QrDetailEffect
+
     data object DeleteSucceeded : QrDetailEffect
 }

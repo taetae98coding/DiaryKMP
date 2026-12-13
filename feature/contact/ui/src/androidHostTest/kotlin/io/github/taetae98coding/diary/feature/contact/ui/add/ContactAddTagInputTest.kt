@@ -120,6 +120,7 @@ class ContactAddTagInputTest {
                     initialDetail = ContactDetail.EMPTY,
                     componentVisibleProvider = { ContactAddScaffoldComponentVisible() },
                     addViewModel = screenTestViewModel(),
+                    isEntryFocusRequested = true,
                     tagViewModel = tagViewModel,
                 )
             }
@@ -207,6 +208,7 @@ class ContactAddTagInputTest {
                     initialDetail = ContactDetail.EMPTY,
                     componentVisibleProvider = { ContactAddScaffoldComponentVisible() },
                     addViewModel = remember { screenTestViewModel() },
+                    isEntryFocusRequested = true,
                     tagViewModel = tagViewModel,
                 )
             }

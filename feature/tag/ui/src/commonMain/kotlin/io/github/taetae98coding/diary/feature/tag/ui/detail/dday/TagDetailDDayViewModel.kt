@@ -15,7 +15,6 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.dday.DDayListEffect
 import io.github.taetae98coding.diary.core.model.dday.DDay
-import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.domain.dday.usecase.DeleteDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.PageTagDDayUseCase
 import io.github.taetae98coding.diary.domain.dday.usecase.RestoreDDayUseCase
@@ -23,7 +22,6 @@ import io.github.taetae98coding.diary.feature.core.list.ListItemDeleteActions
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -33,6 +31,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class TagDetailDDayViewModel(
     @Assisted tagId: Uuid,
+    @Assisted val scopeUiState: StateFlow<TagDetailScopeUiState>,
     pageTagDDayUseCase: PageTagDDayUseCase,
     deleteDDayUseCase: DeleteDDayUseCase,
     restoreDDayUseCase: RestoreDDayUseCase,
@@ -41,11 +40,11 @@ internal class TagDetailDDayViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(tagId: Uuid): TagDetailDDayViewModel
+        fun create(
+            tagId: Uuid,
+            scopeUiState: StateFlow<TagDetailScopeUiState>,
+        ): TagDetailDDayViewModel
     }
-
-    val scopeUiState: StateFlow<TagDetailScopeUiState>
-        field = MutableStateFlow(TagDetailScopeUiState())
 
     val ddayPagingData: Flow<PagingData<DDay>> =
         scopeUiState
@@ -62,10 +61,6 @@ internal class TagDetailDDayViewModel(
         )
 
     val effect: Flow<DDayListEffect> = ddayActions.effect
-
-    fun select(scope: TagScope) {
-        scopeUiState.value = TagDetailScopeUiState(scope = scope)
-    }
 
     fun delete(id: Uuid) {
         viewModelScope.launch { ddayActions.delete(id = id) }

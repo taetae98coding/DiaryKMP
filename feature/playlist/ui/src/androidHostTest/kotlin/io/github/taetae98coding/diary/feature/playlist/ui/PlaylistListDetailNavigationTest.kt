@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -183,6 +184,15 @@ class PlaylistListDetailNavigationTest {
         backStack.toList() shouldBe listOf(NavigationTestMoreNavKey, PlaylistHomeNavKey, MusicDetailNavKey(id = music.id))
         composeRule.onNodeWithText(music.detail.title).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_DELETE_MUSIC_DESCRIPTION).assertExists()
+    }
+
+    @Test
+    fun `TC-fc33d963-5279-4214-9de9-3fc3fb7eff74 선택이 없을 때 상세 영역의 곡 추가는 진입할 때 입력 초점을 두지 않는다`() {
+        setPlaylistNavDisplay(music = testMusic(title = listedMusicTitle()))
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertExists()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
     }
 
     @Test

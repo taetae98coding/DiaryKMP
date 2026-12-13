@@ -176,7 +176,7 @@ class MemoDetailScreenShareTest {
                 MemoDateTime.DateTime(start = LocalDateTime(2026, 11, 20, 23, 0), endInclusive = LocalDateTime(2026, 11, 21, 1, 0)) to "Nov 20, 2026 11:00 PM ~ Nov 21, 2026 1:00 AM",
             )
         val uiState = MutableStateFlow<MemoDetailUiState>(MemoDetailUiState.Loading)
-        val sharer = screenTestContentSharer(isCalendarFileSupported = false)
+        val sharer = screenTestContentSharer()
         setMemoDetailScreen(viewModel = screenTestViewModel(uiState = uiState), sharer = sharer)
 
         caseList.forEach { (dateTime, periodText) ->
@@ -184,6 +184,7 @@ class MemoDetailScreenShareTest {
             composeRule.waitForIdle()
 
             composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
+            composeRule.onNodeWithText(SHARE_TEXT_ROW).performClick()
             composeRule.waitForIdle()
 
             (sharer.sharedContentList().last() as ShareContent.Text).text.lines()[1] shouldBe periodText
@@ -223,18 +224,6 @@ class MemoDetailScreenShareTest {
     }
 
     @Test
-    fun `TC-8b6589d3-86c3-427b-adad-213deead39c0 일정 파일을 공유할 수 없으면 바로 글로 공유한다`() {
-        val sharer = screenTestContentSharer(isCalendarFileSupported = false)
-        setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
-
-        composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithText(SHARE_TEXT_ROW).assertDoesNotExist()
-        sharer.sharedContent() shouldBe ShareContent.Text(text = TITLE_PERIOD_AND_DESCRIPTION_TEXT, title = MEMO_TITLE)
-    }
-
-    @Test
     fun `TC-a9faa51e-0106-4bed-afb8-1808b142d2a7 공유 시트를 열지 못하면 안내를 표시한다`() {
         setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(result = ShareResult.FAILED))
         composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
@@ -247,19 +236,6 @@ class MemoDetailScreenShareTest {
     }
 
     @Test
-    fun `TC-cfc70a80-a936-4db1-bb5c-c5e9ca812da6 복사로 대신하면 복사 안내를 표시한다`() {
-        setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(result = ShareResult.COPIED))
-        composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(EDIT_SUFFIX)
-
-        composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithText(SHARE_COPIED_MESSAGE).assertExists()
-        composeRule.onNodeWithText(SHARE_FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.onAllNodes(hasSetTextAction()).onFirst().assert(hasText(MEMO_TITLE + EDIT_SUFFIX))
-    }
-
-    @Test
     fun `TC-f0c699bc-44ba-4f66-8cf1-23155d89ed03 공유를 마치면 안내를 표시하지 않는다`() {
         setMemoDetailScreen(viewModel = loadedViewModel(), sharer = screenTestContentSharer(result = ShareResult.COMPLETED))
 
@@ -267,7 +243,6 @@ class MemoDetailScreenShareTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(SHARE_FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.onNodeWithText(SHARE_COPIED_MESSAGE).assertDoesNotExist()
     }
 
     @Test
@@ -278,7 +253,6 @@ class MemoDetailScreenShareTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(SHARE_FAILED_MESSAGE).assertDoesNotExist()
-        composeRule.onNodeWithText(SHARE_COPIED_MESSAGE).assertDoesNotExist()
     }
 
     @Test
@@ -292,19 +266,6 @@ class MemoDetailScreenShareTest {
         composeRule.onAllNodes(hasSetTextAction()).onFirst().assert(hasText(MEMO_TITLE + EDIT_SUFFIX))
         composeRule.onNodeWithContentDescription(DEFAULT_UPDATE_BUTTON_DESCRIPTION).assertExists()
         composeRule.onNodeWithText(MEMO_TITLE).assertExists()
-    }
-
-    @Test
-    fun `TC-9882761c-b242-4bc8-bf0f-50a28eb70bcd 일정 파일 없이 복사로 대신하면 바로 복사한다`() {
-        val sharer = screenTestContentSharer(isCalendarFileSupported = false, result = ShareResult.COPIED)
-        setMemoDetailScreen(viewModel = loadedViewModel(dateTime = SAME_DAY_DATE_TIME), sharer = sharer)
-
-        composeRule.onNodeWithContentDescription(SHARE_BUTTON_DESCRIPTION).performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithText(SHARE_TEXT_ROW).assertDoesNotExist()
-        sharer.sharedContent() shouldBe ShareContent.Text(text = TITLE_PERIOD_AND_DESCRIPTION_TEXT, title = MEMO_TITLE)
-        composeRule.onNodeWithText(SHARE_COPIED_MESSAGE).assertExists()
     }
 
     @Test
@@ -495,7 +456,6 @@ class MemoDetailScreenShareTest {
         const val SHARE_TEXT_ROW = "Share as text"
         const val SHARE_CALENDAR_FILE_ROW = "Share as calendar file"
         const val SHARE_FAILED_MESSAGE = "Couldn't share."
-        const val SHARE_COPIED_MESSAGE = "Copied to clipboard."
         const val MEMO_DESCRIPTION = "MemoShareDescription"
         const val OTHER_MEMO_TITLE = "OtherShareMemoTitle"
         const val EDITED_DESCRIPTION = "EditedShareDescription"

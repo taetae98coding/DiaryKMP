@@ -5,10 +5,7 @@ import io.github.taetae98coding.diary.core.model.place.toPlaceCoordinateText
 import io.github.taetae98coding.diary.domain.qr.content.QrAction
 import io.github.taetae98coding.diary.library.kotlin.text.encodeUriComponent
 
-private const val GOOGLE_MAP_WEB_SEARCH_URI = "https://www.google.com/maps/search/?api=1&query="
-
-// Google Maps URLs는 좌표를 구분하는 쉼표를 인코딩해 넘기도록 정하고 있다.
-private const val ENCODED_COMMA = "%2C"
+private const val APPLE_MAP_URI = "https://maps.apple.com/"
 
 internal fun QrAction.Call.telUri(): String = "tel:${phoneNumber.toUriPhoneNumber()}"
 
@@ -28,7 +25,11 @@ internal fun QrAction.SendSms.smsUri(bodySeparator: Char): String {
     return if (message.isEmpty()) uri else "$uri${bodySeparator}body=${message.encodeUriComponent()}"
 }
 
-internal fun Coordinate.googleMapWebUri(): String = "$GOOGLE_MAP_WEB_SEARCH_URI$latitudeText$ENCODED_COMMA$longitudeText"
+internal fun Coordinate.appleMapUri(): String {
+    val center = "$latitudeText,$longitudeText"
+
+    return "$APPLE_MAP_URI?ll=$center&q=$center"
+}
 
 internal val Coordinate.latitudeText: String
     get() = latitude.toPlaceCoordinateText()

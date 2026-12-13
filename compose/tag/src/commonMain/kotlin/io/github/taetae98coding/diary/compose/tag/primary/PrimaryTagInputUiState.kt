@@ -6,4 +6,5 @@ import kotlin.uuid.Uuid
 public data class PrimaryTagInputUiState(
     val selectedTagList: List<Tag> = emptyList(),
     val primaryTagId: Uuid? = null,
+    val appliedQuery: String = "",
 )

@@ -70,6 +70,7 @@ internal fun checklistHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>
                 val tagAddRequestKey = rememberResultRequestKey()
 
                 ChecklistAddScreen(
+                    isEntryFocusRequested = false,
                     navigateUp = {},
                     navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
                     navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
@@ -90,6 +91,7 @@ private fun EntryProviderScope<ScreenNavKey>.checklistAddEntry(backStack: NavBac
         val tagAddRequestKey = rememberResultRequestKey()
 
         ChecklistAddScreen(
+            isEntryFocusRequested = true,
             navigateUp = backStack::removeLastOrNull,
             navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
             navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },

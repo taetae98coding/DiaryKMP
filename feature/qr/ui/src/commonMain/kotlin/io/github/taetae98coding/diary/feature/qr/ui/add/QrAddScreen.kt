@@ -20,6 +20,8 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.form.QrAddFormState
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.ReflectQrCoordinateEffect
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.rememberQrAddFormState
 import io.github.taetae98coding.diary.feature.qr.ui.qr_camera_permission_denied_message
+import io.github.taetae98coding.diary.feature.qr.ui.qr_scan_unavailable_message
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanner
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
@@ -27,7 +29,7 @@ import kotlin.uuid.Uuid
 @Composable
 internal fun QrAddScreen(
     navigateUp: () -> Unit,
-    navigateToScan: () -> Unit,
+    scanner: QrScanner,
     navigateToTagAdd: () -> Unit,
     navigateToTagDetail: (Uuid) -> Unit,
     tagAddRequestKey: Uuid,
@@ -36,6 +38,7 @@ internal fun QrAddScreen(
     componentVisibleProvider: () -> QrAddScaffoldComponentVisible,
     addViewModel: QrAddViewModel,
     tagViewModel: EntityAddTagViewModel,
+    isEntryFocusRequested: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -44,12 +47,17 @@ internal fun QrAddScreen(
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
     val state = rememberQrAddFormState(defaultProvider = uiState.defaultProvider)
-    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager, waitingOwner = addViewModel)
+    val scanStarter = rememberQrScanStarter(permissionManager = permissionManager, waitingOwner = addViewModel, requiresCameraPermission = scanner.requiresCameraPermission)
     val permissionDeniedMessage = stringResource(Res.string.qr_camera_permission_denied_message)
+    val scannerUnavailableMessage = stringResource(Res.string.qr_scan_unavailable_message)
     val showPermissionDenied: () -> Unit = { coroutineScope.launch { state.snackbarHostState.showImmediate(message = permissionDeniedMessage) } }
+    val showScannerUnavailable: () -> Unit = { coroutineScope.launch { state.snackbarHostState.showImmediate(message = scannerUnavailableMessage) } }
+    val startScanner: () -> Unit = { scanner.start(onUnavailable = showScannerUnavailable) }
 
-    DiaryTitleInputFocusEffect(state = state.titleState)
-    LaunchedEffect(scanStarter) { scanStarter.resumeIfWaiting(onGranted = navigateToScan, onDenied = showPermissionDenied) }
+    if (isEntryFocusRequested) {
+        DiaryTitleInputFocusEffect(state = state.titleState)
+    }
+    LaunchedEffect(scanStarter) { scanStarter.resumeIfWaiting(onGranted = startScanner, onDenied = showPermissionDenied) }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::add,
@@ -72,7 +80,7 @@ internal fun QrAddScreen(
                 state = state,
                 tagIdSetProvider = { tagViewModel.selectionUiState.value.tagIdSet },
                 addViewModel = addViewModel,
-                startScan = { coroutineScope.launch { scanStarter.startIfIdle(onGranted = navigateToScan, onDenied = showPermissionDenied) } },
+                startScan = { coroutineScope.launch { scanStarter.startIfIdle(onGranted = startScanner, onDenied = showPermissionDenied) } },
                 navigateUp = navigateUp,
             )
         },

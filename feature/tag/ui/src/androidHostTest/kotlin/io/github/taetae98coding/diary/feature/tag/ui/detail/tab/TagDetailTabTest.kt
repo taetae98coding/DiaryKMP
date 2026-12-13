@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -68,6 +69,7 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.descriptionInput
 import io.github.taetae98coding.diary.feature.tag.ui.detail.emojiInput
 import io.github.taetae98coding.diary.feature.tag.ui.detail.inputEmoji
 import io.github.taetae98coding.diary.feature.tag.ui.detail.prepareTagDetailTabViewModels
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.screenTestViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.selectTagDetailTab
 import io.github.taetae98coding.diary.feature.tag.ui.detail.setTagDetailScreen
@@ -832,6 +834,7 @@ class TagDetailTabScreenTest {
                 id = FIRST_TAG_ID,
                 componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                 detailViewModel = screenTestViewModel(MutableStateFlow(tagDetailUiState(detail = tagDetail(TAG_TITLE)))),
+                scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                 placeMapViewModel = metroViewModel(),
                 navigateToWebAdd = {},
                 navigateToWebDetail = {},

@@ -67,6 +67,7 @@ import io.github.taetae98coding.diary.feature.playlist.ui.detailTagScreenTestVie
 import io.github.taetae98coding.diary.feature.playlist.ui.playlistEntry
 import io.github.taetae98coding.diary.feature.playlist.ui.refreshableList
 import io.github.taetae98coding.diary.feature.playlist.ui.resetAndroidUiDispatcher
+import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.channels.Channel
@@ -80,7 +81,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// 한 화면만 제공하는 너비에서 제품 playlistEntry로 NavDisplay를 구성해 목록 위치가 이동·복귀·재진입에서 어떻게 되는지 확인한다.
+// 한 화면만 제공하는 너비에서 제품 playlistEntry로 NavDisplay를 구성해 목록 위치와 고른 정렬이 이동·복귀·재진입에서 어떻게 되는지 확인한다.
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp")
 class PlaylistHomeListRetentionTest {
@@ -207,6 +208,108 @@ class PlaylistHomeListRetentionTest {
         composeRule.onNode(musicCard(musicList[SCROLL_INDEX])).assertDoesNotExist()
     }
 
+    @Test
+    fun `TC-9d6ccc0e-9b18-455e-9cbd-b3f17779de5f 곡 추가로 이동한 뒤 뒤로가도 고른 정렬을 유지한다`() {
+        val musicList = sortMusicList()
+        setSortNavDisplay(musicList = musicList)
+        selectRecentlyUpdatedSort(musicList)
+
+        composeRule.onNodeWithContentDescription(DEFAULT_ADD_MUSIC_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.refreshableList().assertDoesNotExist()
+        pressBack()
+
+        assertRecentlyUpdatedSort(musicList)
+    }
+
+    @Test
+    fun `TC-9d6ccc0e-9b18-455e-9cbd-b3f17779de5f 곡 상세로 이동한 뒤 뒤로가도 고른 정렬을 유지한다`() {
+        val musicList = sortMusicList()
+        setSortNavDisplay(musicList = musicList)
+        selectRecentlyUpdatedSort(musicList)
+
+        composeRule.onNode(musicCard(musicList.first())).performClick()
+        composeRule.waitForIdle()
+        composeRule.refreshableList().assertDoesNotExist()
+        pressBack()
+
+        assertRecentlyUpdatedSort(musicList)
+    }
+
+    @Test
+    fun `TC-9d6ccc0e-9b18-455e-9cbd-b3f17779de5f 앱이 백그라운드에 갔다가 돌아와도 고른 정렬을 유지한다`() {
+        val musicList = sortMusicList()
+        setSortNavDisplay(musicList = musicList)
+        selectRecentlyUpdatedSort(musicList)
+
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        composeRule.waitForIdle()
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        composeRule.waitForIdle()
+
+        assertRecentlyUpdatedSort(musicList)
+    }
+
+    @Test
+    fun `TC-24e13ebc-e196-4af4-b160-2ba8b7ebd17b 더보기로 나갔다 다시 진입하면 정렬이 제목순으로 돌아간다`() {
+        val musicList = sortMusicList()
+        setSortNavDisplay(musicList = musicList)
+        selectRecentlyUpdatedSort(musicList)
+
+        composeRule.onNodeWithContentDescription(DEFAULT_NAVIGATE_UP_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(MORE_CONTENT).assertIsDisplayed()
+        composeRule.runOnIdle { backStack.add(PlaylistHomeNavKey) }
+        composeRule.waitForIdle()
+
+        assertTitleSort(musicList)
+    }
+
+    @Test
+    fun `TC-24e13ebc-e196-4af4-b160-2ba8b7ebd17b 앱을 다시 실행해 진입하면 정렬이 제목순으로 돌아간다`() {
+        val musicList = sortMusicList()
+        var launchCount by mutableIntStateOf(0)
+        setSortNavDisplay(musicList = musicList, launchCountProvider = { launchCount })
+        selectRecentlyUpdatedSort(musicList)
+
+        composeRule.runOnIdle { launchCount += 1 }
+        composeRule.waitForIdle()
+
+        assertTitleSort(musicList)
+    }
+
+    // 고른 정렬이 화면을 오가며 남는지는 ViewModel이 들고 있는 상태로 정해지므로, 정렬 케이스는 실제 ViewModel로 화면을 구성한다.
+    private fun setSortNavDisplay(
+        musicList: List<Music>,
+        launchCountProvider: () -> Int = { 0 },
+    ) {
+        val pageMusicUseCase = sortPageMusicUseCase(titleOrderList = musicList)
+        setPlaylistNavDisplay(
+            musicList = musicList,
+            launchCountProvider = launchCountProvider,
+            homeViewModel = { playlistHomeViewModel(pageMusicUseCase = pageMusicUseCase) },
+        )
+    }
+
+    private fun selectRecentlyUpdatedSort(musicList: List<Music>) {
+        composeRule.waitUntilMusicCardTitleList(musicList.titleList())
+        composeRule.selectSort(label = RECENTLY_UPDATED_SORT_LABEL)
+        composeRule.waitUntilMusicCardTitleList(musicList.recentlyUpdatedOrder().titleList())
+    }
+
+    private fun assertRecentlyUpdatedSort(musicList: List<Music>) {
+        composeRule.waitUntilMusicCardTitleList(musicList.recentlyUpdatedOrder().titleList())
+        composeRule.onNodeWithText(RECENTLY_UPDATED_SORT_LABEL).assertIsDisplayed()
+        composeRule.musicCardTitleList() shouldBe musicList.recentlyUpdatedOrder().titleList()
+    }
+
+    private fun assertTitleSort(musicList: List<Music>) {
+        composeRule.waitUntilMusicCardTitleList(musicList.titleList())
+        composeRule.onNodeWithText(TITLE_SORT_LABEL).assertIsDisplayed()
+        composeRule.onNodeWithText(RECENTLY_UPDATED_SORT_LABEL).assertDoesNotExist()
+        composeRule.musicCardTitleList() shouldBe musicList.titleList()
+    }
+
     private fun retentionMusicList(): List<Music> =
         List(MUSIC_COUNT) { index ->
             testMusic(title = "${index.toString().padStart(length = 2, padChar = '0')}-retention")
@@ -240,8 +343,9 @@ class PlaylistHomeListRetentionTest {
     private fun setPlaylistNavDisplay(
         musicList: List<Music>,
         launchCountProvider: () -> Int = { 0 },
+        homeViewModel: () -> PlaylistHomeViewModel = { positionHomeViewModel(musicList = musicList) },
     ) {
-        val viewModelFactory = viewModelFactory(musicList = musicList)
+        val viewModelFactory = viewModelFactory(homeViewModel = homeViewModel)
         composeRule.setContent {
             key(launchCountProvider()) {
                 PlaylistNavDisplay(viewModelFactory = viewModelFactory)
@@ -297,17 +401,18 @@ class PlaylistHomeListRetentionTest {
         }
     }
 
-    private fun viewModelFactory(musicList: List<Music>): MetroViewModelFactory =
+    private fun positionHomeViewModel(musicList: List<Music>): PlaylistHomeViewModel =
+        mockk<PlaylistHomeViewModel>(relaxed = true) {
+            every { musicPagingData } returns MutableStateFlow(musicPagingDataOf(musicList))
+            every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.TITLE))
+            every { effect } returns emptyFlow()
+        }
+
+    private fun viewModelFactory(homeViewModel: () -> PlaylistHomeViewModel): MetroViewModelFactory =
         TestViewModelFactory(
             viewModelProviders =
                 mapOf(
-                    PlaylistHomeViewModel::class to {
-                        mockk<PlaylistHomeViewModel>(relaxed = true) {
-                            every { musicPagingData } returns MutableStateFlow(musicPagingDataOf(musicList))
-                            every { sortUiState } returns MutableStateFlow(ListSortUiState(sort = ListSort.TITLE))
-                            every { effect } returns emptyFlow()
-                        }
-                    },
+                    PlaylistHomeViewModel::class to homeViewModel,
                     SyncRefreshViewModel::class to {
                         mockk<SyncRefreshViewModel>(relaxed = true) {
                             every { uiState } returns MutableStateFlow(SyncRefreshUiState())

@@ -10,12 +10,14 @@ internal interface WebViewContent {
     @Composable
     fun UrlContent(
         url: String,
+        onOtherAppUrl: (String) -> Unit,
         modifier: Modifier,
     )
 
     @Composable
     fun PageContent(
         page: WebPage,
+        onOtherAppUrl: (String) -> Unit,
         modifier: Modifier,
     )
 }

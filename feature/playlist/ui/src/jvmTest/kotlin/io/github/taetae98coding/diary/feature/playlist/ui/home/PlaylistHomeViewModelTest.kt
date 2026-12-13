@@ -10,6 +10,7 @@ import io.github.taetae98coding.diary.compose.music.MusicListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.playlist.Music
 import io.github.taetae98coding.diary.core.model.playlist.MusicDetail
+import io.github.taetae98coding.diary.core.testing.playlist.music
 import io.github.taetae98coding.diary.core.testing.playlist.musicDetail
 import io.github.taetae98coding.diary.domain.playlist.usecase.DeleteMusicUseCase
 import io.github.taetae98coding.diary.domain.playlist.usecase.PageMusicUseCase
@@ -144,7 +145,7 @@ class PlaylistHomeViewModelTest : FunSpec() {
             }
         }
 
-        test("정렬을 바꾸면 그 정렬로 목록을 다시 조회한다") {
+        test("TC-bef95943-2950-4781-affc-6ac642c55d5e 정렬을 바꾸면 그 정렬로 목록을 다시 조회한다") {
             runTest(mainDispatcher) {
                 val titleMusicList = listOf(music(title = "Alpha"), music(title = "Bravo"))
                 val recentlyUpdatedMusicList = listOf(music(title = "Bravo"), music(title = "Alpha"))
@@ -166,6 +167,49 @@ class PlaylistHomeViewModelTest : FunSpec() {
                 viewModel.musicPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe recentlyUpdatedMusicList
                     cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+        test("TC-45d9ba5d-d195-4b4e-beb6-42953f6c755e 지금 선택된 정렬을 다시 골라도 목록을 다시 조회하지 않는다") {
+            runTest(mainDispatcher) {
+                val musicList = List(2) { Arb.music().next() }
+                val pageMusicUseCase = pageMusicUseCase(musicListFlow = flowOf(Result.success(musicList)))
+                val viewModel = viewModel(pageMusicUseCase = pageMusicUseCase)
+
+                viewModel.musicPagingData.test {
+                    flowOf(awaitItem()).asSnapshot() shouldBe musicList
+
+                    viewModel.select(sort = ListSort.TITLE)
+                    advanceUntilIdle()
+
+                    expectNoEvents()
+                    cancelAndIgnoreRemainingEvents()
+                }
+                viewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.TITLE)
+                }
+                coVerify(exactly = 1) { pageMusicUseCase(parameter = ListSort.TITLE) }
+            }
+        }
+
+        test("TC-ff15c7c9-72fc-41ce-8f6f-cc0d4f27cd40 저장 상태로 다시 만든 ViewModel은 고른 정렬로 시작한다") {
+            runTest(mainDispatcher) {
+                val savedStateHandle = SavedStateHandle()
+                val selectedViewModel = viewModel(pageMusicUseCase = pageMusicUseCase(musicListFlow = flowOf(Result.success(emptyList()))), savedStateHandle = savedStateHandle)
+                selectedViewModel.select(sort = ListSort.RECENTLY_UPDATED)
+                advanceUntilIdle()
+
+                val restoredViewModel =
+                    viewModel(
+                        pageMusicUseCase = pageMusicUseCase(musicListFlow = flowOf(Result.success(emptyList()))),
+                        savedStateHandle = SavedStateHandle(savedStateHandle.keys().associateWith { key -> savedStateHandle.get<Any?>(key) }),
+                    )
+
+                restoredViewModel.sortUiState.test {
+                    advanceUntilIdle()
+                    expectMostRecentItem() shouldBe ListSortUiState(sort = ListSort.RECENTLY_UPDATED)
                 }
             }
         }
@@ -306,9 +350,10 @@ class PlaylistHomeViewModelTest : FunSpec() {
             pageMusicUseCase: PageMusicUseCase,
             deleteMusicUseCase: DeleteMusicUseCase = mockk(),
             restoreMusicUseCase: RestoreMusicUseCase = mockk(),
+            savedStateHandle: SavedStateHandle = SavedStateHandle(),
         ): PlaylistHomeViewModel =
             PlaylistHomeViewModel(
-                savedStateHandle = SavedStateHandle(),
+                savedStateHandle = savedStateHandle,
                 pageMusicUseCase = pageMusicUseCase,
                 deleteMusicUseCase = deleteMusicUseCase,
                 restoreMusicUseCase = restoreMusicUseCase,

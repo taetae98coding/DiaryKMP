@@ -426,12 +426,16 @@ class FileAddScreenTest {
         screen.pick(source = Arb.fileUploadSource(name = FILE_NAME_A).next())
         setFileAddScreen(screen = screen)
         composeRule.titleInput().performTextInput(TITLE)
+        composeRule.descriptionInput().performTextInput(DESCRIPTION)
         composeRule.clickChooseFile()
 
         composeRule.clickUpload()
 
         composeRule.onNodeWithText(FAILED_MESSAGE).assertExists()
         uploadProgress().assertDoesNotExist()
+        composeRule.titleInput().assert(hasText(TITLE))
+        composeRule.descriptionInput().assert(hasText(DESCRIPTION))
+        composeRule.onNodeWithText(FILE_NAME_A).assertExists()
     }
 
     @Test

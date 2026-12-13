@@ -23,6 +23,7 @@ import io.github.taetae98coding.diary.domain.memo.usecase.PageTagMemoUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.RestartMemoUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.RestoreMemoUseCase
 import io.github.taetae98coding.diary.feature.tag.ui.appendFailingPagingData
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.kotlinxLocalDate
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
@@ -40,14 +41,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.atTime
@@ -85,6 +89,28 @@ class TagDetailMemoViewModelTest : FunSpec() {
             }
         }
 
+        test("상세 대상 태그마다 그 태그로만 조회한다") {
+            runTest(mainDispatcher) {
+                val firstTagId = Arb.kotlinUuid().next()
+                val secondTagId = Arb.kotlinUuid().next()
+                val firstMemoList = List(2) { memo() }
+                val secondMemoList = List(2) { memo() }
+                val pageTagMemoUseCase = mockk<PageTagMemoUseCase>()
+                every { pageTagMemoUseCase(parameter = PageTagMemoUseCase.Parameter(tagId = firstTagId, scope = TagScope.SELF, sort = ListSort.DEFAULT)) } returns
+                    flowOf(Result.success(PagingData.from(firstMemoList)))
+                every { pageTagMemoUseCase(parameter = PageTagMemoUseCase.Parameter(tagId = secondTagId, scope = TagScope.SELF, sort = ListSort.DEFAULT)) } returns
+                    flowOf(Result.success(PagingData.from(secondMemoList)))
+                val secondViewModel = viewModel(tagId = secondTagId, pageTagMemoUseCase = pageTagMemoUseCase)
+
+                val itemList = flowOf(secondViewModel.memoPagingData.first()).asSnapshot()
+                secondViewModel.viewModelScope.cancel()
+                advanceUntilIdle()
+
+                itemList.memoList() shouldContainExactlyInAnyOrder secondMemoList
+                verify(exactly = 0) { pageTagMemoUseCase(parameter = match { parameter -> parameter.tagId == firstTagId }) }
+            }
+        }
+
         test("TC-2991e08b-63dd-4752-b878-9e688f528e50 기간 없는 메모를 날짜 그룹 없이 먼저 두고 시작 날짜가 같은 메모를 한 그룹으로 묶는다") {
             runTest(mainDispatcher) {
                 val tagId = Arb.kotlinUuid().next()
@@ -111,6 +137,25 @@ class TagDetailMemoViewModelTest : FunSpec() {
             }
         }
 
+        test("TC-a048be6a-b28a-4c4a-8190-ed701d1c45de 목록을 보고 있지 않아도 표시 범위가 바뀌면 바로 새 범위로 다시 조회한다") {
+            runTest(mainDispatcher) {
+                val tagId = Arb.kotlinUuid().next()
+                val pageTagMemoUseCase = mockk<PageTagMemoUseCase>()
+                every { pageTagMemoUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Memo>())))
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = viewModel(scopeUiState = scopeUiState, tagId = tagId, pageTagMemoUseCase = pageTagMemoUseCase)
+                val viewing = backgroundScope.launch { viewModel.memoPagingData.collect {} }
+                runCurrent()
+                viewing.cancel()
+                runCurrent()
+
+                scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
+                runCurrent()
+
+                verify(exactly = 1) { pageTagMemoUseCase(parameter = PageTagMemoUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD, sort = ListSort.DEFAULT)) }
+            }
+        }
+
         test("TC-6e914ebb-0357-4604-87f2-6dc4438a9e03 표시 범위를 넓혔다 되돌리면 메모 목록을 각 범위 기준으로 다시 조회한다") {
             runTest(mainDispatcher) {
                 val tagId = Arb.kotlinUuid().next()
@@ -121,15 +166,16 @@ class TagDetailMemoViewModelTest : FunSpec() {
                     flowOf(Result.success(PagingData.from(selfMemoList)))
                 every { pageTagMemoUseCase(parameter = PageTagMemoUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD, sort = ListSort.DEFAULT)) } returns
                     flowOf(Result.success(PagingData.from(childMemoList)))
-                val viewModel = viewModel(tagId = tagId, pageTagMemoUseCase = pageTagMemoUseCase)
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = viewModel(scopeUiState = scopeUiState, tagId = tagId, pageTagMemoUseCase = pageTagMemoUseCase)
 
                 viewModel.memoPagingData.test {
                     flowOf(awaitItem()).asSnapshot().memoList() shouldContainExactlyInAnyOrder selfMemoList
 
-                    viewModel.select(scope = TagScope.CHILD)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
                     flowOf(awaitItem()).asSnapshot().memoList() shouldContainExactlyInAnyOrder childMemoList
 
-                    viewModel.select(scope = TagScope.SELF)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.SELF)
                     flowOf(awaitItem()).asSnapshot().memoList() shouldContainExactlyInAnyOrder selfMemoList
                     cancelAndIgnoreRemainingEvents()
                 }
@@ -145,8 +191,10 @@ class TagDetailMemoViewModelTest : FunSpec() {
                 val restoreMemoUseCase = mockk<RestoreMemoUseCase>()
                 val pageTagMemoUseCase = mockk<PageTagMemoUseCase>()
                 every { pageTagMemoUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Memo>())))
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
                 val viewModel =
                     viewModel(
+                        scopeUiState = scopeUiState,
                         pageTagMemoUseCase = pageTagMemoUseCase,
                         finishMemoUseCase = finishMemoUseCase,
                         restartMemoUseCase = restartMemoUseCase,
@@ -156,7 +204,7 @@ class TagDetailMemoViewModelTest : FunSpec() {
 
                 viewModel.memoPagingData.test {
                     awaitItem()
-                    viewModel.select(scope = TagScope.DESCENDANT)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.DESCENDANT)
                     advanceUntilIdle()
                     awaitItem()
                     cancelAndIgnoreRemainingEvents()
@@ -342,6 +390,7 @@ class TagDetailMemoViewModelTest : FunSpec() {
     }
 
     private fun viewModel(
+        scopeUiState: StateFlow<TagDetailScopeUiState> = MutableStateFlow(TagDetailScopeUiState()),
         tagId: Uuid = Arb.kotlinUuid().next(),
         pageTagMemoUseCase: PageTagMemoUseCase =
             mockk {
@@ -353,6 +402,7 @@ class TagDetailMemoViewModelTest : FunSpec() {
         restoreMemoUseCase: RestoreMemoUseCase = mockk(),
     ): TagDetailMemoViewModel =
         TagDetailMemoViewModel(
+            scopeUiState = scopeUiState,
             savedStateHandle = SavedStateHandle(),
             tagId = tagId,
             pageTagMemoUseCase = pageTagMemoUseCase,

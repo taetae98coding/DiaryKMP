@@ -17,7 +17,6 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.music.MusicListEffect
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.playlist.Music
-import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.domain.playlist.usecase.DeleteMusicUseCase
 import io.github.taetae98coding.diary.domain.playlist.usecase.PageTagMusicUseCase
 import io.github.taetae98coding.diary.domain.playlist.usecase.RestoreMusicUseCase
@@ -28,7 +27,6 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScope
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -41,6 +39,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class TagDetailMusicViewModel(
     @Assisted tagId: Uuid,
+    @Assisted val scopeUiState: StateFlow<TagDetailScopeUiState>,
     @Assisted savedStateHandle: SavedStateHandle,
     pageMusicUseCase: PageTagMusicUseCase,
     deleteMusicUseCase: DeleteMusicUseCase,
@@ -52,6 +51,7 @@ internal class TagDetailMusicViewModel(
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(
             tagId: Uuid,
+            scopeUiState: StateFlow<TagDetailScopeUiState>,
             savedStateHandle: SavedStateHandle,
         ): TagDetailMusicViewModel
     }
@@ -64,9 +64,6 @@ internal class TagDetailMusicViewModel(
             started = SharingStarted.WhileUiSubscribed,
             initialValue = sortState.currentUiState,
         )
-
-    val scopeUiState: StateFlow<TagDetailScopeUiState>
-        field = MutableStateFlow(TagDetailScopeUiState())
 
     val musicPagingData: Flow<PagingData<Music>> =
         combine(sortState.uiState, scopeUiState) { sortUiState, scopeUiState -> sortUiState.sort to scopeUiState.scope }
@@ -86,10 +83,6 @@ internal class TagDetailMusicViewModel(
 
     fun select(sort: ListSort) {
         sortState.select(sort = sort)
-    }
-
-    fun select(scope: TagScope) {
-        scopeUiState.value = TagDetailScopeUiState(scope = scope)
     }
 
     fun delete(id: Uuid) {

@@ -122,6 +122,7 @@ internal fun ComposeContentTestRule.setMemoWebPickerDialog(
     webPagingData: PagingData<Web> = webPagingDataOf(webList),
     webPagingDataFlow: Flow<PagingData<Web>> = MutableStateFlow(webPagingData),
     query: String = "",
+    appliedQuery: String = query,
     onDismissRequest: () -> Unit = {},
     onWebSelect: (Uuid) -> Unit = {},
     onWebUnselect: (Uuid) -> Unit = {},
@@ -132,7 +133,7 @@ internal fun ComposeContentTestRule.setMemoWebPickerDialog(
             MemoWebPickerDialog(
                 searchFieldState = rememberDiaryPickerSearchFieldState(initialText = query),
                 webPagingItems = remember(webPagingDataFlow) { webPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
                 onDismissRequest = onDismissRequest,
                 onEvent = { event ->
                     when (event) {
@@ -158,18 +159,26 @@ internal fun ComposeContentTestRule.setMemoWebPickerDialogHost(
 ) {
     setContent {
         DiaryTheme {
+            var appliedQuery by remember { mutableStateOf("") }
+
             MemoWebPickerDialogHost(
                 dialogState = dialogState,
                 onEvent = { event ->
                     when (event) {
                         is MemoWebPickerEvent.Select -> onWebSelect(event.id)
+
                         is MemoWebPickerEvent.ClickAdd -> onWebAdd()
-                        is MemoWebPickerEvent.ChangeQuery -> onQueryChange(event.query)
+
+                        is MemoWebPickerEvent.ChangeQuery -> {
+                            appliedQuery = event.query
+                            onQueryChange(event.query)
+                        }
+
                         is MemoWebPickerEvent.Unselect -> Unit
                     }
                 },
                 webPagingItems = remember(webPagingDataFlow) { webPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
             )
         }
     }

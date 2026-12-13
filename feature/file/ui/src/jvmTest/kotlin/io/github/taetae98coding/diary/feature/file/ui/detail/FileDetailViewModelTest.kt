@@ -6,16 +6,19 @@ import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
-import io.github.taetae98coding.diary.core.model.file.FileDownloadResult
+import io.github.taetae98coding.diary.core.model.file.DownloadedFile
 import io.github.taetae98coding.diary.core.testing.file.diaryFile
 import io.github.taetae98coding.diary.core.testing.file.diaryFileDetail
-import io.github.taetae98coding.diary.domain.file.exception.FileDownloadDirectoryUnavailableException
+import io.github.taetae98coding.diary.core.testing.file.downloadedFile
 import io.github.taetae98coding.diary.domain.file.exception.FileNameBlankException
 import io.github.taetae98coding.diary.domain.file.exception.FileNameTooLongException
 import io.github.taetae98coding.diary.domain.file.exception.FileTitleBlankException
+import io.github.taetae98coding.diary.domain.file.usecase.DeleteDownloadedFileUseCase
 import io.github.taetae98coding.diary.domain.file.usecase.DownloadFileUseCase
 import io.github.taetae98coding.diary.domain.file.usecase.FetchFileUseCase
+import io.github.taetae98coding.diary.domain.file.usecase.SaveDownloadedFileUseCase
 import io.github.taetae98coding.diary.domain.file.usecase.UpdateFileUseCase
+import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaveResult
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -32,7 +35,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
@@ -40,6 +46,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 class FileDetailViewModelTest : FunSpec() {
@@ -252,7 +259,7 @@ class FileDetailViewModelTest : FunSpec() {
                 val updateUseCase = mockk<UpdateFileUseCase>()
                 coEvery { updateUseCase(parameter = any()) } returns Result.success(updated)
                 val downloadUseCase = mockk<DownloadFileUseCase>()
-                coEvery { downloadUseCase(parameter = any()) } returns Result.success(FileDownloadResult(name = updated.name))
+                coEvery { downloadUseCase(parameter = any()) } returns Result.success(Arb.downloadedFile().next().copy(name = updated.name))
                 val viewModel = loadedViewModel(file = file, updateUseCase = updateUseCase, downloadUseCase = downloadUseCase)
 
                 viewModel.download()
@@ -284,27 +291,192 @@ class FileDetailViewModelTest : FunSpec() {
             }
         }
 
-        test("TC-b7301a82-d6ad-41f0-b36b-51306b263a7f 다운로드 결과를 알리고 진행 중이 끝난다") {
+        test("TC-4cbb7ce1-afec-40ab-996f-c7ee4fd52696 TC-cf09617d-c522-4e87-8828-8c8452820ce6 끝까지 받으면 받은 파일로 저장 창을 열고 진행 중이 끝난다") {
             runTest(mainDispatcher) {
-                val savedName = Arb.string().next()
+                val file = Arb.diaryFile().next()
+                val downloaded = Arb.downloadedFile().next()
+                val downloadUseCase = mockk<DownloadFileUseCase>()
+                coEvery { downloadUseCase(parameter = file) } returns Result.success(downloaded)
+                val viewModel = loadedViewModel(file = file, downloadUseCase = downloadUseCase)
 
-                listOf(
-                    Result.success(FileDownloadResult(name = savedName)) to FileDetailEffect.DownloadSucceeded(name = savedName),
-                    Result.failure<FileDownloadResult>(FileDownloadDirectoryUnavailableException()) to FileDetailEffect.DownloadDirectoryUnavailable,
-                    Result.failure<FileDownloadResult>(IllegalStateException()) to FileDetailEffect.DownloadFailed,
-                ).forEach { (result, expected) ->
-                    val file = Arb.diaryFile().next()
-                    val downloadUseCase = mockk<DownloadFileUseCase>()
-                    coEvery { downloadUseCase(parameter = file) } returns result
-                    val viewModel = loadedViewModel(file = file, downloadUseCase = downloadUseCase)
+                viewModel.effect.test {
+                    viewModel.download()
+                    awaitItem() shouldBe FileDetailEffect.RequestSave(file = downloaded)
+                }
+
+                viewModel.uiState.value shouldBe FileDetailUiState.Content(file = file)
+            }
+        }
+
+        test("TC-bdea0fae-415f-47e3-b022-d3966ab26e49 TC-cf09617d-c522-4e87-8828-8c8452820ce6 받지 못하면 저장 창을 열지 않고 실패를 알리며 진행 중이 끝난다") {
+            runTest(mainDispatcher) {
+                val file = Arb.diaryFile().next()
+                val downloadUseCase = mockk<DownloadFileUseCase>()
+                coEvery { downloadUseCase(parameter = file) } returns Result.failure(IllegalStateException())
+                val viewModel = loadedViewModel(file = file, downloadUseCase = downloadUseCase)
+
+                viewModel.effect.test {
+                    viewModel.download()
+                    awaitItem() shouldBe FileDetailEffect.DownloadFailed
+                    expectNoEvents()
+                }
+
+                viewModel.uiState.value shouldBe FileDetailUiState.Content(file = file)
+            }
+        }
+
+        test("TC-d77245dc-0e8e-45b6-87c3-c54b29860c5b TC-cf09617d-c522-4e87-8828-8c8452820ce6 저장 창에서 저장하면 성공을 알리고 받은 임시 파일을 지운다") {
+            runTest(mainDispatcher) {
+                val destination = Arb.string().next()
+
+                listOf<(DownloadedFile) -> FileSaveResult>(
+                    { file -> FileSaveResult.Picked(file = file, destination = destination) },
+                    { file -> FileSaveResult.Saved(file = file) },
+                ).forEach { resultOf ->
+                    val downloaded = Arb.downloadedFile().next()
+                    val saveUseCase = mockk<SaveDownloadedFileUseCase>()
+                    coEvery { saveUseCase(parameter = SaveDownloadedFileUseCase.Parameter(file = downloaded, destination = destination)) } returns Result.success(Unit)
+                    val deleteUseCase = mockk<DeleteDownloadedFileUseCase>()
+                    coEvery { deleteUseCase(parameter = downloaded) } returns Result.success(Unit)
+                    val viewModel = loadedViewModel(file = Arb.diaryFile().next(), saveUseCase = saveUseCase, deleteUseCase = deleteUseCase)
 
                     viewModel.effect.test {
-                        viewModel.download()
-                        awaitItem() shouldBe expected
+                        viewModel.onSaveResult(result = resultOf(downloaded))
+                        advanceUntilIdle()
+
+                        awaitItem() shouldBe FileDetailEffect.DownloadSucceeded
+                        expectNoEvents()
                     }
 
-                    viewModel.uiState.value shouldBe FileDetailUiState.Content(file = file)
+                    coVerify(exactly = 1) { deleteUseCase(parameter = downloaded) }
                 }
+            }
+        }
+
+        test("TC-272920b8-5136-4bce-acd7-0d380baf9213 TC-cf09617d-c522-4e87-8828-8c8452820ce6 고른 곳에 쓰지 못하면 저장 위치에 저장하지 못했다고 알리고 받은 임시 파일을 지운다") {
+            runTest(mainDispatcher) {
+                val downloaded = Arb.downloadedFile().next()
+                val destination = Arb.string().next()
+                val saveUseCase = mockk<SaveDownloadedFileUseCase>()
+                coEvery { saveUseCase(parameter = SaveDownloadedFileUseCase.Parameter(file = downloaded, destination = destination)) } returns Result.failure(IllegalStateException())
+                val deleteUseCase = mockk<DeleteDownloadedFileUseCase>()
+                coEvery { deleteUseCase(parameter = downloaded) } returns Result.success(Unit)
+                val viewModel = loadedViewModel(file = Arb.diaryFile().next(), saveUseCase = saveUseCase, deleteUseCase = deleteUseCase)
+
+                viewModel.effect.test {
+                    viewModel.onSaveResult(result = FileSaveResult.Picked(file = downloaded, destination = destination))
+                    advanceUntilIdle()
+
+                    awaitItem() shouldBe FileDetailEffect.SaveLocationFailed
+                    expectNoEvents()
+                }
+
+                coVerify(exactly = 1) { deleteUseCase(parameter = downloaded) }
+            }
+        }
+
+        test("TC-ec0039e1-410e-4183-b31f-39ed1bc37a35 TC-cf09617d-c522-4e87-8828-8c8452820ce6 저장 창을 취소하면 아무것도 알리지 않고 받은 임시 파일을 지운다") {
+            runTest(mainDispatcher) {
+                val downloaded = Arb.downloadedFile().next()
+                val saveUseCase = mockk<SaveDownloadedFileUseCase>()
+                val deleteUseCase = mockk<DeleteDownloadedFileUseCase>()
+                coEvery { deleteUseCase(parameter = downloaded) } returns Result.success(Unit)
+                val viewModel = loadedViewModel(file = Arb.diaryFile().next(), saveUseCase = saveUseCase, deleteUseCase = deleteUseCase)
+
+                viewModel.effect.test {
+                    viewModel.onSaveResult(result = FileSaveResult.Cancelled(file = downloaded))
+                    advanceUntilIdle()
+
+                    expectNoEvents()
+                }
+
+                coVerify(exactly = 0) { saveUseCase(parameter = any()) }
+                coVerify(exactly = 1) { deleteUseCase(parameter = downloaded) }
+            }
+        }
+
+        test("TC-c2f235d3-80b6-4642-a806-fcb0a3ab29f9 되살아난 화면이 파일 정보를 다시 불러오는 중이어도 저장 창의 결과를 받으면 고른 곳에 쓰고 성공을 알린다") {
+            runTest(mainDispatcher) {
+                val file = Arb.diaryFile().next()
+                val downloaded = Arb.downloadedFile().next()
+                val destination = Arb.string().next()
+                val fetchUseCase = mockk<FetchFileUseCase>()
+                coEvery { fetchUseCase(parameter = file.id) } coAnswers { awaitCancellation() }
+                val saveUseCase = mockk<SaveDownloadedFileUseCase>()
+                coEvery { saveUseCase(parameter = SaveDownloadedFileUseCase.Parameter(file = downloaded, destination = destination)) } returns Result.success(Unit)
+                val deleteUseCase = mockk<DeleteDownloadedFileUseCase>()
+                coEvery { deleteUseCase(parameter = downloaded) } returns Result.success(Unit)
+                val viewModel = viewModel(id = file.id, fetchUseCase = fetchUseCase, saveUseCase = saveUseCase, deleteUseCase = deleteUseCase)
+                backgroundScope.launch { viewModel.uiState.collect {} }
+                viewModel.fetch()
+                advanceUntilIdle()
+
+                viewModel.effect.test {
+                    viewModel.onSaveResult(result = FileSaveResult.Picked(file = downloaded, destination = destination))
+                    advanceUntilIdle()
+
+                    awaitItem() shouldBe FileDetailEffect.DownloadSucceeded
+                    expectNoEvents()
+                }
+
+                viewModel.uiState.value shouldBe FileDetailUiState.Loading
+                coVerify(exactly = 1) { saveUseCase(parameter = SaveDownloadedFileUseCase.Parameter(file = downloaded, destination = destination)) }
+                coVerify(exactly = 1) { deleteUseCase(parameter = downloaded) }
+            }
+        }
+
+        test("TC-af219195-6e2b-4d01-a746-e1c0b05bd4c0 고른 곳에 쓰는 동안 진행 중이고 다시 실행해도 내려받지 않으며, 쓰기가 끝나면 진행 중이 끝난다") {
+            runTest(mainDispatcher) {
+                val file = Arb.diaryFile().next()
+                val downloaded = Arb.downloadedFile().next()
+                val response = CompletableDeferred<Result<Unit>>()
+                val downloadUseCase = mockk<DownloadFileUseCase>()
+                coEvery { downloadUseCase(parameter = file) } returns Result.success(downloaded)
+                val saveUseCase = mockk<SaveDownloadedFileUseCase>()
+                coEvery { saveUseCase(parameter = any()) } coAnswers { response.await() }
+                val deleteUseCase = mockk<DeleteDownloadedFileUseCase>()
+                coEvery { deleteUseCase(parameter = downloaded) } returns Result.success(Unit)
+                val viewModel = loadedViewModel(file = file, downloadUseCase = downloadUseCase, saveUseCase = saveUseCase, deleteUseCase = deleteUseCase)
+
+                viewModel.effect.test {
+                    viewModel.download()
+                    awaitItem() shouldBe FileDetailEffect.RequestSave(file = downloaded)
+                    viewModel.onSaveResult(result = FileSaveResult.Picked(file = downloaded, destination = Arb.string().next()))
+                    advanceUntilIdle()
+
+                    viewModel.uiState.value shouldBe FileDetailUiState.Content(file = file, isDownloadInProgress = true)
+                    viewModel.download()
+                    advanceUntilIdle()
+                    expectNoEvents()
+
+                    response.complete(Result.success(Unit))
+                    awaitItem() shouldBe FileDetailEffect.DownloadSucceeded
+                }
+
+                viewModel.uiState.value shouldBe FileDetailUiState.Content(file = file)
+                coVerify(exactly = 1) { downloadUseCase(parameter = file) }
+            }
+        }
+
+        test("같은 저장 결과를 처리하는 동안 다시 받아도 한 번만 처리한다") {
+            runTest(mainDispatcher) {
+                val downloaded = Arb.downloadedFile().next()
+                val response = CompletableDeferred<Result<Unit>>()
+                val saveUseCase = mockk<SaveDownloadedFileUseCase>()
+                coEvery { saveUseCase(parameter = any()) } coAnswers { response.await() }
+                val deleteUseCase = mockk<DeleteDownloadedFileUseCase>()
+                coEvery { deleteUseCase(parameter = downloaded) } returns Result.success(Unit)
+                val viewModel = loadedViewModel(file = Arb.diaryFile().next(), saveUseCase = saveUseCase, deleteUseCase = deleteUseCase)
+                val result = FileSaveResult.Picked(file = downloaded, destination = Arb.string().next())
+
+                viewModel.onSaveResult(result = result)
+                advanceUntilIdle()
+                viewModel.onSaveResult(result = result)
+                response.complete(Result.success(Unit))
+                advanceUntilIdle()
+
+                coVerify(exactly = 1) { saveUseCase(parameter = any()) }
+                coVerify(exactly = 1) { deleteUseCase(parameter = downloaded) }
             }
         }
 
@@ -352,7 +524,7 @@ class FileDetailViewModelTest : FunSpec() {
             }
         }
 
-        test("TC-7e52f974-6964-49bc-9a54-ca74f4b27076 화면을 떠나면 진행 중이던 다운로드를 멈추고 결과를 알리지 않는다") {
+        test("TC-7e52f974-6964-49bc-9a54-ca74f4b27076 파일을 받는 도중 화면을 떠나면 진행 중이던 다운로드를 멈추고 결과를 알리지 않는다") {
             runTest(mainDispatcher) {
                 val file = Arb.diaryFile().next()
                 var isCancelled = false
@@ -378,6 +550,37 @@ class FileDetailViewModelTest : FunSpec() {
                 }
 
                 isCancelled.shouldBeTrue()
+            }
+        }
+
+        test("TC-db31b2c6-d08a-4a90-952b-70b9764976a8 고른 곳에 쓰는 동안 화면을 떠나면 쓰기가 끝나도 결과를 알리지 않고 받은 임시 파일을 그때 지우지 않는다") {
+            runTest(mainDispatcher) {
+                val downloaded = Arb.downloadedFile().next()
+                val response = CompletableDeferred<Result<Unit>>()
+                val saveUseCase = mockk<SaveDownloadedFileUseCase>()
+                // 고른 곳에 쓰는 복사는 막는 작업이라 취소돼도 끝까지 마친 뒤 취소로 끝난다. 저장 UseCase도 쓰기를 마친 뒤 취소로 끝나게 둔다.
+                coEvery { saveUseCase(parameter = any()) } coAnswers {
+                    val _ = withContext(NonCancellable) { response.await() }
+                    currentCoroutineContext().ensureActive()
+                    Result.success(Unit)
+                }
+                val deleteUseCase = mockk<DeleteDownloadedFileUseCase>()
+                coEvery { deleteUseCase(parameter = downloaded) } returns Result.success(Unit)
+                val viewModel = loadedViewModel(file = Arb.diaryFile().next(), saveUseCase = saveUseCase, deleteUseCase = deleteUseCase)
+                val store = ViewModelStore().apply { put(key = "FileDetail", viewModel = viewModel) }
+
+                viewModel.effect.test {
+                    viewModel.onSaveResult(result = FileSaveResult.Picked(file = downloaded, destination = Arb.string().next()))
+                    advanceUntilIdle()
+                    store.clear()
+                    response.complete(Result.success(Unit))
+                    advanceUntilIdle()
+
+                    expectNoEvents()
+                }
+
+                coVerify(exactly = 1) { saveUseCase(parameter = any()) }
+                coVerify(exactly = 0) { deleteUseCase(parameter = any()) }
             }
         }
 
@@ -410,7 +613,7 @@ class FileDetailViewModelTest : FunSpec() {
             runTest(mainDispatcher) {
                 val file = Arb.diaryFile().next()
                 val updateResponse = CompletableDeferred<Result<DiaryFile>>()
-                val downloadResponse = CompletableDeferred<Result<FileDownloadResult>>()
+                val downloadResponse = CompletableDeferred<Result<DownloadedFile>>()
                 val updateUseCase = mockk<UpdateFileUseCase>()
                 coEvery { updateUseCase(parameter = any()) } coAnswers { updateResponse.await() }
                 val downloadUseCase = mockk<DownloadFileUseCase>()
@@ -439,10 +642,20 @@ class FileDetailViewModelTest : FunSpec() {
         file: DiaryFile,
         updateUseCase: UpdateFileUseCase = mockk(),
         downloadUseCase: DownloadFileUseCase = mockk(),
+        saveUseCase: SaveDownloadedFileUseCase = mockk(),
+        deleteUseCase: DeleteDownloadedFileUseCase = mockk(),
     ): FileDetailViewModel {
         val fetchUseCase = mockk<FetchFileUseCase>()
         coEvery { fetchUseCase(parameter = file.id) } returns Result.success(file)
-        val viewModel = viewModel(id = file.id, fetchUseCase = fetchUseCase, updateUseCase = updateUseCase, downloadUseCase = downloadUseCase)
+        val viewModel =
+            viewModel(
+                id = file.id,
+                fetchUseCase = fetchUseCase,
+                updateUseCase = updateUseCase,
+                downloadUseCase = downloadUseCase,
+                saveUseCase = saveUseCase,
+                deleteUseCase = deleteUseCase,
+            )
 
         backgroundScope.launch { viewModel.uiState.collect {} }
         viewModel.fetch()
@@ -456,11 +669,15 @@ class FileDetailViewModelTest : FunSpec() {
         fetchUseCase: FetchFileUseCase = mockk(),
         updateUseCase: UpdateFileUseCase = mockk(),
         downloadUseCase: DownloadFileUseCase = mockk(),
+        saveUseCase: SaveDownloadedFileUseCase = mockk(),
+        deleteUseCase: DeleteDownloadedFileUseCase = mockk(),
     ): FileDetailViewModel =
         FileDetailViewModel(
             id = id,
             fetchFileUseCase = fetchUseCase,
             updateFileUseCase = updateUseCase,
             downloadFileUseCase = downloadUseCase,
+            saveDownloadedFileUseCase = saveUseCase,
+            deleteDownloadedFileUseCase = deleteUseCase,
         )
 }

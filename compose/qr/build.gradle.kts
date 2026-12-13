@@ -7,6 +7,7 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.core.model)
+                implementation(projects.domain.qr)
                 implementation(libs.qrose)
             }
         }

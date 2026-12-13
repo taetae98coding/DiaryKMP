@@ -7,7 +7,6 @@
 이 문서를 참조하는 문서는 다음과 같다.
 
 - [SettingMap 화면 스펙](./setting-map.md): 고르면 바로 저장하는 설정
-- [SettingFile 화면 스펙](./setting-file.md): 고르면 바로 저장하지만 실패를 알리는 설정
 - [SettingGemini 화면 스펙](./setting-gemini.md): 입력한 뒤 저장하는 설정
 - [SettingMcp 화면 스펙](./setting-mcp.md): 고르면 바로 저장하는 설정
 - [공휴일 노출 설정 스펙](./holiday-visibility.md): 환경별 저장 영역
@@ -36,7 +35,7 @@
 
 ### 화면에 보이는 값
 
-이 절은 SettingMap, SettingFile과 SettingMcp에 적용한다.
+이 절은 SettingMap과 SettingMcp에 적용한다.
 
 화면의 현재 값은 저장된 값을 따르므로 사용자가 값을 바꾸면 새로고침 없이 바로 바뀐 값을 보여 준다. 이 화면들에는 저장된 값을 당겨서 새로고침하는 수단이 없다.
 

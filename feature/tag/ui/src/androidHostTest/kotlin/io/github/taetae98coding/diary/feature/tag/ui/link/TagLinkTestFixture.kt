@@ -32,11 +32,12 @@ import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDiaryPickerSearchFieldState
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
-import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.kotest.property.Arb
+import io.kotest.property.arbitrary.next
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.robolectric.shadows.ShadowDialog
-import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 internal const val TAG_LINK_INPUT_TAG: String = "TagLinkInput"
@@ -62,15 +63,11 @@ internal fun testTag(
     title: String,
     emoji: String = "",
     isFinished: Boolean = false,
-): Tag =
-    Tag(
-        id = Uuid.random(),
-        detail = TagDetail(emoji = emoji, title = title, description = "", color = 0xFF3A7BD5),
-        isFinished = isFinished,
-        isDeleted = false,
-        updatedAt = Instant.DISTANT_PAST,
-        createdAt = Instant.DISTANT_PAST,
-    )
+): Tag {
+    val tag = Arb.tag(title = title, isFinished = isFinished).next()
+
+    return tag.copy(detail = tag.detail.copy(emoji = emoji))
+}
 
 internal fun tagPagingDataOf(tagList: List<Tag>): PagingData<Tag> =
     PagingData.from(
@@ -173,6 +170,7 @@ internal fun ComposeContentTestRule.setTagLinkPickerDialog(
     tagPagingData: PagingData<Tag> = tagPagingDataOf(tagList),
     tagPagingDataFlow: Flow<PagingData<Tag>> = MutableStateFlow(tagPagingData),
     query: String = "",
+    appliedQuery: String = query,
     onDismissRequest: () -> Unit = {},
     onClickAdd: () -> Unit = {},
     onLink: (Uuid) -> Unit = {},
@@ -188,7 +186,7 @@ internal fun ComposeContentTestRule.setTagLinkPickerDialog(
             TagLinkPickerDialog(
                 searchFieldState = rememberDiaryPickerSearchFieldState(initialText = query),
                 tagPagingItems = tagPagingItems,
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
                 onDismissRequest = onDismissRequest,
                 onEvent = { event ->
                     when (event) {
@@ -215,18 +213,26 @@ internal fun ComposeContentTestRule.setTagLinkPickerDialogHost(
 ) {
     setContent {
         DiaryTheme {
+            var appliedQuery by remember { mutableStateOf("") }
+
             TagLinkPickerDialogHost(
                 dialogState = dialogState,
                 onEvent = { event ->
                     when (event) {
                         is TagLinkPickerEvent.ClickAdd -> onClickAdd()
+
                         is TagLinkPickerEvent.Link -> onLink(event.id)
+
                         is TagLinkPickerEvent.Unlink -> onUnlink(event.id)
-                        is TagLinkPickerEvent.ChangeQuery -> onQueryChange(event.query)
+
+                        is TagLinkPickerEvent.ChangeQuery -> {
+                            appliedQuery = event.query
+                            onQueryChange(event.query)
+                        }
                     }
                 },
                 tagPagingItems = remember(tagPagingDataFlow) { tagPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
             )
         }
     }

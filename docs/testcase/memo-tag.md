@@ -2,7 +2,7 @@
 
 기준 스펙: [메모 태그 앱 스펙](../spec/client/memo-tag.md), [메모 태그 스펙](../spec/common/memo-tag.md)
 
-이 문서에서 `domain > 연결의 의미` 절은 [메모 태그 앱 스펙](../spec/client/memo-tag.md)이, `domain > 대표 태그와 연결의 관계`, `data > 대표 태그를 함께 바꾸는 저장` 절은 [대표 태그 앱 스펙](../spec/client/primary-tag.md)이 소유한다. `data > 연결의 저장` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이, `data > 공유되는 연결`, `data > 내려받기 순서와 표시`, `data > 동기화`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. `domain > 연결된 태그의 조회` 절은 [항목 태그 연결 앱 스펙](../spec/client/entity-tag.md)이, `domain > 대상 항목과 태그의 연결`, `domain > 연결할 수 있는 태그`, `domain > 태그와 대상 항목의 상태 변화` 절은 [항목 태그 연결 공통 스펙](../spec/common/entity-tag.md)이 소유한다. 다만 `domain > 연결의 의미` 가운데 다른 종류의 연결에 관한 규칙은 [항목 태그 연결 공통 스펙](../spec/common/entity-tag.md)의 `연결의 의미`가 소유하므로, 그 케이스의 근거는 해당 절을 직접 링크한다.
+이 문서에서 `domain > 연결의 의미` 절은 [메모 태그 앱 스펙](../spec/client/memo-tag.md)이, `domain > 대표 태그와 연결의 관계`, `data > 대표 태그를 함께 바꾸는 저장` 절은 [대표 태그 앱 스펙](../spec/client/primary-tag.md)이 소유한다. `data > 연결의 저장`, `data > 내려받기 순서와 표시` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이, `data > 공유되는 연결`, `data > 동기화`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. `domain > 연결된 태그의 조회` 절은 [항목 태그 연결 앱 스펙](../spec/client/entity-tag.md)이, `domain > 대상 항목과 태그의 연결`, `domain > 연결할 수 있는 태그`, `domain > 태그와 대상 항목의 상태 변화` 절은 [항목 태그 연결 공통 스펙](../spec/common/entity-tag.md)이 소유한다. 다만 `domain > 연결의 의미` 가운데 다른 종류의 연결에 관한 규칙은 [항목 태그 연결 앱 스펙](../spec/client/entity-tag.md)의 `연결의 의미`가 소유하므로, 그 케이스의 근거는 해당 절을 직접 링크한다.
 
 ## domain
 
@@ -160,7 +160,7 @@
 
 ### TC-32260e6a-d9a0-4596-b2e0-16ea595ca011: 태그를 연결해도 메모의 다른 종류의 연결은 만들어지지 않는다
 
-- 근거: [항목 태그 연결 공통 스펙의 연결의 의미](../spec/common/entity-tag.md#연결의-의미)
+- 근거: [항목 태그 연결 앱 스펙의 연결의 의미](../spec/client/entity-tag.md#연결의-의미)
 - Given: 계정과 연결된 태그와 새로 추가할 메모가 준비되어 있다.
 - When: 그 태그를 연결한 메모를 저장한다.
 - Then: 그 메모와 태그의 연결이 조회되고, 그 메모의 장소 연결, 웹 항목 연결, 연락처 연결은 하나도 조회되지 않는다.

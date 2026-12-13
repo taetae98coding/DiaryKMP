@@ -433,5 +433,6 @@ private fun MemoryRestoreTestMemoAddScreen(
         initialDateTime = initialDateTime,
         componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
         isStandalone = true,
+        isEntryFocusRequested = true,
     )
 }

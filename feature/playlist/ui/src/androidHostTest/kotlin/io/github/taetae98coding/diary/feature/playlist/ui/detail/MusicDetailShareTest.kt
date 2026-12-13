@@ -95,16 +95,6 @@ class MusicDetailShareTest {
     }
 
     @Test
-    fun `TC-39bb4562-be45-4d0d-ae86-4983c96ff72b 복사로 대신해도 링크가 비면 복사하지 않고 알린다`() {
-        assertShareLinkInvalid(link = "", message = DEFAULT_LINK_BLANK_MESSAGE, result = ShareResult.COPIED)
-    }
-
-    @Test
-    fun `TC-39bb4562-be45-4d0d-ae86-4983c96ff72b 복사로 대신해도 YouTube 링크가 아니면 복사하지 않는다`() {
-        assertShareLinkInvalid(link = NOT_YOUTUBE_LINK, message = DEFAULT_LINK_NOT_YOUTUBE_MESSAGE, result = ShareResult.COPIED)
-    }
-
-    @Test
     fun `TC-e5d72ef0-4d0e-4cc1-a84a-5b405b9d306c 공유 시트를 열지 못하면 화면을 유지하고 알린다`() {
         var navigateUpCount = 0
         setMusicDetailScreen(
@@ -118,23 +108,6 @@ class MusicDetailShareTest {
         composeRule.clickShare()
 
         composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertExists()
-        composeRule.titleInput().assert(hasText(EDITING_TITLE))
-        navigateUpCount shouldBe 0
-    }
-
-    @Test
-    fun `TC-335d6aa8-6c12-43ea-a56d-d53a2dfbca81 복사로 대신하면 화면을 유지하고 복사했다고 알린다`() {
-        val sharer = testContentSharer(result = ShareResult.COPIED)
-        var navigateUpCount = 0
-        setMusicDetailScreen(uiState = contentUiState(), sharer = sharer, navigateUp = { navigateUpCount += 1 })
-        composeRule.titleInput().performTextReplacement(EDITING_TITLE)
-        composeRule.waitForIdle()
-
-        composeRule.clickShare()
-
-        coVerify(exactly = 1) { sharer.share(content = any()) }
-        composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertExists()
-        composeRule.onNodeWithText(DEFAULT_SHARE_FAILED_MESSAGE).assertDoesNotExist()
         composeRule.titleInput().assert(hasText(EDITING_TITLE))
         navigateUpCount shouldBe 0
     }
@@ -206,7 +179,6 @@ class MusicDetailShareTest {
 
         coVerify(exactly = 0) { sharer.share(content = any()) }
         composeRule.onNodeWithText(message).assertExists()
-        composeRule.onNodeWithText(DEFAULT_SHARE_COPIED_MESSAGE).assertDoesNotExist()
         composeRule.linkInput().assertIsFocused()
         composeRule.titleInput().assert(hasText(EDITING_TITLE))
         composeRule.artistInput().assert(hasText(EDITING_ARTIST))
@@ -292,7 +264,6 @@ class MusicDetailShareTest {
         private const val DEFAULT_LINK_BLANK_MESSAGE = "Please enter a link."
         private const val DEFAULT_LINK_NOT_YOUTUBE_MESSAGE = "Please enter a YouTube video link."
         private const val DEFAULT_SHARE_FAILED_MESSAGE = "Couldn't share."
-        private const val DEFAULT_SHARE_COPIED_MESSAGE = "Copied to clipboard."
 
         private fun contentUiState(detail: MusicDetail = testMusicDetail()): MutableStateFlow<MusicDetailUiState> = MutableStateFlow(MusicDetailUiState.Content(id = Arb.kotlinUuid().next(), detail = detail))
     }

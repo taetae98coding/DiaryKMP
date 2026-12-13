@@ -135,6 +135,19 @@ class ExternalMapUriTest :
             }
         }
 
+        test("TC-d1dbb6b8-f714-4c33-be4b-69f68122607e 공유하는 지도 링크는 외부 지도로 열기와 같게 주소의 앞뒤 공백을 지운다") {
+            val content =
+                placeShareContent(
+                    provider = DiaryMapProvider.GOOGLE,
+                    coordinate = SEOUL_CITY_HALL,
+                    inputTitle = TITLE,
+                    savedTitle = SAVED_TITLE,
+                    address = "  $ADDRESS  ",
+                )
+
+            content.text.lines().last() shouldBe "https://www.google.com/maps/search/$ENCODED_TITLE_WITH_ADDRESS/@37.566500,126.978000,15z"
+        }
+
         test("TC-bf3a7593-b144-4b84-8542-610da007f1ef 입력한 제목이 비어 있거나 공백만 있으면 저장된 제목을 전달한다") {
             listOf("", "   ").forEach { inputTitle ->
                 externalMapTitle(inputTitle = inputTitle, savedTitle = SAVED_TITLE) shouldBe SAVED_TITLE

@@ -20,6 +20,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.qr.ui.addTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.addTagViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.clickEntityTagInput
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.feature.qr.ui.sendTagAddedResult
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -210,8 +211,9 @@ class QrAddTagInputTest {
     ) {
         DiaryTheme {
             QrAddScreen(
+                isEntryFocusRequested = true,
                 navigateUp = {},
-                navigateToScan = {},
+                scanner = remember { qrScanner() },
                 navigateToTagAdd = navigateToTagAdd,
                 navigateToTagDetail = {},
                 tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,

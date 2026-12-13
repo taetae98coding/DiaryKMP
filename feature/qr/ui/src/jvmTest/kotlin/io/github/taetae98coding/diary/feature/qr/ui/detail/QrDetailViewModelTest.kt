@@ -9,6 +9,7 @@ import io.github.taetae98coding.diary.core.testing.qr.qr
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
+import io.github.taetae98coding.diary.domain.qr.exception.QrValueTooLongException
 import io.github.taetae98coding.diary.domain.qr.usecase.DeleteQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.FindQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.UpdateQrUseCase
@@ -146,6 +147,24 @@ class QrDetailViewModelTest : FunSpec() {
                     advanceUntilIdle()
 
                     awaitItem() shouldBe QrDetailEffect.ValueEmpty
+                    expectNoEvents()
+                }
+            }
+        }
+
+        test("TC-fa8796bf-d0dd-40d9-8916-5b2738e43cd4 QR 값이 QR 하나에 담을 수 없을 만큼 길면 QR 내용 길이 초과 Effect를 보낸다") {
+            runTest(mainDispatcher) {
+                val qr = Arb.qr(isDeleted = false).next()
+                val detail = Arb.qrDetail(value = "1".repeat(7090)).next()
+                val updateQrUseCase = mockk<UpdateQrUseCase>()
+                coEvery { updateQrUseCase(parameter = any()) } returns Result.failure(QrValueTooLongException())
+                val viewModel = viewModel(qr = qr, updateQrUseCase = updateQrUseCase)
+
+                viewModel.effect.test {
+                    viewModel.update(detail = detail)
+                    advanceUntilIdle()
+
+                    awaitItem() shouldBe QrDetailEffect.ValueTooLong
                     expectNoEvents()
                 }
             }

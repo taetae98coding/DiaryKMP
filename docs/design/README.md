@@ -68,7 +68,7 @@ WebAdd, WebDetail, PlaceAdd, PlaceDetail 화면 문서는 태그 입력을 폼�
 
 완료된 항목만 모아 보여 주는 목록 화면들이 함께 쓰는 화면 구조, 정렬 줄 자리, 목록과 빈 상태·새로고침 표현은 [완료 목록 공통](./finished-list.md)이 소유한다. 각 화면 문서는 상단 바 제목과 카드 표현, 제스처, 정렬 줄을 두지 않는 화면이면 그 점만 남긴다.
 
-상세 화면들이 함께 쓰는 공유 버튼의 아이콘, 접근성 이름과 설명, 비활성과 숨김 표현, 공유 시트가 나타나는 모습, 공유하지 못했을 때의 안내와 공통 문구는 [항목 공유 공통](./entity-share.md)이 소유한다. 각 상세 화면 문서는 공유 버튼을 상단 바 어느 자리에 두는지, 공유 형식을 고르는 표현, 공유할 내용이 성립하지 않을 때의 피드백과 문구만 남긴다.
+상세 화면들이 함께 쓰는 공유 버튼의 아이콘, 접근성 이름과 설명, 비활성 표현, 공유 시트가 나타나는 모습, 공유하지 못했을 때의 안내와 공통 문구는 [항목 공유 공통](./entity-share.md)이 소유한다. 각 상세 화면 문서는 공유 버튼을 상단 바 어느 자리에 두는지, 공유 형식을 고르는 표현, 공유할 내용이 성립하지 않을 때의 피드백과 문구만 남긴다.
 
 연락처·장소·웹 상세 화면의 메모 탭이 함께 쓰는 탭 안 구성, 메모 추가 버튼, 정렬 줄, 목록, 제스처와 피드백, 단축키, 문구는 [항목 상세 메모 탭 공통](./entity-detail-memo.md)이 소유한다. 각 상세 화면 문서는 탭 행과 페이지 영역의 배치, 떠 있는 버튼의 교체, 탭 접근성 이름만 남긴다.
 
@@ -179,7 +179,6 @@ WebAdd, WebDetail, PlaceAdd, PlaceDetail 화면 문서는 태그 입력을 폼�
 - [SearchHome 화면](./search-home.md)
 - [검색 입력](./search-input.md)
 - [묶음 목록 항목](./segmented-list-item.md)
-- [SettingFile 화면](./setting-file.md)
 - [SettingGemini 화면](./setting-gemini.md)
 - [SettingHoliday 화면](./setting-holiday.md)
 - [SettingHome 화면](./setting-home.md)

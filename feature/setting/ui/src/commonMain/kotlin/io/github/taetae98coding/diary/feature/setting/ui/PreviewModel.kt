@@ -1,6 +1,5 @@
 package io.github.taetae98coding.diary.feature.setting.ui
 
-import io.github.taetae98coding.diary.core.model.file.FileDownloadDirectory
 import io.github.taetae98coding.diary.core.model.gemini.GeminiSetting
 import io.github.taetae98coding.diary.core.model.holiday.HolidayCountry
 import io.github.taetae98coding.diary.core.model.holiday.HolidayCountryOption
@@ -25,5 +24,3 @@ internal fun previewGeminiSetting(): GeminiSetting =
         model = "models/gemini-3.6-flash",
         systemPrompt = "사용자의 요청을 메모 한 건으로 정리한다.",
     )
-
-internal fun previewFileDownloadDirectory(): FileDownloadDirectory = FileDownloadDirectory(uri = "/Users/diary/Documents", name = "Documents")

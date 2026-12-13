@@ -22,6 +22,7 @@ internal fun MusicAddScreen(
     componentVisibleProvider: () -> MusicAddScaffoldComponentVisible,
     addViewModel: MusicAddViewModel,
     tagViewModel: EntityAddTagViewModel,
+    isEntryFocusRequested: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberMusicAddFormState()
@@ -30,7 +31,9 @@ internal fun MusicAddScreen(
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
 
-    DiaryTitleInputFocusEffect(state = state.titleState)
+    if (isEntryFocusRequested) {
+        DiaryTitleInputFocusEffect(state = state.titleState)
+    }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::add,

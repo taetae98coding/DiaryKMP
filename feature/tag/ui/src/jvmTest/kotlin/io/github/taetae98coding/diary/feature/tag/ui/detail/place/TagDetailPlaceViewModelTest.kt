@@ -19,6 +19,7 @@ import io.github.taetae98coding.diary.domain.place.usecase.GetTagPlaceListUseCas
 import io.github.taetae98coding.diary.domain.place.usecase.PageTagPlaceUseCase
 import io.github.taetae98coding.diary.domain.place.usecase.RestorePlaceUseCase
 import io.github.taetae98coding.diary.feature.tag.ui.appendFailingPagingData
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.core.spec.style.FunSpec
@@ -37,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -71,6 +73,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
                 every { pageTagPlaceUseCase(parameter = PageTagPlaceUseCase.Parameter(tagId = tagId, scope = TagScope.SELF, sort = ListSort.TITLE)) } returns flowOf(Result.success(PagingData.from(itemList)))
                 val viewModel =
                     TagDetailPlaceViewModel(
+                        scopeUiState = MutableStateFlow(TagDetailScopeUiState()),
                         savedStateHandle = SavedStateHandle(),
                         tagId = tagId,
                         getTagPlaceListUseCase = mockk(),
@@ -96,6 +99,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
                 every { pageTagPlaceUseCase(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Place>())))
                 val viewModel =
                     TagDetailPlaceViewModel(
+                        scopeUiState = MutableStateFlow(TagDetailScopeUiState()),
                         savedStateHandle = SavedStateHandle(),
                         tagId = tagId,
                         getTagPlaceListUseCase = mockk(),
@@ -174,7 +178,8 @@ class TagDetailPlaceViewModelTest : FunSpec() {
                 val childParameter = GetTagPlaceListUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD, bounds = bounds, sort = ListSort.TITLE)
                 every { getTagPlaceListUseCase(parameter = selfParameter) } returns flowOf(Result.success(emptyList()))
                 every { getTagPlaceListUseCase(parameter = childParameter) } returns flowOf(Result.success(widenedPlaceList))
-                val viewModel = viewModel(tagId = tagId, getTagPlaceListUseCase = getTagPlaceListUseCase)
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = viewModel(scopeUiState = scopeUiState, tagId = tagId, getTagPlaceListUseCase = getTagPlaceListUseCase)
 
                 viewModel.placeListUiState.test {
                     awaitItem() shouldBe TagDetailPlaceListUiState()
@@ -182,7 +187,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
                     viewModel.updateVisibleBounds(bounds)
                     awaitItem() shouldBe TagDetailPlaceListUiState(isLoaded = true, placeList = emptyList())
 
-                    viewModel.select(scope = TagScope.CHILD)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
                     awaitItem() shouldBe TagDetailPlaceListUiState(isLoaded = true, placeList = widenedPlaceList)
                     cancelAndIgnoreRemainingEvents()
                 }
@@ -201,15 +206,16 @@ class TagDetailPlaceViewModelTest : FunSpec() {
                     flowOf(Result.success(PagingData.from(selfPlaceList)))
                 every { pageTagPlaceUseCase(parameter = PageTagPlaceUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD, sort = ListSort.TITLE)) } returns
                     flowOf(Result.success(PagingData.from(childPlaceList)))
-                val viewModel = viewModel(tagId = tagId, pageTagPlaceUseCase = pageTagPlaceUseCase)
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = viewModel(scopeUiState = scopeUiState, tagId = tagId, pageTagPlaceUseCase = pageTagPlaceUseCase)
 
                 viewModel.placePagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe selfPlaceList
 
-                    viewModel.select(scope = TagScope.CHILD)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
                     flowOf(awaitItem()).asSnapshot() shouldBe childPlaceList
 
-                    viewModel.select(scope = TagScope.SELF)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.SELF)
                     flowOf(awaitItem()).asSnapshot() shouldBe selfPlaceList
                     cancelAndIgnoreRemainingEvents()
                 }
@@ -544,6 +550,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
         private const val MORE_THAN_ONE_PAGE = 25
 
         private fun viewModel(
+            scopeUiState: StateFlow<TagDetailScopeUiState> = MutableStateFlow(TagDetailScopeUiState()),
             tagId: Uuid,
             getTagPlaceListUseCase: GetTagPlaceListUseCase = mockk(),
             pageTagPlaceUseCase: PageTagPlaceUseCase = mockk(relaxed = true),
@@ -551,6 +558,7 @@ class TagDetailPlaceViewModelTest : FunSpec() {
             restorePlaceUseCase: RestorePlaceUseCase = mockk(),
         ): TagDetailPlaceViewModel =
             TagDetailPlaceViewModel(
+                scopeUiState = scopeUiState,
                 savedStateHandle = SavedStateHandle(),
                 tagId = tagId,
                 getTagPlaceListUseCase = getTagPlaceListUseCase,

@@ -31,8 +31,6 @@ internal class AndroidContentSharer(
     private val context: Context,
     private val dispatcher: CoroutineDispatcher,
 ) : ContentSharer {
-    override fun isFileSupported(type: ShareFileType): Boolean = true
-
     override suspend fun share(content: ShareContent): ShareResult {
         val intent =
             try {

@@ -5,6 +5,7 @@ package io.github.taetae98coding.diary.feature.qr.ui
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation3.runtime.EntryProviderScope
@@ -40,20 +41,25 @@ import io.github.taetae98coding.diary.feature.qr.ui.home.QrHomeScaffoldComponent
 import io.github.taetae98coding.diary.feature.qr.ui.home.QrHomeScreen
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanCameraPreviewContent
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanScreen
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannedResult
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanner
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannerFactory
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
 
 internal fun EntryProviderScope<ScreenNavKey>.qrEntry(
     backStack: NavBackStack<ScreenNavKey>,
     cameraPreviewContent: QrScanCameraPreviewContent,
+    qrScannerFactory: QrScannerFactory,
     qrActionLauncherFactory: QrActionLauncherFactory,
     contentSharerFactory: ContentSharerFactory,
     qrCodePngEncoder: QrCodePngEncoder,
 ) {
-    qrHomeEntry(backStack = backStack)
-    qrAddEntry(backStack = backStack)
+    qrHomeEntry(backStack = backStack, qrScannerFactory = qrScannerFactory)
+    qrAddEntry(backStack = backStack, qrScannerFactory = qrScannerFactory)
     qrDetailEntry(
         backStack = backStack,
+        qrScannerFactory = qrScannerFactory,
         qrActionLauncherFactory = qrActionLauncherFactory,
         contentSharerFactory = contentSharerFactory,
         qrCodePngEncoder = qrCodePngEncoder,
@@ -61,10 +67,13 @@ internal fun EntryProviderScope<ScreenNavKey>.qrEntry(
     qrScanEntry(backStack = backStack, cameraPreviewContent = cameraPreviewContent)
 }
 
-private fun EntryProviderScope<ScreenNavKey>.qrHomeEntry(backStack: NavBackStack<ScreenNavKey>) {
+private fun EntryProviderScope<ScreenNavKey>.qrHomeEntry(
+    backStack: NavBackStack<ScreenNavKey>,
+    qrScannerFactory: QrScannerFactory,
+) {
     entry<QrHomeNavKey>(
         clazzContentKey = { QR_HOME_CONTENT_KEY },
-        metadata = qrHomeListPaneMetadata(backStack = backStack),
+        metadata = qrHomeListPaneMetadata(backStack = backStack, qrScannerFactory = qrScannerFactory),
     ) {
         val isDetailPaneVisible = isPaneVisible(role = ListDetailPaneScaffoldRole.Detail)
 
@@ -81,7 +90,10 @@ private fun EntryProviderScope<ScreenNavKey>.qrHomeEntry(backStack: NavBackStack
 
 internal const val QR_HOME_CONTENT_KEY: String = "QrHomeNavKey"
 
-internal fun qrHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>): Map<String, Any> =
+internal fun qrHomeListPaneMetadata(
+    backStack: NavBackStack<ScreenNavKey>,
+    qrScannerFactory: QrScannerFactory,
+): Map<String, Any> =
     ListDetailSceneStrategy.listPane(
         sceneKey = QrHomeNavKey,
         detailPlaceholder = {
@@ -89,8 +101,9 @@ internal fun qrHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>): Map<
                 val tagAddRequestKey = rememberResultRequestKey()
 
                 QrAddScreen(
+                    isEntryFocusRequested = false,
                     navigateUp = {},
-                    navigateToScan = { backStack.add(QrScanNavKey) },
+                    scanner = rememberQrScanner(backStack = backStack, qrScannerFactory = qrScannerFactory),
                     navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
                     navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
                     tagAddRequestKey = tagAddRequestKey,
@@ -104,7 +117,10 @@ internal fun qrHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>): Map<
         },
     ) + ListDetailSceneStrategy.preferredPaneSize(width = LIST_DETAIL_PANE_WIDTH_FRACTION)
 
-private fun EntryProviderScope<ScreenNavKey>.qrAddEntry(backStack: NavBackStack<ScreenNavKey>) {
+private fun EntryProviderScope<ScreenNavKey>.qrAddEntry(
+    backStack: NavBackStack<ScreenNavKey>,
+    qrScannerFactory: QrScannerFactory,
+) {
     entry<QrAddNavKey>(
         metadata = { key -> backStack.qrListDetailPaneMetadata(key) },
     ) { key ->
@@ -112,8 +128,9 @@ private fun EntryProviderScope<ScreenNavKey>.qrAddEntry(backStack: NavBackStack<
         val tagAddRequestKey = rememberResultRequestKey()
 
         QrAddScreen(
+            isEntryFocusRequested = true,
             navigateUp = backStack::removeLastOrNull,
-            navigateToScan = { backStack.add(QrScanNavKey) },
+            scanner = rememberQrScanner(backStack = backStack, qrScannerFactory = qrScannerFactory),
             navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
             navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
             tagAddRequestKey = tagAddRequestKey,
@@ -128,6 +145,7 @@ private fun EntryProviderScope<ScreenNavKey>.qrAddEntry(backStack: NavBackStack<
 
 private fun EntryProviderScope<ScreenNavKey>.qrDetailEntry(
     backStack: NavBackStack<ScreenNavKey>,
+    qrScannerFactory: QrScannerFactory,
     qrActionLauncherFactory: QrActionLauncherFactory,
     contentSharerFactory: ContentSharerFactory,
     qrCodePngEncoder: QrCodePngEncoder,
@@ -140,7 +158,7 @@ private fun EntryProviderScope<ScreenNavKey>.qrDetailEntry(
 
         QrDetailScreen(
             navigateUp = backStack::removeLastOrNull,
-            navigateToScan = { backStack.add(QrScanNavKey) },
+            scanner = rememberQrScanner(backStack = backStack, qrScannerFactory = qrScannerFactory),
             navigateToTagAdd = dropUnlessResumed { backStack.add(TagAddNavKey(requestKey = tagAddRequestKey)) },
             navigateToTagDetail = dropUnlessResumedWithArg { id -> backStack.add(TagDetailNavKey(id = id)) },
             tagAddRequestKey = tagAddRequestKey,
@@ -182,3 +200,16 @@ private fun NavBackStack<ScreenNavKey>.qrListDetailPaneMetadata(key: ScreenNavKe
     } else {
         emptyMap()
     }
+
+@Composable
+private fun rememberQrScanner(
+    backStack: NavBackStack<ScreenNavKey>,
+    qrScannerFactory: QrScannerFactory,
+): QrScanner {
+    val resultEventBus = LocalResultEventBus.current
+
+    return qrScannerFactory.rememberQrScanner(
+        onScanned = { value -> resultEventBus.sendResult(result = QrScannedResult(value = value)) },
+        openScanScreen = { backStack.add(QrScanNavKey) },
+    )
+}

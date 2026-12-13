@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -75,10 +76,12 @@ import io.github.taetae98coding.diary.feature.qr.ui.moreMenuItemNameList
 import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannedResult
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.nonBlankString
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.floats.shouldBeLessThan
@@ -144,6 +147,86 @@ class QrDetailScreenTest {
             fillCase.fieldList.forEach { (label, text) -> composeRule.onQrFieldInput(label).editableText() shouldBe text }
             if (fillCase.format == WIFI_FORMAT) composeRule.onNode(hasText("WPA/WPA2/WPA3") and hasClickAction()).assertIsSelected()
         }
+    }
+
+    @Test
+    fun `TC-b44a9acc-e924-41e2-b9b1-e305f67b6a5b QR 하나에 담을 수 없는 값이 기록된 QR도 기록된 QR 값을 그대로 보여 준다`() {
+        val detail = Arb.qrDetail(value = "1".repeat(7090)).next()
+        val fake = setScreen()
+
+        fake.reload(detail = detail)
+        composeRule.selectTab(QR_TAB_INDEX)
+        composeRule.waitForIdle()
+
+        composeRule.selectedFormat() shouldBe TEXT_FORMAT
+        composeRule.qrTextInputText() shouldBe detail.value
+    }
+
+    @Test
+    fun `TC-ed8c3ac9-ba76-4a24-8ecd-e51a88636825 QR 하나에 담을 수 없는 값이 기록된 QR에서 글자를 지우기만 하는 입력은 기준 안에 들기 전이어도 받는다`() {
+        val digitValue = (0 until TOO_LONG_NUMERIC_LENGTH).joinToString(separator = "") { index -> (index % 10).toString() }
+        val longAddress = "가".repeat(TOO_LONG_KOREAN_LENGTH)
+        val contactValue = listOf("BEGIN:VCARD", "VERSION:3.0", "N:홍길동", "FN:홍길동", "ADR:;;$longAddress;;;;", "END:VCARD").joinToString(separator = "\r\n")
+        val fake = setScreen()
+
+        listOf(
+            DeletionCase(value = digitValue, label = TEXT_CONTENT_LABEL, before = digitValue, after = digitValue.dropLast(1)),
+            DeletionCase(value = digitValue, label = TEXT_CONTENT_LABEL, before = digitValue, after = digitValue.removeRange(startIndex = 3000, endIndex = 3007)),
+            DeletionCase(value = contactValue, label = CONTACT_ADDRESS_LABEL, before = longAddress, after = longAddress.dropLast(1)),
+        ).forEach { case ->
+            withClue(case.after.length) {
+                fake.reload(detail = Arb.qrDetail(value = case.value).next())
+                composeRule.selectTab(QR_TAB_INDEX)
+                composeRule.waitForIdle()
+                composeRule.onQrFieldInput(case.label).editableText() shouldBe case.before
+
+                composeRule.onQrFieldInput(case.label).performTextReplacement(case.after)
+                composeRule.waitForIdle()
+
+                composeRule.onQrFieldInput(case.label).editableText() shouldBe case.after
+            }
+        }
+    }
+
+    @Test
+    fun `TC-421991ae-d1c3-414d-af2c-a97b589ef138 QR 하나에 담을 수 없는 값이 기록된 QR에서 글자를 더하는 입력은 받지 않는다`() {
+        val storedValue = "1".repeat(TOO_LONG_NUMERIC_LENGTH)
+        val fake = setScreen()
+        fake.reload(detail = Arb.qrDetail(value = storedValue).next())
+        composeRule.selectTab(QR_TAB_INDEX)
+        composeRule.waitForIdle()
+
+        composeRule.onQrFieldInput(TEXT_CONTENT_LABEL).performTextInput(APPENDED_TEXT)
+        composeRule.waitForIdle()
+
+        composeRule.qrTextInputText() shouldBe storedValue
+        composeRule.onNodeWithText(VALUE_TOO_LONG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-c59fe130-4894-4b18-8d4b-5d0aec3cc117 QR 하나에 담을 수 없는 값이 기록된 QR에서 지우면서 넣는 입력과 글자가 아닌 입력은 결과가 기준을 넘으면 받지 않는다`() {
+        val digitValue = (0 until TOO_LONG_NUMERIC_LENGTH).joinToString(separator = "") { index -> (index % 10).toString() }
+        val wifiValue = "WIFI:T:WPA;S:${"a".repeat(TOO_LONG_SSID_LENGTH)};P:secret;H:true;;"
+        val fake = setScreen()
+
+        fake.reload(detail = Arb.qrDetail(value = digitValue).next())
+        composeRule.selectTab(QR_TAB_INDEX)
+        composeRule.waitForIdle()
+        composeRule.onQrFieldInput(TEXT_CONTENT_LABEL).performTextReplacement(digitValue.replaceRange(startIndex = 100, endIndex = 2100, replacement = "안녕"))
+        composeRule.waitForIdle()
+
+        composeRule.qrTextInputText() shouldBe digitValue
+        composeRule.onNodeWithText(VALUE_TOO_LONG).assertDoesNotExist()
+
+        fake.reload(detail = Arb.qrDetail(value = wifiValue).next())
+        composeRule.selectTab(QR_TAB_INDEX)
+        composeRule.waitForIdle()
+        composeRule.selectedFormat() shouldBe WIFI_FORMAT
+        composeRule.onNode(hasText(HIDDEN_NETWORK_LABEL) and hasClickAction()).performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasText(HIDDEN_NETWORK_LABEL) and hasClickAction()).assertIsOn()
+        composeRule.onNodeWithText(VALUE_TOO_LONG).assertDoesNotExist()
     }
 
     @Test
@@ -330,55 +413,93 @@ class QrDetailScreenTest {
     }
 
     @Test
-    fun `TC-29a2824b-5741-43c9-a8e4-9474ac18c78b 카메라 권한을 쓸 수 있으면 QrScan 화면으로 이동한다`() {
+    fun `TC-2eb55a7d-47e9-48e0-9fea-eaf35d921e80 스캐너를 열 수 없으면 화면에 머무르고 안내한다`() {
         val editedTitle = editedText()
-        var navigateToScanCount = 0
-        setScreen(registry = respondingRegistry(isGranted = true), navigateToScan = { navigateToScanCount += 1 })
+        val detail = Arb.qrDetail().next()
+        setScreen(detail = detail, registry = respondingRegistry(isGranted = true), isScannerAvailable = false)
         composeRule.onTitleInput().performTextReplacement(editedTitle)
         composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(SCAN).performClick()
         composeRule.waitForIdle()
 
-        navigateToScanCount shouldBe 1
+        composeRule.onNodeWithText(SCANNER_UNAVAILABLE).assertExists()
+        composeRule.titleInputText() shouldBe editedTitle
+        composeRule.qrCodeValue() shouldBe detail.value
+    }
+
+    @Test
+    fun `TC-fa8796bf-d0dd-40d9-8916-5b2738e43cd4 QR 하나에 담을 수 없는 값이 기록된 QR을 값을 줄이지 않고 수정하면 QR 탭에서 첫 입력에 초점을 두고 너무 길다고 알린다`() {
+        val storedTitle = Arb.nonBlankString().next()
+        val storedValue = "1".repeat(7090)
+        val fake = setScreen(detail = QrDetail(title = storedTitle, description = "", value = storedValue))
+        every { fake.viewModel.update(detail = any()) } answers { fake.effect.trySend(QrDetailEffect.ValueTooLong) }
+        composeRule.onNode(updateButton()).assertDoesNotExist()
+        composeRule.onTitleInput().performTextReplacement("학교")
+        composeRule.waitForIdle()
+
+        composeRule.onNode(updateButton()).performClick()
+        composeRule.waitForIdle()
+
+        verify(exactly = 1) { fake.viewModel.update(detail = QrDetail(title = "학교", description = "", value = storedValue)) }
+        composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
+        composeRule.onNodeWithText(VALUE_TOO_LONG).assertExists()
+        composeRule.onQrFieldInput(TEXT_CONTENT_LABEL).assertIsFocused()
+        composeRule.onNode(screenTitle(storedTitle), useUnmergedTree = true).assertExists()
+        composeRule.titleInputText() shouldBe "학교"
+        composeRule.qrTextInputText() shouldBe storedValue
+    }
+
+    @Test
+    fun `TC-29a2824b-5741-43c9-a8e4-9474ac18c78b 카메라 권한 요청을 허용하면 QR 스캐너를 연다`() {
+        val editedTitle = editedText()
+        var openScannerCount = 0
+        setScreen(registry = respondingRegistry(isGranted = true), openScanner = { openScannerCount += 1 })
+        composeRule.onTitleInput().performTextReplacement(editedTitle)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(SCAN).performClick()
+        composeRule.waitForIdle()
+
+        openScannerCount shouldBe 1
         composeRule.onNodeWithText(PERMISSION_DENIED).assertDoesNotExist()
         composeRule.titleInputText() shouldBe editedTitle
     }
 
     @Test
-    fun `TC-29a2824b-5741-43c9-a8e4-9474ac18c78b 카메라 권한이 이미 허용되어 있으면 QrScan 화면으로 이동한다`() {
+    fun `TC-29a2824b-5741-43c9-a8e4-9474ac18c78b 카메라 권한이 이미 허용되어 있으면 QR 스캐너를 연다`() {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.CAMERA)
-        var navigateToScanCount = 0
+        var openScannerCount = 0
         val editedTitle = editedText()
-        setScreen(registry = respondingRegistry(isGranted = true), navigateToScan = { navigateToScanCount += 1 })
+        setScreen(registry = respondingRegistry(isGranted = true), openScanner = { openScannerCount += 1 })
         composeRule.onTitleInput().performTextReplacement(editedTitle)
         composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(SCAN).performClick()
         composeRule.waitForIdle()
 
-        navigateToScanCount shouldBe 1
+        openScannerCount shouldBe 1
         composeRule.titleInputText() shouldBe editedTitle
     }
 
     @Test
-    fun `TC-29a2824b-5741-43c9-a8e4-9474ac18c78b 카메라 권한이 허용되지 않으면 이동하지 않고 안내를 표시한다`() {
+    fun `TC-29a2824b-5741-43c9-a8e4-9474ac18c78b 카메라 권한이 허용되지 않으면 스캐너를 열지 않고 안내를 표시한다`() {
         val editedTitle = editedText()
-        var navigateToScanCount = 0
-        setScreen(registry = respondingRegistry(isGranted = false), navigateToScan = { navigateToScanCount += 1 })
+        var openScannerCount = 0
+        setScreen(registry = respondingRegistry(isGranted = false), openScanner = { openScannerCount += 1 })
         composeRule.onTitleInput().performTextReplacement(editedTitle)
         composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(SCAN).performClick()
         composeRule.waitForIdle()
 
-        navigateToScanCount shouldBe 0
+        openScannerCount shouldBe 0
         composeRule.onNodeWithText(PERMISSION_DENIED).assertExists()
         composeRule.titleInputText() shouldBe editedTitle
     }
 
     @Test
-    fun `TC-3dfc9b71-b8a2-462d-a87b-22aa53d6755f QrScan 화면에서 읽은 값을 받으면 QR 값을 바꾸고 수정 동작을 제공한다`() {
+    fun `TC-3dfc9b71-b8a2-462d-a87b-22aa53d6755f QR 스캐너가 읽은 값을 넘기면 QR 값을 바꾸고 수정 동작을 제공한다`() {
         val storedTitle = Arb.nonBlankString().next()
         val resultEventBus = ResultEventBus()
         val fake = setScreen(detail = QrDetail(title = storedTitle, description = "", value = HELLO), resultEventBus = resultEventBus)
@@ -687,6 +808,23 @@ class QrDetailScreenTest {
     }
 
     @Test
+    fun `TC-b303ad62-7ee4-428e-9618-b54fec12537b 화면이 재생성되면 표시 중이던 QR 스캔을 열 수 없다는 안내를 다시 표시하지 않는다`() {
+        val fake = FakeViewModel()
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            ScreenContent(viewModel = fake.viewModel, registry = remember { respondingRegistry(isGranted = true) }, isScannerAvailable = false)
+        }
+        composeRule.onNodeWithContentDescription(SCAN).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(SCANNER_UNAVAILABLE).assertExists()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(SCANNER_UNAVAILABLE).assertDoesNotExist()
+    }
+
+    @Test
     fun `TC-80e65f64-7c2a-4787-85a9-4455b469c611 권한 요청에 응답하기 전에 화면이 재생성되어도 허용 응답을 반영한다`() {
         assertResponseAppliedAfterRecreation(isGranted = true)
     }
@@ -772,10 +910,10 @@ class QrDetailScreenTest {
         val requestCode = slot<Int>()
         val registry = spyk<ActivityResultRegistry>()
         every { registry.onLaunch(capture(requestCode), any<ActivityResultContract<Any?, Any?>>(), any(), any()) } just runs
-        var navigateToScanCount = 0
+        var openScannerCount = 0
         val fake = FakeViewModel()
         val restorationTester = StateRestorationTester(composeRule)
-        restorationTester.setContent { ScreenContent(viewModel = fake.viewModel, registry = registry, navigateToScan = { navigateToScanCount += 1 }) }
+        restorationTester.setContent { ScreenContent(viewModel = fake.viewModel, registry = registry, openScanner = { openScannerCount += 1 }) }
         composeRule.onNodeWithContentDescription(SCAN).performClick()
         composeRule.waitForIdle()
 
@@ -789,10 +927,10 @@ class QrDetailScreenTest {
 
         verify(exactly = 1) { registry.onLaunch(any(), any<ActivityResultContract<Any?, Any?>>(), any(), any()) }
         if (isGranted) {
-            navigateToScanCount shouldBe 1
+            openScannerCount shouldBe 1
             composeRule.onNodeWithText(PERMISSION_DENIED).assertDoesNotExist()
         } else {
-            navigateToScanCount shouldBe 0
+            openScannerCount shouldBe 0
             composeRule.onNodeWithText(PERMISSION_DENIED).assertExists()
         }
     }
@@ -818,8 +956,9 @@ class QrDetailScreenTest {
         detail: QrDetail = Arb.qrDetail().next(),
         registry: ActivityResultRegistry = respondingRegistry(isGranted = false),
         navigateUp: () -> Unit = {},
-        navigateToScan: () -> Unit = {},
+        openScanner: () -> Unit = {},
         resultEventBus: ResultEventBus = ResultEventBus(),
+        isScannerAvailable: Boolean = true,
     ): FakeViewModel {
         val fake = FakeViewModel(detail = detail)
         composeRule.setContent {
@@ -827,8 +966,9 @@ class QrDetailScreenTest {
                 viewModel = fake.viewModel,
                 registry = registry,
                 navigateUp = navigateUp,
-                navigateToScan = navigateToScan,
+                openScanner = openScanner,
                 resultEventBus = resultEventBus,
+                isScannerAvailable = isScannerAvailable,
             )
         }
         composeRule.waitForIdle()
@@ -847,8 +987,9 @@ class QrDetailScreenTest {
         viewModel: QrDetailViewModel,
         registry: ActivityResultRegistry = remember { respondingRegistry(isGranted = false) },
         navigateUp: () -> Unit = {},
-        navigateToScan: () -> Unit = {},
+        openScanner: () -> Unit = {},
         resultEventBus: ResultEventBus = remember { ResultEventBus() },
+        isScannerAvailable: Boolean = true,
     ) {
         val registryOwner =
             object : ActivityResultRegistryOwner {
@@ -859,7 +1000,7 @@ class QrDetailScreenTest {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
                 QrDetailScreen(
                     navigateUp = navigateUp,
-                    navigateToScan = navigateToScan,
+                    scanner = remember { qrScanner(isAvailable = isScannerAvailable, onStart = openScanner) },
                     permissionManager = rememberPermissionManager(),
                     qrActionLauncherFactory = remember { AndroidQrActionLauncherFactory() },
                     contentSharerFactory = remember { testContentSharerFactory() },
@@ -931,12 +1072,20 @@ class QrDetailScreenTest {
         const val FORMAT_LABEL = "포맷"
         const val UPDATE_SUCCEEDED = "QR이 수정되었습니다."
         const val URL_EMPTY = "URL을 입력해 주세요."
+        const val VALUE_TOO_LONG = "QR 하나에 담기에는 QR 내용이 너무 깁니다. 줄여 주세요."
+        const val TEXT_CONTENT_LABEL = "내용"
+        const val CONTACT_ADDRESS_LABEL = "주소"
+        const val TOO_LONG_NUMERIC_LENGTH = 7100
+        const val TOO_LONG_KOREAN_LENGTH = 1000
+        const val TOO_LONG_SSID_LENGTH = 3000
+        const val HIDDEN_NETWORK_LABEL = "숨겨진 네트워크"
 
         // 제목 입력과 설명 입력이 각자 갖는 지우기 버튼과 설명 입력의 입력·미리보기 전환이다.
         const val TAG_INPUT_LABEL = "태그 선택"
         val INFO_INPUT_CONTROL_LIST: List<String> = listOf("지우기", "지우기", "입력", "미리보기")
         const val SCROLLABLE_QUALIFIERS = "ko-w480dp-h480dp"
         const val PERMISSION_DENIED = "카메라 권한을 허용해야 QR을 스캔할 수 있습니다."
+        const val SCANNER_UNAVAILABLE = "이 기기에서는 QR 스캔을 열 수 없습니다."
 
         fun editedText(): String = "edited-" + Arb.nonBlankString().next()
 
@@ -949,3 +1098,10 @@ class QrDetailScreenTest {
         fun progressIndicator(): SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
     }
 }
+
+private data class DeletionCase(
+    val value: String,
+    val label: String,
+    val before: String,
+    val after: String,
+)

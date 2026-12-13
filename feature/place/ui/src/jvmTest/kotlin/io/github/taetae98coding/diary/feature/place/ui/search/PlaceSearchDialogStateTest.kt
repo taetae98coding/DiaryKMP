@@ -23,6 +23,22 @@ class PlaceSearchDialogStateTest : FunSpec() {
             state.searchBounds shouldBe userBounds
         }
 
+        test("되살린 지도가 이미 반영한 영역을 다시 알려 오면 검색 기준 영역을 바꾸지 않는다") {
+            val (searchBounds, shownBounds) = boundsList()
+            val state =
+                PlaceSearchDialogState(
+                    queryState = TextFieldState(),
+                    focusRequester = FocusRequester(),
+                    mapState = DiaryMapState(initialProvider = DiaryMapProvider.GOOGLE),
+                    initialSearchBounds = searchBounds,
+                    initialObservedBounds = shownBounds,
+                )
+
+            state.updateSearchBounds(bounds = shownBounds, center = shownBounds.center)
+
+            state.searchBounds shouldBe searchBounds
+        }
+
         test("목록의 장소로 지도를 옮겨 그 장소가 가운데인 영역은 검색 기준 영역으로 삼지 않는다") {
             val (userBounds, shownBounds) = boundsList()
             val state = placeSearchDialogState()

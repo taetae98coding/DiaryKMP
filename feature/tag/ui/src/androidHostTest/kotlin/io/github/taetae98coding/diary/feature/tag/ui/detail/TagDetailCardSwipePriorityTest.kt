@@ -1,9 +1,6 @@
 package io.github.taetae98coding.diary.feature.tag.ui.detail
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -19,14 +16,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import io.github.taetae98coding.diary.compose.map.DiaryMapContentOverride
-import io.github.taetae98coding.diary.compose.map.DiaryMapContentOverrideScope
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.compose.place.PLACE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.web.WEB_CARD_TEST_TAG
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.github.taetae98coding.diary.core.model.memo.Memo
 import io.github.taetae98coding.diary.core.model.place.Place
+import io.github.taetae98coding.diary.feature.tag.ui.TEST_DIARY_MAP_TAG
+import io.github.taetae98coding.diary.feature.tag.ui.TestDiaryMap
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.DEFAULT_SHOW_MAP_DESCRIPTION
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlaceListUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlaceUiState
@@ -166,7 +163,7 @@ class TagDetailCardSwipePriorityTest {
         composeRule.setTagDetailScreen(
             viewModel = screenTestViewModel(MutableStateFlow(tagDetailUiState(detail = tagDetail(TAG_TITLE)))),
             placePagingData = tagEntityPagingData(itemList = listOf(place)),
-            mapContentOverride = mapContent,
+            mapContentOverride = TestDiaryMap(),
         )
         composeRule.runOnIdle {
             placeMapUiStateFlow.value = TagDetailPlaceUiState.Content(defaultProvider = MapProvider.NAVER, initialCoordinate = null)
@@ -175,7 +172,7 @@ class TagDetailCardSwipePriorityTest {
         composeRule.selectTagDetailTab(DEFAULT_PLACE_TAB_DESCRIPTION)
         composeRule.onNodeWithContentDescription(DEFAULT_SHOW_MAP_DESCRIPTION).performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag(MAP_TEST_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(TEST_DIARY_MAP_TAG).assertIsDisplayed()
     }
 
     private companion object {
@@ -185,15 +182,5 @@ class TagDetailCardSwipePriorityTest {
         const val PAGING_ITEMS_TIMEOUT_MILLIS = 5_000L
         const val EMPTY_AREA_Y_FRACTION = 0.6f
         const val EDGE_PADDING = 8f
-        const val MAP_TEST_TAG = "TagDetailSwipePriorityMap"
-
-        // 지도 모드의 장소 목록을 띄우기 위해 지도 제공자 대신 빈 지도를 그린다.
-        val mapContent =
-            object : DiaryMapContentOverride {
-                @Composable
-                override fun DiaryMapContentOverrideScope.MapContent() {
-                    Box(modifier = modifier.testTag(MAP_TEST_TAG))
-                }
-            }
     }
 }

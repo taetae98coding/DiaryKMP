@@ -1,6 +1,6 @@
 # SettingHome 화면 스펙
 
-이 문서는 사용자가 `더보기`의 설정 동작에서 진입하는 SettingHome 화면의 내용과 행동을 다룬다. `더보기`의 설정 동작 표시와 선택은 [MoreHome 화면 스펙](./more-home.md)에서, 세부 화면에서의 공통 내비게이션 노출 규칙은 [TopLevelNavigation 스펙](./top-level-navigation.md)에서 다룬다. 설정 목록과 세부 설정을 함께 사용할 때의 선택·뒤로가기 정책은 [Setting 목록·상세 배치 스펙](./setting-list-detail.md)을 따르고, 각 설정 항목에서 이어지는 화면은 [SettingHoliday 화면 스펙](./setting-holiday.md), [SettingMap 화면 스펙](./setting-map.md), [SettingGemini 화면 스펙](./setting-gemini.md), [SettingFile 화면 스펙](./setting-file.md), [SettingMcp 화면 스펙](./setting-mcp.md)에서 다룬다.
+이 문서는 사용자가 `더보기`의 설정 동작에서 진입하는 SettingHome 화면의 내용과 행동을 다룬다. `더보기`의 설정 동작 표시와 선택은 [MoreHome 화면 스펙](./more-home.md)에서, 세부 화면에서의 공통 내비게이션 노출 규칙은 [TopLevelNavigation 스펙](./top-level-navigation.md)에서 다룬다. 설정 목록과 세부 설정을 함께 사용할 때의 선택·뒤로가기 정책은 [Setting 목록·상세 배치 스펙](./setting-list-detail.md)을 따르고, 각 설정 항목에서 이어지는 화면은 [SettingHoliday 화면 스펙](./setting-holiday.md), [SettingMap 화면 스펙](./setting-map.md), [SettingGemini 화면 스펙](./setting-gemini.md), [SettingMcp 화면 스펙](./setting-mcp.md)에서 다룬다.
 
 디자인: [SettingHome 화면 디자인](../../design/setting-home.md)
 
@@ -23,16 +23,13 @@ SettingHome 화면이 단독으로 표시되거나 상세 설정과 함께 표�
 1. `공휴일`
 2. `지도`
 3. `Gemini`
-4. `파일`
-5. `MCP`
+4. `MCP`
 
 `공휴일`을 선택하면 [SettingHoliday 화면](./setting-holiday.md)으로 이동한다.
 
 `지도`를 선택하면 [SettingMap 화면](./setting-map.md)으로 이동한다.
 
 `Gemini`를 선택하면 [SettingGemini 화면](./setting-gemini.md)으로 이동한다.
-
-`파일`을 선택하면 [SettingFile 화면](./setting-file.md)으로 이동한다.
 
 `MCP`를 선택하면 [SettingMcp 화면](./setting-mcp.md)으로 이동한다.
 
@@ -58,4 +55,4 @@ SettingHome이 단독으로 표시될 때와 상세 설정과 함께 표시될 �
 
 이동 대상 화면이 없는 항목과 현재 환경에서 제공하지 않는 항목은 SettingHome에 제공하지 않는다.
 
-설정 항목은 `공휴일`, `지도`, `Gemini`, `파일`, `MCP` 순서로 제공한다.
+설정 항목은 `공휴일`, `지도`, `Gemini`, `MCP` 순서로 제공한다.

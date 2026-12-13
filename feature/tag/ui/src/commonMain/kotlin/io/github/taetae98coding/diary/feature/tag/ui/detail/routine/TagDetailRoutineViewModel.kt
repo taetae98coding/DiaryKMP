@@ -15,7 +15,6 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.routine.RoutineListEffect
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
-import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.domain.routine.usecase.DeleteRoutineUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.FinishRoutineUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.PageTagRoutineUseCase
@@ -26,7 +25,6 @@ import io.github.taetae98coding.diary.feature.core.routine.RoutinePagingState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
@@ -36,6 +34,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class TagDetailRoutineViewModel(
     @Assisted tagId: Uuid,
+    @Assisted val scopeUiState: StateFlow<TagDetailScopeUiState>,
     pageTagRoutineUseCase: PageTagRoutineUseCase,
     finishRoutineUseCase: FinishRoutineUseCase,
     restartRoutineUseCase: RestartRoutineUseCase,
@@ -46,11 +45,11 @@ internal class TagDetailRoutineViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(tagId: Uuid): TagDetailRoutineViewModel
+        fun create(
+            tagId: Uuid,
+            scopeUiState: StateFlow<TagDetailScopeUiState>,
+        ): TagDetailRoutineViewModel
     }
-
-    val scopeUiState: StateFlow<TagDetailScopeUiState>
-        field = MutableStateFlow(TagDetailScopeUiState())
 
     private val routinePagingState =
         RoutinePagingState(
@@ -75,10 +74,6 @@ internal class TagDetailRoutineViewModel(
         )
 
     val effect: Flow<RoutineListEffect> = routineActions.effect
-
-    fun select(scope: TagScope) {
-        scopeUiState.value = TagDetailScopeUiState(scope = scope)
-    }
 
     fun updateToday(today: LocalDate) {
         routinePagingState.updateToday(today = today)

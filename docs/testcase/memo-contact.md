@@ -2,7 +2,7 @@
 
 기준 스펙: [메모 연락처 앱 스펙](../spec/client/memo-contact.md), [메모 연락처 스펙](../spec/common/memo-contact.md)
 
-이 문서에서 `domain > 연결된 연락처의 정렬`, `domain > 연결의 의미`, `data > 메모별 연락처 표시` 절은 [메모 연락처 앱 스펙](../spec/client/memo-contact.md)이, `data > 연결의 저장` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 내려받기 순서와 표시`, `data > 동기화`, `domain > 연결의 성질`, `domain > 연결할 수 있는 항목`, `domain > 연결된 항목의 조회`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. 나머지 케이스의 절은 [메모 연락처 스펙](../spec/common/memo-contact.md)이 소유한다.
+이 문서에서 `domain > 연결된 연락처의 정렬`, `domain > 연결의 의미`, `data > 메모별 연락처 표시` 절은 [메모 연락처 앱 스펙](../spec/client/memo-contact.md)이, `data > 연결의 저장`, `data > 연결된 항목의 조회`, `data > 내려받기 순서와 표시` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 동기화`, `domain > 연결의 성질`, `domain > 연결할 수 있는 항목`, `domain > 연결의 상태와 시각`, `domain > 항목의 상태 변화와 연결` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. 나머지 케이스의 절은 [메모 연락처 스펙](../spec/common/memo-contact.md)이 소유한다.
 
 사용자가 연락처를 고르고 해제하는 조작의 케이스는 [메모 연락처 입력 컴포넌트 테스트 케이스](./memo-contact-input.md)에서, 메모를 추가하면서 연락처를 연결하는 케이스는 [MemoAdd 테스트 케이스](./memo-add.md)에서, 저장된 메모의 연락처 연결을 바꾸는 케이스는 [MemoDetail 테스트 케이스](./memo-detail.md)에서 다룬다.
 
@@ -86,7 +86,7 @@
 
 ### TC-0c98b026-a3c0-4b94-b094-66144f671e4b: 삭제된 연락처는 메모의 연결된 연락처 조회에서 빠진다
 
-- 근거: `domain > 연결된 항목의 조회`
+- 근거: `data > 연결된 항목의 조회`
 - Given: 한 메모에 삭제되지 않은 연락처와 삭제된 연락처가 각각 해제되지 않은 연결로 연결되어 있다.
 - When: 그 메모에 연결된 연락처를 조회한다.
 - Then: 삭제되지 않은 연락처만 조회되고 삭제된 연락처는 조회되지 않는다.

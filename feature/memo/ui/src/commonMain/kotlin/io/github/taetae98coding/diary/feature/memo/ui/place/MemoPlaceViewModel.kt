@@ -25,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -46,6 +47,9 @@ internal class MemoPlaceViewModel(
         fun create(id: Uuid): MemoPlaceViewModel
     }
 
+    private val selectablePaging =
+        MemoSelectablePaging { query -> pagePlaceUseCase(parameter = PagePlaceUseCase.Parameter(query = query, sort = ListSort.DEFAULT)) }
+
     val uiState: StateFlow<MemoPlaceInputUiState> =
         getMemoPlaceUseCase(parameter = id)
             .map { result ->
@@ -53,14 +57,12 @@ internal class MemoPlaceViewModel(
                     isSelectedPlaceLoaded = result.isSuccess,
                     selectedPlaceList = result.getOrNull().orEmpty(),
                 )
-            }.stateIn(
+            }.combine(selectablePaging.appliedQuery) { uiState, appliedQuery -> uiState.copy(appliedQuery = appliedQuery) }
+            .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileUiSubscribed,
                 initialValue = MemoPlaceInputUiState(),
             )
-
-    private val selectablePaging =
-        MemoSelectablePaging { query -> pagePlaceUseCase(parameter = PagePlaceUseCase.Parameter(query = query, sort = ListSort.DEFAULT)) }
 
     val placePagingData: Flow<PagingData<Place>> = selectablePaging.pagingData.cachedIn(viewModelScope)
 

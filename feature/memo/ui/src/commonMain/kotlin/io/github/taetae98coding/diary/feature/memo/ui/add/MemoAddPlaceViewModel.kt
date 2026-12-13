@@ -26,6 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -51,6 +52,9 @@ internal class MemoAddPlaceViewModel(
 
     private val selectedPlaceIdSet = MemoAddSelectedIdSet(savedStateHandle = savedStateHandle, key = KEY_PLACE_ID_LIST, initialId = initialPlaceId)
 
+    private val selectablePaging =
+        MemoSelectablePaging { query -> pagePlaceUseCase(parameter = PagePlaceUseCase.Parameter(query = query, sort = ListSort.DEFAULT)) }
+
     val uiState: StateFlow<MemoPlaceInputUiState> =
         selectedPlaceIdSet.flow
             .flatMapLatest { value -> getSelectedPlaceUseCase(parameter = value) }
@@ -59,14 +63,12 @@ internal class MemoAddPlaceViewModel(
                     isSelectedPlaceLoaded = result.isSuccess,
                     selectedPlaceList = result.getOrNull().orEmpty(),
                 )
-            }.stateIn(
+            }.combine(selectablePaging.appliedQuery) { uiState, appliedQuery -> uiState.copy(appliedQuery = appliedQuery) }
+            .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileUiSubscribed,
                 initialValue = MemoPlaceInputUiState(),
             )
-
-    private val selectablePaging =
-        MemoSelectablePaging { query -> pagePlaceUseCase(parameter = PagePlaceUseCase.Parameter(query = query, sort = ListSort.DEFAULT)) }
 
     val placePagingData: Flow<PagingData<Place>> = selectablePaging.pagingData.cachedIn(viewModelScope)
 

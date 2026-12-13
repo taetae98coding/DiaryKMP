@@ -117,6 +117,7 @@ class ContactAddInitialDetailTest {
                     initialDetail = sharedKey().initialDetail(),
                     componentVisibleProvider = { ContactAddScaffoldComponentVisible() },
                     addViewModel = screenTestViewModel(),
+                    isEntryFocusRequested = true,
                     tagViewModel = addTagScreenTestViewModel(),
                 )
             }

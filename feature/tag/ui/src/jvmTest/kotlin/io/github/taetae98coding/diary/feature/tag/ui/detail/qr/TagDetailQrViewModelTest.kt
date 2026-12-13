@@ -15,6 +15,7 @@ import io.github.taetae98coding.diary.domain.qr.usecase.DeleteQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.PageTagQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.RestoreQrUseCase
 import io.github.taetae98coding.diary.feature.tag.ui.appendFailingPagingData
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -63,7 +65,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val itemList = List(3) { item() }
                 val page = mockk<PageTagQrUseCase>()
                 every { page(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.success(PagingData.from(itemList)))
-                val viewModel = TagDetailQrViewModel(tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
 
                 viewModel.qrPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe itemList
@@ -80,7 +82,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val otherTagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagQrUseCase>()
                 every { page(parameter = any()) } returns flowOf(Result.success(PagingData.from(emptyList<Qr>())))
-                val viewModel = TagDetailQrViewModel(tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
 
                 viewModel.qrPagingData.test {
                     flowOf(awaitItem()).asSnapshot().shouldBeEmpty()
@@ -100,18 +102,38 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val page = mockk<PageTagQrUseCase>()
                 every { page(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.success(PagingData.from(selfList)))
                 every { page(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD)) } returns flowOf(Result.success(PagingData.from(childList)))
-                val viewModel = TagDetailQrViewModel(tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = TagDetailQrViewModel(scopeUiState = scopeUiState, tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
 
                 viewModel.qrPagingData.test {
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
 
-                    viewModel.select(scope = TagScope.CHILD)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
                     flowOf(awaitItem()).asSnapshot() shouldBe childList
 
-                    viewModel.select(scope = TagScope.SELF)
+                    scopeUiState.value = TagDetailScopeUiState(scope = TagScope.SELF)
                     flowOf(awaitItem()).asSnapshot() shouldBe selfList
                     cancelAndIgnoreRemainingEvents()
                 }
+            }
+        }
+
+        test("TC-a048be6a-b28a-4c4a-8190-ed701d1c45de 목록을 보고 있지 않아도 표시 범위가 바뀌면 바로 새 범위로 다시 조회한다") {
+            runTest(mainDispatcher) {
+                val tagId = Arb.kotlinUuid().next()
+                val page = mockk<PageTagQrUseCase>()
+                every { page(parameter = any()) } returns flowOf(Result.success(PagingData.empty()))
+                val scopeUiState = MutableStateFlow(TagDetailScopeUiState())
+                val viewModel = TagDetailQrViewModel(scopeUiState = scopeUiState, tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
+                val viewing = backgroundScope.launch { viewModel.qrPagingData.collect {} }
+                runCurrent()
+                viewing.cancel()
+                runCurrent()
+
+                scopeUiState.value = TagDetailScopeUiState(scope = TagScope.CHILD)
+                runCurrent()
+
+                verify(exactly = 1) { page(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = TagScope.CHILD)) }
             }
         }
 
@@ -120,7 +142,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val tagId = Arb.kotlinUuid().next()
                 val page = mockk<PageTagQrUseCase>()
                 every { page(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns flowOf(Result.failure(IllegalStateException(Arb.string().next())))
-                val viewModel = TagDetailQrViewModel(tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
 
                 viewModel.qrPagingData.test {
                     advanceUntilIdle()
@@ -141,7 +163,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val page = mockk<PageTagQrUseCase>()
                 every { page(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns
                     appendFailingPagingData(firstPage = itemList).map { pagingData -> Result.success(pagingData) }
-                val viewModel = TagDetailQrViewModel(tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
 
                 val snapshot =
                     flowOf(viewModel.qrPagingData.first()).asSnapshot(onError = { ErrorRecovery.RETURN_CURRENT_SNAPSHOT }) {
@@ -159,7 +181,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val page = mockk<PageTagQrUseCase>()
                 val resultFlow = MutableStateFlow<Result<PagingData<Qr>>>(Result.success(PagingData.from(itemList)))
                 every { page(parameter = PageTagQrUseCase.Parameter(tagId = tagId, scope = TagScope.SELF)) } returns resultFlow
-                val viewModel = TagDetailQrViewModel(tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = tagId, pageQrUseCase = page, deleteQrUseCase = mockk(), restoreQrUseCase = mockk())
 
                 viewModel.qrPagingData.test {
                     advanceUntilIdle()
@@ -185,7 +207,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailQrViewModel(tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = delete, restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = delete, restoreQrUseCase = mockk())
 
                 viewModel.delete(id = id)
                 viewModel.delete(id = id)
@@ -206,7 +228,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                     gate.await()
                     Result.success(1)
                 }
-                val viewModel = TagDetailQrViewModel(tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = mockk(), restoreQrUseCase = restore)
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = mockk(), restoreQrUseCase = restore)
 
                 viewModel.restore(id = id)
                 viewModel.restore(id = id)
@@ -223,7 +245,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteQrUseCase>()
                 coEvery { delete(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailQrViewModel(tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = delete, restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = delete, restoreQrUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -240,7 +262,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val delete = mockk<DeleteQrUseCase>()
                 coEvery { delete(parameter = id) } returns Result.failure(IllegalStateException(Arb.string().next()))
-                val viewModel = TagDetailQrViewModel(tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = delete, restoreQrUseCase = mockk())
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = delete, restoreQrUseCase = mockk())
 
                 viewModel.effect.test {
                     viewModel.delete(id = id)
@@ -256,7 +278,7 @@ class TagDetailQrViewModelTest : FunSpec() {
                 val id = Arb.kotlinUuid().next()
                 val restore = mockk<RestoreQrUseCase>()
                 coEvery { restore(parameter = id) } returns Result.success(1)
-                val viewModel = TagDetailQrViewModel(tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = mockk(), restoreQrUseCase = restore)
+                val viewModel = TagDetailQrViewModel(scopeUiState = MutableStateFlow(TagDetailScopeUiState()), tagId = Arb.kotlinUuid().next(), pageQrUseCase = mockk(), deleteQrUseCase = mockk(), restoreQrUseCase = restore)
 
                 viewModel.restore(id = id)
                 advanceUntilIdle()

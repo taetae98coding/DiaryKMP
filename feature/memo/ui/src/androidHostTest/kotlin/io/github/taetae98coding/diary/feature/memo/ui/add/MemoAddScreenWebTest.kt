@@ -106,6 +106,7 @@ private fun ComposeContentTestRule.setMemoAddScreenForWeb(
                 initialDateTime = null,
                 componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                 isStandalone = true,
+                isEntryFocusRequested = true,
             )
         }
     }

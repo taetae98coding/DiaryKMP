@@ -10,11 +10,12 @@
     <string name="qr_detail_delete_button_content_description">QR 삭제</string>
     <string name="qr_detail_update_button_content_description">QR 수정</string>
     <string name="qr_detail_update_succeeded_message">QR이 수정되었습니다.</string>
+    <string name="qr_detail_value_too_long_message">QR 하나에 담기에는 QR 내용이 너무 깁니다. 줄여 주세요.</string>
     <string name="qr_detail_loading_content_description">QR 불러오는 중</string>
     <string name="qr_scan_button_content_description">QR 스캔</string>
     <string name="qr_camera_permission_denied_message">카메라 권한을 허용해야 QR을 스캔할 수 있습니다.</string>
+    <string name="qr_scan_unavailable_message">이 기기에서는 QR 스캔을 열 수 없습니다.</string>
     <string name="qr_scan_title">QR 스캔</string>
-    <string name="qr_scan_zoom_ratio">%1$sx</string>
     <string name="qr_add_info_tab_content_description">정보</string>
     <string name="qr_add_qr_tab_content_description">QR</string>
     <string name="qr_format_label">포맷</string>
@@ -54,7 +55,7 @@
     <string name="qr_url_empty_message">URL을 입력해 주세요.</string>
     <string name="qr_contact_name_empty_message">이름을 입력해 주세요.</string>
     <string name="qr_wifi_ssid_empty_message">네트워크 이름을 입력해 주세요.</string>
-    <string name="qr_coordinate_invalid_message">지도에서 위치를 선택하거나, 위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요.</string>
+    <string name="qr_coordinate_invalid_message">위도는 -90에서 90, 경도는 -180에서 180 사이의 숫자로 입력해 주세요.</string>
     <string name="qr_email_to_empty_message">받는 사람을 입력해 주세요.</string>
     <string name="qr_phone_number_empty_message">전화번호를 입력해 주세요.</string>
     <string name="qr_event_title_empty_message">일정 제목을 입력해 주세요.</string>

@@ -174,7 +174,9 @@
 | --- |
 | ContactHome의 연락처 목록 |
 | 캘린더 홈 화면의 생일 |
+| 시간표의 생일 |
 | 메모의 연락처 입력 |
+| TagDetail 연락처 탭 |
 
 ### TC-fd0c7f3a-df61-4e6a-925a-44d5e803d546: 메모 탭에서 이동한 MemoAdd와 MemoDetail 화면은 단독으로 표시한다
 

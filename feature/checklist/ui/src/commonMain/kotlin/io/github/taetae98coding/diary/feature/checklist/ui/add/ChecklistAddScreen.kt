@@ -2,8 +2,6 @@ package io.github.taetae98coding.diary.feature.checklist.ui.add
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -12,7 +10,6 @@ import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagViewModel
 import io.github.taetae98coding.diary.feature.core.tag.TagAddedResultEffect
 import io.github.taetae98coding.diary.feature.core.tag.handleEntityTagInputEvent
 import io.github.taetae98coding.diary.feature.core.tag.handleEntityTagPickerEvent
-import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 @Composable
@@ -24,16 +21,18 @@ internal fun ChecklistAddScreen(
     componentVisibleProvider: () -> ChecklistAddScaffoldComponentVisible,
     addViewModel: ChecklistAddViewModel,
     tagViewModel: EntityAddTagViewModel,
+    isEntryFocusRequested: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val coroutineScope = rememberCoroutineScope()
     val uiState by addViewModel.uiState.collectAsStateWithLifecycle()
     val tagUiState by tagViewModel.uiState.collectAsStateWithLifecycle()
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
     val state = rememberChecklistAddFormState()
 
-    DiaryTitleInputFocusEffect(state = state.titleState)
+    if (isEntryFocusRequested) {
+        DiaryTitleInputFocusEffect(state = state.titleState)
+    }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::add,
@@ -59,13 +58,7 @@ internal fun ChecklistAddScreen(
                 }
 
                 is ChecklistAddScaffoldEvent.ClickItemAdd -> {
-                    if (state.addItem()) {
-                        coroutineScope.launch {
-                            // 새 행이 배치된 뒤에야 밀려난 항목 입력의 자리를 알 수 있다.
-                            withFrameNanos { }
-                            state.itemInputBringIntoViewRequester.bringIntoView()
-                        }
-                    }
+                    state.addItem()
                 }
 
                 is ChecklistAddScaffoldEvent.ClickItemRemove -> {

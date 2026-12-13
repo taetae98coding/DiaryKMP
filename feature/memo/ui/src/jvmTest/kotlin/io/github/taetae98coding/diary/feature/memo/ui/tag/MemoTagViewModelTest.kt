@@ -589,7 +589,9 @@ class MemoTagViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    val uiState = expectMostRecentItem()
+                    uiState.selectedTagList shouldBe selectedTagList
+                    uiState.appliedQuery shouldBe SEARCH_QUERY
                     cancelAndIgnoreRemainingEvents()
                 }
             }

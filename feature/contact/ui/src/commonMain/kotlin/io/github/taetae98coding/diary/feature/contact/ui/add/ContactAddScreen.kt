@@ -27,6 +27,7 @@ internal fun ContactAddScreen(
     addedResultRequestKey: Uuid?,
     initialDetail: ContactDetail,
     componentVisibleProvider: () -> ContactAddScaffoldComponentVisible,
+    isEntryFocusRequested: Boolean,
     addViewModel: ContactAddViewModel,
     tagViewModel: EntityAddTagViewModel,
     modifier: Modifier = Modifier,
@@ -37,7 +38,9 @@ internal fun ContactAddScreen(
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
 
-    RequestFocusEffect(focusRequester = state.nameState.focusRequester)
+    if (isEntryFocusRequested) {
+        RequestFocusEffect(focusRequester = state.nameState.focusRequester)
+    }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::add,

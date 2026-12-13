@@ -2,7 +2,7 @@
 
 기준 스펙: [태그 연결 앱 스펙](../spec/client/tag-link.md), [태그 연결 스펙](../spec/common/tag-link.md)
 
-이 문서에서 `domain > 연결된 태그의 조회`, `domain > 하위 태그의 조회`, `domain > 향해 오는 연결의 존재 판정`, `domain > 태그의 상태 변화와 연결`, `data > 내려받기 순서와 판정` 절은 [태그 연결 앱 스펙](../spec/client/tag-link.md)이, `data > 연결의 저장` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 내려받기 순서와 표시`, `data > 동기화`, `domain > 연결할 수 있는 항목`, `domain > 연결의 상태와 시각` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. `domain > 연결의 의미` 절은 두 스펙에 모두 있으며, 앱의 조회 결과에 적용되는 범위를 검증하는 케이스는 [태그 연결 앱 스펙](../spec/client/tag-link.md)의 절을 근거로 직접 링크한다. 나머지 케이스의 절은 [태그 연결 스펙](../spec/common/tag-link.md)이 소유한다.
+이 문서에서 `domain > 연결된 태그의 조회`, `domain > 하위 태그의 조회`, `domain > 향해 오는 연결의 존재 판정`, `domain > 태그의 상태 변화와 연결`, `data > 내려받기 순서와 판정` 절은 [태그 연결 앱 스펙](../spec/client/tag-link.md)이, `data > 연결의 저장`, `data > 내려받기 순서와 표시` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 동기화`, `domain > 연결할 수 있는 항목`, `domain > 연결의 상태와 시각` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. `domain > 연결의 의미` 절은 두 스펙에 모두 있으며, 앱의 조회 결과에 적용되는 범위를 검증하는 케이스는 [태그 연결 앱 스펙](../spec/client/tag-link.md)의 절을 근거로 직접 링크한다. 나머지 케이스의 절은 [태그 연결 스펙](../spec/common/tag-link.md)이 소유한다.
 
 서버가 계정과 연결되지 않은 항목을 가리키는 연결을 받아들이지 않는 것은 [데이터 동기화 테스트 케이스](./data-sync.md)의 `TC-d0f9a9e3-564c-4cfe-85ac-0b73339e2903`가 연결 종류별로 다룬다.
 

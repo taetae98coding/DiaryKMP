@@ -99,6 +99,16 @@ class QrHomeScaffoldTest {
     }
 
     @Test
+    fun `TC-b8ba2551-ec28-4ed4-805a-f8324bd0b88e QR 하나에 담을 수 없는 값이 기록된 QR의 카드는 그림 자리를 비운다`() {
+        val tooLong = Arb.qr(isDeleted = false, detail = Arb.qrDetail(value = "1".repeat(TOO_LONG_NUMERIC_LENGTH)).next()).next()
+        val fitting = testQr()
+        setQrHomeScaffold(pagingData = qrPagingDataOf(listOf(tooLong, fitting)))
+
+        listOf(tooLong, fitting).forEach { qr -> composeRule.onNode(hasTestTag(QR_CARD_TEST_TAG) and hasText(qr.detail.title)).assertExists() }
+        composeRule.qrCodeValueList() shouldContainExactlyInAnyOrder listOf("", fitting.detail.value)
+    }
+
+    @Test
     @Config(qualifiers = "ko")
     fun `TC-9b818627-858a-47a6-984d-afb1285013f5 제목, 뒤로가기, QR 목록과 QR 추가 외의 정보와 동작을 두지 않는다`() {
         val qr = testQr()
@@ -344,6 +354,7 @@ class QrHomeScaffoldTest {
 
     private companion object {
         const val KOREAN_TITLE = "QR"
+        const val TOO_LONG_NUMERIC_LENGTH = 7090
         const val DEFAULT_TITLE = "QR"
         const val KOREAN_ADD_DESCRIPTION = "QR 추가"
         const val KOREAN_NAVIGATE_UP_DESCRIPTION = "뒤로가기"

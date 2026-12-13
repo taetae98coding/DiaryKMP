@@ -3,16 +3,15 @@ package io.github.taetae98coding.diary.compose.qr
 import io.github.alexzhirkevich.qrose.matrix.qr.QrEncoder
 import io.github.alexzhirkevich.qrose.matrix.qr.QrErrorCorrection
 import io.github.alexzhirkevich.qrose.options.QrErrorCorrectionLevel
+import io.github.taetae98coding.diary.domain.qr.QrValueErrorCorrection
 
-internal val QrCodeErrorCorrectionLevel: QrErrorCorrectionLevel = QrErrorCorrectionLevel.Low
-
-internal val qrCodeEncoder = QrEncoder(errorCorrectionLevel = QrErrorCorrection.L)
-
-// 인코더는 담을 수 없는 길이를 판정하는 API를 따로 두지 않고, 가장 큰 QR에도 넘치면 예외를 던진다.
-public fun String.fitsInQrCode(): Boolean =
-    try {
-        qrCodeEncoder.encode(this)
-        true
-    } catch (_: IllegalArgumentException) {
-        false
+// 담을 수 있는지 판정한 오류 복원 수준과 같은 수준으로 그려야 판정을 통과한 값을 모두 그릴 수 있다.
+internal val QrCodeErrorCorrectionLevel: QrErrorCorrectionLevel =
+    when (QrValueErrorCorrection) {
+        QrErrorCorrection.L -> QrErrorCorrectionLevel.Low
+        QrErrorCorrection.M -> QrErrorCorrectionLevel.Medium
+        QrErrorCorrection.Q -> QrErrorCorrectionLevel.MediumHigh
+        QrErrorCorrection.H -> QrErrorCorrectionLevel.High
     }
+
+internal val qrCodeEncoder = QrEncoder(errorCorrectionLevel = QrValueErrorCorrection)

@@ -25,9 +25,9 @@ internal class PlaceSearchViewModel(
     private var lastRequest: PlaceSearchRequest? = null
     private var searchJob: Job? = null
 
-    // 화면이 다시 만들어지면 검색어가 그대로 다시 들어오므로, 마지막 검색과 같은 요청은 받은 결과를 그대로 둔다.
+    // 화면이 다시 만들어지면 검색어가 그대로 다시 들어오므로, 마지막 검색과 같은 검색은 받은 결과를 그대로 둔다.
     fun search(request: PlaceSearchRequest) {
-        if (request == lastRequest) return
+        if (lastRequest?.isSameSearch(request) == true) return
 
         val previousRequest = lastRequest
 

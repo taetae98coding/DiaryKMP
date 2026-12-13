@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -34,6 +35,7 @@ import io.github.taetae98coding.diary.feature.web.ui.add.inputLineCount
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageUiState
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageViewModel
+import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -48,6 +50,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,6 +62,11 @@ import org.robolectric.annotation.Config
 class WebDetailScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun setUp() {
+        resetAndroidUiDispatcher()
+    }
 
     @Test
     fun `TC-8929d842-fba1-4228-9ba2-4bf5d95669c2 URL 입력에서 엔터를 눌러도 줄이 나뉘지 않는다`() {
@@ -277,7 +285,8 @@ class WebDetailScreenTest {
         setWebDetailScreen()
         composeRule.selectFormTab()
 
-        composeRule.onAllNodes(isFocused()).fetchSemanticsNodes().shouldBeEmpty()
+        // 화면을 열 때 단축키를 받으려고 화면 자체에 보이지 않는 초점을 두므로, 입력 칸만 본다.
+        composeRule.onAllNodes(isFocused() and hasSetTextAction()).fetchSemanticsNodes().shouldBeEmpty()
     }
 
     @Test

@@ -96,6 +96,7 @@ internal fun webHomeListPaneMetadata(backStack: NavBackStack<ScreenNavKey>): Map
                     addedResultRequestKey = null,
                     initialDetail = WebDetail.EMPTY,
                     componentVisibleProvider = { WebAddScaffoldComponentVisible(isNavigateUpButtonVisible = false) },
+                    isEntryFocusRequested = false,
                     addViewModel = metroViewModel(),
                     tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = null, savedStateHandle = extras.createSavedStateHandle()) },
                 )
@@ -118,6 +119,7 @@ private fun EntryProviderScope<ScreenNavKey>.webAddEntry(backStack: NavBackStack
             addedResultRequestKey = key.requestKey,
             initialDetail = key.initialDetail(),
             componentVisibleProvider = { WebAddScaffoldComponentVisible(isNavigateUpButtonVisible = !isListPaneVisible) },
+            isEntryFocusRequested = true,
             addViewModel = metroViewModel(),
             tagViewModel = assistedMetroViewModel<EntityAddTagViewModel, EntityAddTagViewModel.Factory> { extras -> create(initialTagId = key.initialTagId, savedStateHandle = extras.createSavedStateHandle()) },
         )

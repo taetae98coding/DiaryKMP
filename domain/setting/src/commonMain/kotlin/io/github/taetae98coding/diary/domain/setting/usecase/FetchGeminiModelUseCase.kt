@@ -9,5 +9,5 @@ import io.github.taetae98coding.diary.domain.setting.repository.GeminiModelRepos
 public class FetchGeminiModelUseCase internal constructor(
     private val geminiModelRepository: GeminiModelRepository,
 ) : UseCase<String, List<GeminiModel>>() {
-    override suspend fun execute(parameter: String): List<GeminiModel> = geminiModelRepository.fetch(apiKey = parameter)
+    override suspend fun execute(parameter: String): List<GeminiModel> = geminiModelRepository.fetch(apiKey = parameter.trim())
 }

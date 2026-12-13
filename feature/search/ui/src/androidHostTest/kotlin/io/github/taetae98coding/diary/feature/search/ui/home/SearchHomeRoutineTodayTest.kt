@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.lifecycle.Lifecycle
@@ -90,6 +91,25 @@ class SearchHomeRoutineTodayTest {
         composeRule.runOnIdle { lifecycleOwner.handleLifecycleEvent(Lifecycle.Event.ON_STOP) }
         today = MARCH_20
         composeRule.runOnIdle { lifecycleOwner.handleLifecycleEvent(Lifecycle.Event.ON_START) }
+        composeRule.waitForIdle()
+
+        assertAfterReturn()
+    }
+
+    @Test
+    fun `TC-b5c75417-d3ff-490e-bf03-37f08d18d1c0 화면이 다시 만들어지면 바뀐 오늘로 루틴 카드 문구와 순서를 다시 정한다`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        composeRule.setSearchHomeScreen(
+            routineList = listOf(started, starting),
+            initialType = SearchHomeType.ROUTINE,
+            restorationTester = restorationTester,
+            viewModelStoreOwner = searchHomeTestViewModelStoreOwner(),
+        )
+        stubNextDayResult()
+        assertBeforeReturn()
+
+        today = MARCH_20
+        restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
 
         assertAfterReturn()

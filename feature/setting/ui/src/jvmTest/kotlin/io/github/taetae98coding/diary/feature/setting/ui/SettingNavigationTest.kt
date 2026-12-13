@@ -6,7 +6,6 @@ import io.github.taetae98coding.diary.feature.memo.api.MemoAddNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoDetailNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoHomeNavKey
 import io.github.taetae98coding.diary.feature.more.api.MoreHomeNavKey
-import io.github.taetae98coding.diary.feature.setting.api.SettingFileNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingGeminiNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHolidayNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHomeNavKey
@@ -40,9 +39,7 @@ class SettingNavigationTest :
                     SettingMapNavKey to SettingHolidayNavKey,
                     SettingHolidayNavKey to SettingGeminiNavKey,
                     SettingGeminiNavKey to SettingMapNavKey,
-                    SettingGeminiNavKey to SettingFileNavKey,
-                    SettingFileNavKey to SettingHolidayNavKey,
-                    SettingFileNavKey to SettingMcpNavKey,
+                    SettingGeminiNavKey to SettingMcpNavKey,
                     SettingMcpNavKey to SettingMapNavKey,
                 )
 
@@ -72,7 +69,6 @@ class SettingNavigationTest :
                     SettingHolidayNavKey,
                     SettingMapNavKey,
                     SettingGeminiNavKey,
-                    SettingFileNavKey,
                     SettingMcpNavKey,
                 )
 
@@ -113,7 +109,6 @@ private val settingDetailList: List<ScreenNavKey> =
         SettingHolidayNavKey,
         SettingMapNavKey,
         SettingGeminiNavKey,
-        SettingFileNavKey,
         SettingMcpNavKey,
     )
 

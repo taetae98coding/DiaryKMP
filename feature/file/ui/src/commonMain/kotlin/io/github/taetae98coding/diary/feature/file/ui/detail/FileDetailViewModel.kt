@@ -11,14 +11,16 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
-import io.github.taetae98coding.diary.core.model.file.FileDownloadResult
-import io.github.taetae98coding.diary.domain.file.exception.FileDownloadDirectoryUnavailableException
+import io.github.taetae98coding.diary.core.model.file.DownloadedFile
 import io.github.taetae98coding.diary.domain.file.exception.FileNameBlankException
 import io.github.taetae98coding.diary.domain.file.exception.FileNameTooLongException
 import io.github.taetae98coding.diary.domain.file.exception.FileTitleBlankException
+import io.github.taetae98coding.diary.domain.file.usecase.DeleteDownloadedFileUseCase
 import io.github.taetae98coding.diary.domain.file.usecase.DownloadFileUseCase
 import io.github.taetae98coding.diary.domain.file.usecase.FetchFileUseCase
+import io.github.taetae98coding.diary.domain.file.usecase.SaveDownloadedFileUseCase
 import io.github.taetae98coding.diary.domain.file.usecase.UpdateFileUseCase
+import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaveResult
 import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +39,8 @@ internal class FileDetailViewModel(
     private val fetchFileUseCase: FetchFileUseCase,
     private val updateFileUseCase: UpdateFileUseCase,
     private val downloadFileUseCase: DownloadFileUseCase,
+    private val saveDownloadedFileUseCase: SaveDownloadedFileUseCase,
+    private val deleteDownloadedFileUseCase: DeleteDownloadedFileUseCase,
 ) : ViewModel() {
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey
@@ -48,6 +52,7 @@ internal class FileDetailViewModel(
     private val fetchState = MutableStateFlow<FileDetailFetchState>(FileDetailFetchState.None)
     private val isUpdateInProgress = MutableStateFlow(false)
     private val isDownloadInProgress = MutableStateFlow(false)
+    private val inProgressSaveSet = mutableSetOf<DownloadedFile>()
 
     val uiState: StateFlow<FileDetailUiState> =
         combine(
@@ -119,11 +124,54 @@ internal class FileDetailViewModel(
             isDownloadInProgress.value = true
             try {
                 downloadFileUseCase(parameter = file)
-                    .onSuccess { result -> _effect.send(FileDetailEffect.DownloadSucceeded(name = result.name)) }
-                    .onFailure { throwable -> _effect.send(throwable.toDownloadFailureEffect()) }
+                    .onSuccess { downloaded -> _effect.send(FileDetailEffect.RequestSave(file = downloaded)) }
+                    .onFailure { _effect.send(FileDetailEffect.DownloadFailed) }
             } finally {
                 isDownloadInProgress.value = false
             }
+        }
+    }
+
+    // 저장 창이 열린 동안 화면이 다시 만들어지면 결과는 새 화면이 받으므로, 결과에 담긴 임시 파일로 마무리한다.
+    fun onSaveResult(result: FileSaveResult) {
+        if (!inProgressSaveSet.add(result.file)) return
+
+        viewModelScope.launch {
+            try {
+                when (result) {
+                    is FileSaveResult.Picked -> {
+                        val effect =
+                            writeDownloaded(file = result.file, destination = result.destination).fold(
+                                onSuccess = { FileDetailEffect.DownloadSucceeded },
+                                onFailure = { FileDetailEffect.SaveLocationFailed },
+                            )
+                        _effect.send(effect)
+                    }
+
+                    is FileSaveResult.Saved -> {
+                        _effect.send(FileDetailEffect.DownloadSucceeded)
+                    }
+
+                    is FileSaveResult.Cancelled -> {
+                        Unit
+                    }
+                }
+                val _ = deleteDownloadedFileUseCase(parameter = result.file)
+            } finally {
+                inProgressSaveSet.remove(result.file)
+            }
+        }
+    }
+
+    private suspend fun writeDownloaded(
+        file: DownloadedFile,
+        destination: String,
+    ): Result<Unit> {
+        isDownloadInProgress.value = true
+        return try {
+            saveDownloadedFileUseCase(parameter = SaveDownloadedFileUseCase.Parameter(file = file, destination = destination))
+        } finally {
+            isDownloadInProgress.value = false
         }
     }
 
@@ -146,8 +194,6 @@ internal class FileDetailViewModel(
             is FileNameTooLongException -> FileDetailEffect.NameTooLong
             else -> FileDetailEffect.UpdateFailed
         }
-
-    private fun Throwable.toDownloadFailureEffect(): FileDetailEffect = if (this is FileDownloadDirectoryUnavailableException) FileDetailEffect.DownloadDirectoryUnavailable else FileDetailEffect.DownloadFailed
 }
 
 private sealed interface FileDetailFetchState {

@@ -2,13 +2,22 @@ package io.github.taetae98coding.diary.compose.core.shortcut
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.unit.dp
 import io.kotest.matchers.shouldBe
@@ -110,5 +119,44 @@ class AddShortcutTest {
         composeRule.waitForIdle()
 
         addCount shouldBe 1
+    }
+
+    @Test
+    fun `입력 칸이 쓰는 키 조합은 입력 칸이 먼저 처리해 단축키가 받지 않는다`() {
+        var shortcutCount = 0
+        composeRule.setContent {
+            Box(
+                modifier =
+                    Modifier.size(100.dp).keyShortcut { keyEvent ->
+                        if (keyEvent.type == KeyEventType.KeyDown && keyEvent.isCtrlPressed && keyEvent.key == Key.A) {
+                            shortcutCount++
+                            true
+                        } else {
+                            false
+                        }
+                    },
+            ) {
+                BasicTextField(
+                    state = rememberTextFieldState(initialText = INPUT_TEXT),
+                    modifier = Modifier.testTag(INPUT_TEST_TAG),
+                )
+            }
+        }
+        composeRule.onNodeWithTag(INPUT_TEST_TAG).performClick()
+
+        composeRule.onNodeWithTag(INPUT_TEST_TAG).performKeyInput {
+            keyDown(Key.CtrlLeft)
+            keyDown(Key.A)
+            keyUp(Key.A)
+            keyUp(Key.CtrlLeft)
+        }
+        composeRule.waitForIdle()
+
+        shortcutCount shouldBe 0
+    }
+
+    private companion object {
+        const val INPUT_TEST_TAG = "AddShortcutInput"
+        const val INPUT_TEXT = "AddShortcutInputText"
     }
 }

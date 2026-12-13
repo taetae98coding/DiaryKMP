@@ -1,11 +1,13 @@
 package io.github.taetae98coding.diary.feature.tag.ui.detail
 
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.compose.core.dialog.DialogState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
 
 internal fun handleTagDetailScaffoldEvent(
     event: TagDetailScaffoldEvent,
     viewModel: TagDetailViewModel,
-    scopeState: TagDetailScopeState,
+    scopeViewModel: TagDetailScopeViewModel,
+    scopeSheetState: DialogState,
     navigateUp: () -> Unit,
 ) {
     when (event) {
@@ -13,6 +15,7 @@ internal fun handleTagDetailScaffoldEvent(
         is TagDetailScaffoldEvent.ClickFinish -> viewModel.finish()
         is TagDetailScaffoldEvent.ClickRestart -> viewModel.restart()
         is TagDetailScaffoldEvent.ClickDelete -> viewModel.delete()
-        is TagDetailScaffoldEvent.ClickScope -> scopeState.sheetState.show()
+        is TagDetailScaffoldEvent.ClickScope -> scopeSheetState.show()
+        is TagDetailScaffoldEvent.SelectScope -> scopeViewModel.select(scope = event.scope)
     }
 }

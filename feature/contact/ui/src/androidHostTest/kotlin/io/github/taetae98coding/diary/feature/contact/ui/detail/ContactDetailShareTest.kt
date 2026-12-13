@@ -39,7 +39,6 @@ import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.next
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
@@ -69,21 +68,6 @@ class ContactDetailShareTest {
     fun `TC-2dfcd9ff-bf0b-4b76-8967-3e878d1cf14c 조회 중에는 공유를 실행할 수 없다`() {
         composeRule.setContactDetailScreen(viewModel = screenTestViewModel(), contentSharerFactory = testContentSharerFactory(contentSharer()))
 
-        composeRule.onNodeWithContentDescription(DEFAULT_SHARE_DESCRIPTION).assertDoesNotExist()
-    }
-
-    @Test
-    fun `TC-02d030ea-1b3a-43b5-852e-2eb67c1543e1 조회 중이면 연락처 파일 미지원 환경에서 공유가 없다`() {
-        composeRule.setContactDetailScreen(viewModel = screenTestViewModel(), contentSharerFactory = testContentSharerFactory(contentSharer(isVCardSupported = false)))
-
-        composeRule.onNodeWithContentDescription(DEFAULT_SHARE_DESCRIPTION).assertDoesNotExist()
-    }
-
-    @Test
-    fun `TC-02d030ea-1b3a-43b5-852e-2eb67c1543e1 내용 표시면 연락처 파일 미지원 환경에서 공유가 없다`() {
-        composeRule.setContactDetailScreen(viewModel = contentViewModel(stored = storedDetail()), contentSharerFactory = testContentSharerFactory(contentSharer(isVCardSupported = false)))
-
-        composeRule.onNodeWithContentDescription(DEFAULT_FAVORITE_DESCRIPTION).assertExists()
         composeRule.onNodeWithContentDescription(DEFAULT_SHARE_DESCRIPTION).assertDoesNotExist()
     }
 
@@ -276,16 +260,11 @@ class ContactDetailShareTest {
 
     private companion object {
         private const val DEFAULT_SHARE_DESCRIPTION = "Share"
-        private const val DEFAULT_FAVORITE_DESCRIPTION = "Add to favorites"
         private const val DEFAULT_SHARE_FAILED_MESSAGE = "Couldn't share."
         private const val DEFAULT_UPDATE_SUCCEEDED_MESSAGE = "Contact updated."
 
-        private fun contentSharer(
-            isVCardSupported: Boolean = true,
-            result: ShareResult = ShareResult.COMPLETED,
-        ): ContentSharer =
+        private fun contentSharer(result: ShareResult = ShareResult.COMPLETED): ContentSharer =
             mockk<ContentSharer> {
-                every { isFileSupported(type = any()) } answers { isVCardSupported && firstArg<ShareFileType>() == ShareFileType.VCARD }
                 coEvery { share(content = any()) } returns result
             }
 

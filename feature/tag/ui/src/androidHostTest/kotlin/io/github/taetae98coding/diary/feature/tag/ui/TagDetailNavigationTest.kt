@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -27,6 +28,7 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.TagDetailScreen
 import io.github.taetae98coding.diary.feature.tag.ui.detail.TagDetailScreenTestHost
 import io.github.taetae98coding.diary.feature.tag.ui.detail.TagDetailUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.prepareTagDetailTabViewModels
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.screenTestViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.selectTagDetailTab
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tagDetail
@@ -200,6 +202,7 @@ class TagDetailNavigationTest {
                                         remember(navKey.id) {
                                             screenTestViewModel(uiStateFlowOf(navKey.id))
                                         },
+                                    scopeViewModel = remember(navKey.id) { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                                     placeMapViewModel = metroViewModel(),
                                     navigateToDDayAdd = {},
                                     navigateToDDayDetail = {},

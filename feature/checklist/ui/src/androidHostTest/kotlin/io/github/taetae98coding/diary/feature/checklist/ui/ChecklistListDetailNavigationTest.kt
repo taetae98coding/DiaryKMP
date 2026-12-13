@@ -23,10 +23,12 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,6 +47,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.serialization.NavBackStackSerializer
 import androidx.navigation3.ui.NavDisplay
+import androidx.paging.PagingData
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
@@ -54,12 +57,14 @@ import io.github.taetae98coding.diary.compose.core.scene.LocalListDetailPlacehol
 import io.github.taetae98coding.diary.compose.core.scene.rememberDiaryListDetailSceneStrategy
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderNavEntryDecorator
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderStateHolder
+import io.github.taetae98coding.diary.compose.tag.entity.EntityTagInputUiState
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistDetail
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistItemSort
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistSummary
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.testing.checklist.checklistItem
 import io.github.taetae98coding.diary.core.testing.checklist.checklistSummary
+import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistAddNavKey
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistDetailNavKey
@@ -112,6 +117,8 @@ class ChecklistListDetailNavigationTest {
 
     private val backStack = NavBackStack<ScreenNavKey>(ChecklistListDetailMoreNavKey, ChecklistHomeNavKey)
     private val homeViewModelList = mutableListOf<ChecklistHomeViewModel>()
+    private val addTagViewModelList = mutableListOf<EntityAddTagViewModel>()
+    private val placeholderTag = Arb.tag(title = PLACEHOLDER_TAG_TITLE, isFinished = false).next()
     private var homeSummaryList: List<ChecklistSummary> = emptyList()
 
     private var directiveOverride by mutableStateOf<PaneScaffoldDirective?>(null)
@@ -120,6 +127,15 @@ class ChecklistListDetailNavigationTest {
     @Before
     fun setUp() {
         resetAndroidUiDispatcher()
+    }
+
+    @Test
+    fun `TC-7355a522-579a-4168-ad35-13f1fb23edd4 선택이 없을 때 상세 영역의 체크리스트 추가는 진입할 때 입력 초점을 두지 않는다`() {
+        setChecklistNavDisplay(summaryList = listOf(Arb.checklistSummary(titlePrefix = LIST_PREFIX).next()))
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().assertExists()
+        composeRule.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
     }
 
     @Test
@@ -505,6 +521,7 @@ class ChecklistListDetailNavigationTest {
         titleInput().editableText() shouldBe PLACEHOLDER_TITLE
         descriptionInput().editableText() shouldBe PLACEHOLDER_DESCRIPTION
         composeRule.onNodeWithText(PLACEHOLDER_ITEM).assertExists()
+        composeRule.onAllNodesWithText(PLACEHOLDER_TAG_TITLE).onFirst().assertExists()
     }
 
     @Test
@@ -660,8 +677,10 @@ class ChecklistListDetailNavigationTest {
         descriptionInput().performTextInput(PLACEHOLDER_DESCRIPTION)
         itemInput().performTextInput(PLACEHOLDER_ITEM)
         itemInput().performImeAction()
+        composeRule.runOnIdle { addTagViewModelList.last().add(tagId = placeholderTag.id) }
         composeRule.waitForIdle()
         composeRule.onNodeWithText(PLACEHOLDER_ITEM).assertExists()
+        composeRule.onAllNodesWithText(PLACEHOLDER_TAG_TITLE).onFirst().assertExists()
     }
 
     private fun assertAddInputEmpty() {
@@ -669,6 +688,7 @@ class ChecklistListDetailNavigationTest {
         descriptionInput().editableText() shouldBe ""
         itemInput().editableText() shouldBe ""
         composeRule.onNodeWithText(PLACEHOLDER_ITEM).assertDoesNotExist()
+        composeRule.onAllNodesWithText(PLACEHOLDER_TAG_TITLE).assertCountEquals(0)
     }
 
     private fun assertAddOnDetailPane() {
@@ -850,9 +870,20 @@ class ChecklistListDetailNavigationTest {
             },
         )
 
+    // 고른 태그는 entry마다 만들어지는 태그 ViewModel이 들고 있으므로, 고르면 그 인스턴스의 상태가 바뀌게 해 배치를 떠나기 전까지 같은 인스턴스가 남는지 본다.
+    private fun selectableAddTagViewModel(): EntityAddTagViewModel {
+        val uiState = MutableStateFlow(EntityTagInputUiState())
+
+        return addTagScreenTestViewModel().also { viewModel ->
+            every { viewModel.uiState } returns uiState
+            every { viewModel.add(tagId = placeholderTag.id) } answers { uiState.value = EntityTagInputUiState(tagList = listOf(placeholderTag)) }
+            addTagViewModelList += viewModel
+        }
+    }
+
     private fun checklistManualAssistedFactoryProviders(): Map<KClass<out ManualViewModelAssistedFactory>, () -> ManualViewModelAssistedFactory> =
         mapOf(
-            EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> addTagScreenTestViewModel() } },
+            EntityAddTagViewModel.Factory::class to { EntityAddTagViewModel.Factory { _, _ -> selectableAddTagViewModel() } },
             EntityDetailTagViewModel.Factory::class to { EntityDetailTagViewModel.Factory { _, _ -> detailTagScreenTestViewModel() } },
             ChecklistDetailViewModel.Factory::class to {
                 ChecklistDetailViewModel.Factory { id ->
@@ -906,6 +937,7 @@ class ChecklistListDetailNavigationTest {
         const val PLACEHOLDER_TITLE = "placeholder-title"
         const val PLACEHOLDER_DESCRIPTION = "placeholder-description"
         const val PLACEHOLDER_ITEM = "placeholder-item"
+        const val PLACEHOLDER_TAG_TITLE = "placeholder-tag"
         const val TYPED_ADD_TITLE = "typed-add-title"
         const val DEFAULT_ADD_TITLE = "Add checklist"
         const val DEFAULT_ADD_DESCRIPTION = "Add checklist"

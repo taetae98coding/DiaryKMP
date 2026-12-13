@@ -2,7 +2,7 @@
 
 기준 스펙: [연락처 태그 앱 스펙](../spec/client/contact-tag.md), [연락처 태그 스펙](../spec/common/contact-tag.md)
 
-이 문서에서 `data > 연결의 저장` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 내려받기 순서와 표시`, `data > 동기화`, `domain > 연결의 상태와 시각` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. `domain > 연결된 태그의 조회` 절은 [항목 태그 연결 앱 스펙](../spec/client/entity-tag.md)이, `domain > 대상 항목과 태그의 연결`, `domain > 연결할 수 있는 태그`, `domain > 태그와 대상 항목의 상태 변화` 절은 [항목 태그 연결 공통 스펙](../spec/common/entity-tag.md)이 소유한다. `domain > 연결의 의미` 절은 [연락처 태그 앱 스펙](../spec/client/contact-tag.md)이 소유한다. 다만 태그와 태그의 연결을 따라 조회되지 않는 규칙은 [태그 연결 스펙](../spec/common/tag-link.md)의 `연결의 의미`가, 그 규칙이 앱의 조회 결과에 적용되는 범위는 [태그 연결 앱 스펙](../spec/client/tag-link.md)의 `연결의 의미`가 소유하므로, 그 케이스의 근거는 해당 절을 직접 링크한다. 나머지 케이스의 절은 [연락처 태그 스펙](../spec/common/contact-tag.md)이 소유한다.
+이 문서에서 `data > 연결의 저장`, `data > 내려받기 순서와 표시` 절은 [항목 연결 앱 스펙](../spec/client/entity-link.md)이 소유한다. `data > 공유되는 연결`, `data > 동기화`, `domain > 연결의 상태와 시각` 절은 [항목 연결 공통 스펙](../spec/common/entity-link.md)이 소유한다. `domain > 연결된 태그의 조회` 절은 [항목 태그 연결 앱 스펙](../spec/client/entity-tag.md)이, `domain > 대상 항목과 태그의 연결`, `domain > 연결할 수 있는 태그`, `domain > 태그와 대상 항목의 상태 변화` 절은 [항목 태그 연결 공통 스펙](../spec/common/entity-tag.md)이 소유한다. `domain > 연결의 의미` 절은 [연락처 태그 앱 스펙](../spec/client/contact-tag.md)이 소유한다. 다만 태그와 태그의 연결을 따라 조회되지 않는 규칙은 [태그 연결 스펙](../spec/common/tag-link.md)의 `연결의 의미`가, 그 규칙이 앱의 조회 결과에 적용되는 범위는 [태그 연결 앱 스펙](../spec/client/tag-link.md)의 `연결의 의미`가 소유하므로, 그 케이스의 근거는 해당 절을 직접 링크한다. 나머지 케이스의 절은 [연락처 태그 스펙](../spec/common/contact-tag.md)이 소유한다.
 
 서버가 계정과 연결되지 않은 항목을 가리키는 연결을 받아들이지 않는 것은 [데이터 동기화 테스트 케이스](./data-sync.md)의 `TC-d0f9a9e3-564c-4cfe-85ac-0b73339e2903`가 연결 종류별로 다룬다.
 
@@ -145,21 +145,21 @@
 
 ### TC-a5114bfa-4e65-48d8-8bd9-fe55794236b9: 연락처와 태그를 연결해도 그 연락처에 연결된 메모에는 태그가 연결되지 않는다
 
-- 근거: [항목 태그 연결 공통 스펙의 연결의 의미](../spec/common/entity-tag.md#연결의-의미)
+- 근거: [항목 태그 연결 앱 스펙의 연결의 의미](../spec/client/entity-tag.md#연결의-의미)
 - Given: 계정과 연결된 메모 하나, 연락처 하나, 태그 하나가 저장되어 있고, 메모와 그 연락처가 연결되어 있으며 메모에는 연결된 태그가 없다.
 - When: 그 연락처와 태그를 연결한다.
 - Then: 그 메모의 연결된 태그를 조회하면 아무것도 조회되지 않고, 그 태그의 메모 목록에도 그 메모가 나타나지 않으며, 메모와 연락처의 연결은 그대로 조회된다.
 
 ### TC-55e11262-33d0-45d7-a2f0-716d8e425876: 태그와 태그의 연결을 따라 연락처가 조회되지 않는다
 
-- 근거: [항목 태그 연결 공통 스펙의 연결의 의미](../spec/common/entity-tag.md#연결의-의미), [태그 연결 스펙의 연결의 의미](../spec/common/tag-link.md#연결의-의미), [태그 연결 앱 스펙의 연결의 의미](../spec/client/tag-link.md#연결의-의미)
+- 근거: [항목 태그 연결 앱 스펙의 연결의 의미](../spec/client/entity-tag.md#연결의-의미), [태그 연결 스펙의 연결의 의미](../spec/common/tag-link.md#연결의-의미), [태그 연결 앱 스펙의 연결의 의미](../spec/client/tag-link.md#연결의-의미)
 - Given: 태그 A와 태그 B가 저장되어 있고 태그 B에만 연락처가 연결되어 있다.
 - When: 태그 A에서 태그 B로 향하는 연결을 만든다.
 - Then: 태그 A의 연락처를 조회하면 아무것도 조회되지 않고, 태그 B의 연락처 조회 결과는 연결 전과 같다.
 
 ### TC-b2696757-654e-4a6e-b6ff-bed9db94aaf2: 연락처와 태그를 연결해도 다른 종류의 연결은 만들어지지 않는다
 
-- 근거: [항목 태그 연결 공통 스펙의 연결의 의미](../spec/common/entity-tag.md#연결의-의미)
+- 근거: [항목 태그 연결 앱 스펙의 연결의 의미](../spec/client/entity-tag.md#연결의-의미)
 - Given: 계정과 연결된 연락처 하나, 태그 둘이 저장되어 있고 어떤 연결도 없다.
 - When: 그 연락처와 첫 번째 태그를 연결한다.
 - Then: 그 연락처와 첫 번째 태그의 연결만 조회되고, 두 태그 사이의 연결과 그 연락처와 두 번째 태그의 연결은 조회되지 않는다.

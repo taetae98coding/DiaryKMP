@@ -238,6 +238,7 @@ internal class BackgroundSessionFileUploadTransport(
                 ?.decodeToString()
                 .orEmpty()
         val result = task.toResult(error = error, responseBody = responseBody)
+        task.reportResponseFailure(error = error, result = result)
 
         // 완료 이벤트는 메인 큐로 오므로 사본 지우기는 앱이 살아 있는 동안 이어지는 범위에서 메인 밖으로 옮긴다.
         description?.path?.let { path -> scope.launch { deleteCopy(path = path) } }

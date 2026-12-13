@@ -97,6 +97,16 @@ class ContactDetailEntryRouteTest {
         assertMemoTabProvided(previousRouteList = listOf(MemoHomeStandInNavKey, MemoDetailNavKey(id = Arb.kotlinUuid().next())))
     }
 
+    @Test
+    fun `TC-d1672a7e-7824-469d-bfb3-4efaa25c310e 시간표의 생일에서 진입한 ContactDetail 화면에서도 메모 탭을 제공한다`() {
+        assertMemoTabProvided(previousRouteList = listOf(CalendarHomeStandInNavKey, CalendarTimetableStandInNavKey))
+    }
+
+    @Test
+    fun `TC-d1672a7e-7824-469d-bfb3-4efaa25c310e TagDetail 연락처 탭에서 진입한 ContactDetail 화면에서도 메모 탭을 제공한다`() {
+        assertMemoTabProvided(previousRouteList = listOf(TagDetailStandInNavKey))
+    }
+
     private fun assertMemoTabProvided(previousRouteList: List<ScreenNavKey>) {
         val contactId = Arb.kotlinUuid().next()
         val memoTitle = "ContactMemo-${Arb.int().next()}"
@@ -191,6 +201,8 @@ class ContactDetailEntryRouteTest {
                             entryProvider =
                                 entryProvider {
                                     entry<CalendarHomeStandInNavKey> { Text(text = PREVIOUS_ROUTE_CONTENT) }
+                                    entry<CalendarTimetableStandInNavKey> { Text(text = PREVIOUS_ROUTE_CONTENT) }
+                                    entry<TagDetailStandInNavKey> { Text(text = PREVIOUS_ROUTE_CONTENT) }
                                     entry<MemoHomeStandInNavKey> { Text(text = PREVIOUS_ROUTE_CONTENT) }
                                     entry<MemoAddNavKey> { Text(text = PREVIOUS_ROUTE_CONTENT) }
                                     entry<MemoDetailNavKey> { Text(text = PREVIOUS_ROUTE_CONTENT) }
@@ -210,7 +222,7 @@ class ContactDetailEntryRouteTest {
     }
 }
 
-// 연락처 상세로 들어가는 캘린더 홈과 메모 목록 화면을 대신한다. 두 기능의 화면 모듈은 이 모듈의 의존이 아니므로 대역을 사용한다.
+// 연락처 상세로 들어가는 캘린더 홈, 시간표, 메모 목록, TagDetail 화면을 대신한다. 그 기능들의 화면 모듈은 이 모듈의 의존이 아니므로 대역을 사용한다.
 private data object CalendarHomeStandInNavKey : ScreenNavKey {
     override val screenName: String
         get() = "CalendarHomeStandIn"
@@ -219,4 +231,14 @@ private data object CalendarHomeStandInNavKey : ScreenNavKey {
 private data object MemoHomeStandInNavKey : ScreenNavKey {
     override val screenName: String
         get() = "MemoHomeStandIn"
+}
+
+private data object CalendarTimetableStandInNavKey : ScreenNavKey {
+    override val screenName: String
+        get() = "CalendarTimetableStandIn"
+}
+
+private data object TagDetailStandInNavKey : ScreenNavKey {
+    override val screenName: String
+        get() = "TagDetailStandIn"
 }

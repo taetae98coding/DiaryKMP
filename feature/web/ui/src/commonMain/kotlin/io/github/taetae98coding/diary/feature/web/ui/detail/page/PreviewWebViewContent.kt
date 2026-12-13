@@ -9,6 +9,7 @@ internal object PreviewWebViewContent : WebViewContent {
     @Composable
     override fun UrlContent(
         url: String,
+        onOtherAppUrl: (String) -> Unit,
         modifier: Modifier,
     ) {
         Box(modifier = modifier)
@@ -17,6 +18,7 @@ internal object PreviewWebViewContent : WebViewContent {
     @Composable
     override fun PageContent(
         page: WebPage,
+        onOtherAppUrl: (String) -> Unit,
         modifier: Modifier,
     ) {
         Box(modifier = modifier)

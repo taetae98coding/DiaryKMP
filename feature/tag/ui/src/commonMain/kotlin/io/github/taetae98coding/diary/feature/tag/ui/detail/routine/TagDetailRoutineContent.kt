@@ -19,9 +19,9 @@ import io.github.taetae98coding.diary.compose.routine.RoutineListState
 import io.github.taetae98coding.diary.compose.routine.RoutineListUndoSnackbarEffect
 import io.github.taetae98coding.diary.feature.core.routine.UpdateRoutineTodayEffect
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeEffect
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -30,7 +30,7 @@ internal fun TagDetailRoutineContent(
     viewModelStoreProvider: ViewModelStoreProvider,
     navigateToRoutineDetail: (Uuid) -> Unit,
     navigateToRoutineFinishedList: () -> Unit,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
     listState: RoutineListState,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -38,7 +38,7 @@ internal fun TagDetailRoutineContent(
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.ROUTINE, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val routineViewModel = assistedMetroViewModel<TagDetailRoutineViewModel, TagDetailRoutineViewModel.Factory> { create(tagId = id) }
+        val routineViewModel = assistedMetroViewModel<TagDetailRoutineViewModel, TagDetailRoutineViewModel.Factory> { create(tagId = id, scopeUiState = scopeUiState) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val routinePagingItems = routineViewModel.routinePagingData.collectAsLazyPagingItems()
@@ -54,11 +54,6 @@ internal fun TagDetailRoutineContent(
             },
             effect = routineViewModel.effect,
             snackbarHostState = snackbarHostState,
-        )
-
-        TagDetailScopeEffect(
-            onSelect = { scope -> routineViewModel.select(scope = scope) },
-            state = scopeState,
         )
 
         UpdateRoutineTodayEffect(

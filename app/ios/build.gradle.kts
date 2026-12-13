@@ -25,6 +25,7 @@ kotlin {
             dependencies {
                 implementation(projects.app.shared)
                 implementation(projects.compose.core)
+                implementation(projects.compose.qr)
                 implementation(projects.core.navigation)
                 implementation(projects.work.appaction)
                 implementation(libs.jetbrains.compose.ui)

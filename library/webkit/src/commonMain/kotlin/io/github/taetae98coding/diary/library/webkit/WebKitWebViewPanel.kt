@@ -20,10 +20,15 @@ import javax.swing.SwingUtilities
  * WKWebView를 소유한 창의 contentView에 붙이고, 이 패널의 화면 위치를 따라 프레임을
  * 동기화하는 Swing 컴포넌트. macOS 전용이고, Compose 창(ComposeWindow·ComposeDialog)
  * 안에서만 네이티브 창 핸들을 얻을 수 있다.
+ *
+ * [shouldCancelNavigation]을 넘기면 웹뷰가 주소로 이동하기 전마다 AppKit 메인 스레드에서 그 주소로 부르고,
+ * `true`를 돌려준 이동은 취소한다. 넘기지 않으면 모든 이동을 웹뷰의 기본 동작에 맡긴다.
  */
-public class WebKitWebViewPanel : JPanel() {
+public class WebKitWebViewPanel(
+    shouldCancelNavigation: ((url: String) -> Boolean)? = null,
+) : JPanel() {
     private val ipcMessages = ConcurrentLinkedQueue<String>()
-    private val bridge = WebKitWebViewBridge(onIpcMessage = ipcMessages::add)
+    private val bridge = WebKitWebViewBridge(onIpcMessage = ipcMessages::add, shouldCancelNavigation = shouldCancelNavigation)
 
     private var isComponentHidden: Boolean = false
         set(value) {

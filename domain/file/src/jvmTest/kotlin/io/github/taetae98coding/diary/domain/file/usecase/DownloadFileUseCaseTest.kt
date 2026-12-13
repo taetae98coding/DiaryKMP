@@ -1,94 +1,49 @@
 package io.github.taetae98coding.diary.domain.file.usecase
 
 import io.github.taetae98coding.diary.core.model.account.Account
-import io.github.taetae98coding.diary.core.model.file.DiaryFile
-import io.github.taetae98coding.diary.core.model.file.FileDownloadDirectory
-import io.github.taetae98coding.diary.core.model.file.FileDownloadResult
-import io.github.taetae98coding.diary.core.model.file.FileDownloadSetting
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.file.diaryFile
-import io.github.taetae98coding.diary.core.testing.file.fileDownloadDirectory
+import io.github.taetae98coding.diary.core.testing.file.downloadedFile
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
-import io.github.taetae98coding.diary.domain.file.exception.FileDownloadDirectoryUnavailableException
 import io.github.taetae98coding.diary.domain.file.repository.FileDetailRepository
-import io.github.taetae98coding.diary.domain.file.repository.FileDownloadSettingRepository
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.result.shouldBeFailure
 import io.kotest.matchers.result.shouldBeSuccess
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
-import io.kotest.property.arbitrary.string
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.slot
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 
 class DownloadFileUseCaseTest :
     BehaviorSpec({
-        Given("로그인한 계정이고 다운로드 위치 설정이 있다") {
+        Given("로그인한 계정이다") {
             When("파일을 내려받는다") {
-                Then("TC-fa368167-d81a-4307-a63d-7e49c56ec884 고른 폴더가 있으면 그 폴더에, 없으면 기본 위치에 저장하도록 맡기고 저장한 이름을 돌려준다") {
-                    listOf(null, Arb.fileDownloadDirectory().next()).forEach { directory ->
-                        val file = Arb.diaryFile().next().copy(name = "report.pdf")
-                        val savedName = FileDownloadResult(name = Arb.string().next())
+                Then("TC-4cbb7ce1-afec-40ab-996f-c7ee4fd52696 TC-f32cfd05-b47c-42da-b74c-0541b4e9d2ab 쓸 수 없는 글자를 바꾼 이름으로 앱 임시 공간에 받고 받은 파일을 돌려준다") {
+                    listOf(
+                        "report.pdf" to "report.pdf",
+                        "a/b\\c.txt" to "a_b_c.txt",
+                    ).forEach { (name, expected) ->
+                        val file = Arb.diaryFile().next().copy(name = name)
+                        val downloaded = Arb.downloadedFile().next().copy(name = expected)
                         val fileRepository = mockk<FileDetailRepository>()
-                        val nameCandidate = slot<(Int) -> String>()
-                        coEvery { fileRepository.download(id = file.id, directory = directory, nameCandidate = capture(nameCandidate)) } returns savedName
-                        val useCase = useCase(fileDetailRepository = fileRepository, setting = FileDownloadSetting(directory = directory))
+                        coEvery { fileRepository.download(id = file.id, name = expected) } returns downloaded
 
-                        val result = useCase(parameter = file)
-
-                        result.shouldBeSuccess() shouldBe savedName
-                        nameCandidate.captured(0) shouldBe "report.pdf"
-                        nameCandidate.captured(1) shouldBe "report (1).pdf"
+                        useCase(fileDetailRepository = fileRepository)(parameter = file).shouldBeSuccess() shouldBe downloaded
                     }
                 }
 
-                Then("TC-5591938c-4f65-42ea-b01d-98177ca0c509 내려받을 때마다 그 시점의 설정을 읽는다") {
-                    val first = Arb.fileDownloadDirectory().next()
-                    val second = Arb.fileDownloadDirectory().next()
-                    val settingList = ArrayDeque(listOf(first, second))
-                    val settingRepository = mockk<FileDownloadSettingRepository>()
-                    every { settingRepository.get() } answers { flowOf(FileDownloadSetting(directory = settingList.removeFirst())) }
+                Then("TC-bdea0fae-415f-47e3-b022-d3966ab26e49 받지 못하면 그 실패를 그대로 알린다") {
+                    val exception = IllegalStateException("download")
                     val fileRepository = mockk<FileDetailRepository>()
-                    coEvery { fileRepository.download(id = any(), directory = any(), nameCandidate = any()) } returns FileDownloadResult(name = Arb.string().next())
-                    val useCase = DownloadFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository, fileDownloadSettingRepository = settingRepository)
-                    val file = Arb.diaryFile().next()
+                    coEvery { fileRepository.download(id = any(), name = any()) } throws exception
 
-                    useCase(parameter = file)
-                    useCase(parameter = file)
-
-                    coVerify(exactly = 1) { fileRepository.download(id = file.id, directory = first, nameCandidate = any()) }
-                    coVerify(exactly = 1) { fileRepository.download(id = file.id, directory = second, nameCandidate = any()) }
-                }
-
-                Then("TC-fc37bb69-7a4c-4aac-821c-bfd475e902b5 저장 위치에 저장하지 못하면 그 실패를 그대로 알린다") {
-                    val fileRepository = mockk<FileDetailRepository>()
-                    coEvery { fileRepository.download(id = any(), directory = any(), nameCandidate = any()) } throws FileDownloadDirectoryUnavailableException()
-                    val useCase = useCase(fileDetailRepository = fileRepository, setting = FileDownloadSetting(directory = Arb.fileDownloadDirectory().next()))
-
-                    useCase(parameter = Arb.diaryFile().next()).shouldBeFailure().shouldBeInstanceOf<FileDownloadDirectoryUnavailableException>()
-                    coVerify(exactly = 1) { fileRepository.download(id = any(), directory = any(), nameCandidate = any()) }
-                }
-            }
-        }
-
-        Given("다운로드 위치 설정을 읽지 못한다") {
-            When("파일을 내려받는다") {
-                Then("TC-eecbd8ea-88d6-4533-b956-21bffb9ce0d2 어느 위치에도 저장하지 않고 실패로 끝난다") {
-                    val fileRepository = mockk<FileDetailRepository>()
-                    val settingRepository = mockk<FileDownloadSettingRepository>()
-                    every { settingRepository.get() } returns flow { throw IllegalStateException("setting") }
-                    val useCase = DownloadFileUseCase(getAccountUseCase = getAccountUseCase(), fileDetailRepository = fileRepository, fileDownloadSettingRepository = settingRepository)
-
-                    useCase(parameter = Arb.diaryFile().next()).shouldBeFailure()
-                    coVerify(exactly = 0) { fileRepository.download(id = any(), directory = any(), nameCandidate = any()) }
+                    useCase(fileDetailRepository = fileRepository)(parameter = Arb.diaryFile().next()).shouldBeFailure() shouldBe exception
+                    coVerify(exactly = 1) { fileRepository.download(id = any(), name = any()) }
                 }
             }
         }
@@ -101,15 +56,9 @@ class DownloadFileUseCaseTest :
                         Result.failure(IllegalStateException("account")),
                     ).forEach { accountResult ->
                         val fileRepository = mockk<FileDetailRepository>()
-                        val useCase =
-                            DownloadFileUseCase(
-                                getAccountUseCase = getAccountUseCase(result = accountResult),
-                                fileDetailRepository = fileRepository,
-                                fileDownloadSettingRepository = settingRepository(setting = FileDownloadSetting(directory = null)),
-                            )
 
-                        useCase(parameter = Arb.diaryFile().next()).shouldBeFailure()
-                        coVerify(exactly = 0) { fileRepository.download(id = any(), directory = any(), nameCandidate = any()) }
+                        useCase(fileDetailRepository = fileRepository, accountResult = accountResult)(parameter = Arb.diaryFile().next()).shouldBeFailure()
+                        coVerify(exactly = 0) { fileRepository.download(id = any(), name = any()) }
                     }
                 }
             }
@@ -118,14 +67,9 @@ class DownloadFileUseCaseTest :
 
 private fun useCase(
     fileDetailRepository: FileDetailRepository,
-    setting: FileDownloadSetting,
+    accountResult: Result<Account> = Result.success(Arb.accountUser().next()),
 ): DownloadFileUseCase =
     DownloadFileUseCase(
-        getAccountUseCase = getAccountUseCase(),
+        getAccountUseCase = mockk<GetAccountUseCase>().also { useCase -> every { useCase() } returns flowOf(accountResult) },
         fileDetailRepository = fileDetailRepository,
-        fileDownloadSettingRepository = settingRepository(setting = setting),
     )
-
-private fun settingRepository(setting: FileDownloadSetting): FileDownloadSettingRepository = mockk<FileDownloadSettingRepository>().also { repository -> every { repository.get() } returns flowOf(setting) }
-
-private fun getAccountUseCase(result: Result<Account> = Result.success(Arb.accountUser().next())): GetAccountUseCase = mockk<GetAccountUseCase>().also { useCase -> every { useCase() } returns flowOf(result) }

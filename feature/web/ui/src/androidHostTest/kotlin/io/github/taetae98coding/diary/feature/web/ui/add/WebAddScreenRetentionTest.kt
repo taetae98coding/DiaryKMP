@@ -37,6 +37,7 @@ class WebAddScreenRetentionTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = screenTestViewModel(),
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = addTagScreenTestViewModel(),
                 )
@@ -72,6 +73,7 @@ class WebAddScreenRetentionTest {
                         navigateUp = {},
                         componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                         addViewModel = remember { screenTestViewModel() },
+                        isEntryFocusRequested = true,
                         navigateToTagDetail = {},
                         tagViewModel = remember { addTagScreenTestViewModel() },
                     )

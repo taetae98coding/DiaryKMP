@@ -26,7 +26,6 @@ internal fun ContactDetailTopBar(
     modifier: Modifier = Modifier,
     uiStateProvider: () -> ContactDetailUiState = { ContactDetailUiState.Loading },
     componentVisibleProvider: () -> ContactDetailScaffoldComponentVisible = { ContactDetailScaffoldComponentVisible() },
-    isShareSupported: Boolean = false,
 ) {
     val uiState = uiStateProvider()
     val navigateUpContentDescription = stringResource(Res.string.contact_navigate_up_button_content_description)
@@ -48,9 +47,7 @@ internal fun ContactDetailTopBar(
         },
         actions = {
             if (uiState is ContactDetailUiState.Content) {
-                if (isShareSupported) {
-                    ShareAction(onClick = { onEvent(ContactDetailScaffoldEvent.ClickShare) })
-                }
+                ShareAction(onClick = { onEvent(ContactDetailScaffoldEvent.ClickShare) })
                 ContactDetailContentActions(onEvent = onEvent, uiState = uiState)
             }
         },
@@ -88,7 +85,6 @@ private fun ContactDetailTopBarPreview() {
         ContactDetailTopBar(
             onEvent = {},
             uiStateProvider = { ContactDetailUiState.Content(id = Uuid.NIL, detail = ContactDetail.EMPTY.copy(name = "김철수"), isFavorite = true) },
-            isShareSupported = true,
         )
     }
 }

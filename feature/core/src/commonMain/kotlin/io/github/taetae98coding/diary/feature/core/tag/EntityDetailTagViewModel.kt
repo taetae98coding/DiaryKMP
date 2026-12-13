@@ -22,6 +22,7 @@ import io.github.taetae98coding.diary.library.coroutines.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -58,8 +59,10 @@ public class EntityDetailTagViewModel(
     public val selectableTagPagingData: Flow<PagingData<Tag>> = pagingState.selectableTagPagingData.cachedIn(viewModelScope)
 
     public val uiState: StateFlow<EntityTagInputUiState> =
-        getEntityTagUseCase(parameter = GetEntityTagUseCase.Parameter(kind = kind, entityId = entityId))
-            .map { result -> EntityTagInputUiState(tagList = result.getOrNull().orEmpty()) }
+        combine(
+            getEntityTagUseCase(parameter = GetEntityTagUseCase.Parameter(kind = kind, entityId = entityId)).map { result -> result.getOrNull().orEmpty() },
+            pagingState.appliedQuery,
+        ) { tagList, appliedQuery -> EntityTagInputUiState(tagList = tagList, appliedQuery = appliedQuery) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileUiSubscribed,

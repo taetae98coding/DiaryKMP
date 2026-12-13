@@ -10,6 +10,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -165,11 +166,10 @@ class MemoWebPickerDialogAddTest {
 
     @Test
     fun `TC-831b69ad-9b42-40fa-834e-ac184481a10b 웹 추가 항목을 누르면 웹 추가 행동만 전달한다`() {
-        val web = testWeb(title = WIKI_WEB_TITLE)
         var webAddCount = 0
         val selectedIdList = mutableListOf<Uuid>()
         composeRule.setMemoWebPickerDialog(
-            webList = listOf(web),
+            webList = listOf(testWeb(title = WIKI_WEB_TITLE), testWeb(title = DOCS_WEB_TITLE)),
             onWebSelect = selectedIdList::add,
             onWebAdd = { webAddCount += 1 },
         )
@@ -179,6 +179,21 @@ class MemoWebPickerDialogAddTest {
 
         webAddCount shouldBe 1
         selectedIdList shouldBe emptyList()
+    }
+
+    @Test
+    fun `TC-831b69ad-9b42-40fa-834e-ac184481a10b 나타낼 웹 항목이 없어도 웹 추가 항목을 누르면 목록이 닫히고 추가 행동을 전달한다`() {
+        var webAddCount = 0
+        composeRule.setMemoWebPickerDialogHost(
+            webList = emptyList(),
+            onWebAdd = { webAddCount += 1 },
+        )
+        composeRule.waitForIdle()
+
+        composeRule.webDialogNodeWithText(DEFAULT_WEB_PICKER_ADD_LABEL).performClick()
+
+        webAddCount shouldBe 1
+        composeRule.onNodeWithText(DEFAULT_WEB_PICKER_TITLE).assertDoesNotExist()
     }
 
     @Test

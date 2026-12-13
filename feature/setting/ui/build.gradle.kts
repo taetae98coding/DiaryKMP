@@ -6,7 +6,6 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(projects.domain.file)
                 implementation(projects.domain.holiday)
                 implementation(projects.domain.mcp)
                 implementation(projects.domain.setting)

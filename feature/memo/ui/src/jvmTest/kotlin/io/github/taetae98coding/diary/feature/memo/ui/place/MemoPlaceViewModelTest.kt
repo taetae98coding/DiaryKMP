@@ -370,7 +370,7 @@ class MemoPlaceViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    expectMostRecentItem() shouldBe MemoPlaceInputUiState(isSelectedPlaceLoaded = true, selectedPlaceList = connectedPlaceList, appliedQuery = SEARCH_QUERY)
                     cancelAndIgnoreRemainingEvents()
                 }
             }

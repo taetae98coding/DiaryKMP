@@ -129,6 +129,7 @@ internal fun ComposeContentTestRule.setMemoContactPickerDialog(
     contactPagingData: PagingData<ContactListItem> = contactPagingDataOf(contactList),
     contactPagingDataFlow: Flow<PagingData<ContactListItem>> = MutableStateFlow(contactPagingData),
     query: String = "",
+    appliedQuery: String = query,
     onDismissRequest: () -> Unit = {},
     onContactSelect: (Uuid) -> Unit = {},
     onContactUnselect: (Uuid) -> Unit = {},
@@ -139,7 +140,7 @@ internal fun ComposeContentTestRule.setMemoContactPickerDialog(
             MemoContactPickerDialog(
                 searchFieldState = rememberDiaryPickerSearchFieldState(initialText = query),
                 contactPagingItems = remember(contactPagingDataFlow) { contactPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
                 onDismissRequest = onDismissRequest,
                 onEvent = { event ->
                     when (event) {
@@ -165,18 +166,26 @@ internal fun ComposeContentTestRule.setMemoContactPickerDialogHost(
 ) {
     setContent {
         DiaryTheme {
+            var appliedQuery by remember { mutableStateOf("") }
+
             MemoContactPickerDialogHost(
                 dialogState = dialogState,
                 onEvent = { event ->
                     when (event) {
                         is MemoContactPickerEvent.Select -> onContactSelect(event.id)
+
                         is MemoContactPickerEvent.ClickAdd -> onContactAdd()
-                        is MemoContactPickerEvent.ChangeQuery -> onQueryChange(event.query)
+
+                        is MemoContactPickerEvent.ChangeQuery -> {
+                            appliedQuery = event.query
+                            onQueryChange(event.query)
+                        }
+
                         is MemoContactPickerEvent.Unselect -> Unit
                     }
                 },
                 contactPagingItems = remember(contactPagingDataFlow) { contactPagingDataFlow }.collectAsLazyPagingItems(),
-                uiStateProvider = { uiState },
+                uiStateProvider = { uiState.copy(appliedQuery = appliedQuery) },
             )
         }
     }

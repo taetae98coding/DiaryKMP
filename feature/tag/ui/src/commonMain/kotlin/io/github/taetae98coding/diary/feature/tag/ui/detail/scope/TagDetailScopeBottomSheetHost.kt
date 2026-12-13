@@ -7,7 +7,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
@@ -16,20 +16,21 @@ import io.github.taetae98coding.diary.core.model.tag.TagScope
 @Composable
 internal fun TagDetailScopeBottomSheetHost(
     onSelect: (TagScope) -> Unit,
-    state: TagDetailScopeState = rememberTagDetailScopeState(),
+    sheetState: DialogState = rememberDialogState(),
+    scopeProvider: () -> TagScope = { TagScope.SELF },
 ) {
-    if (!state.sheetState.isVisible) return
+    if (!sheetState.isVisible) return
 
     ModalBottomSheet(
-        onDismissRequest = { state.sheetState.hide() },
+        onDismissRequest = { sheetState.hide() },
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
         TagDetailScopeBottomSheetContent(
             onSelect = { scope ->
                 onSelect(scope)
-                state.sheetState.hide()
+                sheetState.hide()
             },
-            scopeProvider = { state.scope },
+            scopeProvider = scopeProvider,
         )
     }
 }
@@ -37,13 +38,10 @@ internal fun TagDetailScopeBottomSheetHost(
 @ScreenPreview
 @Composable
 private fun TagDetailScopeBottomSheetHostPreview() {
-    val sheetState = rememberDialogState(initialVisible = true)
-    val state = remember(sheetState) { TagDetailScopeState(sheetState = sheetState) }
-
     DiaryTheme {
         TagDetailScopeBottomSheetHost(
             onSelect = {},
-            state = state,
+            sheetState = rememberDialogState(initialVisible = true),
         )
     }
 }

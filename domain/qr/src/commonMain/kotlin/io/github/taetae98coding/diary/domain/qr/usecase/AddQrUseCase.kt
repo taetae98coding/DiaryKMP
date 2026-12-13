@@ -9,6 +9,8 @@ import io.github.taetae98coding.diary.domain.account.usecase.requireAccount
 import io.github.taetae98coding.diary.domain.core.UseCase
 import io.github.taetae98coding.diary.domain.qr.exception.QrTitleBlankException
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
+import io.github.taetae98coding.diary.domain.qr.exception.QrValueTooLongException
+import io.github.taetae98coding.diary.domain.qr.fitsInQrCode
 import io.github.taetae98coding.diary.domain.qr.repository.AccountQrRepository
 import io.github.taetae98coding.diary.domain.sync.SyncTrigger
 import io.github.taetae98coding.diary.domain.sync.usecase.RequestSyncUseCase
@@ -49,8 +51,15 @@ public class AddQrUseCase internal constructor(
     }
 
     private fun QrDetail.validate() {
-        if (title.isBlank()) throw QrTitleBlankException()
-        if (value.isEmpty()) throw QrValueEmptyException()
+        val exception =
+            when {
+                title.isBlank() -> QrTitleBlankException()
+                value.isEmpty() -> QrValueEmptyException()
+                !value.fitsInQrCode() -> QrValueTooLongException()
+                else -> null
+            }
+
+        if (exception != null) throw exception
     }
 
     public data class Parameter(

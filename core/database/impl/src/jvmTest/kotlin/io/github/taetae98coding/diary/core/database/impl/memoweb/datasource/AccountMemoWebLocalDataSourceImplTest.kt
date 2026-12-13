@@ -82,9 +82,10 @@ class AccountMemoWebLocalDataSourceImplTest :
 
         suspend fun awaitSelectableWebInvalidated(
             accountId: Uuid,
+            query: String = "",
             change: suspend () -> Unit,
         ) {
-            val pagingSource = dataSource.pageSelectableWeb(accountId = accountId, query = "")
+            val pagingSource = dataSource.pageSelectableWeb(accountId = accountId, query = query)
             pagingSource.load(PagingSource.LoadParams.Refresh(key = null, loadSize = PAGE_SIZE, placeholdersEnabled = false))
             val invalidated = CompletableDeferred<Unit>()
             pagingSource.registerInvalidatedCallback { invalidated.complete(Unit) }
@@ -405,6 +406,19 @@ class AccountMemoWebLocalDataSourceImplTest :
             loadSelectableWeb(accountId = accountId) shouldBe listOf(renamedWeb)
         }
 
+        test("TC-4c802fe3-ab30-4d77-85f9-ca5c61f79ecd 저장된 웹 항목의 URL이 바뀌면 열려 있는 선택 목록에 스스로 반영된다") {
+            val accountId = Arb.kotlinUuid().next()
+            val web = web(title = FIRST_WEB_TITLE)
+            webTransaction.upsert(accountId = accountId, webList = listOf(web), webTagList = emptyList())
+            val movedWeb = web.copy(detail = web.detail.copy(url = "${web.detail.url}/moved"))
+
+            awaitSelectableWebInvalidated(accountId = accountId) {
+                webTransaction.upsert(accountId = accountId, webList = listOf(movedWeb), webTagList = emptyList())
+            }
+
+            loadSelectableWeb(accountId = accountId) shouldBe listOf(movedWeb)
+        }
+
         test("TC-152eb8e0-856c-459c-9812-9f80327f79ef 저장된 웹 항목이 삭제되면 연결된 웹 항목 조회와 열려 있는 선택 목록에서 스스로 사라진다") {
             val accountId = Arb.kotlinUuid().next()
             val memo = memo()
@@ -423,6 +437,26 @@ class AccountMemoWebLocalDataSourceImplTest :
                 cancelAndIgnoreRemainingEvents()
             }
             loadSelectableWeb(accountId = accountId) shouldBe listOf(otherWeb)
+        }
+
+        test("TC-e518bff5-6308-4343-b541-aeb0a40aa09f 검색어로 좁힌 선택 목록은 설명이 바뀌면 바뀐 값으로 다시 걸러지고 연결은 바뀌지 않는다") {
+            val accountId = Arb.kotlinUuid().next()
+            val memo = memo()
+            val unmatchedDescription = "other-${Arb.string().next()}"
+            val leavingWeb = web(title = FIRST_WEB_TITLE).withDescription(description = SEARCH_QUERY)
+            val joiningWeb = web(title = LAST_WEB_TITLE).withDescription(description = unmatchedDescription)
+            insertMemoWithWebList(accountId = accountId, memo = memo, webList = listOf(leavingWeb))
+            webTransaction.upsert(accountId = accountId, webList = listOf(joiningWeb), webTagList = emptyList())
+            loadSelectableWeb(accountId = accountId, query = SEARCH_QUERY) shouldBe listOf(leavingWeb)
+            val leftWeb = leavingWeb.withDescription(description = unmatchedDescription)
+            val joinedWeb = joiningWeb.withDescription(description = SEARCH_QUERY)
+
+            awaitSelectableWebInvalidated(accountId = accountId, query = SEARCH_QUERY) {
+                webTransaction.upsert(accountId = accountId, webList = listOf(leftWeb, joinedWeb), webTagList = emptyList())
+            }
+
+            loadSelectableWeb(accountId = accountId, query = SEARCH_QUERY) shouldBe listOf(joinedWeb)
+            dataSource.getWebList(accountId = accountId, memoId = memo.id).first() shouldBe listOf(leftWeb)
         }
 
         test("검색어의 대소문자는 판정에 영향을 주지 않는다") {
@@ -462,6 +496,8 @@ class AccountMemoWebLocalDataSourceImplTest :
                     updatedAt = Arb.secondPrecisionInstant().next(),
                     createdAt = Arb.secondPrecisionInstant().next(),
                 )
+
+        private fun WebLocalEntity.withDescription(description: String): WebLocalEntity = copy(detail = detail.copy(description = description))
 
         private fun webDetail(title: String): WebDetailLocalEntity =
             Arb

@@ -15,7 +15,6 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.checklist.ChecklistListEffect
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistSummary
-import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.domain.checklist.usecase.DeleteChecklistUseCase
 import io.github.taetae98coding.diary.domain.checklist.usecase.PageTagChecklistUseCase
 import io.github.taetae98coding.diary.domain.checklist.usecase.RestoreChecklistUseCase
@@ -23,7 +22,6 @@ import io.github.taetae98coding.diary.feature.core.list.ListItemDeleteActions
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -33,6 +31,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class TagDetailChecklistViewModel(
     @Assisted tagId: Uuid,
+    @Assisted val scopeUiState: StateFlow<TagDetailScopeUiState>,
     pageChecklistUseCase: PageTagChecklistUseCase,
     deleteChecklistUseCase: DeleteChecklistUseCase,
     restoreChecklistUseCase: RestoreChecklistUseCase,
@@ -41,11 +40,11 @@ internal class TagDetailChecklistViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(tagId: Uuid): TagDetailChecklistViewModel
+        fun create(
+            tagId: Uuid,
+            scopeUiState: StateFlow<TagDetailScopeUiState>,
+        ): TagDetailChecklistViewModel
     }
-
-    val scopeUiState: StateFlow<TagDetailScopeUiState>
-        field = MutableStateFlow(TagDetailScopeUiState())
 
     val checklistPagingData: Flow<PagingData<ChecklistSummary>> =
         scopeUiState
@@ -62,10 +61,6 @@ internal class TagDetailChecklistViewModel(
         )
 
     val effect: Flow<ChecklistListEffect> = checklistActions.effect
-
-    fun select(scope: TagScope) {
-        scopeUiState.value = TagDetailScopeUiState(scope = scope)
-    }
 
     fun delete(id: Uuid) {
         viewModelScope.launch { checklistActions.delete(id = id) }

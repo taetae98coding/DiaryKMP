@@ -45,16 +45,12 @@ import io.github.taetae98coding.diary.core.model.gemini.GeminiSetting
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
-import io.github.taetae98coding.diary.feature.setting.api.SettingFileNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingGeminiNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHolidayNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingHomeNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingMapNavKey
 import io.github.taetae98coding.diary.feature.setting.api.SettingMcpNavKey
 import io.github.taetae98coding.diary.feature.setting.api.settingNavKeys
-import io.github.taetae98coding.diary.feature.setting.ui.file.SettingFileUiState
-import io.github.taetae98coding.diary.feature.setting.ui.file.SettingFileViewModel
-import io.github.taetae98coding.diary.feature.setting.ui.file.picker.AndroidDirectoryPickerFactory
 import io.github.taetae98coding.diary.feature.setting.ui.gemini.SettingGeminiUiState
 import io.github.taetae98coding.diary.feature.setting.ui.gemini.SettingGeminiViewModel
 import io.github.taetae98coding.diary.feature.setting.ui.gemini.model.SettingGeminiModelUiState
@@ -212,7 +208,6 @@ class SettingListDetailNavigationTest {
             DEFAULT_HOLIDAY_ITEM_LABEL to SettingHolidayNavKey,
             DEFAULT_MAP_ITEM_LABEL to SettingMapNavKey,
             DEFAULT_GEMINI_ITEM_LABEL to SettingGeminiNavKey,
-            DEFAULT_FILE_ITEM_LABEL to SettingFileNavKey,
             DEFAULT_MCP_ITEM_LABEL to SettingMcpNavKey,
         ).forEach { (itemLabel, detail) ->
             composeRule.onNodeWithText(itemLabel).performClick()
@@ -366,7 +361,7 @@ class SettingListDetailNavigationTest {
             entryProvider =
                 entryProvider {
                     entry<NavigationTestMoreNavKey> { Text(text = MORE_CONTENT) }
-                    settingEntry(backStack = backStack, directoryPickerFactory = AndroidDirectoryPickerFactory())
+                    settingEntry(backStack = backStack)
                 },
         )
     }
@@ -414,12 +409,6 @@ class SettingListDetailNavigationTest {
                             every { uiState } returns MutableStateFlow(SettingGeminiModelUiState())
                         }
                     },
-                    SettingFileViewModel::class to {
-                        mockk<SettingFileViewModel>(relaxed = true) {
-                            every { uiState } returns MutableStateFlow(SettingFileUiState.Content(directory = null))
-                            every { effect } returns emptyFlow()
-                        }
-                    },
                     SettingMapViewModel::class to {
                         mockk<SettingMapViewModel>(relaxed = true) {
                             every { uiState } returns MutableStateFlow(SettingMapUiState.Content(defaultProvider = MapProvider.NAVER))
@@ -439,7 +428,6 @@ class SettingListDetailNavigationTest {
         const val DEFAULT_MAP_ITEM_LABEL = "Map"
         const val DEFAULT_GOOGLE_LABEL = "Google"
         const val DEFAULT_GEMINI_ITEM_LABEL = "Gemini"
-        const val DEFAULT_FILE_ITEM_LABEL = "Files"
         const val DEFAULT_MCP_ITEM_LABEL = "MCP"
         const val DEFAULT_SETTING_HOME_TITLE = "Settings"
         val settingItemLabelList: List<String> =
@@ -447,7 +435,6 @@ class SettingListDetailNavigationTest {
                 DEFAULT_HOLIDAY_ITEM_LABEL,
                 DEFAULT_MAP_ITEM_LABEL,
                 DEFAULT_GEMINI_ITEM_LABEL,
-                DEFAULT_FILE_ITEM_LABEL,
                 DEFAULT_MCP_ITEM_LABEL,
             )
         const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"

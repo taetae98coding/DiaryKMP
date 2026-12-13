@@ -77,7 +77,6 @@ internal fun QrDetailTopBar(
                     items =
                         qrDetailMenuItemList(
                             content = uiState,
-                            isShareVisible = componentVisible.isShareButtonVisible,
                             canUndo = state.contentState.canUndo,
                             onEvent = onEvent,
                         ),
@@ -90,7 +89,6 @@ internal fun QrDetailTopBar(
 @Composable
 private fun qrDetailMenuItemList(
     content: QrDetailUiState.Content,
-    isShareVisible: Boolean,
     canUndo: Boolean,
     onEvent: (QrDetailScaffoldEvent) -> Unit,
 ): List<DiaryTopBarMenuItem> {
@@ -99,9 +97,7 @@ private fun qrDetailMenuItemList(
     val deleteContentDescription = stringResource(Res.string.qr_detail_delete_button_content_description)
 
     return buildList {
-        if (isShareVisible) {
-            add(shareMenuItem)
-        }
+        add(shareMenuItem)
         add(
             DiaryTopBarMenuItem(
                 icon = DiaryIcons.Undo,
@@ -136,7 +132,7 @@ private fun QrDetailTopBarPreview(
             onEvent = {},
             uiStateProvider = { QrDetailUiState.Content(id = Uuid.NIL, detail = previewQr(title = "회사 출입").detail) },
             actionProvider = { action },
-            componentVisibleProvider = { QrDetailScaffoldComponentVisible(isShareButtonVisible = true) },
+            componentVisibleProvider = { QrDetailScaffoldComponentVisible() },
         )
     }
 }

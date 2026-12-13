@@ -19,6 +19,12 @@ kotlin {
             }
         }
 
+        jvmMain {
+            dependencies {
+                implementation(projects.library.appkit)
+            }
+        }
+
         androidHostTest {
             dependencies {
                 implementation(libs.androidx.lifecycle.runtime.testing)

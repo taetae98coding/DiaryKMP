@@ -184,6 +184,7 @@ class MemoAddScreenRecordTest {
                     initialDateTime = null,
                     componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                     isStandalone = true,
+                    isEntryFocusRequested = true,
                 )
             }
         }

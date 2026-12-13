@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.compose.core.input
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -80,6 +81,19 @@ class DiaryDescriptionInputTest {
 
         composeRule.onNode(hasSetTextAction()).assert(hasText(""))
         composeRule.onNode(clearButtonMatcher()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-cd181222-5640-4125-902a-a647771ef143 지운 뒤에도 초점이 설명 입력에 남는다`() {
+        setDiaryDescriptionInput()
+        composeRule.onNode(hasSetTextAction()).performTextInput(INPUT_TEXT)
+        composeRule.onNode(hasSetTextAction()).assertIsFocused()
+
+        composeRule.onNode(clearButtonMatcher()).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasSetTextAction()).assert(hasText(""))
+        composeRule.onNode(hasSetTextAction()).assertIsFocused()
     }
 
     @Test

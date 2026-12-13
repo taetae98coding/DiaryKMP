@@ -8,7 +8,10 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.github.taetae98coding.diary.library.compose.ui.color.toHexString
@@ -36,20 +39,19 @@ internal class ColorPickerState(
                 blue = blueSliderState.value.roundToInt(),
             )
 
-    var isAnimating: Boolean = false
-        private set
+    private var targetColor: Color? by mutableStateOf(null)
 
-    var targetColor: Color? = null
-        private set
+    val editingColor: Color
+        get() = targetColor ?: color
 
     private val animationMutatorMutex = MutatorMutex()
 
     suspend fun animateColorTo(value: Color) {
-        animationMutatorMutex.mutate {
-            isAnimating = true
-            targetColor = value
+        // 앞선 전환이 취소되는 사이에도 편집 중인 컬러가 중간 컬러로 돌아가지 않게, 목표를 먼저 바꾸고 아직 자기 목표일 때만 지운다.
+        targetColor = value
 
-            try {
+        try {
+            animationMutatorMutex.mutate {
                 val argb = value.toArgb()
 
                 coroutineScope {
@@ -57,8 +59,9 @@ internal class ColorPickerState(
                     launch { greenSliderState.animateTo(target = (argb shr GREEN_SHIFT and CHANNEL_MASK).toFloat()) }
                     launch { blueSliderState.animateTo(target = (argb and CHANNEL_MASK).toFloat()) }
                 }
-            } finally {
-                isAnimating = false
+            }
+        } finally {
+            if (targetColor == value) {
                 targetColor = null
             }
         }

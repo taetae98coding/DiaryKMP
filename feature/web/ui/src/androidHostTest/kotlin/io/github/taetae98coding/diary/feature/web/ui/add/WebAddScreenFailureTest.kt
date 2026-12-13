@@ -38,6 +38,7 @@ class WebAddScreenFailureTest {
                     navigateUp = {},
                     componentVisibleProvider = { WebAddScaffoldComponentVisible() },
                     addViewModel = WebAddViewModel(addWebUseCase = useCase),
+                    isEntryFocusRequested = true,
                     navigateToTagDetail = {},
                     tagViewModel = addTagScreenTestViewModel(tagList = listOf(tag)),
                 )

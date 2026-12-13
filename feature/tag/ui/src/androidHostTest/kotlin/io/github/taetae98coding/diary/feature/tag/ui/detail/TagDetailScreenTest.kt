@@ -1,5 +1,6 @@
 package io.github.taetae98coding.diary.feature.tag.ui.detail
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assert
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.SavedStateHandle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
@@ -28,6 +30,7 @@ import io.github.taetae98coding.diary.domain.tag.usecase.FinishTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.RestartTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.UpdateTagUseCase
 import io.github.taetae98coding.diary.feature.tag.ui.TEST_TAG_ADD_REQUEST_KEY
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -142,6 +145,7 @@ class TagDetailScreenTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
+                    scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                     placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
@@ -242,6 +246,7 @@ class TagDetailScreenTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
+                    scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                     placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
@@ -434,6 +439,7 @@ class TagDetailScreenUpdateTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
+                    scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                     placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
@@ -671,6 +677,7 @@ class TagDetailScreenActionTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
+                    scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                     placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
@@ -736,6 +743,7 @@ class TagDetailScreenMessageTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = titleLoadedViewModel(),
+                    scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                     placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},
@@ -789,6 +797,7 @@ class TagDetailScreenMessageTest {
                     id = FIRST_TAG_ID,
                     componentVisibleProvider = { TagDetailScaffoldComponentVisible() },
                     detailViewModel = viewModel,
+                    scopeViewModel = remember { TagDetailScopeViewModel(savedStateHandle = SavedStateHandle()) },
                     placeMapViewModel = metroViewModel(),
                     navigateToWebAdd = {},
                     navigateToWebDetail = {},

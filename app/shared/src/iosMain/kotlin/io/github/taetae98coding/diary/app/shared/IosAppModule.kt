@@ -11,10 +11,7 @@ import io.github.taetae98coding.diary.compose.credential.google.GoogleCredential
 import io.github.taetae98coding.diary.compose.credential.google.IosGoogleCredentialsManagerFactory
 import io.github.taetae98coding.diary.compose.map.DiaryMapContentOverride
 import io.github.taetae98coding.diary.compose.map.UiKitDiaryMapContentOverride
-import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanCameraDispatcher
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -30,8 +27,4 @@ internal object IosAppModule {
     @Provides
     @SingleIn(AppScope::class)
     fun providesAppleCredentialsManagerFactory(): AppleCredentialsManagerFactory = IosAppleCredentialsManagerFactory
-
-    @Provides
-    @QrScanCameraDispatcher
-    fun providesQrScanCameraDispatcher(): CoroutineDispatcher = Dispatchers.IO
 }

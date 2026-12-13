@@ -45,6 +45,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.onMoreButton
 import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
 import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
@@ -109,22 +110,6 @@ class QrDetailShareTest {
     }
 
     @Test
-    fun `TC-61509433-21d2-463c-a7c6-c0c46f9b6b90 PNG 이미지를 공유할 수 없으면 공유 버튼을 두지 않는다`() {
-        val sharer =
-            mockk<ContentSharer> {
-                every { isFileSupported(type = any()) } returns false
-            }
-        val sharerFactory = sharerFactoryOf(sharer = sharer)
-
-        setScreen(detail = QrDetail(title = COMPANY, description = "", value = EXAMPLE_URL), sharerFactory = sharerFactory)
-
-        composeRule.openMoreMenu()
-
-        composeRule.actionNameList() shouldNotContain SHARE
-        composeRule.actionNameList() shouldContainAll listOf(OPEN_URL, UNDO, SCAN, DELETE)
-    }
-
-    @Test
     fun `TC-f7fa8e21-1d20-4d56-ae07-5727b1a511e2 입력 중인 QR 값의 이미지와 제목으로 공유한다`() {
         val caseList =
             listOf(
@@ -180,6 +165,26 @@ class QrDetailShareTest {
         composeRule.onQrFieldInput(URL_LABEL).assertIsFocused()
         composeRule.selectedFormat() shouldBe URL_LABEL
         composeRule.titleInputText() shouldBe EDITED_TITLE
+        verify(exactly = 0) { fake.viewModel.update(detail = any()) }
+    }
+
+    @Test
+    fun `TC-c4370136-5ee6-4d35-a1cd-261ba8be1ef7 QR 하나에 담을 수 없는 값이 기록된 QR을 공유하면 공유하지 않고 너무 길다고 알린다`() {
+        val storedValue = "1".repeat(TOO_LONG_NUMERIC_LENGTH)
+        val fake = setScreen(detail = QrDetail(title = COMPANY, description = "", value = storedValue))
+        composeRule.onTitleInput().performTextReplacement(EDITED_TITLE)
+        composeRule.waitForIdle()
+
+        composeRule.onMoreMenuItem(SHARE).performClick()
+        composeRule.waitForIdle()
+
+        shadowOf(application).nextStartedActivity.shouldBeNull()
+        composeRule.isTabSelected(QR_TAB_INDEX) shouldBe true
+        composeRule.onNodeWithText(VALUE_TOO_LONG).assertExists()
+        composeRule.onNodeWithText(TEXT_EMPTY).assertDoesNotExist()
+        composeRule.onQrFieldInput(TEXT_CONTENT_LABEL).assertIsFocused()
+        composeRule.titleInputText() shouldBe EDITED_TITLE
+        composeRule.qrTextInputText() shouldBe storedValue
         verify(exactly = 0) { fake.viewModel.update(detail = any()) }
     }
 
@@ -251,7 +256,6 @@ class QrDetailShareTest {
     fun `TC-cb8ac985-9c74-4322-835c-6b2fc431d9b6 재생성되어도 공유를 다시 시작하지 않는다`() {
         val sharer =
             mockk<ContentSharer> {
-                every { isFileSupported(type = any()) } returns true
                 coEvery { share(content = any()) } coAnswers { awaitCancellation() }
             }
         val sharerFactory = sharerFactoryOf(sharer = sharer)
@@ -324,7 +328,7 @@ class QrDetailShareTest {
         DiaryTheme {
             QrDetailScreen(
                 navigateUp = {},
-                navigateToScan = {},
+                scanner = remember { qrScanner() },
                 navigateToTagAdd = {},
                 navigateToTagDetail = {},
                 tagAddRequestKey = TEST_TAG_ADD_REQUEST_KEY,
@@ -374,6 +378,10 @@ class QrDetailShareTest {
         const val UPDATE = "QR 수정"
         const val SHARE_FAILED = "공유하지 못했습니다."
         const val URL_EMPTY = "URL을 입력해 주세요."
+        const val TEXT_EMPTY = "내용을 입력해 주세요."
+        const val VALUE_TOO_LONG = "QR 하나에 담기에는 QR 내용이 너무 깁니다. 줄여 주세요."
+        const val TEXT_CONTENT_LABEL = "내용"
+        const val TOO_LONG_NUMERIC_LENGTH = 7090
     }
 }
 

@@ -19,9 +19,9 @@ import io.github.taetae98coding.diary.compose.map.DiaryMapState
 import io.github.taetae98coding.diary.compose.place.PlaceListEvent
 import io.github.taetae98coding.diary.compose.place.PlaceListUndoSnackbarEffect
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeEffect
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -32,14 +32,14 @@ internal fun TagDetailPlaceContent(
     state: TagDetailPlaceState,
     mapViewModel: TagDetailPlaceMapViewModel,
     mapState: DiaryMapState,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.PLACE, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val placeViewModel = assistedMetroViewModel<TagDetailPlaceViewModel, TagDetailPlaceViewModel.Factory> { extras -> create(tagId = id, savedStateHandle = extras.createSavedStateHandle()) }
+        val placeViewModel = assistedMetroViewModel<TagDetailPlaceViewModel, TagDetailPlaceViewModel.Factory> { extras -> create(tagId = id, scopeUiState = scopeUiState, savedStateHandle = extras.createSavedStateHandle()) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val uiState by mapViewModel.uiState.collectAsStateWithLifecycle()
@@ -53,11 +53,6 @@ internal fun TagDetailPlaceContent(
             onRestore = placeViewModel::restore,
             effect = placeViewModel.effect,
             snackbarHostState = snackbarHostState,
-        )
-
-        TagDetailScopeEffect(
-            onSelect = { scope -> placeViewModel.select(scope = scope) },
-            state = scopeState,
         )
 
         TagDetailPlaceFetchCurrentLocationEffect(

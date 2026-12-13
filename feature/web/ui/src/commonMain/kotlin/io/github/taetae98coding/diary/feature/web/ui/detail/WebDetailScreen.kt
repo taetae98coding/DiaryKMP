@@ -73,6 +73,7 @@ internal fun WebDetailScreen(
                     is WebDetailScaffoldEvent.ClickUpdate -> webViewModel.update(detail = formState.detail)
                     is WebDetailScaffoldEvent.ClickShare -> coroutineScope.launch { outsideAction.share(input = formState.detail, saved = content?.detail) }
                     is WebDetailScaffoldEvent.ClickOpenInNew -> coroutineScope.launch { outsideAction.openInNew(url = content?.detail?.url) }
+                    is WebDetailScaffoldEvent.OpenOtherAppUrl -> coroutineScope.launch { outsideAction.openOtherAppUrl(url = event.url) }
                     is WebDetailScaffoldEvent.ClickDelete -> webViewModel.delete()
                     is WebDetailScaffoldEvent.ClickViewMode -> scaffoldState.viewModeSheetState.show()
                     is WebDetailScaffoldEvent.SelectTab -> scaffoldState.select(tab = event.tab)

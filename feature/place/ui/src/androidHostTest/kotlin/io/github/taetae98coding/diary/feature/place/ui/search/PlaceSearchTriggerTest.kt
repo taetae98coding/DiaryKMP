@@ -88,6 +88,28 @@ class PlaceSearchTriggerTest {
     }
 
     @Test
+    fun `TC-54315f3a-a011-4c06-b08e-3d1b6d3cb9d6 검색어의 앞뒤 공백만 바꾸면 다시 검색하지 않는다`() {
+        val query = randomText(prefix = QUERY_PREFIX)
+        val requestList = mutableListOf<PlaceSearchRequest>()
+        var clearCount = 0
+
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setPlaceSearchEffect(onSearch = { request -> requestList += request }, onClear = { clearCount++ })
+
+        composeRule.onNodeWithText(DEFAULT_QUERY_PLACEHOLDER).performTextInput(query)
+        composeRule.mainClock.advanceTimeBy(SEARCH_DELAY_MILLIS * 2)
+        val clearCountAfterSearch = clearCount
+
+        composeRule.onNodeWithText(query).performTextInput(" ")
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.mainClock.advanceTimeBy(SEARCH_DELAY_MILLIS * 2)
+
+        requestList.size shouldBe 1
+        requestList.single().query shouldBe query
+        clearCount shouldBe clearCountAfterSearch
+    }
+
+    @Test
     fun `TC-3df85429-996d-43ad-86e1-fd8d32290d4c 제공자를 바꾸면 0_2초가 지난 뒤 다시 검색한다`() {
         val query = randomText(prefix = QUERY_PREFIX)
         val requestList = mutableListOf<PlaceSearchRequest>()

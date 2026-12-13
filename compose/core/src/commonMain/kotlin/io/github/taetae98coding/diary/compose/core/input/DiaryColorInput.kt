@@ -35,7 +35,7 @@ public fun DiaryColorInput(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val dialogState = rememberDialogState()
-    val contentColor by remember(state) { computedStateOf { state.color.contentColor() } }
+    val contentColor by remember(state) { computedStateOf { state.backgroundColor.contentColor() } }
     val shape = MaterialTheme.shapes.medium
 
     Column(
@@ -45,7 +45,7 @@ public fun DiaryColorInput(
                 .styleable {
                     shape(shape)
                     clip()
-                    background(state.color)
+                    background(state.backgroundColor)
                 }.clickable(onClick = dialogState::show)
                 .padding(DiaryTheme.dimens.cardContentPadding),
         horizontalAlignment = Alignment.CenterHorizontally,

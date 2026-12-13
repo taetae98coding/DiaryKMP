@@ -79,6 +79,7 @@ internal fun ComposeContentTestRule.setMemoAddScreenForTagAdd(
                 initialDateTime = null,
                 componentVisibleProvider = { MemoAddScaffoldComponentVisible() },
                 isStandalone = true,
+                isEntryFocusRequested = true,
             )
         }
     }

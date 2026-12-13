@@ -75,6 +75,9 @@ import io.github.taetae98coding.diary.feature.qr.ui.home.QrHomeViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.home.qrPagingDataOf
 import io.github.taetae98coding.diary.feature.qr.ui.home.testQr
 import io.github.taetae98coding.diary.feature.qr.ui.scan.AndroidQrScanCameraPreviewContent
+import io.github.taetae98coding.diary.feature.qr.ui.scan.DeviceQrScannerFactory
+import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannerFactory
+import io.github.taetae98coding.diary.feature.qr.ui.scan.ScanScreenQrScannerFactory
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -162,6 +165,36 @@ class QrNavDisplayTest {
         composeRule.onNodeWithText(DEFAULT_SCAN_TITLE).assertDoesNotExist()
         backStack.toList() shouldBe listOf(QrNavDisplayMoreNavKey, QrHomeNavKey, QrAddNavKey())
         composeRule.qrTextInputText() shouldBe scannedValue
+    }
+
+    @Test
+    fun `TC-3db4bfcd-f87f-49da-87bf-245dc66189c5 기기의 QR 스캐너가 QR을 읽으면 QrAdd 화면에 머무르고 읽은 값을 반영한다`() {
+        val scannedValue = Arb.qrDetail().next().value
+        setQrNavDisplay(qrScannerFactory = DeviceQrScannerFactory(scannedValue = scannedValue))
+        composeRule.onNodeWithContentDescription(DEFAULT_ADD_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SCAN_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        backStack.toList() shouldBe listOf(QrNavDisplayMoreNavKey, QrHomeNavKey, QrAddNavKey())
+        composeRule.qrCodeValue() shouldBe scannedValue
+    }
+
+    @Test
+    fun `TC-3db4bfcd-f87f-49da-87bf-245dc66189c5 기기의 QR 스캐너가 QR을 읽으면 QrDetail 화면에 머무르고 읽은 값을 반영한다`() {
+        val qr = testQr()
+        val scannedValue = Arb.qrDetail().next().value
+        setQrNavDisplay(qrList = listOf(qr), qrScannerFactory = DeviceQrScannerFactory(scannedValue = scannedValue))
+        waitUntilQrIsDisplayed(qr)
+        composeRule.onNode(qrCard(qr)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription(DEFAULT_SCAN_DESCRIPTION).performClick()
+        composeRule.waitForIdle()
+
+        backStack.toList() shouldBe listOf(QrNavDisplayMoreNavKey, QrHomeNavKey, QrDetailNavKey(id = qr.id))
+        composeRule.qrCodeValue() shouldBe scannedValue
     }
 
     @Test
@@ -396,7 +429,10 @@ class QrNavDisplayTest {
         composeRule.onNodeWithText(DEFAULT_SCAN_TITLE).assertExists()
     }
 
-    private fun setQrNavDisplay(qrList: List<Qr> = emptyList()) {
+    private fun setQrNavDisplay(
+        qrList: List<Qr> = emptyList(),
+        qrScannerFactory: QrScannerFactory = ScanScreenQrScannerFactory,
+    ) {
         homeQrList = qrList
         composeRule.setContent {
             // 실행 횟수가 바뀌면 저장 상태와 ViewModel 보관소 없이 화면 전체를 처음부터 다시 구성한다.
@@ -411,6 +447,7 @@ class QrNavDisplayTest {
                                 qrEntry(
                                     backStack = backStack,
                                     cameraPreviewContent = AndroidQrScanCameraPreviewContent(),
+                                    qrScannerFactory = qrScannerFactory,
                                     qrActionLauncherFactory = AndroidQrActionLauncherFactory(),
                                     contentSharerFactory = testContentSharerFactory(),
                                     qrCodePngEncoder = testQrCodePngEncoder(),
@@ -489,6 +526,7 @@ class QrNavDisplayTest {
         private const val URL = "https://a.com"
         private const val DEFAULT_NAVIGATE_UP_DESCRIPTION = "Navigate up"
         private const val DEFAULT_SCAN_TITLE = "Scan QR code"
+        private const val DEFAULT_SCAN_DESCRIPTION = "Scan QR code"
         private const val DEFAULT_UPDATE_DESCRIPTION = "Update QR code"
         private const val DEFAULT_DELETE_DESCRIPTION = "Delete QR code"
         private const val DEFAULT_DELETED_MESSAGE = "QR code deleted."

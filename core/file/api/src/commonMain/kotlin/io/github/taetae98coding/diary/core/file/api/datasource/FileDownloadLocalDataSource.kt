@@ -1,20 +1,23 @@
 package io.github.taetae98coding.diary.core.file.api.datasource
 
-import io.github.taetae98coding.diary.core.model.file.FileDownloadDirectory
-import io.github.taetae98coding.diary.core.model.file.FileDownloadResult
+import io.github.taetae98coding.diary.core.model.file.DownloadedFile
 import kotlinx.io.RawSink
 
 public interface FileDownloadLocalDataSource {
-    // directory가 없으면 플랫폼의 기본 위치에 둔다. nameCandidate(0)부터 차례로 저장 위치에 없는 이름을 골라 새 파일을 만들고
-    // write로 내용을 채운 뒤 저장한 이름을 돌려준다. 끝까지 쓰지 못하면 만든 파일을 지운다.
-    public suspend fun save(
-        directory: FileDownloadDirectory?,
-        nameCandidate: (index: Int) -> String,
+    // 받은 내용을 앱 임시 공간의 새 파일에 name 그대로 써서 돌려준다. 끝까지 쓰지 못하면 만든 파일을 지운다.
+    public suspend fun saveTemporary(
+        name: String,
         write: suspend (RawSink) -> Unit,
-    ): FileDownloadResult
+    ): DownloadedFile
 
-    // 폴더 선택 도구가 돌려준 위치를 앱이 계속 쓸 수 있게 시스템에 허락을 받고, 다시 열 수 있는 표현으로 바꾼다.
-    public suspend fun retainDirectory(uri: String): FileDownloadDirectory
+    // 사용자가 저장 창에서 고른 곳에 임시 파일의 내용을 쓴다. destination은 저장 창이 돌려준 위치다. 쓰기 시작한 뒤 실패하면 쓰다 만 파일을 지운다.
+    public suspend fun copyTemporary(
+        file: DownloadedFile,
+        destination: String,
+    )
 
-    public suspend fun releaseDirectory(directory: FileDownloadDirectory)
+    public suspend fun deleteTemporary(file: DownloadedFile)
+
+    // 앞선 실행이 남긴 임시 파일과, 이전 버전이 다운로드 위치로 받아 둔 폴더 허락을 정리한다.
+    public suspend fun clearLeftovers()
 }

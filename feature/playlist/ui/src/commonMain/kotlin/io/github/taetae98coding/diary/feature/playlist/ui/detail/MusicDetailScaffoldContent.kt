@@ -6,14 +6,19 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.github.taetae98coding.diary.compose.core.animation.DiaryCrossfade
 import io.github.taetae98coding.diary.compose.tag.entity.EntityTagInputUiState
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ScreenPreview
 import io.github.taetae98coding.diary.feature.core.tag.EntityTagInputEvent
+import io.github.taetae98coding.diary.feature.playlist.ui.Res
 import io.github.taetae98coding.diary.feature.playlist.ui.form.MusicForm
 import io.github.taetae98coding.diary.feature.playlist.ui.form.MusicFormState
 import io.github.taetae98coding.diary.feature.playlist.ui.form.rememberMusicDetailFormState
+import io.github.taetae98coding.diary.feature.playlist.ui.music_detail_loading_content_description
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MusicDetailScaffoldContent(
@@ -42,7 +47,9 @@ internal fun MusicDetailScaffoldContent(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularWavyProgressIndicator()
+                val loadingContentDescription = stringResource(Res.string.music_detail_loading_content_description)
+
+                CircularWavyProgressIndicator(modifier = Modifier.semantics { contentDescription = loadingContentDescription })
             }
         }
     }

@@ -340,7 +340,7 @@ class TagDetailRoutineScreenTest {
 
         composeRule.onNodeWithText(DEFAULT_FINISHED_LIST_LABEL).performClick()
 
-        verify { viewModel().select(scope = TagScope.DESCENDANT) }
+        viewModel().scopeUiState.value.scope shouldBe TagScope.DESCENDANT
         navigateCount shouldBe 1
     }
 

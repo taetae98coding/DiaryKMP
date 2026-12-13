@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
 import io.github.taetae98coding.diary.compose.core.animation.DiaryScaleVisibility
+import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.core.snackbar.DismissUndoSnackbarEffect
 import io.github.taetae98coding.diary.compose.dday.DDayListState
 import io.github.taetae98coding.diary.compose.dday.UpdateDDayListTodayEffect
@@ -38,8 +39,8 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlace
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlaceTargetHost
 import io.github.taetae98coding.diary.feature.tag.ui.detail.qr.TagDetailQrContent
 import io.github.taetae98coding.diary.feature.tag.ui.detail.routine.TagDetailRoutineContent
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.rememberTagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTabState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.rememberTagDetailTabState
@@ -56,6 +57,7 @@ import io.github.taetae98coding.diary.feature.tag.ui.tag_detail_place_add_button
 import io.github.taetae98coding.diary.feature.tag.ui.tag_detail_qr_add_button_content_description
 import io.github.taetae98coding.diary.feature.tag.ui.tag_detail_routine_add_button_content_description
 import io.github.taetae98coding.diary.feature.tag.ui.tag_detail_web_add_button_content_description
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -87,6 +89,7 @@ internal fun TagDetailScreen(
     tagAddRequestKey: Uuid,
     componentVisibleProvider: () -> TagDetailScaffoldComponentVisible,
     detailViewModel: TagDetailViewModel,
+    scopeViewModel: TagDetailScopeViewModel,
     placeMapViewModel: TagDetailPlaceMapViewModel,
     modifier: Modifier = Modifier,
 ) {
@@ -125,6 +128,7 @@ internal fun TagDetailScreen(
             tagAddRequestKey = tagAddRequestKey,
             componentVisibleProvider = componentVisibleProvider,
             detailViewModel = detailViewModel,
+            scopeViewModel = scopeViewModel,
             placeState = placeState,
             placeMapViewModel = placeMapViewModel,
             placeMapState = placeMapState,
@@ -140,17 +144,19 @@ private fun TagDetailScreenContent(
     tagAddRequestKey: Uuid,
     componentVisibleProvider: () -> TagDetailScaffoldComponentVisible,
     detailViewModel: TagDetailViewModel,
+    scopeViewModel: TagDetailScopeViewModel,
     placeState: TagDetailPlaceState,
     placeMapViewModel: TagDetailPlaceMapViewModel,
     placeMapState: DiaryMapState,
     modifier: Modifier = Modifier,
 ) {
     val tabState = rememberTagDetailTabState()
-    val scopeState = rememberTagDetailScopeState()
+    val scopeSheetState = rememberDialogState()
     val ddayListState = rememberDDayListState()
     val routineListState = rememberRoutineListState()
     val viewModelStoreProvider = rememberViewModelStoreProvider()
     val uiState by detailViewModel.uiState.collectAsStateWithLifecycle()
+    val scopeUiState by scopeViewModel.uiState.collectAsStateWithLifecycle()
     val content = uiState as? TagDetailUiState.Content
 
     val scaffoldState = key(content?.id) { rememberTagDetailFormState(initialDetail = content?.detail ?: TagDetail.EMPTY) }
@@ -163,7 +169,7 @@ private fun TagDetailScreenContent(
     UpdateRoutineListTodayEffect(state = routineListState)
 
     TagDetailScaffold(
-        onEvent = { event -> handleTagDetailScaffoldEvent(event = event, viewModel = detailViewModel, scopeState = scopeState, navigateUp = navigation.navigateUp) },
+        onEvent = { event -> handleTagDetailScaffoldEvent(event = event, viewModel = detailViewModel, scopeViewModel = scopeViewModel, scopeSheetState = scopeSheetState, navigateUp = navigation.navigateUp) },
         modifier =
             modifier.tagDetailScreenShortcut(
                 navigation = navigation,
@@ -175,7 +181,8 @@ private fun TagDetailScreenContent(
         uiStateProvider = { uiState },
         state = scaffoldState,
         tabState = tabState,
-        scopeState = scopeState,
+        scopeSheetState = scopeSheetState,
+        scopeUiStateProvider = { scopeUiState },
         componentVisibleProvider = componentVisibleProvider,
         tabFloatingActionButton = { tab ->
             TabFloatingActionButton(
@@ -197,7 +204,8 @@ private fun TagDetailScreenContent(
             placeState = placeState,
             placeMapViewModel = placeMapViewModel,
             placeMapState = placeMapState,
-            scopeState = scopeState,
+            scopeUiState = scopeViewModel.uiState,
+            tabState = tabState,
             ddayListState = ddayListState,
             routineListState = routineListState,
             uiStateProvider = { uiState },
@@ -285,7 +293,8 @@ private fun TabContent(
     placeState: TagDetailPlaceState,
     placeMapViewModel: TagDetailPlaceMapViewModel,
     placeMapState: DiaryMapState,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
+    tabState: TagDetailTabState,
     ddayListState: DDayListState,
     routineListState: RoutineListState,
     uiStateProvider: () -> TagDetailUiState,
@@ -310,12 +319,13 @@ private fun TabContent(
                 viewModelStoreProvider = viewModelStoreProvider,
                 navigateToMemoDetail = navigation.navigateToMemoDetail,
                 navigateToMemoFinishedList = navigation.navigateToMemoFinishedList,
-                scopeState = scopeState,
+                scopeUiState = scopeUiState,
+                tabState = tabState,
                 modifier = Modifier.fillMaxSize(),
                 snackbarHostState = state.snackbarHostState,
             )
 
-        TagDetailTab.WEB -> TagDetailWebContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToWebDetail = navigation.navigateToWebDetail, scopeState = scopeState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
+        TagDetailTab.WEB -> TagDetailWebContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToWebDetail = navigation.navigateToWebDetail, scopeUiState = scopeUiState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
 
         TagDetailTab.PLACE ->
             TagDetailPlaceContent(
@@ -325,20 +335,20 @@ private fun TabContent(
                 state = placeState,
                 mapViewModel = placeMapViewModel,
                 mapState = placeMapState,
-                scopeState = scopeState,
+                scopeUiState = scopeUiState,
                 modifier = Modifier.fillMaxSize(),
                 snackbarHostState = state.snackbarHostState,
             )
 
-        TagDetailTab.CONTACT -> TagDetailContactContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToContactDetail = navigation.navigateToContactDetail, scopeState = scopeState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
+        TagDetailTab.CONTACT -> TagDetailContactContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToContactDetail = navigation.navigateToContactDetail, scopeUiState = scopeUiState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
 
-        TagDetailTab.CHECKLIST -> TagDetailChecklistContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToChecklistDetail = navigation.navigateToChecklistDetail, scopeState = scopeState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
+        TagDetailTab.CHECKLIST -> TagDetailChecklistContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToChecklistDetail = navigation.navigateToChecklistDetail, scopeUiState = scopeUiState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
 
-        TagDetailTab.MUSIC -> TagDetailMusicContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToMusicDetail = navigation.navigateToMusicDetail, scopeState = scopeState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
+        TagDetailTab.MUSIC -> TagDetailMusicContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToMusicDetail = navigation.navigateToMusicDetail, scopeUiState = scopeUiState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
 
-        TagDetailTab.QR -> TagDetailQrContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToQrDetail = navigation.navigateToQrDetail, scopeState = scopeState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
+        TagDetailTab.QR -> TagDetailQrContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToQrDetail = navigation.navigateToQrDetail, scopeUiState = scopeUiState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
 
-        TagDetailTab.DDAY -> TagDetailDDayContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToDDayDetail = navigation.navigateToDDayDetail, scopeState = scopeState, listState = ddayListState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
+        TagDetailTab.DDAY -> TagDetailDDayContent(id = id, viewModelStoreProvider = viewModelStoreProvider, navigateToDDayDetail = navigation.navigateToDDayDetail, scopeUiState = scopeUiState, listState = ddayListState, modifier = Modifier.fillMaxSize(), snackbarHostState = state.snackbarHostState)
 
         TagDetailTab.ROUTINE ->
             TagDetailRoutineContent(
@@ -346,7 +356,7 @@ private fun TabContent(
                 viewModelStoreProvider = viewModelStoreProvider,
                 navigateToRoutineDetail = navigation.navigateToRoutineDetail,
                 navigateToRoutineFinishedList = navigation.navigateToRoutineFinishedList,
-                scopeState = scopeState,
+                scopeUiState = scopeUiState,
                 listState = routineListState,
                 modifier = Modifier.fillMaxSize(),
                 snackbarHostState = state.snackbarHostState,

@@ -9,11 +9,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.taetae98coding.diary.compose.core.effect.CollectEffect
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
+import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaver
 
 @Composable
 internal fun FileDetailScreen(
     navigateUp: () -> Unit,
     componentVisibleProvider: () -> FileDetailScaffoldComponentVisible,
+    fileSaver: FileSaver,
     detailViewModel: FileDetailViewModel,
     accountViewModel: FileDetailAccountViewModel,
     modifier: Modifier = Modifier,
@@ -34,6 +36,7 @@ internal fun FileDetailScreen(
         FileDetailScreenEffect(
             effect = detailViewModel.effect,
             state = state,
+            fileSaver = fileSaver,
         )
 
         FileDetailScaffold(

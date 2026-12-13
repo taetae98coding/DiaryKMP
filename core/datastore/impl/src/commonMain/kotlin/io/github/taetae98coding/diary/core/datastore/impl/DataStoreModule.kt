@@ -9,7 +9,6 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.github.taetae98coding.diary.core.datastore.impl.di.DiarySettingDispatcher
-import io.github.taetae98coding.diary.core.datastore.impl.di.FileDownloadSettingDataStore
 import io.github.taetae98coding.diary.core.datastore.impl.di.GeminiSettingDataStore
 import io.github.taetae98coding.diary.core.datastore.impl.di.HolidaySettingDataStore
 import io.github.taetae98coding.diary.core.datastore.impl.di.LoginProviderDataStore
@@ -75,15 +74,6 @@ public object DataStoreModule {
         @DiarySettingDispatcher
         dispatcher: CoroutineDispatcher,
     ): DataStore<GeminiSettingData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = GeminiSettingSerializer, name = GEMINI_SETTING_NAME)
-
-    @Provides
-    @SingleIn(AppScope::class)
-    @FileDownloadSettingDataStore
-    internal fun providesFileDownloadSettingDataStore(
-        pathResolver: SettingPathResolver,
-        @DiarySettingDispatcher
-        dispatcher: CoroutineDispatcher,
-    ): DataStore<FileDownloadSettingData> = createSettingDataStore(pathResolver = pathResolver, dispatcher = dispatcher, serializer = FileDownloadSettingSerializer, name = FILE_DOWNLOAD_SETTING_NAME)
 
     @Provides
     @SingleIn(AppScope::class)

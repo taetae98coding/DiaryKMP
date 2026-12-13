@@ -5,7 +5,6 @@ package io.github.taetae98coding.diary.app.shared.scaffold
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
 import io.github.taetae98coding.diary.app.shared.navigation.topLevelNavigationList
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.Foundation.NSUUID
 import platform.UIKit.UIImage
 import platform.UIKit.UITab
 import platform.UIKit.UITabBarController
@@ -48,8 +47,8 @@ internal class TopLevelTabBarController(
     // UITabBarController는 초기화 도중에 viewDidLoad를 부르므로 프로퍼티가 준비된 뒤인 init에서 설정한다.
     init {
         delegate = this
-        // 시스템은 편집한 순서와 구성을 이 식별자로 저장해 다음 실행에 다시 적용하므로, 실행마다 새 식별자를 주어 이번 실행에서만 유지한다.
-        customizationIdentifier = NSUUID().UUIDString
+        // 시스템은 편집한 순서와 구성을 이 식별자로 저장해 다음 실행에 다시 적용한다. 바꾸면 사용자가 편집해 둔 순서가 사라진다.
+        customizationIdentifier = TAB_CUSTOMIZATION_IDENTIFIER
         mode = UITabBarControllerModeTabSidebar
         setTabs(tabList)
         select(TopLevelNavigation.DEFAULT)
@@ -112,3 +111,5 @@ private val TopLevelNavigation.tabIdentifier: String
             TopLevelNavigation.Routine -> "routine"
             TopLevelNavigation.More -> "more"
         }
+
+private const val TAB_CUSTOMIZATION_IDENTIFIER = "io.github.taetae98coding.diary.topLevelNavigation"

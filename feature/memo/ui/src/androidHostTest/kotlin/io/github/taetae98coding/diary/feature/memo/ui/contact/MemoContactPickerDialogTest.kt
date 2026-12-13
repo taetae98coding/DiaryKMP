@@ -13,6 +13,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpRect
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -184,11 +185,10 @@ class MemoContactPickerDialogAddTest {
 
     @Test
     fun `TC-7dfed0a2-9d1d-45e6-a8d4-0229360d0c18 연락처 추가 항목을 누르면 연락처 추가 행동만 전달한다`() {
-        val contact = testContact(name = FIRST_CONTACT_NAME)
         var contactAddCount = 0
         val selectedIdList = mutableListOf<Uuid>()
         composeRule.setMemoContactPickerDialog(
-            contactList = listOf(contact),
+            contactList = listOf(testContact(name = FIRST_CONTACT_NAME), testContact(name = SECOND_CONTACT_NAME)),
             onContactSelect = selectedIdList::add,
             onContactAdd = { contactAddCount += 1 },
         )
@@ -198,6 +198,21 @@ class MemoContactPickerDialogAddTest {
 
         contactAddCount shouldBe 1
         selectedIdList shouldBe emptyList()
+    }
+
+    @Test
+    fun `TC-7dfed0a2-9d1d-45e6-a8d4-0229360d0c18 선택할 연락처가 없어도 연락처 추가 항목을 누르면 목록이 닫히고 추가 행동을 전달한다`() {
+        var contactAddCount = 0
+        composeRule.setMemoContactPickerDialogHost(
+            contactList = emptyList(),
+            onContactAdd = { contactAddCount += 1 },
+        )
+        composeRule.waitForIdle()
+
+        composeRule.contactDialogNodeWithText(DEFAULT_CONTACT_PICKER_ADD_LABEL).performClick()
+
+        contactAddCount shouldBe 1
+        composeRule.onNodeWithText(DEFAULT_CONTACT_PICKER_TITLE).assertDoesNotExist()
     }
 
     @Test

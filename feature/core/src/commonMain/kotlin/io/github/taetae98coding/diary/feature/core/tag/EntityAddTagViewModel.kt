@@ -23,6 +23,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -64,9 +65,12 @@ public class EntityAddTagViewModel(
             )
 
     public val uiState: StateFlow<EntityTagInputUiState> =
-        selectionUiState
-            .flatMapLatest { value -> getSelectedTagUseCase(parameter = value.tagIdSet) }
-            .map { result -> EntityTagInputUiState(tagList = result.getOrNull().orEmpty()) }
+        combine(
+            selectionUiState
+                .flatMapLatest { value -> getSelectedTagUseCase(parameter = value.tagIdSet) }
+                .map { result -> result.getOrNull().orEmpty() },
+            pagingState.appliedQuery,
+        ) { tagList, appliedQuery -> EntityTagInputUiState(tagList = tagList, appliedQuery = appliedQuery) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileUiSubscribed,

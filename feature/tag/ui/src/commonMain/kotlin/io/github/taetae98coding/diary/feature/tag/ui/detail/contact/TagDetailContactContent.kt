@@ -18,9 +18,9 @@ import io.github.taetae98coding.diary.compose.contact.ContactListEvent
 import io.github.taetae98coding.diary.compose.contact.ContactListUndoSnackbarEffect
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshViewModel
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeEffect
-import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeState
+import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tab.TagDetailTab
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.uuid.Uuid
 
 @Composable
@@ -28,14 +28,14 @@ internal fun TagDetailContactContent(
     id: Uuid,
     viewModelStoreProvider: ViewModelStoreProvider,
     navigateToContactDetail: (Uuid) -> Unit,
-    scopeState: TagDetailScopeState,
+    scopeUiState: StateFlow<TagDetailScopeUiState>,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val viewModelStoreOwner = rememberViewModelStoreOwner(key = TagDetailTab.CONTACT, provider = viewModelStoreProvider)
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
-        val contactViewModel = assistedMetroViewModel<TagDetailContactViewModel, TagDetailContactViewModel.Factory> { extras -> create(tagId = id, savedStateHandle = extras.createSavedStateHandle()) }
+        val contactViewModel = assistedMetroViewModel<TagDetailContactViewModel, TagDetailContactViewModel.Factory> { extras -> create(tagId = id, scopeUiState = scopeUiState, savedStateHandle = extras.createSavedStateHandle()) }
         val syncViewModel = metroViewModel<SyncRefreshViewModel>()
         val syncUiState by syncViewModel.uiState.collectAsStateWithLifecycle()
         val contactPagingItems = contactViewModel.contactPagingData.collectAsLazyPagingItems()
@@ -47,11 +47,6 @@ internal fun TagDetailContactContent(
             onRestore = contactViewModel::restore,
             effect = contactViewModel.effect,
             snackbarHostState = snackbarHostState,
-        )
-
-        TagDetailScopeEffect(
-            onSelect = { scope -> contactViewModel.select(scope = scope) },
-            state = scopeState,
         )
 
         TagDetailContactTab(

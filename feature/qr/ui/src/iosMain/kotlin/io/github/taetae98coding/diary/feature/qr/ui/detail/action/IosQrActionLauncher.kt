@@ -10,7 +10,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
-import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.domain.qr.content.QrAction
 import io.github.taetae98coding.diary.domain.qr.content.QrEventSchedule
 import io.github.taetae98coding.diary.domain.qr.content.QrWifiSecurity
@@ -45,8 +44,6 @@ import platform.UIKit.UIViewController
 import platform.darwin.NSObject
 import kotlin.coroutines.resume
 import kotlin.time.Instant
-
-private const val APPLE_MAP_URI = "https://maps.apple.com/"
 
 @Inject
 @SingleIn(AppScope::class)
@@ -154,12 +151,6 @@ private suspend fun open(uri: String): Boolean {
             completionHandler = { isOpened -> continuation.resume(isOpened) },
         )
     }
-}
-
-private fun Coordinate.appleMapUri(): String {
-    val center = "$latitudeText,$longitudeText"
-
-    return "$APPLE_MAP_URI?ll=$center&q=$center"
 }
 
 // 종일 일정은 기기의 현지 날짜로 표시되므로 현지 자정으로 넘긴다.

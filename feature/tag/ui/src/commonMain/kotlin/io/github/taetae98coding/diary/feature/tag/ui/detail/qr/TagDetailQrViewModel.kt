@@ -15,7 +15,6 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.compose.qr.QrListEffect
 import io.github.taetae98coding.diary.core.model.qr.Qr
-import io.github.taetae98coding.diary.core.model.tag.TagScope
 import io.github.taetae98coding.diary.domain.qr.usecase.DeleteQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.PageTagQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.RestoreQrUseCase
@@ -23,7 +22,6 @@ import io.github.taetae98coding.diary.feature.core.list.ListItemDeleteActions
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -33,6 +31,7 @@ import kotlin.uuid.Uuid
 @AssistedInject
 internal class TagDetailQrViewModel(
     @Assisted tagId: Uuid,
+    @Assisted val scopeUiState: StateFlow<TagDetailScopeUiState>,
     pageQrUseCase: PageTagQrUseCase,
     deleteQrUseCase: DeleteQrUseCase,
     restoreQrUseCase: RestoreQrUseCase,
@@ -41,11 +40,11 @@ internal class TagDetailQrViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
-        fun create(tagId: Uuid): TagDetailQrViewModel
+        fun create(
+            tagId: Uuid,
+            scopeUiState: StateFlow<TagDetailScopeUiState>,
+        ): TagDetailQrViewModel
     }
-
-    val scopeUiState: StateFlow<TagDetailScopeUiState>
-        field = MutableStateFlow(TagDetailScopeUiState())
 
     val qrPagingData: Flow<PagingData<Qr>> =
         scopeUiState
@@ -62,10 +61,6 @@ internal class TagDetailQrViewModel(
         )
 
     val effect: Flow<QrListEffect> = qrActions.effect
-
-    fun select(scope: TagScope) {
-        scopeUiState.value = TagDetailScopeUiState(scope = scope)
-    }
 
     fun delete(id: Uuid) {
         viewModelScope.launch { qrActions.delete(id = id) }

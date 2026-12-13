@@ -2,6 +2,7 @@ package io.github.taetae98coding.diary.feature.qr.ui.add
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
 import io.github.taetae98coding.diary.domain.qr.content.QrFormat
@@ -146,6 +148,26 @@ class QrAddFormatTest {
     }
 
     @Test
+    fun `TC-55227ff1-0dd8-4558-bc68-828c5fc497f5 글자가 아닌 포맷 입력으로 QR 하나에 담을 수 없게 되면 반영하지 않는다`() {
+        val state = setQrAddScaffold()
+        composeRule.selectTab(QR_TAB_INDEX)
+        composeRule.write { state().contentState.selectFormat(QrFormat.WIFI) }
+        composeRule.onQrFieldInput(DEFAULT_NETWORK_NAME_LABEL).performTextInput("a")
+        composeRule.waitForIdle()
+        val overheadLength = composeRule.qrCodeValue().length - 1
+        composeRule.onQrFieldInput(DEFAULT_NETWORK_NAME_LABEL).performTextReplacement("a".repeat(MAX_BYTE_LENGTH - overheadLength))
+        composeRule.waitForIdle()
+        val longestValue = composeRule.qrCodeValue()
+        longestValue.length shouldBe MAX_BYTE_LENGTH
+
+        composeRule.onNode(hasText(DEFAULT_HIDDEN_NETWORK_LABEL) and hasClickAction()).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasText(DEFAULT_HIDDEN_NETWORK_LABEL) and hasClickAction()).assertIsOff()
+        composeRule.qrCodeValue() shouldBe longestValue
+    }
+
+    @Test
     fun `TC-6ee9a1f1-ee16-408e-9212-8304efc22752 위치 포맷 입력이 QR 하나에 담을 수 없게 되면 반영하지 않는다`() {
         val longestLatitude = "1".repeat(MAX_BYTE_LENGTH - LOCATION_PREFIX_LENGTH)
         val state = setQrAddScaffold()
@@ -204,6 +226,8 @@ class QrAddFormatTest {
         const val DEFAULT_FORMAT_LABEL = "Format"
         const val DEFAULT_URL_LABEL = "URL"
         const val DEFAULT_LATITUDE_LABEL = "Latitude"
+        const val DEFAULT_NETWORK_NAME_LABEL = "Network name"
+        const val DEFAULT_HIDDEN_NETWORK_LABEL = "Hidden network"
         const val LOCATION_PREFIX_LENGTH = 5
         const val DEFAULT_PHONE_NUMBER_LABEL = "Phone number"
         const val DEFAULT_ADDRESS_LABEL = "Address"

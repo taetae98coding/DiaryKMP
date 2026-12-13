@@ -377,6 +377,7 @@ class ChecklistAddScreenTest {
         stateRestorationTester.setContent {
             ChecklistTagTestTheme {
                 ChecklistAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     componentVisibleProvider = { ChecklistAddScaffoldComponentVisible() },
                     addViewModel = viewModel,
@@ -411,6 +412,7 @@ class ChecklistAddScreenTest {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 ChecklistTagTestTheme {
                     ChecklistAddScreen(
+                        isEntryFocusRequested = true,
                         navigateUp = {},
                         componentVisibleProvider = { ChecklistAddScaffoldComponentVisible() },
                         addViewModel = viewModel,
@@ -459,6 +461,7 @@ class ChecklistAddScreenTest {
         stateRestorationTester.setContent {
             ChecklistTagTestTheme {
                 ChecklistAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = {},
                     componentVisibleProvider = { ChecklistAddScaffoldComponentVisible() },
                     addViewModel = viewModel,
@@ -492,6 +495,7 @@ class ChecklistAddScreenTest {
 
                 ChecklistTagTestTheme {
                     ChecklistAddScreen(
+                        isEntryFocusRequested = true,
                         navigateUp = {},
                         componentVisibleProvider = { ChecklistAddScaffoldComponentVisible() },
                         addViewModel = viewModel,
@@ -581,6 +585,7 @@ class ChecklistAddScreenTest {
         composeRule.setContent {
             ChecklistTagTestTheme(resultEventBus = resultEventBus) {
                 ChecklistAddScreen(
+                    isEntryFocusRequested = true,
                     navigateUp = navigateUp,
                     componentVisibleProvider = { ChecklistAddScaffoldComponentVisible() },
                     addViewModel = viewModel,

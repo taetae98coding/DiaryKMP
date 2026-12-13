@@ -12,6 +12,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.qr.exception.QrValueEmptyException
+import io.github.taetae98coding.diary.domain.qr.exception.QrValueTooLongException
 import io.github.taetae98coding.diary.domain.qr.usecase.DeleteQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.FindQrUseCase
 import io.github.taetae98coding.diary.domain.qr.usecase.UpdateQrUseCase
@@ -87,6 +88,7 @@ internal class QrDetailViewModel(
                     .onFailure { throwable ->
                         when (throwable) {
                             is QrValueEmptyException -> _effect.send(QrDetailEffect.ValueEmpty)
+                            is QrValueTooLongException -> _effect.send(QrDetailEffect.ValueTooLong)
                         }
                     }
             } finally {

@@ -67,12 +67,6 @@ internal val WebLoginSerializer: SettingSerializer<WebLoginData> =
         defaultValue = WebLoginData(),
     )
 
-internal val FileDownloadSettingSerializer: SettingSerializer<FileDownloadSettingData> =
-    SettingSerializer(
-        serializer = FileDownloadSettingData.serializer(),
-        defaultValue = FileDownloadSettingData(),
-    )
-
 internal val McpSettingSerializer: SettingSerializer<McpSettingData> =
     SettingSerializer(
         serializer = McpSettingData.serializer(),

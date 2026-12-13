@@ -95,48 +95,6 @@ class TagAddLinkViewModelTest : FunSpec() {
             }
         }
 
-        test("고른 태그의 연결을 해제하면 연결 대상에서 빠진다") {
-            runTest(mainDispatcher) {
-                val firstTag = tag()
-                val secondTag = tag()
-                val viewModel =
-                    viewModel(
-                        selectedTagList = { tagIdSet -> listOf(firstTag, secondTag).filter { it.id in tagIdSet } },
-                    )
-
-                viewModel.uiState.test {
-                    awaitItem()
-                    viewModel.link(id = firstTag.id)
-                    viewModel.link(id = secondTag.id)
-                    awaitItem()
-
-                    viewModel.unlink(id = firstTag.id)
-
-                    awaitItem().linkedTagList shouldBe listOf(secondTag)
-                    awaitLinkedTagIdSet(viewModel) shouldBe setOf(secondTag.id)
-                }
-            }
-        }
-
-        test("TC-5abbd749-b478-4bf4-bc7a-41acac60d31a 연결을 비우면 연결 대상으로 표시하는 태그가 없다") {
-            runTest(mainDispatcher) {
-                val tag = tag()
-                val viewModel = viewModel(selectedTagList = { tagIdSet -> listOf(tag).filter { it.id in tagIdSet } })
-
-                viewModel.uiState.test {
-                    awaitItem()
-                    viewModel.link(id = tag.id)
-                    awaitItem().linkedTagList shouldBe listOf(tag)
-
-                    viewModel.clear()
-
-                    awaitItem().linkedTagList.shouldBeEmpty()
-                    awaitLinkedTagIdSet(viewModel)
-                        .shouldBeEmpty()
-                }
-            }
-        }
-
         test("TC-6fd25fc8-b55b-4b95-a026-6b3ab037816f 표시 기준에서 빠진 태그는 연결에서 제외된 것으로 표시한다") {
             runTest(mainDispatcher) {
                 val tag = tag()
@@ -269,7 +227,9 @@ class TagAddLinkViewModelTest : FunSpec() {
                     viewModel.updateQuery(SEARCH_QUERY)
                     advanceUntilIdle()
 
-                    expectNoEvents()
+                    val uiState = expectMostRecentItem()
+                    uiState.linkedTagList shouldBe listOf(tag)
+                    uiState.appliedQuery shouldBe SEARCH_QUERY
                     cancelAndIgnoreRemainingEvents()
                 }
             }

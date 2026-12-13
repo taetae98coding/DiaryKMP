@@ -17,7 +17,7 @@
     <string name="place_map_content_description">Place location map</string>
     <string name="place_add_succeeded_message">Place added.</string>
     <string name="place_add_title_blank_message">Please enter a title.</string>
-    <string name="place_coordinate_invalid_message">Select a location on the map, or enter a latitude between -90 and 90 and a longitude between -180 and 180.</string>
+    <string name="place_coordinate_invalid_message">Enter a latitude between -90 and 90 and a longitude between -180 and 180.</string>
     <string name="place_detail_delete_button_content_description">Delete place</string>
     <string name="place_detail_open_naver_map_button_content_description">Open in Naver Map</string>
     <string name="place_detail_open_google_map_button_content_description">Open in Google Maps</string>

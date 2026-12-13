@@ -12,6 +12,7 @@ import io.github.taetae98coding.diary.feature.qr.ui.add.form.rememberQrAddFormSt
 import io.github.taetae98coding.diary.feature.qr.ui.add.form.requestFocusFirstField
 import io.github.taetae98coding.diary.feature.qr.ui.add.qrValueEmptyMessageMap
 import io.github.taetae98coding.diary.feature.qr.ui.qr_detail_update_succeeded_message
+import io.github.taetae98coding.diary.feature.qr.ui.qr_detail_value_too_long_message
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
@@ -26,6 +27,7 @@ internal fun QrDetailScreenEffect(
     val coroutineScope = rememberCoroutineScope()
     val updateSucceededMessage = stringResource(Res.string.qr_detail_update_succeeded_message)
     val emptyMessageMap = qrValueEmptyMessageMap()
+    val valueTooLongMessage = stringResource(Res.string.qr_detail_value_too_long_message)
 
     CollectEffect(effect) { value ->
         when (value) {
@@ -38,6 +40,11 @@ internal fun QrDetailScreenEffect(
 
                 state.focusEmptyValue()
                 coroutineScope.launch { state.snackbarHostState.showImmediate(message = message) }
+            }
+
+            is QrDetailEffect.ValueTooLong -> {
+                state.focusEmptyValue()
+                coroutineScope.launch { state.snackbarHostState.showImmediate(message = valueTooLongMessage) }
             }
 
             is QrDetailEffect.DeleteSucceeded -> navigateUp()

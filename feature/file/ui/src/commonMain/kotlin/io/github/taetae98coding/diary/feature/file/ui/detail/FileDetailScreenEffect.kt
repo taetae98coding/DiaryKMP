@@ -6,22 +6,23 @@ import io.github.taetae98coding.diary.compose.core.effect.CollectEffect
 import io.github.taetae98coding.diary.compose.core.snackbar.showImmediate
 import io.github.taetae98coding.diary.feature.file.ui.Res
 import io.github.taetae98coding.diary.feature.file.ui.file_add_title_blank_message
-import io.github.taetae98coding.diary.feature.file.ui.file_detail_download_directory_unavailable_message
 import io.github.taetae98coding.diary.feature.file.ui.file_detail_download_failed_message
 import io.github.taetae98coding.diary.feature.file.ui.file_detail_download_succeeded_message
 import io.github.taetae98coding.diary.feature.file.ui.file_detail_name_blank_message
 import io.github.taetae98coding.diary.feature.file.ui.file_detail_name_too_long_message
+import io.github.taetae98coding.diary.feature.file.ui.file_detail_save_location_failed_message
 import io.github.taetae98coding.diary.feature.file.ui.file_detail_update_failed_message
 import io.github.taetae98coding.diary.feature.file.ui.file_detail_update_succeeded_message
+import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaver
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun FileDetailScreenEffect(
     effect: Flow<FileDetailEffect>,
     state: FileDetailFormState,
+    fileSaver: FileSaver,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val titleBlankMessage = stringResource(Res.string.file_add_title_blank_message)
@@ -29,7 +30,8 @@ internal fun FileDetailScreenEffect(
     val nameTooLongMessage = stringResource(Res.string.file_detail_name_too_long_message)
     val updateSucceededMessage = stringResource(Res.string.file_detail_update_succeeded_message)
     val updateFailedMessage = stringResource(Res.string.file_detail_update_failed_message)
-    val directoryUnavailableMessage = stringResource(Res.string.file_detail_download_directory_unavailable_message)
+    val downloadSucceededMessage = stringResource(Res.string.file_detail_download_succeeded_message)
+    val saveLocationFailedMessage = stringResource(Res.string.file_detail_save_location_failed_message)
     val downloadFailedMessage = stringResource(Res.string.file_detail_download_failed_message)
 
     CollectEffect(effect) { value ->
@@ -57,14 +59,16 @@ internal fun FileDetailScreenEffect(
                 coroutineScope.launch { state.snackbarHostState.showImmediate(message = updateFailedMessage) }
             }
 
-            is FileDetailEffect.DownloadSucceeded -> {
-                coroutineScope.launch {
-                    state.snackbarHostState.showImmediate(message = getString(Res.string.file_detail_download_succeeded_message, value.name))
-                }
+            is FileDetailEffect.RequestSave -> {
+                fileSaver.save(file = value.file)
             }
 
-            is FileDetailEffect.DownloadDirectoryUnavailable -> {
-                coroutineScope.launch { state.snackbarHostState.showImmediate(message = directoryUnavailableMessage) }
+            is FileDetailEffect.DownloadSucceeded -> {
+                coroutineScope.launch { state.snackbarHostState.showImmediate(message = downloadSucceededMessage) }
+            }
+
+            is FileDetailEffect.SaveLocationFailed -> {
+                coroutineScope.launch { state.snackbarHostState.showImmediate(message = saveLocationFailedMessage) }
             }
 
             is FileDetailEffect.DownloadFailed -> {

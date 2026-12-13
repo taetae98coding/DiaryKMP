@@ -12,6 +12,7 @@ import io.github.taetae98coding.diary.compose.place.toMapProvider
 import io.github.taetae98coding.diary.library.coroutines.flow.INPUT_IDLE_DELAY
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
 @Composable
@@ -43,27 +44,34 @@ internal fun PlaceSearchEffect(
                 provider = provider,
                 searchBounds = state.searchBounds.takeIf { provider == DiaryMapProvider.GOOGLE },
             )
-        }.collectLatest { trigger ->
-            if (trigger.query.isBlank()) {
-                latestOnClear()
-                return@collectLatest
+        }.distinctUntilChanged(::isSameTrigger)
+            .collectLatest { trigger ->
+                if (trigger.query.isBlank()) {
+                    latestOnClear()
+                    return@collectLatest
+                }
+
+                delay(INPUT_IDLE_DELAY)
+
+                latestOnSearch(
+                    PlaceSearchRequest(
+                        query = trigger.query,
+                        provider = trigger.provider.toMapProvider(),
+                        bounds =
+                            state.mapState.bounds
+                                .takeIf { trigger.provider == DiaryMapProvider.GOOGLE }
+                                ?.toCoordinateBounds(),
+                        searchBounds = trigger.searchBounds?.toCoordinateBounds(),
+                    ),
+                )
             }
-
-            delay(INPUT_IDLE_DELAY)
-
-            latestOnSearch(
-                PlaceSearchRequest(
-                    query = trigger.query,
-                    provider = trigger.provider.toMapProvider(),
-                    bounds =
-                        state.mapState.bounds
-                            .takeIf { trigger.provider == DiaryMapProvider.GOOGLE }
-                            ?.toCoordinateBounds(),
-                ),
-            )
-        }
     }
 }
+
+private fun isSameTrigger(
+    old: PlaceSearchTrigger,
+    new: PlaceSearchTrigger,
+): Boolean = old.query.trim() == new.query.trim() && old.provider == new.provider && old.searchBounds == new.searchBounds
 
 private data class PlaceSearchTrigger(
     val query: String,

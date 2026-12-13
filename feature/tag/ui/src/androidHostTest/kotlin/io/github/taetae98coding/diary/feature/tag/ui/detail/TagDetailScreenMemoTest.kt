@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
@@ -34,6 +36,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
+import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
 import io.github.taetae98coding.diary.compose.memo.MEMO_DATE_HEADER_TEST_TAG
 import io.github.taetae98coding.diary.compose.memo.list.MemoListEffect
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
@@ -296,6 +299,48 @@ class TagDetailScreenMemoTest {
     }
 
     @Test
+    fun `TC-f217e038-6ab6-44bf-89ec-53c3927453cc 메모 탭이 빈 상태여도 목록을 당기면 계정 데이터 동기화를 한 번 요청한다`() {
+        setTagDetailScreenOnMemoTab()
+
+        composeRule.onNodeWithTag(DIARY_EMPTY_BOX_TEST_TAG).performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+
+        verify(exactly = 1) { requireNotNull(memoSyncViewModelRef).refresh() }
+    }
+
+    @Test
+    fun `TC-dbd63df2-65d7-4066-863e-88b53663324b 메모 탭의 완료와 실행 취소는 대상 태그와 수정 중인 입력을 바꾸지 않는다`() {
+        val memo = editTitleAndOpenMemoTab()
+
+        composeRule.onNodeWithText(memo.detail.title).performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+        emitMemoEffect(MemoListEffect.Finished(id = memo.id))
+        composeRule.onNodeWithText(DEFAULT_UNDO_ACTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.selectTagDetailTab(DEFAULT_DETAIL_TAB_DESCRIPTION)
+
+        verify(exactly = 1) { memoViewModel().finish(id = memo.id) }
+        verify(exactly = 1) { memoViewModel().restart(id = memo.id) }
+        composeRule.titleInput().assert(hasText(TAG_TITLE + EDIT_SUFFIX))
+    }
+
+    @Test
+    fun `TC-dbd63df2-65d7-4066-863e-88b53663324b 메모 탭의 삭제와 실행 취소는 대상 태그와 수정 중인 입력을 바꾸지 않는다`() {
+        val memo = editTitleAndOpenMemoTab()
+
+        composeRule.onNodeWithText(memo.detail.title).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        emitMemoEffect(MemoListEffect.Deleted(id = memo.id))
+        composeRule.onNodeWithText(DEFAULT_UNDO_ACTION).performClick()
+        composeRule.waitForIdle()
+        composeRule.selectTagDetailTab(DEFAULT_DETAIL_TAB_DESCRIPTION)
+
+        verify(exactly = 1) { memoViewModel().delete(id = memo.id) }
+        verify(exactly = 1) { memoViewModel().restore(id = memo.id) }
+        composeRule.titleInput().assert(hasText(TAG_TITLE + EDIT_SUFFIX))
+    }
+
+    @Test
     fun `TC-6b421e29-b8bf-450c-94a0-c32fb130e7cc 화면이 활성화되면 오늘 날짜 헤더를 표시한다`() {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         val memo = tagMemo(title = TODAY_MEMO_TITLE, dateTime = allDayMemoDateTime(today))
@@ -406,6 +451,45 @@ class TagDetailScreenMemoTest {
         (todayHeaderTop() < memoTop(title = NEW_TODAY_MEMO_TITLE)) shouldBe true
     }
 
+    @Test
+    fun `TC-305cba23-f0c4-4023-861c-a334c7f79893 다른 탭에 다녀와 메모 탭을 다시 고르면 그때의 오늘 날짜 그룹을 오늘로 표시한다`() {
+        val originalTimeZone = JavaTimeZone.getDefault()
+
+        try {
+            JavaTimeZone.setDefault(JavaTimeZone.getTimeZone(FIRST_TIME_ZONE))
+            val firstToday = Clock.System.todayIn(TimeZone.of(FIRST_TIME_ZONE))
+            val secondToday = Clock.System.todayIn(TimeZone.of(SECOND_TIME_ZONE))
+            setTagDetailScreenOnMemoTab(
+                memoPagingData =
+                    tagMemoPagingData(
+                        itemList =
+                            listOf(
+                                MemoListItem.DateHeader(date = firstToday),
+                                MemoListItem.Content(memo = tagMemo(title = TODAY_MEMO_TITLE, dateTime = allDayMemoDateTime(firstToday))),
+                                MemoListItem.DateHeader(date = secondToday),
+                                MemoListItem.Content(memo = tagMemo(title = NEW_TODAY_MEMO_TITLE, dateTime = allDayMemoDateTime(secondToday))),
+                            ),
+                    ),
+            )
+            waitUntilMemoIsDisplayed(title = TODAY_MEMO_TITLE)
+            (todayHeaderTop() < memoTop(title = TODAY_MEMO_TITLE)) shouldBe true
+
+            listOf(DEFAULT_DETAIL_TAB_DESCRIPTION to SECOND_TIME_ZONE, DEFAULT_ROUTINE_TAB_DESCRIPTION to FIRST_TIME_ZONE).forEach { (otherTab, timeZone) ->
+                JavaTimeZone.setDefault(JavaTimeZone.getTimeZone(timeZone))
+                composeRule.selectTagDetailTab(otherTab)
+                composeRule.selectTagDetailTab(DEFAULT_MEMO_TAB_DESCRIPTION)
+                waitUntilMemoIsDisplayed(title = TODAY_MEMO_TITLE)
+
+                composeRule.onAllNodes(todayHeader(DEFAULT_TODAY_HEADER)).assertCountEquals(1)
+                val isFirstToday = timeZone == FIRST_TIME_ZONE
+                (todayHeaderTop() < memoTop(title = TODAY_MEMO_TITLE)) shouldBe isFirstToday
+                (todayHeaderTop() < memoTop(title = NEW_TODAY_MEMO_TITLE)) shouldBe true
+            }
+        } finally {
+            JavaTimeZone.setDefault(originalTimeZone)
+        }
+    }
+
     private fun todayHeaderTop(): Float =
         composeRule
             .onNode(todayHeader(DEFAULT_TODAY_HEADER))
@@ -461,6 +545,18 @@ class TagDetailScreenMemoTest {
         return memo
     }
 
+    // 대상 태그의 수정이나 상태 변경을 요청하면 엄격한 mock이 실패하므로, 요청하지 않았음을 함께 확인한다.
+    private fun editTitleAndOpenMemoTab(): Memo {
+        val memo = tagMemo(title = SCREEN_MEMO_TITLE)
+        setTagDetailScreen(memoPagingData = tagMemoPagingData(itemList = listOf(MemoListItem.Content(memo = memo))))
+        composeRule.titleInput().performTextInput(EDIT_SUFFIX)
+        composeRule.waitForIdle()
+        composeRule.selectTagDetailTab(DEFAULT_MEMO_TAB_DESCRIPTION)
+        waitUntilMemoIsDisplayed(title = memo.detail.title)
+
+        return memo
+    }
+
     // 목록은 스와이프 결과를 저장소 갱신으로 확인하므로, 사라진 목록과 결과 Effect를 함께 넣는다.
     private fun emitMemoEffect(effect: MemoListEffect) {
         memoPagingDataFlow.value = tagMemoPagingData(itemList = emptyList())
@@ -484,7 +580,8 @@ class TagDetailScreenMemoTest {
     @Test
     fun `TC-562529ec-dbb5-4d50-ab75-b62556022499 대상 태그를 조회하지 못해도 범위를 넓히면 하위 태그의 메모가 메모 탭에 표시된다`() {
         val childMemo = tagMemo(title = Arb.alphanumericString(prefix = "ChildTagMemo").next())
-        composeRule.setTagDetailScreen(viewModel = screenTestViewModel(MutableStateFlow(TagDetailUiState.Loading)))
+        val viewModel = screenTestViewModel(MutableStateFlow(TagDetailUiState.Loading))
+        composeRule.setTagDetailScreen(viewModel = viewModel)
 
         // 메모 탭이 목록을 받은 뒤에 바뀐 페이지는 화면 스레드의 공용 디스패처를 거쳐야 도착하는데, Robolectric이 테스트 사이에
         // 그 디스패처에 걸린 예약만 지워 앞선 테스트가 남긴 예약이 있으면 영영 도착하지 않는다. 그래서 범위는 태그 디테일 탭에서
@@ -497,7 +594,7 @@ class TagDetailScreenMemoTest {
         }
         composeRule.selectTagDetailTab(DEFAULT_MEMO_TAB_DESCRIPTION)
 
-        verify { checkNotNull(memoViewModelRef).select(scope = TagScope.CHILD) }
+        memoViewModel().scopeUiState.value.scope shouldBe TagScope.CHILD
         composeRule.onNodeWithText(childMemo.detail.title).assertIsDisplayed()
     }
 
@@ -511,7 +608,7 @@ class TagDetailScreenMemoTest {
         composeRule.onNodeWithText(DEFAULT_DESCENDANT_SCOPE_LABEL).performClick()
         composeRule.waitForIdle()
 
-        verify(exactly = 1) { checkNotNull(memoViewModelRef).select(scope = TagScope.DESCENDANT) }
+        memoViewModel().scopeUiState.value.scope shouldBe TagScope.DESCENDANT
         verify(exactly = 0) { viewModel.update(detail = any()) }
         verify(exactly = 0) { viewModel.finish() }
         verify(exactly = 0) { viewModel.restart() }
@@ -525,7 +622,34 @@ class TagDetailScreenMemoTest {
     }
 
     @Test
-    fun `TC-fcb2afc5-6566-45ef-98d7-b18802e09d7e 범위를 넓힌 뒤 다른 태그를 선택하면 표시 범위가 이 태그만으로 돌아간다`() {
+    fun `TC-5dfc5c6f-f799-4922-84a3-f6a5c0be82a8 메모 탭을 보는 중에 상세 대상이 다른 태그로 바뀌면 그 태그의 메모 탭으로 바뀐다`() {
+        val firstMemo = tagMemo(title = Arb.alphanumericString(prefix = "FirstTagMemo").next())
+        val secondMemo = tagMemo(title = Arb.alphanumericString(prefix = "SecondTagMemo").next())
+        val secondTagId = Arb.kotlinUuid().next()
+        val detailIdState = mutableStateOf(FIRST_TAG_ID)
+        composeRule.setTagDetailScreen(
+            viewModel = screenTestViewModel(MutableStateFlow(tagDetailUiState(detail = tagDetail(TAG_TITLE)))),
+            detailIdState = detailIdState,
+            viewModelFor = { id -> screenTestViewModel(MutableStateFlow(tagDetailUiState(id = id, detail = tagDetail(TAG_TITLE)))) },
+            memoPagingData = tagMemoPagingData(itemList = listOf(MemoListItem.Content(memo = firstMemo))),
+        )
+        composeRule.selectTagDetailTab(DEFAULT_MEMO_TAB_DESCRIPTION)
+        composeRule.onNodeWithText(firstMemo.detail.title).assertIsDisplayed()
+
+        composeRule.runOnIdle {
+            memoPagingDataFlow.value = tagMemoPagingData(itemList = listOf(MemoListItem.Content(memo = secondMemo)))
+            detailIdState.value = secondTagId
+        }
+        composeRule.waitForIdle()
+        composeRule.selectTagDetailTab(DEFAULT_MEMO_TAB_DESCRIPTION)
+
+        memoViewModelTagIdList.last() shouldBe secondTagId
+        composeRule.onNodeWithText(secondMemo.detail.title).assertIsDisplayed()
+        composeRule.onNodeWithText(firstMemo.detail.title).assertDoesNotExist()
+    }
+
+    @Test
+    fun `TC-fcb2afc5-6566-45ef-98d7-b18802e09d7e 범위를 넓힌 뒤 다른 태그를 선택하거나 그 뒤 처음 태그로 돌아오면 표시 범위가 이 태그만이다`() {
         val detailIdState = mutableStateOf(FIRST_TAG_ID)
         composeRule.setTagDetailScreen(
             viewModel = screenTestViewModel(MutableStateFlow(tagDetailUiState(detail = tagDetail(TAG_TITLE)))),
@@ -538,6 +662,14 @@ class TagDetailScreenMemoTest {
         composeRule.waitForIdle()
 
         composeRule.runOnIdle { detailIdState.value = Arb.kotlinUuid().next() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(DEFAULT_SCOPE_BUTTON_DESCRIPTION).performClick()
+
+        composeRule.onNodeWithText(DEFAULT_SELF_SCOPE_LABEL).assertIsSelected()
+        composeRule.onNodeWithText(DEFAULT_DESCENDANT_SCOPE_LABEL).assertIsNotSelected()
+
+        composeRule.onNodeWithText(DEFAULT_SELF_SCOPE_LABEL).performClick()
+        composeRule.runOnIdle { detailIdState.value = FIRST_TAG_ID }
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(DEFAULT_SCOPE_BUTTON_DESCRIPTION).performClick()
 

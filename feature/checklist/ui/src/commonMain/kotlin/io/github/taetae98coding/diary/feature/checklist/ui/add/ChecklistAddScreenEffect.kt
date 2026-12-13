@@ -25,13 +25,11 @@ internal fun ChecklistAddScreenEffect(
         when (value) {
             is ChecklistAddEffect.AddSucceeded -> {
                 state.clear()
-                state.scrollState.scrollTo(0)
                 state.titleState.requestFocus()
                 coroutineScope.launch { state.snackbarHostState.showImmediate(message = addSucceededMessage) }
             }
 
             is ChecklistAddEffect.TitleBlank -> {
-                state.scrollState.scrollTo(0)
                 state.titleState.requestFocus()
                 coroutineScope.launch { state.snackbarHostState.showImmediate(message = titleBlankMessage) }
             }

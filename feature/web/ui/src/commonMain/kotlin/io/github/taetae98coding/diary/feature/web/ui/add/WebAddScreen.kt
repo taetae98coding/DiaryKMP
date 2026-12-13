@@ -24,6 +24,7 @@ internal fun WebAddScreen(
     addedResultRequestKey: Uuid?,
     initialDetail: WebDetail,
     componentVisibleProvider: () -> WebAddScaffoldComponentVisible,
+    isEntryFocusRequested: Boolean,
     addViewModel: WebAddViewModel,
     tagViewModel: EntityAddTagViewModel,
     modifier: Modifier = Modifier,
@@ -34,7 +35,9 @@ internal fun WebAddScreen(
     val tagPagingItems = tagViewModel.tagPagingData.collectAsLazyPagingItems()
     val selectableTagPagingItems = tagViewModel.selectableTagPagingData.collectAsLazyPagingItems()
 
-    DiaryTitleInputFocusEffect(state = state.titleState)
+    if (isEntryFocusRequested) {
+        DiaryTitleInputFocusEffect(state = state.titleState)
+    }
     TagAddedResultEffect(
         requestKey = tagAddRequestKey,
         onTagAdded = tagViewModel::add,
