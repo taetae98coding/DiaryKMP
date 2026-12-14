@@ -5,7 +5,7 @@
 | 상태 | 열림 |
 | 종류 | 우회 |
 | 기록 | 2026-12-04, updateTechDebt (기존 코드 정리). 규칙을 끈 보류는 7eab4ec70(2026-11-11)에서 도입했고, 2026-12-04 updateTechDebt (커밋 전)에서 규칙을 켜고 이 우회로 바꿨다 |
-| 기준 | detekt 2.0.0-alpha.7, Kotlin 2.5.0(`explicitApi()`), Gradle 9.8.2 |
+| 기준 | detekt 2.0.0-alpha.8, Kotlin 2.5.0(`explicitApi()`), Gradle 9.8.2 |
 | 해소 신호 | detekt 집계 태스크(`detekt`)가 explicit API 모드를 전달받는 릴리스. [detekt/detekt#9063](https://github.com/detekt/detekt/issues/9063)은 `NOT_PLANNED`로 닫혀 있다 |
 
 ## 현상
@@ -38,3 +38,4 @@ detekt가 explicit API 인자를 다른 이름으로 받게 바뀌면 이 우회
 - [detekt/detekt#9063](https://github.com/detekt/detekt/issues/9063) "RedundantVisibilityModifier false positives on "plain" detekt tasks when `explicitApi` is enabled"(2026-07-14 `NOT_PLANNED`로 닫힘, 2026-12-04 확인). 최신 릴리스는 2.0.0-alpha.7(2026-11-29)이다.
 - detekt 2.0.0-alpha.7 소스: `detekt-gradle-plugin/.../plugin/DetektBasePlugin.kt`(소스셋 태스크), `.../plugin/internal/SharedTasks.kt`(컴파일 태스크), `.../invoke/CliArgument.kt`의 `ExplicitApiArgument`(`-Xexplicit-api=<mode>`)
 - 2026-12-04 확인: 규칙을 켜고 우회 없이 `:work:appfunction:detekt`를 돌리면 오탐 201건, 우회를 넣으면 0건. 우회를 넣은 `./gradlew detekt --continue`는 저장소 전체에서 위반 없이 통과했다. private 클래스 멤버에 `internal`을 단 임시 파일로 규칙이 실제 위반을 보고하는 것도 확인했다.
+- 2026-12-14 신호 점검: detekt 2.0.0-alpha.8 릴리스 노트에 집계 태스크의 explicit API 처리 변경이 없고 #9063은 `NOT_PLANNED`로 닫혀 있다. alpha.8에서 우회를 둔 채 `detekt`가 통과하는지는 gate로 확인했다.

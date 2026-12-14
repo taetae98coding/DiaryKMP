@@ -35,17 +35,17 @@ androidxWebkit = "1.18.0" # https://developer.android.com/jetpack/androidx/relea
 androidxWork = "2.12.0" # https://developer.android.com/jetpack/androidx/releases/work?hl=en
 
 buildKonfig = "0.24.1" # https://github.com/yshrsmz/BuildKonfig/releases
-coil = "3.6.3" # https://github.com/coil-kt/coil/releases
+coil = "3.7.0" # https://github.com/coil-kt/coil/releases
 dependencyGuard = "0.5.0" # https://github.com/dropbox/dependency-guard/releases
-detekt = "2.0.0-alpha.7" # https://github.com/detekt/detekt/releases
-firebase = "35.2.0" # https://firebase.google.com/support/release-notes/android
-firebaseIos = "13.2.0" # https://github.com/firebase/firebase-ios-sdk/releases
+detekt = "2.0.0-alpha.8" # https://github.com/detekt/detekt/releases
+firebase = "35.3.0" # https://firebase.google.com/support/release-notes/android
+firebaseIos = "13.3.0" # https://github.com/firebase/firebase-ios-sdk/releases
 firebaseCrashlyticsGradlePlugin = "3.0.8"
 firebasePerformanceGradlePlugin = "2.0.2"
 googleId = "1.2.1" # https://developers.google.com/identity/android-credential-manager/releases?hl=en
 googleIdIos = "10.1.0" # https://github.com/google/GoogleSignIn-iOS/releases
 googleLocation = "21.4.0" # https://developers.google.com/android/guides/releases?hl=en
-googleMap = "9.0.1" # https://github.com/googlemaps/android-maps-compose/releases
+googleMap = "10.0.0" # https://github.com/googlemaps/android-maps-compose/releases
 googleMapIos = "11.4.0" # https://developers.google.com/maps/documentation/ios-sdk/release-notes
 googleMaterial = "1.14.0" # https://github.com/material-components/material-components-android/releases
 googlePlayIntegrity = "1.6.0" # https://developer.android.com/google/play/integrity/reference/com/google/android/play/core/release-notes

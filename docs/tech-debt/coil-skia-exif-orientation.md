@@ -5,7 +5,7 @@
 | 상태 | 열림 |
 | 종류 | 우회 |
 | 기록 | 2026-12-04, updateTechDebt (기존 코드 정리). 도입은 7cef3d15c(2026-09-24) |
-| 기준 | coil 3.6.3, Compose Multiplatform 1.13.0 |
+| 기준 | coil 3.7.0, Compose Multiplatform 1.13.0 |
 | 해소 신호 | coil의 non-Android `SkiaImageDecoder`가 EXIF 방향(`Codec.encodedOrigin`)을 반영하는 릴리스. JVM·iOS용 이슈는 없다(가까운 것: [coil-kt/coil#3388](https://github.com/coil-kt/coil/issues/3388) Wasm 비율 문제, [#3405](https://github.com/coil-kt/coil/pull/3405)) |
 
 ## 현상
@@ -28,3 +28,4 @@ coil의 Android 외 기본 디코더(`coil-core`의 `nonAndroidMain/.../SkiaImag
 - coil `main` 브랜치의 `coil-core/src/nonAndroidMain/kotlin/coil3/decode/SkiaImageDecoder.kt`: `Image.makeFromEncoded(bytes)`만 호출하고 방향 처리가 없다(2026-12-04 확인). 3.6.3이 최신 릴리스다.
 - 커밋 7cef3d15c "fix: Skia 플랫폼에서 EXIF 방향을 반영해 이미지를 표시한다"
 - 2026-12-04 신호 점검: coil 최신 릴리스 3.6.3, `main`의 `SkiaImageDecoder`도 `Image.makeFromEncoded(bytes)`만 부른다.
+- 2026-12-14 신호 점검: coil 3.7.0의 `SkiaImageDecoder`도 `Image.makeFromEncoded(bytes)`만 부르고 방향을 처리하지 않는다. 3.7.0 CHANGELOG에도 EXIF 항목이 없다.

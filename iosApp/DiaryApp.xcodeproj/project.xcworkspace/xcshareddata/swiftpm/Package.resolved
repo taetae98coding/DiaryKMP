@@ -1,5 +1,5 @@
 {
-  "originHash" : "96ab2cb8239dcc6e5c49c814a4bdbe3f2d8afe32919f19370fd30bc49e388c92",
+  "originHash" : "e271d092d429b4eb7ccc5e93fe931b9e6ea02f06a8361363e626b9b2bbf2eb90",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/firebase-ios-sdk.git",
       "state" : {
-        "revision" : "efad2b784dfae43404dc1fcfdf272981b235e71f",
-        "version" : "13.2.0"
+        "revision" : "5ecd830ad336a187db05d245ac33297ba863942a",
+        "version" : "13.3.0"
       }
     },
     {

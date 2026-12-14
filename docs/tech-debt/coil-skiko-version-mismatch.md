@@ -2,11 +2,12 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 상태 | 열림 |
+| 상태 | 해소 |
 | 종류 | 수용한 경고 |
 | 기록 | 2026-12-04, `libUpdate` 브랜치(Compose Multiplatform 1.13.0 업그레이드) |
 | 기준 | Compose Multiplatform 1.13.0(Skiko 0.156.1), coil 3.6.3(Skiko 0.150.1) |
 | 해소 신호 | Compose Multiplatform 1.13의 Skiko(0.156.x)로 빌드한 coil 릴리스 |
+| 해소 | 2026-12-14, libUpdate (커밋 전). coil 3.7.0 |
 
 ## 현상
 
@@ -29,3 +30,4 @@ coil을 올릴 때 `coil-core-jvm` POM의 `skiko-awt` 버전이 카탈로그의 
 - [Compose Multiplatform 1.13.0 릴리스 노트](https://github.com/JetBrains/compose-multiplatform/releases): `Allow excluding libraries from the dependency compatibility check via compose { dependencyCompatibility { } } extension` ([#5694](https://github.com/JetBrains/compose-multiplatform/pull/5694))
 - `io.coil-kt.coil3:coil-core-jvm:3.6.3` POM의 `org.jetbrains.skiko:skiko-awt:0.150.1` 의존(2026-12-04 확인)
 - 2026-12-04 신호 점검: coil 최신 릴리스는 3.6.3이다. coil `main`은 2026-12-02 Compose Multiplatform 1.13.0·Skiko 0.156.1로 올렸으므로([coil-kt/coil#3579](https://github.com/coil-kt/coil/pull/3579)) 그다음 coil 릴리스가 해소 신호다.
+- 2026-12-14 해소: `io.coil-kt.coil3:coil-core-jvm:3.7.0` POM이 `skiko-awt:0.156.1`을 의존해 Compose Multiplatform 1.13.0(`ui-graphics-desktop` POM의 Skiko 0.156.1)과 같다. `configureDependencyCompatibility()`를 지운 뒤 `./gradlew :app:jvm:compileKotlinJvm --no-build-cache --rerun-tasks` 출력에 Skiko 경고가 없었다.

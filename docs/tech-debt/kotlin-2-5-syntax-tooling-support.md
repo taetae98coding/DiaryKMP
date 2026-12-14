@@ -5,8 +5,8 @@
 | 상태 | 열림 |
 | 종류 | 보류 |
 | 기록 | 2026-12-03, `advanced-kotlin-feature` 브랜치(Kotlin 2.5.0 업그레이드) |
-| 기준 | Kotlin 2.5.0, spotless 8.12.0(기본 ktlint 1.8.0), detekt 2.0.0-alpha.7 |
-| 해소 신호 | spotless가 ktlint 2.x를 지원하는 릴리스([diffplug/spotless#3207](https://github.com/diffplug/spotless/pull/3207)), detekt의 Kotlin 2.5 빌드([detekt/detekt#9888](https://github.com/detekt/detekt/pull/9888))와 [detekt/detekt#9744](https://github.com/detekt/detekt/issues/9744) 해결 |
+| 기준 | Kotlin 2.5.0, spotless 8.12.0(기본 ktlint 1.8.0), detekt 2.0.0-alpha.8 |
+| 해소 신호 | spotless가 ktlint 2.x를 지원하는 릴리스([diffplug/spotless#3207](https://github.com/diffplug/spotless/pull/3207)), [detekt/detekt#9744](https://github.com/detekt/detekt/issues/9744) 해결 |
 
 ## 현상
 
@@ -40,3 +40,4 @@
 - [ktlint 2.0.0-ALPHA-5](https://github.com/ktlint/ktlint/releases/tag/2.0.0-ALPHA-5): jar CLI로 두 문법을 위반 없이 파싱하는 것을 확인(2026-12-03)
 - [detekt/detekt#9614](https://github.com/detekt/detekt/issues/9614): 2.4.20을 건너뛰고 2.5.0으로 올린다는 메인테이너 답변
 - 2026-12-04 신호 점검: spotless 최신 8.12.0, diffplug/spotless#3207·#3156 열림, detekt 최신 2.0.0-alpha.7, detekt/detekt#9888·#9744 열림, ktlint 최신 2.0.0-ALPHA-5다.
+- 2026-12-14 신호 점검: ktlint 2.0.0 정식이 나왔지만(group `io.github.ktlint`) spotless 최신 8.12.0은 지원하지 않는다(#3207 열림). detekt 2.0.0-alpha.8이 Kotlin 2.5.0 Analysis API로 빌드됐다(#9888 병합). companion block 오탐 #9744는 열려 있다.

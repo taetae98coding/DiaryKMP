@@ -221,7 +221,7 @@ is MemoDateTime.AllDay -> "${dateRange.start.toDisplayText()} ~ ${dateRange.endI
 
 ## 도구가 파싱하지 못하는 문법
 
-다음 Kotlin 2.5 문법은 컴파일러는 받지만 spotless의 ktlint(1.8.0)와 detekt(2.0.0-alpha.7)가 처리하지 못해 쓰지 않는다. 포맷·정적 분석 단계가 그 파일에서 실패한다.
+다음 Kotlin 2.5 문법은 컴파일러는 받지만 spotless의 ktlint(1.8.0)가 처리하지 못해 쓰지 않는다. 포맷 단계가 그 파일에서 실패한다. detekt는 2.0.0-alpha.8부터 Kotlin 2.5로 분석하지만 companion block에는 오탐([detekt#9744](https://github.com/detekt/detekt/issues/9744))이 남아 있다.
 
 - 이름 기반 구조 분해 `(val sort) ->`. 대신 위 `위치 기반 구조 분해`대로 프로퍼티로 읽는다
 - companion block `companion { }`과 companion 확장. 상수·팩토리만 담은 `companion object`가 옮길 후보다. 확장 멤버를 담은 companion은 컴파일러가 막고(`COMPANION_BLOCK_MEMBER_EXTENSION`), Metro `@Provides`나 `MethodHandles.lookup()`을 쓰는 companion은 옮기지 않는다
