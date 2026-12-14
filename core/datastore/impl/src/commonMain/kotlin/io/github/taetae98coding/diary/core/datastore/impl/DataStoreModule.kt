@@ -20,7 +20,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
-import okio.FileSystem
 import okio.Path.Companion.toPath
 
 @BindingContainer
@@ -113,7 +112,7 @@ private fun <T> createSettingDataStore(
         .Builder(
             storage =
                 OkioStorage(
-                    fileSystem = FileSystem.SYSTEM,
+                    fileSystem = systemFileSystem(),
                     serializer = serializer,
                     producePath = { pathResolver.resolve(name).toPath() },
                 ),

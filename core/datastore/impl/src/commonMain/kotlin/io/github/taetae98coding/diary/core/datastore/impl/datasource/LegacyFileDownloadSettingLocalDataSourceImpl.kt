@@ -7,9 +7,9 @@ import io.github.taetae98coding.diary.core.datastore.api.setting.datasource.Lega
 import io.github.taetae98coding.diary.core.datastore.impl.DataStoreModule
 import io.github.taetae98coding.diary.core.datastore.impl.SettingPathResolver
 import io.github.taetae98coding.diary.core.datastore.impl.di.DiarySettingDispatcher
+import io.github.taetae98coding.diary.core.datastore.impl.systemFileSystem
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import okio.FileSystem
 import okio.Path.Companion.toPath
 
 @Inject
@@ -21,7 +21,7 @@ internal class LegacyFileDownloadSettingLocalDataSourceImpl(
 ) : LegacyFileDownloadSettingLocalDataSource {
     override suspend fun delete() {
         withContext(dispatcher) {
-            FileSystem.SYSTEM.delete(pathResolver.resolve(DataStoreModule.FILE_DOWNLOAD_SETTING_NAME).toPath(), mustExist = false)
+            systemFileSystem().delete(pathResolver.resolve(DataStoreModule.FILE_DOWNLOAD_SETTING_NAME).toPath(), mustExist = false)
         }
     }
 }
