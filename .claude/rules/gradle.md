@@ -22,29 +22,20 @@ paths:
 
 Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니므로 판단 근거로 삼지 않는다. `org.jetbrains.compose.*`, `org.jetbrains.androidx.*`, `androidx.*`는 낮은 버전을 전이로 제공하는 경우가 많다. 예: `compose.ui`가 전이로 주는 `lifecycle-runtime-compose`는 카탈로그보다 낮아 함께 선언한다.
 
-## Gradle과 AGP는 Kotlin에 맞춘다
+## 버전 고르기와 올리기
 
-**Gradle과 Android Gradle Plugin은 쓰고 있는 Kotlin 버전이 [호환 표](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html#version-compatibility)에서 완전히 지원한다고 적은 범위 안에서 고른다.** 각 도구의 최신 안정 버전이 그 범위를 넘으면 올리지 않고, Kotlin을 올릴 때 표의 새 범위 안에서 함께 올린다. Kotlin이나 라이브러리를 올릴 때는 [docs/tech-debt](../../docs/tech-debt/README.md)의 `열림` 항목 중 해소 신호가 그 버전에 해당하는 것이 있는지 함께 확인한다. 범위를 넘겨 쓰면 Kotlin Gradle 플러그인이 아직 맞추지 않은 Gradle·AGP 동작에서 deprecation 경고가 나거나 일부 기능이 동작하지 않을 수 있다. 표의 상한과 major·minor가 같은 패치 버전은 회귀 수정만 담으므로 범위 안으로 보고 그 minor의 최신 패치를 쓴다. 예: Kotlin 2.5.0의 표 상한은 Gradle 9.8.1, AGP 9.4.1이므로 Gradle 9.8.x, AGP 9.4.x의 최신 패치까지 쓰고 Gradle 9.9, AGP 9.5로는 올리지 않는다.
+어떤 버전을 쓸지(Kotlin·Compose Multiplatform 제약, 사전 출시 여부)와 올리는 절차(릴리즈 노트 반영, JDK·Gradle wrapper·iOS SwiftPM 패키지 갱신, tech-debt 확인)는 [dependency-update](../skills/dependency-update/SKILL.md) 스킬이 소유한다. 버전을 바꾸는 작업은 그 스킬로 한다.
 
 ## JDK는 Gradle daemon 기준 하나로 둔다
 
-**JDK 버전은 `gradle/gradle-daemon-jvm.properties`의 `toolchainVersion` 하나로 정하고, 모듈이나 태스크마다 `jvmToolchain`·`javaHome`을 따로 두지 않는다.** 바꿀 때는 파일을 손으로 고치지 않고 `./gradlew updateDaemonJvm --jvm-version=<버전> --jvm-vendor=<배포판>`으로 다시 만든다. 컴파일, JVM 테스트, 데스크톱 앱의 실행과 패키징 런타임이 모두 이 JDK를 쓴다. 지금은 Azul Zulu 25(`--jvm-vendor=AZUL`)다.
+**JDK 버전은 `gradle/gradle-daemon-jvm.properties`의 `toolchainVersion` 하나로 정하고, 모듈이나 태스크마다 `jvmToolchain`·`javaHome`을 따로 두지 않는다.** 컴파일, JVM 테스트, 데스크톱 앱의 실행과 패키징 런타임이 모두 이 JDK를 쓴다. 모듈마다 두면 컴파일 JDK와 런타임 JDK가 갈라진다. 배포판과 버전을 고르고 바꾸는 방법은 [dependency-update](../skills/dependency-update/SKILL.md)가 소유한다.
 
-- 배포판은 `jmods`를 함께 배포하는 것으로 고른다. 데스크톱 패키징이 `includeAllModules = true`로 `jdk.jlink`까지 런타임 이미지에 넣는데, jmods 없이 배포하는 JDK([JEP 493](https://openjdk.org/jeps/493), Temurin 24 이후)의 jlink는 `jdk.jlink`를 새 이미지에 넣지 못해 패키징이 실패한다. 배포판을 바꾸면 압축 파일에 `Contents/Home/jmods/jdk.jlink.jmod`가 있는지 먼저 확인한다.
-
-- 데스크톱 앱의 AOT 캐시(`buildTypes.release.aot`의 `AotPrebuild`)는 JDK 25가 필요하므로 25 아래로 내리지 않는다. Mac App Store 빌드에서 켜지 않는 이유는 [docs/tech-debt](../../docs/tech-debt/desktop-aot-sandbox.md)가 소유한다.
+- 데스크톱 앱의 AOT 캐시를 Mac App Store 빌드에서 켜지 않는 이유는 [docs/tech-debt](../../docs/tech-debt/desktop-aot-sandbox.md)가 소유한다.
 - macOS 바인딩(`library:objc` 등)의 `java.lang.foreign`은 정식 API(`allocateFrom`, `getString`)를 쓴다. 컴파일 JDK와 런타임 JDK가 다르면 컴파일은 통과한 채 실행할 때 `NoSuchMethodError`가 난다.
 
-## Compose Multiplatform이 짝지은 버전
+## Compose Multiplatform 계열 alias
 
-**Compose Multiplatform과 함께 쓰는 라이브러리는 각 저장소의 최신 버전이 아니라, 쓰고 있는 `jetbrainsCompose` 버전의 [GitHub 릴리즈](https://github.com/JetBrains/compose-multiplatform/releases) `Libraries` 표가 짝지은 버전을 쓴다.** 최신 버전은 다음 Compose Multiplatform과 짝일 수 있다. 예: `navigation3` 1.2.0은 Compose Multiplatform 1.13.0-beta와 짝이고, 1.12.2와 짝인 버전은 1.2.0-rc01이다.
-
-- `Coordinates` 열: JetBrains가 멀티플랫폼으로 다시 배포한 라이브러리 버전이다. 대상은 `jetbrainsComposeMaterial3`, `jetbrainsComposeMaterial3Adaptive`, `jetbrainsLifecycle`, `jetbrainsNavigation3`이다.
-- `Based on Jetpack` 열: 같은 계열의 androidx alias 버전이다. 대상은 `androidxComposeUi`, `androidxLifecycle`, `androidxNavigation3`이다. 예: 1.12.2의 UI는 `Coordinates`가 1.12.2, `Based on Jetpack`이 1.12.1이다.
-
-표에 계열이 없는 androidx 아티팩트를 JetBrains 아티팩트와 함께 선언하면, 그 JetBrains 아티팩트의 Maven `.module` 파일이 요구하는 버전에 맞춘다.
-
-두 열의 값이 같아도 의미가 다르므로 별도 alias로 선언한다. 예: `jetbrainsLifecycle`과 `androidxLifecycle`은 둘 다 2.11.0이지만 따로 둔다. 공통 소스에서 `NavDisplay`가 필요하면 KMP variant를 제공하는 `org.jetbrains.androidx.navigation3:navigation3-ui`는 `jetbrainsNavigation3`를, `androidx.navigation3:navigation3-runtime`은 `androidxNavigation3`를 쓴다.
+JetBrains가 다시 배포한 아티팩트와 같은 계열의 androidx 아티팩트는 버전 값이 같아도 별도 alias로 선언한다. 둘은 서로 다른 기준(Compose Multiplatform 릴리즈의 `Coordinates` 열과 `Based on Jetpack` 열)으로 고르므로 다음 업데이트에서 갈라진다. 예: `jetbrainsLifecycle`과 `androidxLifecycle`은 둘 다 2.11.0이지만 따로 둔다. 공통 소스에서 `NavDisplay`가 필요하면 KMP variant를 제공하는 `org.jetbrains.androidx.navigation3:navigation3-ui`는 `jetbrainsNavigation3`를, `androidx.navigation3:navigation3-runtime`은 `androidxNavigation3`를 쓴다. 버전을 고르는 기준은 [dependency-update](../skills/dependency-update/SKILL.md)의 `Compose Multiplatform 짝 버전`이 소유한다.
 
 ## 의존성 baseline
 
@@ -56,15 +47,7 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 
 ## iOS SwiftPM 의존성
 
-`swiftPMDependencies`로 받는 iOS SDK(firebase-ios-sdk, GoogleSignIn-iOS, ios-maps-sdk, SPM-NMapsMap) 버전을 올리면 Gradle과 Xcode가 자동으로 맞추지 않는 파일을 함께 갱신하고 `xcodebuild`로 확인한다. 카탈로그만 올리면 Kotlin 컴파일은 통과한 채 Xcode 빌드만 실패한다.
-
-1. `libs.versions.toml`, firebase는 `iosApp/DiaryApp.xcodeproj/project.pbxproj`의 exactVersion도 바꾼다.
-2. `compileKotlinIosSimulatorArm64`로 `.swiftpm-locks/**`를 다시 만든다.
-3. `iosApp/KotlinMultiplatformLinkedPackage/subpackages/*/Package.swift`를 `.swiftpm-locks/default/swiftImport/subpackages`의 같은 파일로 바꾼다. 읽기 전용 파일이다.
-4. `xcodebuild -resolvePackageDependencies -project iosApp/DiaryApp.xcodeproj`로 `Package.resolved`를 갱신한다.
-5. `xcodebuild`에 실제 구성 이름(`-configuration DevDebug`)과 `-destination 'generic/platform=iOS Simulator'`를 넘겨 빌드한다.
-
-`iosApp/Config/SwiftExportPackage.xcconfig`는 Swift export 버그의 우회다. 지우는 조건과 절차는 [docs/tech-debt](../../docs/tech-debt/swift-export-binary-target-search-path.md)가 소유한다.
+`swiftPMDependencies`의 패키지 버전은 카탈로그 alias로 넘기고(`exact(libs.versions.<alias>.get())`) 모듈에 직접 적지 않는다. 올릴 때 Gradle과 Xcode가 자동으로 맞추지 않는 파일을 함께 갱신하는 절차는 [dependency-update](../skills/dependency-update/ios-swiftpm.md)가 소유한다.
 
 ## Version Catalog 형식
 
@@ -103,13 +86,13 @@ Gradle constraint로만 연결된 artifact는 실제 전이 의존성이 아니�
 [versions]
 kotlin = "2.5.0" # https://github.com/JetBrains/kotlin/releases
 kotlinxCoroutines = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines/releases
-jetbrainsCompose = "1.12.2" # https://github.com/JetBrains/compose-multiplatform/releases
-jetbrainsComposeMaterial3 = "1.12.0-alpha03"
-jetbrainsNavigation3 = "1.2.0-rc01"
-androidGradlePlugin = "9.3.3" # https://developer.android.com/build/releases/gradle-plugin?hl=en
+jetbrainsCompose = "1.13.0" # https://github.com/JetBrains/compose-multiplatform/releases
+jetbrainsComposeMaterial3 = "1.13.0"
+jetbrainsNavigation3 = "1.2.0"
+androidGradlePlugin = "9.5.3" # https://developer.android.com/build/releases/gradle-plugin?hl=en
 androidxActivity = "1.13.0" # https://developer.android.com/jetpack/androidx/releases/activity?hl=en
 androidxNavigation3 = "1.2.0" # https://developer.android.com/jetpack/androidx/releases/navigation3?hl=en
-spotless = "8.11.0" # https://github.com/diffplug/spotless/releases
+spotless = "8.12.0" # https://github.com/diffplug/spotless/releases
 
 [libraries]
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }

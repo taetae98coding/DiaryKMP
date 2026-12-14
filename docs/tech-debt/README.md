@@ -80,6 +80,7 @@
 | [Compose 1.13에서 다이얼로그 입력 칸을 처음 열 때 키보드가 간헐적으로 열리지 않음](compose-dialog-keyboard-intermittent.md) | 보류 | Compose Multiplatform 1.13.0 | 고쳐진 Compose foundation |
 | [iOS 상태 표시줄 누름을 받으려고 Compose 본문마다 대신 받을 스크롤 뷰를 붙임](ios-status-bar-scroll-to-top-mirror.md) | 보류 | Compose Multiplatform 1.13.0 | Compose가 스크롤 영역을 `scrollsToTop` 대상에 올리거나 떠 있는 창을 알려 주는 공개 수단 제공 |
 | [데스크톱 WebDetail에서 웹 페이지 영역과 겹친 스낵바가 웹 페이지에 가려짐](desktop-webview-snackbar-overlap.md) | 보류 | Compose Multiplatform 1.13.0 | Compose Desktop이 `SwingPanel` 위에 Compose 내용을 겹쳐 그리는 수단 제공 |
+| [Style의 크기 속성이 intrinsic 측정에 보고되지 않아 크기를 Modifier로 남김](compose-style-size-intrinsic.md) | 보류 | Compose Multiplatform 1.13.0 | `StyleOuterNode`가 intrinsic 측정을 재정의하는 foundation 릴리스 |
 | [Android 파일 올리기가 고른 파일을 영구 읽기 허락으로 다시 읽음](android-file-upload-reread-copy.md) | 보류 | androidx.work, Android 문서 선택 도구 | 50MB 사본 복사의 시간과 공간이 받아들일 만한지 확인 |
 
 ### 해소

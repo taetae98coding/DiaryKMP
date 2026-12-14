@@ -378,7 +378,7 @@ Robolectric 테스트에서는 `ViewCompat.dispatchApplyWindowInsets`를 `LocalV
 **자체 컴포넌트의 한 노드에 시각 속성이 둘 이상 모이거나 시각 속성이 상태에 따라 달라지면 `Modifier.background`, `clip`, `padding`, `graphicsLayer`, `drawBehind`를 이어 붙이지 않고 `Modifier.styleable { }` 한 블록으로 선언한다.** 실험적 API이므로 파일 상단에 `@file:OptIn(ExperimentalFoundationStyleApi::class)`를 둔다.
 
 - 이 버전에서 쓸 수 있는 속성과 되지 않는 것은 [Compose Styles API 조사](../../docs/reference/compose-styles.md)가 소유한다.
-- 공식 문서는 속성 정의를 디자인 시스템 계층으로 옮기는 재설계가 진행 중이라 [Styles 가이드](https://developer.android.com/develop/ui/compose/styles/styles-vs-modifiers)의 본문을 내렸고, Compose 1.13에서도 실험적 API로 남는다(2026-11 확인). Compose 버전을 올릴 때 API 모양이 바뀌었는지 먼저 확인하고 이 절과 조사 문서를 함께 고친다.
+- 공식 문서는 속성 정의를 디자인 시스템 계층으로 옮기는 재설계가 진행 중이라 [Styles 가이드](https://developer.android.com/develop/ui/compose/styles/styles-vs-modifiers)의 본문을 내렸고, Compose 1.13에서도 실험적 API로 남는다(2026-11 확인).
 
 Style로 옮기는 것은 모양, 배경, 테두리, 안쪽·바깥 여백, 투명도, 변형처럼 그 노드 자신의 보이는 속성이다. 다음은 Modifier로 남긴다.
 
@@ -388,7 +388,7 @@ Style로 옮기는 것은 모양, 배경, 테두리, 안쪽·바깥 여백, 투�
 | `weight`, `align`, `animateItem`, `animatePlacement`, custom `Layout` | 부모 배치 규칙과 배치 전환은 Style 속성이 아니다 |
 | 속성이 하나뿐인 노드의 `clip`, `padding` | Modifier 한 줄이 Style 블록보다 짧다 |
 | `clickable` 앞의 `clip`과 뒤의 `padding` | Style의 `contentPadding`은 뒤에 붙는 Modifier보다 바깥에 적용되어 클릭 영역에서 여백이 빠진다 |
-| `size`, `width`, `height`, `fillMaxWidth`, `fillMaxHeight` 같은 크기 | 이 버전의 Style은 크기를 intrinsic 측정에 보고하지 않아 형제가 좁게 측정된다. 버전을 올릴 때 [Compose Styles API 조사](../../docs/reference/compose-styles.md)의 `다시 볼 것`을 따른다 |
+| `size`, `width`, `height`, `fillMaxWidth`, `fillMaxHeight` 같은 크기 | 이 버전의 Style은 크기를 intrinsic 측정에 보고하지 않아 형제가 좁게 측정된다. 다시 볼 조건은 [tech-debt](../../docs/tech-debt/compose-style-size-intrinsic.md)가 소유한다 |
 | Material 3 컴포넌트의 `colors`, `shape`, `border` 파라미터 | 이 버전의 Material 3는 `style` 파라미터를 받지 않는다 |
 | `Modifier.shadow(elevation)` | Style의 `dropShadow`는 elevation 그림자와 모양이 다르다 |
 

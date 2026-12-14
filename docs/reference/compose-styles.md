@@ -98,16 +98,10 @@ Styles API는 `@ExperimentalFoundationStyleApi`가 붙은 실험적 API다. 별�
 | `DiaryPlaceholder`, `DiaryPickerEmptyBox`, `WebDetailPage`의 `CompositionLocalProvider(LocalContentColor provides ...)` | 글자색 상속이 Material 3 `Text`에 닿지 않는다 |
 | `DiaryPlaceholder`의 아이콘 배경 | 색과 도형이 모두 Material 3 토큰이라 캡처로만 들어가고, 옮겨서 줄어드는 recomposition이 없다 |
 | 누름 영역만 둥글게 자르는 `Modifier.clip(CircleShape)` 한 줄 | 속성이 하나인 노드는 Modifier 한 줄이 Style 블록보다 짧다 |
-| `DiaryColorIndicator`의 크기, `CalendarBarText` 색상 바의 너비와 높이 채움 | 크기 속성이 intrinsic 측정에 보고되지 않는다. Styles API가 의도한 범위에는 크기가 들어가지만 이 버전의 구현이 따라오지 못해 Modifier로 되돌렸다. 아래 `다시 볼 것`을 따른다 |
+| `DiaryColorIndicator`의 크기, `CalendarBarText` 색상 바의 너비와 높이 채움 | 크기 속성이 intrinsic 측정에 보고되지 않는다. Styles API가 의도한 범위에는 크기가 들어가지만 이 버전의 구현이 따라오지 못해 Modifier로 되돌렸다. 다시 볼 조건은 [tech-debt](../tech-debt/compose-style-size-intrinsic.md)가 소유한다 |
 | `CalendarHomeMoveGhost`의 `Modifier.shadow(elevation)` | Material elevation 그림자를 `dropShadow(Shadow)`로 같은 모양으로 옮길 수 없다 |
 | `GoogleMapPinMarker`의 라벨 배경 | Android 전용 지도 마커 비트맵 안에서 그려지는 표현이라 공용 규칙의 대상이 아니다 |
 | `pressed { }`, `hovered { }` 같은 상호작용 상태 표현 | 눌림과 호버 표현은 전부 Material 컴포넌트가 맡고 있다. 자체 컴포넌트에 상호작용 표현이 생기면 그때 `InteractionSource`를 연결해 쓴다 |
-
-## 다시 볼 것
-
-크기 속성의 intrinsic 미보고는 이 버전 구현의 공백이지 Styles API가 의도한 경계가 아니다. 공식 가이드는 Style의 목적에 `individual item sizing`을 넣고 있고, `StyleOuterNode`가 `SizeNode`처럼 intrinsic을 재정의하면 해결되는 문제다.
-
-Styles API 버전을 올릴 때 `Modifier.styleable { size(...) }`를 준 노드를 `Modifier.width(IntrinsicSize.Max)`로 감싸 폭이 그대로 보고되는지 확인한다. 보고되면 Modifier로 남긴 크기를 다시 Style로 옮기고, `이 버전에서 되지 않는 것`의 해당 줄과 [Compose UI 규칙](../../.claude/rules/compose.md)의 `Modifier로 남긴다` 표를 함께 지운다.
 
 ## 참고
 

@@ -26,7 +26,7 @@ Compose Multiplatform 1.13.0이 데스크톱 앱 시작을 빠르게 하는 `aot
 | `AppCdsPrebuild`(JDK 21+) | 패키징 중 학습 실행 | `Unable to create shared archive file .../app.jsa: (Operation not permitted)` |
 | `AppCdsAuto`(JDK 19+) | 사용자가 앱을 끌 때마다 | 같은 오류. 끌 때마다 기록을 시도하다 실패해 `Error occurred during initialization of VM`을 남긴다 |
 
-`AotPrebuild`는 런타임이 JDK 25여야 한다. 이 저장소는 Gradle daemon JDK를 25로 올리고 macOS 바인딩(`library:objc`)의 FFM 호출을 정식 API로 바꿔 이 조건을 맞췄다([gradle.md](../../.claude/rules/gradle.md)의 `JDK는 Gradle daemon 기준 하나로 둔다`).
+`AotPrebuild`는 런타임이 JDK 25여야 한다. 이 저장소는 Gradle daemon JDK를 25로 올리고 macOS 바인딩(`library:objc`)의 FFM 호출을 정식 API로 바꿔 이 조건을 맞췄다([dependency-update](../../.claude/skills/dependency-update/SKILL.md)의 `JDK`).
 
 ## 지금 처리
 
