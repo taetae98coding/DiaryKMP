@@ -41,7 +41,7 @@ private val macProvisioningProfile = providers.gradleProperty("diary.mac.provisi
 private val macRuntimeProvisioningProfile = providers.gradleProperty("diary.mac.runtimeProvisioningProfile")
 private val macAppResourcesDir = layout.buildDirectory.dir("macAppResources")
 private val macPkgResourcesDir = layout.buildDirectory.dir("macPkgResources")
-private val macMinimumSystemVersion = "12.0"
+private val macMinimumSystemVersion = libs.versions.iosDeploymentTarget.get()
 
 // 샌드박스 앱은 번들 밖에 풀어 둔 네이티브 라이브러리를 불러올 수 없으므로, SQLite 드라이버의 라이브러리를 번들 resources로 옮긴다.
 private val prepareMacAppResources =

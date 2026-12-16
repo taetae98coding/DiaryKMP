@@ -6,7 +6,6 @@ import io.github.taetae98coding.diary.library.objc.ObjCRuntime
 import io.github.taetae98coding.diary.library.objc.nsString
 import io.github.taetae98coding.diary.library.objc.release
 import io.github.taetae98coding.diary.library.objc.send
-import io.github.taetae98coding.diary.library.objc.sendBoolean
 import io.github.taetae98coding.diary.library.objc.sendVoid
 import io.github.taetae98coding.diary.library.objc.toSegment
 import java.lang.foreign.Arena
@@ -150,7 +149,7 @@ public object AppKitSharingServicePicker : AppKitSharingMenu {
         }
     }
 
-    // 메뉴가 열린 동안 호출자가 공유를 그만두면 메뉴를 닫는다. close는 macOS 13부터 있어 없으면 사용자가 닫을 때까지 둔다.
+    // 메뉴가 열린 동안 호출자가 공유를 그만두면 메뉴를 닫는다.
     private class PickerSession : AppKitSharingSession {
         @Volatile
         var isClosed: Boolean = false
@@ -162,9 +161,7 @@ public object AppKitSharingServicePicker : AppKitSharingMenu {
 
             ObjCRuntime.performOnMainThread {
                 val picker = picker ?: return@performOnMainThread
-                if (picker.sendBoolean(ObjCRuntime.selector("respondsToSelector:"), ObjCRuntime.selector("close"))) {
-                    picker.sendVoid(ObjCRuntime.selector("close"))
-                }
+                picker.sendVoid(ObjCRuntime.selector("close"))
             }
         }
     }

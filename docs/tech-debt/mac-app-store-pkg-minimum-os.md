@@ -24,16 +24,16 @@ Invalid product archive. The lowest minimum system version in the product defini
 
 `app/jvm/build.gradle.kts`의 처리는 다음과 같다.
 
-- `prepareMacPkgResources`가 `macMinimumSystemVersion`(12.0)을 최소 OS로 담은 `build/macPkgResources/product-def.plist`를 만든다.
+- `prepareMacPkgResources`가 `macMinimumSystemVersion`(iOS 배포 대상과 같은 값, 카탈로그의 `iosDeploymentTarget`)을 최소 OS로 담은 `build/macPkgResources/product-def.plist`를 만든다.
 - App Store 빌드(`-Pdiary.mac.appStore=true`)일 때만 이름이 `Pkg`로 끝나는 `AbstractJPackageTask`의 `freeArgs`에 `--resource-dir`을 더한다.
 - `macOS.minimumSystemVersion`도 같은 `macMinimumSystemVersion`을 쓴다.
 
-2026-12-07에 App Store 메타데이터로 바꾼 앱 이미지로 jpackage pkg를 만들어 비교했다. 기본값은 `<os-version min="12.0"/>`과 `<os-version min="10.11" before="10.12"/>`를 함께 담고, resource 폴더를 넘기면 `12.0`만 담는다.
+2026-12-07에 App Store 메타데이터로 바꾼 앱 이미지로 jpackage pkg를 만들어 비교했다. 기본값은 `<os-version min="12.0"/>`과 `<os-version min="10.11" before="10.12"/>`를 함께 담고, resource 폴더를 넘기면 `12.0`만 담는다(당시 최소 OS 12.0 기준).
 
 ## 해소 방법
 
 1. Compose를 올릴 때 `package*Pkg` 태스크가 만드는 `build/compose/tmp/packageReleasePkg.args.txt`에 `--resource-dir`이 들어가는지 본다.
-2. 들어가면 `prepareMacPkgResources`와 `freeArgs` 설정을 지운다. 그다음 App Store pkg의 `Distribution`에 `12.0`만 남는지 `pkgutil --expand`로 확인하고 이 항목을 `해소`로 바꾼다.
+2. 들어가면 `prepareMacPkgResources`와 `freeArgs` 설정을 지운다. 그다음 App Store pkg의 `Distribution`에 앱의 최소 OS만 남는지 `pkgutil --expand`로 확인하고 이 항목을 `해소`로 바꾼다.
 
 ## 근거
 

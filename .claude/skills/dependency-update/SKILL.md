@@ -25,6 +25,7 @@ python3 .claude/skills/dependency-update/scripts/latest_versions.py --all  # 전
 | --- | --- | --- |
 | Android `compileSdk`·`targetSdk` | `build-logic`의 `BuildLogic.kt` | [Android 플랫폼 릴리스](https://developer.android.com/about/versions?hl=en) |
 | iOS 최소 버전 | 카탈로그의 `iosDeploymentTarget`, `project.pbxproj` | 올리지 않는다. 지원 기기 범위는 제품 판단이므로 사용자가 요청할 때만 바꾼다 |
+| macOS 최소 버전 | 따로 두지 않는다. `app/jvm`이 카탈로그의 `iosDeploymentTarget`을 읽는다 | iOS 최소 버전을 그대로 따른다. iOS 값을 바꾸면 그 버전 미만을 위한 macOS·iOS 분기를 함께 지운다 |
 | Ktor | `settings.gradle.kts`의 `ktorLibs` 카탈로그(`io.ktor:ktor-version-catalog`) | [Ktor 릴리스](https://github.com/ktorio/ktor/releases) |
 | foojay toolchain resolver 플러그인 | `settings.gradle.kts`의 `plugins` 블록 | [foojay-toolchains 릴리스](https://github.com/gradle/foojay-toolchains/releases) |
 
