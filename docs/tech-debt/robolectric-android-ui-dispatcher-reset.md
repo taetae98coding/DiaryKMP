@@ -14,15 +14,15 @@
 
 ## 지금 처리
 
-- 각 모듈 `androidHostTest` 루트 패키지의 `AndroidUiDispatcherTestReset.kt`의 `resetAndroidUiDispatcher()`가 `AndroidUiDispatcher`의 비공개 필드 `lock`·`toRunTrampolined`·`toRunOnFrame`·`scheduledTrampolineDispatch`·`scheduledFrameDispatch`를 리플렉션으로 열어 비운다. 테스트가 `@Before`에서 부른다.
-- 같은 파일이 18개 모듈에 복사되어 있다: `feature/core`, `feature/{calendar,checklist,contact,dday,file,memo,place,playlist,qr,routine,search,setting,tag,timetable,web}/ui`, `compose/tag`, `app/shared`.
+- `:compose:testing`의 `compose/testing/src/androidMain/kotlin/io/github/taetae98coding/diary/compose/testing/AndroidUiDispatcherTestReset.kt`에 있는 `resetAndroidUiDispatcher()`가 `AndroidUiDispatcher`의 비공개 필드 `lock`·`toRunTrampolined`·`toRunOnFrame`·`scheduledTrampolineDispatch`·`scheduledFrameDispatch`를 리플렉션으로 열어 비운다. 테스트가 `@Before`에서 부른다.
+- 선언은 이 파일 하나다. `ComposeTestPrimitivePlugin`이 `:compose:testing`을 적용 모듈의 `androidHostTest`에 넣어 화면 테스트가 이 함수를 부른다.
 - 절차는 [testcode-wave](../../.claude/skills/testcode-wave/SKILL.md)의 Robolectric 화면 테스트 항목이 소유한다.
 
 ## 해소 방법
 
 1. Compose UI나 Robolectric을 올릴 때 `resetAndroidUiDispatcher()`의 본문을 비우고 `testAndroidHostTest`를 전체로 돌려 순서 의존 실패가 사라졌는지 본다. 2026-12-04 현재 버전에서 확인한 결과는 `근거`에 있다.
-2. 사라졌으면 18개 파일과 `@Before` 호출을 지우고 testcode-wave의 해당 항목을 지운다. 이 항목의 상태를 `해소`로 바꾼다.
-3. Compose를 올린 뒤 `NoSuchFieldException`이나 `ClassCastException`이 나면 새 버전의 `AndroidUiDispatcher` 필드를 확인해 18개 파일을 함께 고친다. 파일이 모듈마다 복사되어 있으니 한 곳만 고치지 않는다.
+2. 사라졌으면 그 파일과 `@Before` 호출을 지우고 testcode-wave의 해당 항목을 지운다. 이 항목의 상태를 `해소`로 바꾼다.
+3. Compose를 올린 뒤 `NoSuchFieldException`이나 `ClassCastException`이 나면 새 버전의 `AndroidUiDispatcher` 필드를 확인해 그 파일을 고친다.
 
 ## 근거
 

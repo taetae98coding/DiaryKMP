@@ -11,10 +11,12 @@ paths:
 
 - `core:*`는 저장소·네트워크·플랫폼 기능을 호출할 수 있는 상태로 만들어 주기까지만 한다. DAO, HttpClient, 위치 제공자, FCM 토큰 제공자가 여기 속한다.
   - 예외로, 플랫폼이 메시징 서비스로 전달한 원격 알림을 표시하는 일은 `core:fcm:impl`이 함께 소유한다. 메시지를 받는 서비스(`FcmMessagingService`), 알림 채널(`DailyNotificationChannel`), 표시(`RemoteNotificationPresenter`)가 여기 있다. 서비스가 플랫폼에서 메시지를 받는 즉시 알림을 그려야 하고 domain 계약이나 저장소를 거치지 않기 때문이다. 앱이 작업 진행을 알리는 알림처럼 기기에서 만드는 알림은 그 작업을 소유한 `work:*`에 둔다.
+  - 외부 API는 API 하나에 `core:<이름>-network`의 `api`·`impl` 한 쌍을 두고, 그 계약을 쓰는 `data:*`가 하나뿐이어도 둘로 나눈다. `data:*`가 `api`의 `XxxRemoteDataSource`와 그 계약이 주고받는 타입(엔티티, 실패 예외)만 보아 Ktor를 참조하지 않고 `impl`의 요청·응답 처리를 고쳐도 다시 컴파일되지 않게 하고, API마다 DI 구성과 실패 응답 보고를 그 `impl`의 테스트 그래프(`IpNetworkTestGraph`)로 따로 확인하려는 것이다.
+  - 화면은 데이터 소스와 직접 주고받지 않는다는 [아키텍처 권장사항](https://developer.android.com/topic/architecture/recommendations)의 예외로, `feature:web:ui`의 `androidMain`만 `core:web-cookie:api`의 `WebViewVisitedUrlRegistry`를 주입받아 WebView가 연 주소를 기록한다. `AndroidWebViewCookieDataSource`가 세션 쿠키를 주소마다 읽어 이번 실행에서 연 주소가 필요한데, 이 주소를 ViewModel·UseCase·Repository로 올리면 WebView 콜백 안에서 바로 끝나던 기록이 코루틴으로 넘어가 세션 쿠키를 보관하기 전에 끝났는지를 따로 보장해야 한다. 기록하는 쪽과 읽는 쪽이 같은 인스턴스를 써야 하므로 둘 다 이 계약 타입으로 받고, 받는 class가 Android에만 있으므로 다른 플랫폼에는 구현을 두지 않는다([di.md](di.md)의 `바인딩 선언`). 이 의존은 `projectGuard`가 `feature:web:ui`에만 허용한다([gradle.md](gradle.md)의 `모듈 의존 규칙`).
 - `data:*`는 그 DataSource들을 조합해 domain이 선언한 Repository·Manager 계약을 구현한다. 어떤 종류를 어떤 순서로 주고받는지, 몇 개씩 나눠 보내는지, 커서를 언제 전진시키는지는 data가 소유한다.
 - `work:*`는 백그라운드 작업 하나를 기능 단위로 소유한다. domain 계약 구현, 작업 내용, 그 작업을 플랫폼이 깨우는 수단을 한 모듈에 둔다.
   - 앱 화면을 거치지 않고 OS나 외부 클라이언트가 앱 기능과 데이터를 쓰는 외부 진입 어댑터도 `work:*`가 소유한다. 예약기나 주기 작업이 없어도 여기 둔다. `work:appfunction`(Android AppFunctions 서비스와 `AppFunctionXxx` 타입), `work:mcp`(JVM MCP 서버와 도구), `work:spotlight`(iOS Spotlight 색인)가 여기 속한다. iOS AppIntents는 Swift가 부르는 진입점이므로 `app:ios`가 `XxxAppAction`을 감싼다.
-  - 어댑터들이 함께 쓰는 공용 액션(`XxxAppAction`과 `AppActionXxx` 인자·결과 타입)은 `work:appaction`의 `commonMain`이 소유한다. 이 모듈에는 어댑터의 외부 형식(AppFunctions·KSP, MCP SDK)을 두지 않고, 어댑터 모듈이 `work:appaction`에 의존한다. 반대 방향이나 어댑터끼리의 의존은 두지 않는다.
+  - 어댑터들이 함께 쓰는 공용 액션(`XxxAppAction`과 `AppActionXxx` 인자·결과 타입)은 `work:appaction`의 `commonMain`이 소유한다. 이 모듈에는 어댑터의 외부 형식(AppFunctions·KSP, MCP SDK)을 두지 않고, 어댑터 모듈이 `work:appaction`에 의존한다. work 모듈 사이에서는 `work:appaction`으로 가는 의존만 `projectGuard`가 허용한다([gradle.md](gradle.md)의 `모듈 의존 규칙`).
   - 어댑터는 정책을 다시 구현하지 않는다. 앱 기능은 UseCase나 공용 액션을 불러 실행하고, 어댑터는 외부 형식과 주고받는 인자·결과의 변환만 소유한다. 무엇을 주입할지는 `work의 UseCase 주입`을 따른다.
 
 `work:*` 안에서는 플랫폼 실행 수단(`WorkManager`, `BGTaskScheduler`, 코루틴 타이머)을 플랫폼 소스셋에, 작업 내용과 domain 계약 구현을 `commonMain`에 둔다. 예: `work:sync`의 `SyncWorkImpl`은 `commonMain`에, `SyncWorker`·`AndroidSyncWorkScheduler`는 `androidMain`에 있다.
@@ -80,7 +82,7 @@ Supabase 동기화 요청에 담는 `core:network` 원격 엔티티는 버전을
 
 ## 계층 의존 방향
 
-Repository·Manager 계약은 `domain:*`이 선언하고 `data:*`와 `work:*`가 구현한다. 의존은 `data:* → domain:*`, `work:* → domain:*` 방향이고, `domain:*`은 어떤 `data:*`나 `work:*`도 참조하지 않는다.
+Repository·Manager 계약은 `domain:*`이 선언하고 `data:*`와 `work:*`가 구현한다. 의존은 `data:* → domain:*`, `work:* → domain:*` 방향이다. 모듈 종류마다 의존할 수 있는 모듈은 루트 `build.gradle.kts`의 `projectGuard`가 정하고 막는다([gradle.md](gradle.md)의 `모듈 의존 규칙`).
 
 Android 공식 가이드와 Now in Android는 반대 방향을 권장하지만, 이 저장소는 Clean Architecture의 의존성 역전을 택했으므로 이 항목에서는 `참고 우선순위`보다 이 문서를 우선한다.
 

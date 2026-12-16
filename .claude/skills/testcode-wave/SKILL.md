@@ -20,6 +20,14 @@ argument-hint: "[slug]"
 
 자동화할 수 없는 케이스를 조용히 생략하지 않는다. 해당 케이스 아래에 `작성하지 않는 이유`를 기록하고, 작업 결과에도 미작성 ID를 요약한다. 테스트 실패를 피하려고 기대 결과를 약화하거나 문서와 다른 동작에 맞추지 않는다.
 
+## 테스트를 두는 모듈
+
+테스트는 검증하는 선언이 있는 모듈의 테스트 소스셋에 둔다. 다른 모듈의 테스트가 쓰게 하려고 선언을 `public`으로 열지 않는다([kotlin.md](../../rules/kotlin.md)의 `접근 지정자`).
+
+- 한 케이스가 두 모듈의 동작을 함께 말하면 각 모듈의 테스트가 자기 모듈의 동작을 같은 TC ID로 나눠 확인한다. 예: 체크리스트의 태그 입력에서 연 태그 화면의 배치는 체크리스트 쪽 판정을 `feature:checklist:ui`가, 태그 쪽 판정을 `feature:tag:ui`가 확인한다.
+- TC ID가 없는 구현 계약 테스트는 그 함수가 있는 모듈에 두고 함수를 직접 부른다. 소비자 모듈이 한 줄 래퍼를 거쳐 같은 표본을 검증하지 않는다. 예: `core:model`의 `toPlaceCoordinateText()` 표본은 `core:model`의 `jvmTest`에 있다.
+- `:core:testing`을 받을 수 없는 `core:model`의 테스트는 필요한 값을 `:library:fixture`와 고정 표본으로 만든다. 어느 모듈이 받을 수 있는지는 `테스트 데이터` 절이 가리키는 `projectGuard`가 정한다.
+
 ## 작성 중 확인
 
 테스트를 작성하는 동안에는 바뀐 모듈의 테스트만 돌려 확인한다. 같은 테스트를 `gate`가 다시 확인하고, 저장소 전체 실행은 커밋 직전에 `ship`이 한 번만 맡는다.
@@ -66,6 +74,19 @@ mock 라이브러리는 MockK를 쓴다. 외부 경계와 협력 객체는 MockK
 
 플랫폼이나 라이브러리가 `TestLifecycleOwner`, `TestDispatcher`처럼 상태를 제어하는 공식 테스트 유틸리티를 제공하면 직접 구현하거나 MockK로 흉내 내지 않고 그 유틸리티를 먼저 쓴다.
 
+## 로그 기록
+
+`DiaryLogger`에 남는 오류 보고나 모든 기록을 확인하는 테스트는 `:logger:testing`의 다음 함수로 기록을 모은다. 함수는 MockK mock으로 만든 기록 수단을 `DiaryLogger`에 등록하고, 부른 뒤에 남는 기록이 쌓이는 목록을 돌려준다. 테스트 소스셋에 같은 선언을 복사해 두지 않는다. 사본은 `DiaryLogger`에 기록 수단을 등록하는 방식이 바뀔 때 일부만 고쳐진다.
+
+| 선언 | 모으는 것 |
+| --- | --- |
+| `recordCrashlyticsLog()` | 오류 보고(`CrashlyticsLog`) |
+| `recordDiaryLog()` | 모든 기록. 한 테스트가 여러 종류의 기록을 함께 확인할 때 쓰고 `filterIsInstance`로 종류를 가른다 |
+
+- 쓰는 모듈이 `jvmTest`나 `androidHostTest`에 `:logger:testing`을 직접 선언한다. 네트워크 구현 모듈은 `convention.core.network`가 `jvmTest`에 넣는다. `:logger:testing`이 `logger:crashlytics:api`를 함께 노출하므로 그 소스셋에 `logger:crashlytics:api`를 따로 선언하지 않는다.
+- `:logger:testing`을 어느 모듈이 쓸 수 있는지는 루트 `build.gradle.kts`의 `projectGuard`가 정하고 막는다([gradle.md](../../rules/gradle.md)의 `모듈 의존 규칙`). 받을 수 없는 모듈의 테스트는 기록 수단을 직접 만든다. 예: `logger:core`의 `DiaryLoggerTest`.
+- 함수는 MockK를 쓰므로 `:logger:testing`의 `jvmMain`에 있고 `commonTest`에서는 부를 수 없다.
+
 ## 테스트 데이터
 
 테스트 데이터는 Kotest property의 `Arb`로 항상 임의 생성하고, 검증은 생성된 인스턴스의 필드 값을 참조한다. 값 하나는 `Arb.memo().next()`처럼 꺼내고, 특정 필드만 정해야 하면 `Arb.memo().next().copy(isFinished = false)`처럼 만들어진 인스턴스를 `copy`로 바꾼다.
@@ -77,10 +98,12 @@ mock 라이브러리는 MockK를 쓴다. 외부 경계와 협력 객체는 MockK
 | 모듈 | 두는 것 | 주입 |
 | --- | --- | --- |
 | `:library:fixture` | 라이브러리 타입의 규칙과 Kotest 기본 규칙을 대신하는 규칙. `kotest-property`를 함께 노출한다 | `KotestPrimitivePlugin`이 모든 모듈의 `commonTest`에 주입한다 |
-| `:core:testing` | `:core:model`의 모델 규칙(`Arb.memo()` 등)과 고정 값 헬퍼. `:core:*:api`에 의존하지 않는다 | 쓰는 모듈이 테스트 소스셋에 의존성을 직접 선언한다 |
-| `:core:data-testing` | `:core:*:api`의 local·remote 엔티티 규칙(`Arb.tagLocalEntity()`, `Arb.memoRemoteEntity()` 등)과 모델·엔티티를 짝지은 헬퍼(`contactDetailCaseList()` 등) | 엔티티를 다루는 `:core:*:impl`, `:data:*`, `:work:*`만 테스트 소스셋에 직접 선언한다 |
+| `:core:testing` | `:core:model`의 모델 규칙(`Arb.memo()` 등)과 고정 값 헬퍼, 여러 모듈의 테스트가 함께 쓰는 `PagingData` 준비 코드(`tagPagingDataOf()`, `appendFailingPagingData()`). `paging-common`을 함께 노출한다 | 쓰는 모듈이 테스트 소스셋에 의존성을 직접 선언한다 |
+| `:core:data-testing` | `:core:*:api`의 local·remote 엔티티 규칙(`Arb.tagLocalEntity()`, `Arb.memoRemoteEntity()` 등)과 모델·엔티티를 짝지은 헬퍼(`contactDetailCaseList()` 등), Repository가 돌려준 `PagingData`의 항목을 읽는 `items()` | 엔티티를 다루는 `:core:*:impl`, `:data:*`, `:work:*`가 테스트 소스셋에 직접 선언한다 |
 
-feature·domain·compose·app 테스트는 `:core:data-testing`에 의존하지 않는다. 의존하면 Room·원격 엔티티가 바뀔 때마다 그 테스트까지 다시 컴파일되고, 테스트가 계층 밖의 엔티티를 볼 수 있게 된다. 모델과 엔티티가 같은 값에서 출발해야 하면 계층에 묶이지 않은 값을 `:core:testing`에 두고(`ContactDetailSource`) `:core:data-testing`이 그 값으로 엔티티를 만든다.
+`:core:testing`의 `PagingData` 준비 코드와 `:core:data-testing`의 `items()`도 테스트 소스셋에 같은 선언을 복사해 두지 않는다. 사본은 Paging을 올려 API가 바뀔 때 일부만 고쳐진다.
+
+이 표의 모듈을 어느 모듈이 쓸 수 있는지는 루트 `build.gradle.kts`의 `projectGuard`가 정하고 막는다([gradle.md](../../rules/gradle.md)의 `모듈 의존 규칙`). 모델과 엔티티가 같은 값에서 출발해야 하면 계층에 묶이지 않은 값을 `:core:testing`에 두고(`ContactDetailSource`) `:core:data-testing`이 그 값으로 엔티티를 만든다.
 
 `:library:fixture`가 Kotest 기본 규칙 대신 쓰게 하는 타입은 다음과 같다.
 
@@ -115,6 +138,15 @@ Compose UI 테스트에서 화면에 입력하거나 표시해 글자로 노드�
 
 Compose UI 테스트는 `androidHostTest`에서 Robolectric을 사용해 작성한다.
 
+`:compose:testing`은 여러 모듈의 화면 테스트가 함께 쓰는 다음 선언을 소유하고, `ComposeTestPrimitivePlugin`이 적용 모듈의 `androidHostTest`에 주입한다. 테스트 소스셋에 같은 선언을 복사해 두지 않는다. 사본은 Compose를 올려 `AndroidUiDispatcher`의 비공개 필드 이름이 바뀌거나 `compose:core`의 테스트 태그와 단축키가 바뀔 때 일부만 고쳐진다.
+
+| 선언 | 하는 일 |
+| --- | --- |
+| `resetAndroidUiDispatcher()` | `AndroidUiDispatcher.Main`의 남은 예약 상태를 비운다. 부르는 때는 아래 항목이 정한다 |
+| `refreshableList()` | 당겨서 새로고침 영역 안의 스크롤 목록을 찾는다 |
+| `performAddShortcut()` | 받은 노드에 추가 단축키를 보낸다. 입력만 하므로 결과를 기다려야 하면 이어서 `waitForIdle()`을 부른다 |
+| `TestViewModelFactory` | 화면이 얻는 ViewModel을 바꿔 끼운다. 쓰는 방법은 아래 항목이 정한다 |
+
 - 테스트의 입력 모드는 `ComposeUiTestConfig`의 `inputMode`가 정하고, 기본값은 Touch다(Compose 1.13부터). Tab 이동, Enter, 초점 복귀처럼 하드웨어 키보드 시나리오를 확인하는 클래스는 `createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))`로 만든다. `Instrumentation.setInTouchMode`는 이 설정에 덮여 효과가 없으므로 쓰지 않는다. Touch 시나리오를 Keyboard 모드로 돌리면 새 창이 첫 입력에 초점을 자동으로 주어, 코드가 요청한 초점인지 가릴 수 없다.
 - 이미 그려진 화면에서 나중에 연 다이얼로그의 입력에 다이얼로그 바깥 composition이 요청한 초점은 Robolectric Touch 모드에서 잡히지 않는다. 같은 코드가 에뮬레이터에서는 초점과 키보드를 얻는 것을 확인했으므로(2026-12, 이모지·루틴 양 입력·장소 검색 다이얼로그) 이 경우는 자동화하지 않고, Keyboard 모드로 바꿔 통과시키지 않는다.
 - 상태 홀더의 순수한 상태 전이와 제품 규칙은 생성자로 만든 인스턴스를 사용해 `jvmTest`에서 검증한다.
@@ -124,9 +156,9 @@ Compose UI 테스트는 `androidHostTest`에서 Robolectric을 사용해 작성�
 - 시스템이 앱을 정리한 뒤 복원하는 경우를 `StateRestorationTester`로 흉내 낼 때는, 복원된 화면이 쓸 새 ViewModel(새 화면 객체)을 담는 변수를 snapshot state(`mutableStateOf`)가 아닌 일반 `var`로 두고 `emulateSavedInstanceStateRestore()` 직전에 바꾼다. state로 두면 저장하기 전에 옛 composition이 새 ViewModel로 다시 구성되어, 실제와 달리 불러오기 전 상태에서 저장이 일어난다. 실제로는 옛 화면 상태에서 저장되고 복원된 화면이 새 ViewModel과 새로 전달되는 생명주기 이벤트로 처음부터 구성된다. 화면을 떠났다 다시 들어오는 경우처럼 composition을 바꿔 끼워야 하는 변수는 state로 둔다.
 - `rememberSaveable`만 쓰는 상태는 화면 회전과 시스템이 앱을 정리했다가 다시 만드는 경우가 모두 저장 상태에서 복원되므로, 두 경계를 묶은 케이스를 `emulateSavedInstanceStateRestore()` 한 번으로 확인한다. `retain`이 섞이면 두 경계의 결과가 갈린다. Android는 구성 변경 동안 저장 상태와 retain 값을 함께 보관하므로, 구성 변경은 `LocalRetainedValuesStoreProvider(store = ManagedRetainedValuesStore())`로 감싼 `StateRestorationTester`로, 프로세스 재생성은 감싸지 않은 `StateRestorationTester`로 흉내 낸다(`RequestPermissionEffectTest`).
 - `StateRestorationTester.setContent`에서 최신 상태 홀더를 캡처하고, 상태 변경과 검증은 `runOnIdle`에서 수행한다. 복원 후에는 현재 화면뿐 아니라 스펙이 요구하는 뒤로가기 결과처럼 관찰되는 전환 이력도 검증한다.
-- Pager나 Flow의 결과가 이어서 전달되기를 기다리는 Robolectric 화면 테스트는 테스트마다 시작 전에 `AndroidUiDispatcher.Main`의 남은 예약 상태를 비운다. 조회 결과는 앱 전체가 함께 쓰는 이 디스패처로 화면에 전달되는데, Robolectric은 테스트가 끝날 때 메인 스레드 대기열만 비우고 디스패처는 "이미 예약했다"는 표시와 앞선 테스트가 남긴 작업을 그대로 들고 있어 뒤이은 테스트의 작업을 다시 예약하지 않는다. 비우지 않으면 앞선 테스트에 따라 결과가 전달되지 않아 전체 실행에서만 실패한다. 비우는 함수는 모듈의 `androidHostTest` 루트 패키지에 있는 `AndroidUiDispatcherTestReset.kt`의 `resetAndroidUiDispatcher()`를 `@Before`에서 부르고, 그 파일이 없는 모듈에는 같은 파일을 둔다.
+- Pager나 Flow의 결과가 이어서 전달되기를 기다리는 Robolectric 화면 테스트는 테스트마다 시작 전에 `AndroidUiDispatcher.Main`의 남은 예약 상태를 비운다. 조회 결과는 앱 전체가 함께 쓰는 이 디스패처로 화면에 전달되는데, Robolectric은 테스트가 끝날 때 메인 스레드 대기열만 비우고 디스패처는 "이미 예약했다"는 표시와 앞선 테스트가 남긴 작업을 그대로 들고 있어 뒤이은 테스트의 작업을 다시 예약하지 않는다. 비우지 않으면 앞선 테스트에 따라 결과가 전달되지 않아 전체 실행에서만 실패한다. 비우는 함수는 `:compose:testing`의 `resetAndroidUiDispatcher()`이고 `@Before`에서 부른다.
 - `@GraphicsMode(GraphicsMode.Mode.NATIVE)`로 픽셀을 캡처하는 Robolectric 테스트는 같은 자리에 `@Config(sdk = [36])`을 둔다(클래스에 `@Config`가 있으면 그 안에 `sdk`를 더한다). SDK 37에서는 같은 JVM의 두 번째 창부터 `basicMarquee`의 녹화 레이어가 빈 채로 그려져, 실행 순서에 따라 다른 테스트가 배경색만 캡처한다. 다시 볼 조건은 [docs/tech-debt](../../../docs/tech-debt/robolectric-sdk-37-marquee-capture.md)가 소유한다.
 - `FileProvider`로 파일 URI를 만드는 Robolectric 테스트는 테스트마다 시작 전에 `FileProvider`의 정적 경로 캐시(`sCache`)를 비운다. `FileProvider`는 처음 찾은 폴더 경로를 정적으로 기억하는데, Robolectric은 테스트마다 앱 폴더를 새로 만들어 이전 테스트의 경로가 남는다. 비우지 않으면 새 폴더의 파일이 설정한 경로 밖에 있다고 판단해 URI를 만들지 못한다.
-- ViewModel을 바꿔 끼우는 화면 테스트는 `core:testing`의 `TestViewModelFactory`를 `LocalMetroViewModelFactory`로 제공한다. 전역 상태가 없으므로 테스트 사이에 정리할 것은 없다.
+- ViewModel을 바꿔 끼우는 화면 테스트는 `:compose:testing`의 `TestViewModelFactory`를 `LocalMetroViewModelFactory`로 제공한다. 전역 상태가 없으므로 테스트 사이에 정리할 것은 없다.
 - ViewModel을 얻는 화면은 `setContent` 안에서 `remember`로 만든 새 `ViewModelStoreOwner`를 `LocalViewModelStoreOwner`로 제공한다. 테스트 호스트 Activity의 `ViewModelStore`는 테스트 사이에 유지되므로, 테스트마다 새 소유자를 두지 않으면 이전 테스트의 ViewModel이 재사용된다.
 

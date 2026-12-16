@@ -12,12 +12,15 @@ paths:
 
 ## 화면과 딥링크는 feature ui가 그래프에 기여하고 앱이 모은다
 
-**화면 entry는 `ScreenEntryInstaller`로, 딥링크는 `DeepLinkNavigation`으로 그 화면의 `feature:*:ui`가 `@ContributesIntoSet(AppScope::class, binding = binding<...>())` 클래스로 기여하고, `app:shared`는 `AppDependencies`의 `Set<ScreenEntryInstaller>`·`Set<DeepLinkNavigation>` 생성자 인자로 모으기만 한다([di.md](di.md)).** [Navigation 3 모듈화 가이드](https://developer.android.com/guide/navigation/navigation-3/modularize)가 DI의 Set으로 entry builder와 `DeepLinkMatcher`를 모으는 구성을 Metro 멀티바인딩으로 옮긴 것이다. 새 feature는 앱을 고치지 않고 등록 클래스만 더한다.
+**화면 entry와 화면 키 직렬화 등록은 `ScreenEntryInstaller`로, 딥링크는 `DeepLinkNavigation`으로 그 화면의 `feature:*:ui`가 `@ContributesIntoSet(AppScope::class, binding = binding<...>())` 클래스로 기여하고, `app:shared`는 `AppDependencies`의 `Set<ScreenEntryInstaller>`·`Set<DeepLinkNavigation>` 생성자 인자로 모으기만 한다([di.md](di.md)).** [Navigation 3 모듈화 가이드](https://developer.android.com/guide/navigation/navigation-3/modularize)가 DI의 Set으로 entry builder와 `DeepLinkMatcher`를 모으는 구성을 Metro 멀티바인딩으로 옮긴 것이다. 새 feature의 화면과 딥링크를 등록할 때 `app:shared`의 main 코드는 고치지 않는다. 등록 클래스를 더하고 `app/shared/build.gradle.kts`에 의존을 선언하며, 새 화면 키는 `ScreenNameTest`의 화면 이름 목록에 더한다.
 
+- 등록 클래스는 `install`과 함께 `registerNavKeys`에서 자기 `api`의 `xxxNavKeys()`를 불러 화면 키 직렬화 등록을 기여하고, `AppDependencies`가 그것을 모아 백스택 저장 구성(`navKeySavedStateConfiguration`)을 한 번 만든다. 직렬화 등록을 별도 인터페이스로 나누지 않는다. 나누면 feature가 그 기여 클래스를 통째로 빠뜨려도 컴파일이 통과하지만, 같은 인터페이스의 추상 함수로 두면 구현하지 않은 등록 클래스가 컴파일되지 않는다.
+- 화면 키 하나를 `xxxNavKeys()`의 `subclass` 목록에 빠뜨리는 것은 컴파일이 잡지 못하고, 그 키가 백스택에 있는 채로 상태를 저장할 때 실패한다. 화면 키를 더하면 같은 작업에서 `xxxNavKeys()`에도 더한다.
+- 백스택 저장 구성을 `AppState`까지 넘기는 방법은 [di.md](di.md)의 `앱 루트는 AppDependencies를 받는다`가 소유한다.
 - 백스택처럼 Compose가 소유한 앱 상태는 그래프에 넣지 않고, 앱이 구현한 `ScreenNavigator`를 `install`과 `open`의 인자로 넘긴다. 그래프 scope에 넣으면 구성 변경으로 백스택이 다시 만들어질 때 scope 수명을 따로 맞춰야 한다.
-- 등록을 빠뜨리면 컴파일이 잡지 못하고 그 화면을 열 때 실패하므로, `AppEntryInstallerTest`가 앱과 같은 그래프에서 꺼낸 `AppDependencies`로 저장 가능한 모든 화면 키에 entry가 있는지 확인한다.
+- 화면 키의 entry를 빠뜨리면 컴파일이 잡지 못하고 그 화면을 열 때 실패하므로, `AppEntryInstallerTest`가 앱과 같은 그래프에서 꺼낸 `AppDependencies`로 `registerNavKeys`가 등록한 화면 키마다 entry가 있는지 확인한다. 이 테스트의 키 목록과 entry는 같은 `Set<ScreenEntryInstaller>`에서 나오므로, 등록 클래스가 그래프에 들어오지 않으면(`@ContributesIntoSet`이나 `app/shared/build.gradle.kts`의 `ui` 의존 누락) 키와 entry가 함께 빠져 통과한다. 그 경우는 손으로 적은 화면 이름 목록을 등록된 화면 키와 비교하는 `ScreenNameTest`가 잡는다.
 - 화면의 플랫폼 보조 class(파일 선택기 등)는 등록 클래스가 `XxxFactory`를 생성자로 받아 entry 함수의 인자로 내려보낸다([di.md](di.md)).
-- entry 함수(`fileEntry` 등)는 internal로 두어 앱이 등록을 거치지 않고 부르지 못하게 한다. 여러 feature의 화면을 함께 배치하는 `app:shared` 테스트도 앱과 같은 그래프에서 모은 등록으로 entry를 만든다.
+- entry 함수(`fileEntry` 등)는 internal로 두어 앱이 등록을 거치지 않고 부르지 못하게 한다. 여러 feature의 화면을 함께 배치하는 `app:shared` 테스트도 앱과 같은 그래프에서 모은 등록으로 entry와 백스택 저장 구성을 얻는다.
 - **앱이 내비게이션 바 표시를 정할 때 필요한 화면의 성질은 `ScreenNavKey`의 getter 프로퍼티로 화면 키가 알린다.** 아래 화면 위에 겹쳐 열리는 화면은 `isOverlay`를, 주요 목적지 목록의 상세 영역에 놓이는 화면은 `topLevelListKey`를 override하고, `AppState`는 feature의 화면 키 타입을 분기하지 않고 이 값만 읽는다. backing field를 두면 저장 상태에 함께 직렬화되므로 `screenName`처럼 getter로만 선언한다.
 
 ### 딥링크
@@ -30,6 +33,13 @@ paths:
 - 딥링크로 여는 상세는 화면 키의 `isStandalone = true`로 연다. 목록·상세 배치는 바로 아래 화면이 그 목록인지만 보고 참여를 판정하므로, 표시 없이 열면 목록을 보던 중 들어온 딥링크의 상세가 그 목록의 상세 영역에 놓인다. 화면 안에서 목록 항목을 눌러 여는 경로는 기본값(`false`)을 쓴다.
 
 새 화면에 딥링크를 더할 때는 `ScreenDeepLink` 상수와 ui의 등록 클래스만 바뀐다. `AppState`에 화면별 분기나 `openXxx` 함수를 두지 않는다.
+
+## `feature:*:api`에는 다른 모듈이 화면을 여는 데 필요한 것만 둔다
+
+**`feature:*:api`에는 화면 키, 저장 상태 직렬화 등록 함수(`xxxNavKeys()`), 결과 타입과 결과 키, 여러 feature가 부르는 `navigateToXxx`만 둔다.** [Navigation 3 모듈화 가이드](https://developer.android.com/guide/navigation/navigation-3/modularize)가 `api` 모듈에는 내비게이션 키를, `impl` 모듈에는 entry와 화면 내용을 두라고 한 구분이다. `api`는 다른 feature와 앱이 의존하므로, 화면 내용을 정하는 코드를 두면 그 코드를 고칠 때 의존하는 모듈이 다시 컴파일되고 다른 feature가 남의 배치 정책을 부를 수 있게 된다.
+
+- 백스택에서 어떤 키가 목록·상세의 상세 영역에 놓이는지 판정하는 함수(`isXxxListDetailPane`, `isXxxAddOnDetailPane`, `findXxxDetailPaneListKey`)는 entry의 metadata를 정하는 화면 내용이므로 그 feature의 `ui` 루트 패키지에 `internal`로 둔다(`XxxListDetailPane.kt`).
+- 다른 모듈은 feature의 판정 함수를 부르지 않는다. 앱은 `ScreenNavKey`의 프로퍼티만 읽고, `app:shared`의 테스트는 앱과 같은 그래프에서 모은 entry의 `NavEntry.metadata`에 `ListDetailSceneStrategy.detailPane()`의 키가 있는지로 확인한다(`ShareAddDeepLinkTest`). `topLevelListKey`는 주요 목적지 목록의 상세 영역에 놓이는 화면만 override하므로, 그 밖의 화면이 단독으로 열리는지를 이 값으로 확인하면 단언이 항상 통과한다.
 
 ## 화면 간 결과 전달
 

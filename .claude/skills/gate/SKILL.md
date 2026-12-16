@@ -1,6 +1,6 @@
 ---
 name: gate
-description: 코드나 스펙·디자인·테스트 케이스 문서를 바꾼 작업의 마지막에 반드시 사용하는 검증 게이트다. gate.py가 고른 미검증 파일만 대상으로 규칙 검토와 추적 검토를 서브에이전트에 위임하고, 포맷·detekt·의존성 baseline·바뀐 모듈 테스트를 실행한 뒤 커밋 hook이 확인할 통과 기록을 남긴다.
+description: 코드나 스펙·디자인·테스트 케이스 문서를 바꾼 작업의 마지막에 반드시 사용하는 검증 게이트다. gate.py가 고른 미검증 파일만 대상으로 규칙 검토와 추적 검토를 서브에이전트에 위임하고, 포맷·detekt·의존성 baseline·모듈 의존 규칙·바뀐 모듈 테스트를 실행한 뒤 커밋 hook이 확인할 통과 기록을 남긴다.
 ---
 
 # Gate
@@ -38,11 +38,13 @@ description: 코드나 스펙·디자인·테스트 케이스 문서를 바꾼 �
 | 포맷 (`spotlessApply`) | `.kt`, `.kts`가 바뀌었다 |
 | `detekt` | `.kt`가 바뀐 모듈. `config/detekt/**`나 `build-logic/**`이 바뀌었으면 저장소 전체 |
 | `dependencyGuard` | 버전 카탈로그, `settings.gradle.kts`, `build.gradle.kts`, `build-logic/**`이 바뀌었다 |
+| `projectGuardAggregateCheck` | 버전 카탈로그, `settings.gradle.kts`, `build.gradle.kts`, `build-logic/**`, `projectguard-baseline.yml`이 바뀌었다 |
 | 바뀐 모듈의 테스트 | `.kt`가 바뀐 모듈의 `jvmTest`, `testAndroidHostTest`. 다른 모듈까지 보는 저장소 전체 테스트는 `ship`이 맡는다 |
 | Supabase PL/pgSQL 검사 | `supabase/migrations/**`가 바뀌었다 |
 | TC ID 추적 검사 | 테스트 코드나 `docs/testcase/**`가 바뀌었다 |
 
 - 실패는 이번 변경이 만든 것이면 이 세션에서 고친다. 테스트 실패를 피하려고 기대 결과를 약화하지 않는다.
+- `projectGuardAggregateCheck`의 실패는 [gradle.md](../../rules/gradle.md)의 `모듈 의존 규칙`대로 의존을 빼서 고친다. 실패 메시지가 안내하는 `projectGuardBaseline`은 실행하지 않는다.
 - TC ID 추적 검사의 `duplicate`는 `결과 반영`의 `테스트 케이스 누락·불일치·중복 ID`로, `orphan`과 `missing`은 `테스트 코드 누락·불일치`로 다룬다.
 - Supabase 검사가 기존 함수의 오탐을 보고하면 `supabase/scripts/plpgsql-check.sh`의 제외 조건에 이유와 함께 더한 뒤 사용자에게 알린다.
 - 이번 변경과 관계없어 보이는 테스트가 실패하면 `.claude/skills/ship/test-failure.md`의 `코드를 고치지 않는 재실행`을 따른다.

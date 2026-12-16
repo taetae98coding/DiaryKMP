@@ -39,11 +39,12 @@ Metro 그래프 구성과, 코드가 그래프를 직접 꺼내 써도 되는 �
 
 ## 앱 루트는 `AppDependencies`를 받는다
 
-**`App(dependencies: AppDependencies)`가 화면 트리의 유일한 뿌리다.** `AppDependencies`는 `app:shared`의 `@SingleIn(AppScope::class)` class로, 화면 트리가 쓰는 앱 범위 객체를 생성자로 받는다. `AppDeepLink`, `Set<DeepLinkNavigation>`, `Set<ScreenEntryInstaller>`, 플랫폼 지도 구현(`DiaryMapContentOverride`), ViewModel 팩토리(`MetroViewModelFactory`)가 여기 속한다. `App`은 루트에서 `LocalMetroViewModelFactory`를 한 번 제공한다.
+**`App(dependencies: AppDependencies)`가 화면 트리의 유일한 뿌리다.** `AppDependencies`는 `app:shared`의 `@SingleIn(AppScope::class)` class로, 화면 트리가 쓰는 앱 범위 객체를 생성자로 받는다. `AppDeepLink`, `Set<DeepLinkNavigation>`, `Set<ScreenEntryInstaller>`, 플랫폼 지도 구현(`DiaryMapContentOverride`), ViewModel 팩토리(`MetroViewModelFactory`)가 여기 속한다. `Set<ScreenEntryInstaller>`로는 백스택 저장 구성도 한 번 만들어 둔다([navigation.md](navigation.md)). `App`은 루트에서 `LocalMetroViewModelFactory`를 한 번 제공한다.
 
 - 여러 모듈이 등록하는 구현은 `@ContributesIntoSet(AppScope::class, binding = binding<T>())`로 기여하고 `Set<T>`로 받는다. 순서가 밖으로 드러나는 목록은 받는 쪽이 순서 목록을 소유해 정렬하고 목록에 없는 구현은 실패시킨다(`McpToolRegistry`의 `mcpToolSetOrderList`).
-- 플랫폼마다 다른 구현은 `app:shared`의 플랫폼 소스셋 binding container(`AndroidAppModule`, `IosAppModule`, `JvmAppModule`)가 제공한다. `compose:*` 모듈은 Metro를 모르는 구현 class만 두고, 설정값(`BuildKonfig`)과 `Dispatchers.*`는 제공 함수에서만 참조한다.
-- 플랫폼 진입점은 `AppDependencies`를 `App`에 넘기기만 하고 그 안을 열어 쓰지 않는다.
+- 플랫폼마다 다른 구현은 `app:shared`의 플랫폼 소스셋 binding container(`AndroidAppModule`, `IosAppModule`, `JvmAppModule`)가 제공한다. `compose:*` 모듈은 Metro를 모르는 구현 class만 두고, 설정값(`BuildKonfig`)과 `Dispatchers.*`는 제공 함수에서만 참조한다. 테스트 지원 모듈 `compose:testing`만 예외로 `metrox-viewmodel`을 `api`로 둔다. 화면 테스트가 쓰는 `TestViewModelFactory`가 `MetroViewModelFactory`를 상속하기 때문이다.
+- 플랫폼 진입점은 `AppDependencies`를 `App`에 넘기기만 하고 그 안을 열어 쓰지 않는다. 생성자도 `internal constructor`로 닫아, 그래프가 만든 `@SingleIn(AppScope::class)` 인스턴스만 `App`에 들어가게 한다.
+- `AppState`는 `App`이 `rememberAppState(configuration = dependencies.navKeySavedStateConfiguration)`로 한 번 만들고, `AppScaffold`·`AppNavigation`·Effect는 `appState: AppState`를 기본값 없는 필수 인자로 받는다. [compose.md](compose.md)의 `파라미터 기본값과 선언 순서`는 state 홀더의 기본값을 `rememberXxx()` 호출로 두라고 하지만, 백스택 저장 구성은 `AppDependencies`에서만 얻고 Composable은 그래프를 꺼내 쓰지 않으므로 기본값 식에서 만들 수 없다.
 
 ## Composable이 만드는 플랫폼 보조 class는 팩토리를 주입받는다
 
@@ -83,4 +84,4 @@ Metro 그래프 구성과, 코드가 그래프를 직접 꺼내 써도 되는 �
 
 - 앱 전체 구성을 확인하는 `app:shared` 테스트는 앱과 같은 플랫폼 그래프(`createGraph<JvmAppGraph>()`, `createGraphFactory<AndroidAppGraph.Factory>()`)를 만든다. 가짜가 필요하면 그 테스트 소스셋에 `@DependencyGraph(AppScope::class)` 테스트 그래프를 두고 `@DependencyGraph.Factory`의 `@Provides` 파라미터로 그 바인딩만 바꾼다.
 - 한 모듈의 DI 구성을 확인하는 테스트는 그 모듈 테스트 소스셋에 테스트 그래프(`IpNetworkTestGraph`)를 둔다. 바꿔 끼울 제공 함수가 든 binding container는 `excludes`로 빼고 Factory 파라미터로 넣는다.
-- 화면 테스트는 그래프 없이 `core:testing`의 `TestViewModelFactory`를 `LocalMetroViewModelFactory`로 제공해 ViewModel을 바꿔 끼운다.
+- 화면 테스트는 그래프 없이 `compose:testing`의 `TestViewModelFactory`를 `LocalMetroViewModelFactory`로 제공해 ViewModel을 바꿔 끼운다. 화면 테스트만 쓰는 class라 모든 계층의 테스트가 받는 `core:testing`에 두지 않는다. 두면 `metrox-viewmodel`이 data·domain·work의 테스트 classpath까지 실린다.

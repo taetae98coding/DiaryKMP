@@ -40,6 +40,7 @@ private suspend fun List<Deferred<Unit>>.awaitAllCatching() { ... }
 - 데이터 정책을 domain으로 올리지 않는다. [domain.md](domain.md)의 `sync·fetch·refresh 어휘` 절이 막는 방향으로 계약이 뒤집힌다.
 - 제품 정책과 데이터 계약의 값은 코드에만 두지 않는다. 문서에 없는 값을 발견하면 `spec-wave`로 먼저 적는다.
 - 같은 값을 여러 모듈이 각자 상수로 두지 않는다. 위 표의 한 자리에 두고 가져다 쓴다. 예: 저장소마다 `PAGE_SIZE`를 두지 않고 `data:core`의 `PAGE_SIZE` 하나를 쓴다. 프로필 이미지의 최대 변 길이와 화질은 `core:file:impl`이 아니라 `domain:account`의 `ChangeProfileImageUseCase`가 상수로 두고 Repository 파라미터로 넘긴다.
+- `iosApp/DiaryApp`의 Swift가 Kotlin 상수와 같은 값을 써야 하면 `app:ios`의 object가 프로퍼티로 내보내고 Swift는 그것을 읽는다(`DiaryDeepLink.notificationDataKey`, `DiaryFileUpload`). Swift에 값을 다시 적으면 두 값이 어긋나도 컴파일이 통과한다. Kotlin을 링크하지 않는 `iosApp/DiaryShare`만 값을 다시 적고, 같아야 하는 대상을 곁에 주석으로 남긴다.
 - Preview와 테스트의 예시 값은 대상이 아니다.
 
 ## 상속 대신 합성
@@ -78,6 +79,12 @@ internal class AccountTagQrLocalDataSourceImplTest :
 `@OptIn(...)`은 클래스나 함수에 선언하지 않고, 해당 API를 사용하는 파일 상단에 `@file:OptIn(...)`으로 선언한다.
 
 ## 접근 지정자
+
+**다른 모듈이 쓰는 선언만 `public`으로 두고 나머지는 `internal`이나 `private`으로 둔다.** explicit API 모드에서 `public`은 그 선언을 모듈의 공개 표면에 넣겠다는 뜻이다. 모듈 밖에서 쓰지 않는 `public`은 다른 모듈이 그 구현을 부를 수 있게 열어 두고, 고칠 때 소비자 모듈까지 다시 컴파일하게 한다([Android 모듈화 가이드](https://developer.android.com/topic/modularization/patterns)의 `Expose as little as possible`).
+
+- 새 선언은 `internal`로 시작하고 다른 모듈이 쓰게 될 때 `public`으로 올린다. 모듈 밖의 마지막 사용처가 사라지면 같은 작업에서 `internal`로 내리고, 사용처가 하나도 남지 않으면 지운다.
+- 내릴 수 있는지는 이름이 아니라 패키지와 수신자 타입으로 사용처를 찾아 판단한다. 같은 이름의 overload가 여러 모듈에 있다(`toLocal`·`toDomain`, `filterBySearchQuery`, `toCardText`). `iosApp`의 Swift가 쓰는지, 그 선언을 본문에서 부르는 `public inline` 함수가 있는지, 다른 public 선언의 시그니처에 나오는지도 함께 확인한다.
+- 같은 모듈의 테스트 소스셋은 `internal`을 볼 수 있으므로 테스트 때문에 `public`으로 두지 않는다. 다른 모듈의 테스트가 그 선언을 쓰고 있으면, 그 테스트가 확인하려는 것을 선언이 있는 모듈의 테스트로 옮긴다.
 
 explicit API 모드가 요구하지 않는 접근 지정자는 선언하지 않는다.
 

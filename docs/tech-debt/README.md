@@ -58,7 +58,7 @@
 | --- | --- | --- | --- |
 | [Swift export가 binaryTarget xcframework를 찾지 못함](swift-export-binary-target-search-path.md) | 우회 | Kotlin 2.5.0 | [KT-91226](https://youtrack.jetbrains.com/issue/KT-91226) 해결 |
 | [Kotlin 2.5 문법을 포맷·정적 분석 도구가 파싱하지 못함](kotlin-2-5-syntax-tooling-support.md) | 보류 | spotless 8.12.0(ktlint 1.8.0), detekt 2.0.0-alpha.8 | spotless의 ktlint 2.x 지원, detekt의 companion block 오탐 수정 |
-| [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.5.3, androidx.baselineprofile 1.5.0 | 각 플러그인의 새 버전 |
+| [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.5.3, androidx.baselineprofile 1.5.0, Kotlin 2.5.0 | 각 플러그인의 새 버전, `compose:testing`의 테스트나 타깃 추가 |
 | [데스크톱 AOT·AppCDS가 Mac App Store 샌드박스 빌드에서 동작하지 않음](desktop-aot-sandbox.md) | 보류 | Compose Multiplatform 1.13.0 | Compose 플러그인이 샌드박스 서명 전 학습 실행이나 번들 밖 아카이브 위치를 지원 |
 | [App Store pkg의 최소 OS를 앱과 맞추려고 jpackage에 resource 폴더를 직접 넘김](mac-app-store-pkg-minimum-os.md) | 우회 | Compose Multiplatform 1.13.0 | Compose가 pkg 단계에도 `--resource-dir`을 넘김 |
 | [Guava가 참조하는 j2objc 주석이 없어 R8 경고를 끔](guava-j2objc-annotations-r8.md) | 수용한 경고 | Guava 33.2.1(CameraX 1.7.0 전이), AGP 9.5.3 | Guava Android 변형이 j2objc-annotations를 다시 포함 |
@@ -81,6 +81,9 @@
 | [데스크톱 WebDetail에서 웹 페이지 영역과 겹친 스낵바가 웹 페이지에 가려짐](desktop-webview-snackbar-overlap.md) | 보류 | Compose Multiplatform 1.13.0 | Compose Desktop이 `SwingPanel` 위에 Compose 내용을 겹쳐 그리는 수단 제공 |
 | [Style의 크기 속성이 intrinsic 측정에 보고되지 않아 크기를 Modifier로 남김](compose-style-size-intrinsic.md) | 보류 | Compose Multiplatform 1.13.0 | `StyleOuterNode`가 intrinsic 측정을 재정의하는 foundation 릴리스 |
 | [Android 파일 올리기가 고른 파일을 영구 읽기 허락으로 다시 읽음](android-file-upload-reread-copy.md) | 보류 | androidx.work, Android 문서 선택 도구 | 50MB 사본 복사의 시간과 공간이 받아들일 만한지 확인 |
+| [ProjectGuard가 main·test와 직접·전이 의존을 구분하지 못해 규칙으로 옮기지 못한 금지가 있음](project-guard-main-test-transitive.md) | 보류 | ProjectGuard 1.0.0-rc03 | 구성별 규칙이나 직접 의존만 보는 옵션을 지원하는 릴리스 |
+| [ProjectGuard가 경로를 앞부분 일치로만 비교해 모듈 종류를 경로에서 계산함](project-guard-prefix-matching.md) | 우회 | ProjectGuard 1.0.0-rc03 | 경계가 있는 경로 매칭을 지원하는 릴리스 |
+| [ProjectGuard가 Gradle 내부 API와 AGP 8.13.2에 기대어 루트의 AGP alias를 유지함](project-guard-gradle-agp-compat.md) | 우회 | ProjectGuard 1.0.0-rc03, Gradle 9.8.2, AGP 9.5.3 | Gradle 9·AGP 9를 지원한다고 밝힌 안정 릴리스. Gradle·AGP를 올릴 때마다 재확인 |
 
 ### 해소
 

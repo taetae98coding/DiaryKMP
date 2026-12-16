@@ -20,6 +20,7 @@
 
 - 실패한 태스크 경로
 - 실패한 테스트와 핵심 오류, 간헐 실패 판정 결과
+- `dependencyGuard`가 보고한 baseline 차이, `projectGuardAggregateCheck`가 보고한 `Module`·`Match`·`Reason`
 - class 파일 이름 검사가 보고한 파일
 
-사용자가 고치라고 하면 작업 iterator로 돌아가 고친다. 테스트 이름이 길어 class 파일 이름 검사에 걸렸으면 `$` 앞의 클래스와 그 뒤의 테스트 이름으로 테스트를 찾아, TC ID는 그대로 두고 설명을 줄인다.
+사용자가 고치라고 하면 작업 iterator로 돌아가 고친다. 테스트 이름이 길어 class 파일 이름 검사에 걸렸으면 `$` 앞의 클래스와 그 뒤의 테스트 이름으로 테스트를 찾아, TC ID는 그대로 두고 설명을 줄인다. `dependencyGuard`와 `projectGuardAggregateCheck`의 실패는 [gradle.md](../../rules/gradle.md)의 `의존성 baseline`과 `모듈 의존 규칙`대로 고친다.

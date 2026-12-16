@@ -149,6 +149,10 @@ ViewModel의 `Flow<XxxEffect>`를 받는 방향은 `UI Effect 수집`을 따른�
 
 **`compose:*`는 `core:model`의 모델을 받아 그리고, `domain:*`에서는 표시 값을 계산하는 순수 함수만 쓴다.** UseCase와 Repository는 주입받지 않고, 조회하거나 저장한 결과는 `feature:*`의 ViewModel이 만들어 파라미터로 넘긴다. 같은 계산을 화면과 다른 진입점이 함께 써야 하므로 계산은 domain이 소유하고 컴포넌트는 그 함수를 부르기만 한다. 예: `DDayCard`의 `DDayDetail.count(today)`, `MusicCard`의 `toYoutubeVideoThumbnailOrNull()`, `RoutineCardText`의 `progress`·`achievementRate`·`hasCycleProgress`.
 
+## 공용 컴포넌트의 상태만 다루는 Effect의 자리
+
+**`compose:*`의 상태 홀더만 인자로 받고 feature의 타입(ViewModel, 화면 키)을 쓰지 않는 Effect는 그 상태 홀더가 있는 `compose:*` 모듈에 둔다.** `feature:core`에 두면 그 Effect 하나 때문에 `feature:core`가 해당 `compose:*`를 `api`로 넘기게 되어, 그 컴포넌트를 쓰지 않는 feature까지 그 모듈을 보게 된다. 예: `RoutineListState`의 `today`가 바뀔 때 호출자에게 알리는 `UpdateRoutineTodayEffect`는 `compose:routine`에 있다.
+
 ## ViewModel 파라미터 이름
 
 Screen 컴포저블이 받는 ViewModel 파라미터의 이름은 개수에 따라 정한다.
@@ -449,13 +453,13 @@ Row(
 
 ## 아이콘은 Material Symbols Rounded를 Kotlin `ImageVector`로 옮긴다
 
-**아이콘은 [Google Fonts의 Material Symbols](https://fonts.google.com/icons)에서 `Rounded` 스타일로 내려받은 Android XML을 `compose:icon`의 `DiaryIcons.<PascalCase 이름>` Kotlin 파일로 옮겨 두고, `compose:icon`의 아이콘 컴포저블이 감싼다(`ArrowBack.kt`와 `NavigateUpIcon`이 기준 구현이다).** `compose:icon`은 Preview에 쓰는 `compose:theme`에만 의존하고 `compose:core`에는 의존하지 않는다. 컴포넌트를 고칠 때 아이콘을 다시 컴파일하지 않게 하기 위해서다. Material Icons 라이브러리(`material-icons-core`, `material-icons-extended`)는 [더 이상 유지되지 않으므로](https://developer.android.com/develop/ui/compose/graphics/images/material) 의존하지 않는다. `composeResources/drawable`에 두지 않는다. 리소스는 실행 중에 XML을 읽어 파싱하고, 웹에서는 비동기로 읽혀 첫 프레임에 아이콘이 빌 수 있다.
+**아이콘은 [Google Fonts의 Material Symbols](https://fonts.google.com/icons)에서 `Rounded` 스타일로 내려받은 Android XML을 `compose:icon`의 `DiaryIcons.<PascalCase 이름>` Kotlin 파일로 옮겨 두고, `compose:icon`의 아이콘 컴포저블이 감싼다(`ArrowBack.kt`와 `NavigateUpIcon`이 기준 구현이다).** `compose:icon`은 Preview에 쓰는 `compose:theme`에만 의존하고 `compose:core`에는 의존하지 않는다. 컴포넌트를 고칠 때 아이콘을 다시 컴파일하지 않게 하기 위해서다. Material Icons 라이브러리(`material-icons-core`, `material-icons-extended`)는 [더 이상 유지되지 않아](https://developer.android.com/develop/ui/compose/graphics/images/material) `projectGuard`가 의존을 막는다([gradle.md](gradle.md)의 `모듈 의존 규칙`). `composeResources/drawable`에 두지 않는다. 리소스는 실행 중에 XML을 읽어 파싱하고, 웹에서는 비동기로 읽혀 첫 프레임에 아이콘이 빌 수 있다.
 
 - 스타일은 `Rounded`, 나머지 축은 기본값(Weight 400, Grade 0, Optical size 24)으로 둔 XML을 받는다. 파일과 프로퍼티 이름은 옛 Material Icons 이름(`clear`, `place`, `error_outline`)이 아니라 Material Symbols의 현재 이름(`close`, `location_on`, `error`)을 PascalCase로 쓴다(`location_on` → `DiaryIcons.LocationOn`, `LocationOn.kt`).
 - Fill 축은 기본값 0으로 둔다. 선택·활성 상태를 채운 모양으로 구분하는 짝의 채운 쪽(즐겨찾기 별)과 채운 도형 자체가 뜻인 아이콘(swipe 자리표시 원)만 Fill 1을 쓰고, 이름 끝에 `Fill`을 붙인다(`Star`와 `StarFill`).
 - XML의 `width`·`height`·`viewport*`·`autoMirrored`는 `ImageVector.Builder` 인자로, `pathData`는 `path { moveTo(...) }` DSL 호출로 옮긴다. 실행 중에 문자열을 파싱하지 않도록 `addPathNodes`나 `PathParser`를 쓰지 않는다. `fillColor`는 `Icon`이 tint로 덮어쓰므로 `SolidColor(Color.Black)`로 둔다. XML은 옮긴 뒤 저장소에 남기지 않는다.
 - 벡터는 처음 읽을 때 한 번만 만들도록 `by lazy`로 선언한다.
-- 화면과 컴포넌트는 `compose:icon`의 `XxxIcon` 컴포저블을 쓴다. `DiaryIcons`의 아이콘은 기본으로 `internal`로 두어 `compose:icon` 안에서만 쓰인다. 다른 모듈이 벡터 자체를 넘겨야 할 때만(예: iOS `UITab`이 `UIImage`를 요구하는 탭 아이콘, 상단 바 액션과 떠 있는 버튼 메뉴 항목처럼 iOS가 SwiftUI로 그리려고 `ImageVector`를 받는 컴포넌트에 화면이 넘기는 아이콘) 그 프로퍼티를 `public`으로 둔다. 아이콘 컴포저블은 쓰는 화면이나 컴포넌트가 생길 때 만들고, 벡터로만 넘겨지는 아이콘에는 두지 않는다. 컴포저블 이름은 화면이 부르는 뜻으로 짓고, 심벌과 뜻이 같으면 심벌 이름을 그대로 쓴다(`SearchIcon`), 다르면 뜻을 쓴다(`arrow_back`을 감싸는 `NavigateUpIcon`).
+- 화면과 컴포넌트는 `compose:icon`의 `XxxIcon` 컴포저블을 쓴다. `DiaryIcons`의 아이콘은 기본으로 `internal`로 두어 `compose:icon` 안에서만 쓰인다. 다른 모듈이 벡터 자체를 넘겨야 할 때만(예: iOS `UITab`이 `UIImage`를 요구하는 탭 아이콘, 상단 바 액션과 떠 있는 버튼 메뉴 항목처럼 iOS가 SwiftUI로 그리려고 `ImageVector`를 받는 컴포넌트에 화면이 넘기는 아이콘) 그 프로퍼티를 `public`으로 둔다. 아이콘 컴포저블은 쓰는 화면이나 컴포넌트가 생길 때 만들고, 벡터로만 넘겨지는 아이콘에는 두지 않는다. 마지막 사용처가 사라진 아이콘 컴포저블은 같은 작업에서 지우고, 벡터는 다른 사용처가 있으면 남긴다. 컴포저블 이름은 화면이 부르는 뜻으로 짓고, 심벌과 뜻이 같으면 심벌 이름을 그대로 쓴다(`SearchIcon`), 다르면 뜻을 쓴다(`arrow_back`을 감싸는 `NavigateUpIcon`).
 - Google, Apple처럼 브랜드 가이드가 모양과 색을 정하는 로고는 Material Symbols가 아니므로 각 `XxxIcon` 파일 안에서 `ImageVector.Builder`로 직접 그린다.
 
 ## 수정 가능 판단은 다듬은 값으로 비교한다

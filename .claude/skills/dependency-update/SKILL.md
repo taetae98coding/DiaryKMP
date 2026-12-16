@@ -25,6 +25,8 @@ python3 .claude/skills/dependency-update/scripts/latest_versions.py --all  # 전
 | --- | --- | --- |
 | Android `compileSdk`·`targetSdk` | `build-logic`의 `BuildLogic.kt` | [Android 플랫폼 릴리스](https://developer.android.com/about/versions?hl=en) |
 | iOS 최소 버전 | 카탈로그의 `iosDeploymentTarget`, `project.pbxproj` | 올리지 않는다. 지원 기기 범위는 제품 판단이므로 사용자가 요청할 때만 바꾼다 |
+| Ktor | `settings.gradle.kts`의 `ktorLibs` 카탈로그(`io.ktor:ktor-version-catalog`) | [Ktor 릴리스](https://github.com/ktorio/ktor/releases) |
+| foojay toolchain resolver 플러그인 | `settings.gradle.kts`의 `plugins` 블록 | [foojay-toolchains 릴리스](https://github.com/gradle/foojay-toolchains/releases) |
 
 `조회 실패`가 나오면 카탈로그 줄의 URL 주석을 열어 확인한다.
 

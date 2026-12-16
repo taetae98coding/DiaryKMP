@@ -20,10 +20,11 @@
 사용법
   gate.py status           지금 상태와 다음에 할 일을 출력한다.
   gate.py plan             포맷을 적용한 뒤(spotlessApply) 검토 대상과 실행할 정적 검사를 출력한다.
-  gate.py check            미검증 파일에 해당하는 정적 검사를 실행한다. 포맷, detekt, 의존성 baseline, 바뀐 모듈의 테스트,
-                           Supabase PL/pgSQL 검사, TC ID 추적 검사.
+  gate.py check            미검증 파일에 해당하는 정적 검사를 실행한다. 포맷, detekt, 의존성 baseline, 모듈 의존 규칙,
+                           바뀐 모듈의 테스트, Supabase PL/pgSQL 검사, TC ID 추적 검사.
   gate.py record verify    check가 지금 상태에서 통과했을 때만 verify 통과를 기록한다. 검토 반영까지 끝난 뒤 실행한다.
-  gate.py test             verify가 통과한 상태에서 저장소 전체 테스트와 class 파일 이름 검사를 실행하고, 통과하면 기록한다.
+  gate.py test             verify가 통과한 상태에서 저장소 전체 테스트, 의존성 baseline, 모듈 의존 규칙, class 파일 이름 검사를
+                           실행하고, 통과하면 기록한다.
   gate.py tasks <태스크>…  미검증 .kt 파일이 속한 모듈의 Gradle 태스크 경로를 출력한다. 예: gate.py tasks jvmTest testAndroidHostTest
   gate.py guard-commit     커밋 hook용. 검증이 필요한 미커밋 변경이 있는데 verify나 test 기록이 맞지 않으면 이유를 출력하고 1로 끝난다.
 """
@@ -44,15 +45,17 @@ CHUNK = 200
 # 검증이 필요 없는 경로. 하네스, CI 설정, 사이트, 그리고 스펙·디자인·테스트 케이스가 아닌 문서다.
 HARNESS = re.compile(r"^(\.claude/|\.github/|site/)|^CLAUDE\.md$")
 PRODUCT_DOC = re.compile(r"^docs/(spec|design|testcase)/")
-# 저장소 전체 테스트의 입력이 아닌 경로. 여기에 없는 경로는 테스트 입력으로 본다.
-TEST_EXCLUDE = re.compile(r"^(docs|site|supabase|iosApp|config/detekt|\.github|\.claude)/|^app/[^/]+/dependencies/|\.md$")
+# test가 실행하는 검사의 입력이 아닌 경로. 여기에 없는 경로는 테스트 입력으로 본다.
+TEST_EXCLUDE = re.compile(r"^(docs|site|supabase|iosApp|config/detekt|\.github|\.claude)/|\.md$")
 TEST_SOURCE = re.compile(r"/src/[A-Za-z]*[Tt]est[A-Za-z]*/")
 RULE_REVIEW = re.compile(r"\.kts?$|^supabase/(migrations|functions)/")
 DEPENDENCY_INPUT = re.compile(r"^(gradle/libs\.versions\.toml|settings\.gradle\.kts|build-logic/.*|(.*/)?build\.gradle\.kts)$")
+PROJECT_GUARD_BASELINE = "projectguard-baseline.yml"
 DETEKT_ALL = re.compile(r"^(config/detekt|build-logic)/")
 TC_ID = re.compile(r"TC-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 TEST_TASK_SOURCE_SET = {"jvmTest": "jvmTest", "testAndroidHostTest": "androidHostTest"}
-FAILURE_LINE = re.compile(r" FAILED$|^e: |^FAILURE:|What went wrong|^> .*[Ff]ailed|^\S+ - .* at .*\.kt:\d+")
+# 뒤의 네 갈래는 ProjectGuard다. 위반마다 나오는 모듈·의존·이유 줄과 위반 수, 루트 build.gradle.kts가 내는 baseline·대상 경로 오류를 고른다.
+FAILURE_LINE = re.compile(r" FAILED$|^e: |^FAILURE:|What went wrong|^> .*[Ff]ailed|^\S+ - .* at .*\.kt:\d+|^\s*(Module|Match) -> |^\s*Reason: |Found \d+ fatal match|^(> )?projectGuard ")
 
 
 def git(*args: str, env: dict | None = None, check: bool = True) -> str:
@@ -204,6 +207,8 @@ def gradle_plan(stale: list[str]) -> dict[str, list[str]]:
         plan["detekt"] = tasks
     if any(DEPENDENCY_INPUT.match(path) for path in stale):
         plan["의존성 baseline"] = ["dependencyGuard"]
+    if any(DEPENDENCY_INPUT.match(path) or path == PROJECT_GUARD_BASELINE for path in stale):
+        plan["모듈 의존 규칙"] = ["projectGuardAggregateCheck"]
     if tasks := module_tasks(stale, "jvmTest") + module_tasks(stale, "testAndroidHostTest"):
         plan["바뀐 모듈의 테스트"] = tasks
     return plan
@@ -406,8 +411,8 @@ def command_test() -> int:
     if snapshot.test_passed(state):
         print("건너뜀: 마지막 통과 뒤 테스트 입력이 바뀌지 않았다.")
         return 0
-    ok, log = run_logged("test", ["./gradlew", "jvmTest", "testAndroidHostTest", "--continue", "--console=plain"])
-    passed = report("저장소 전체 테스트 (jvmTest, testAndroidHostTest)", ok, log)
+    ok, log = run_logged("test", ["./gradlew", "jvmTest", "testAndroidHostTest", "dependencyGuard", "projectGuardAggregateCheck", "--continue", "--console=plain"])
+    passed = report("저장소 전체 테스트 + 의존성 baseline + 모듈 의존 규칙 (jvmTest, testAndroidHostTest, dependencyGuard, projectGuardAggregateCheck)", ok, log)
     ok, log = run_logged("class-file-name", [".claude/skills/ship/scripts/check-class-file-name.py"])
     passed &= report("class 파일 이름 검사", ok, log)
     if not passed:

@@ -50,7 +50,7 @@ argument-hint: "[commit|rebase|merge|all] [대상 브랜치]"
 .claude/scripts/gate.py test
 ```
 
-저장소 전체 유닛 테스트(`jvmTest`, `testAndroidHostTest`)와 class 파일 이름 검사를 실행한다. `gate` 스킬은 바뀐 모듈의 테스트만 돌리므로, 한 모듈의 변경이 그 모듈을 쓰는 다른 모듈을 깨뜨렸는지와 새 base 위에서 컴파일되는지는 여기서 확인한다. 오래 걸리므로 백그라운드로 실행하고 완료 알림을 기다리며, 다른 Gradle 명령과 겹쳐 실행하지 않는다.
+저장소 전체 유닛 테스트(`jvmTest`, `testAndroidHostTest`), 의존성 baseline(`dependencyGuard`), 모듈 의존 규칙(`projectGuardAggregateCheck`), class 파일 이름 검사를 실행한다. `gate` 스킬은 바뀐 모듈의 테스트와 바뀐 파일에 해당하는 검사만 돌리므로, 한 모듈의 변경이 그 모듈을 쓰는 다른 모듈을 깨뜨렸는지와 새 base 위에서 컴파일되는지는 여기서 확인한다. 대상 브랜치의 규칙이나 버전과 이 브랜치의 의존이 합쳐졌을 때만 생기는 baseline 불일치와 모듈 의존 위반도 build 파일의 내용이 그대로라 `gate`가 다시 검사하지 않으므로 여기서 확인한다. 오래 걸리므로 백그라운드로 실행하고 완료 알림을 기다리며, 다른 Gradle 명령과 겹쳐 실행하지 않는다.
 
 | 출력 | 다음 |
 | --- | --- |
