@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import io.github.taetae98coding.diary.compose.core.interop.nativeViewInputOverlay
 import io.github.taetae98coding.diary.compose.map.provider.DiaryMapProviderSelector
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ComponentPreview
@@ -24,7 +25,8 @@ internal fun DiaryMapOverlayLayout(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
-                    .padding(DiaryTheme.dimens.componentSpacing),
+                    .padding(DiaryTheme.dimens.componentSpacing)
+                    .nativeViewInputOverlay(),
         )
     }
 }

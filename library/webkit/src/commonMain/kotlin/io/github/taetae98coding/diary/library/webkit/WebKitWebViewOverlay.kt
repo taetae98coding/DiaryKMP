@@ -28,10 +28,11 @@ public var SemanticsPropertyReceiver.webKitWebViewOverlayId: Uuid by WebKitWebVi
 
 /**
  * 창의 Compose 레이어(Dialog·Popup)마다 semantics 루트가 하나씩 생기고, 나중에 열린 레이어가 뒤에 온다.
- * 맨 위 레이어의 semantics 트리에 [overlayId]를 단 노드가 없으면 웹뷰보다 위에 레이어가 열린 것이므로 웹뷰를 감춘다.
+ * 맨 위 레이어의 semantics 트리에 [overlayId]를 단 노드가 없으면 웹뷰보다 위에 레이어가 열린 것이므로, 웹뷰가 마우스 입력을 받지 않게 해
+ * 그 레이어가 입력을 받게 한다.
  * 웹뷰를 두는 SwingPanel의 semantics에 [webKitWebViewOverlayId]로 같은 값을 달아야 한다.
  */
-public suspend fun WebKitWebViewPanel.hideWhileCoveredByOverlay(overlayId: Uuid) {
+public suspend fun WebKitWebViewPanel.ignoreInputWhileCoveredByOverlay(overlayId: Uuid) {
     composeDesktopEntryPointFlow()
         .flatMapLatest { entryPoint ->
             if (entryPoint == null) {

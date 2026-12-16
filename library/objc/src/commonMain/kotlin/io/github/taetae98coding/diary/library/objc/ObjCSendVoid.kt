@@ -12,6 +12,8 @@ private val msgSendIdIdReturnVoid =
     ObjCRuntime.msgSendHandle(FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS))
 private val msgSendBooleanReturnVoid =
     ObjCRuntime.msgSendHandle(FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_BOOLEAN))
+private val msgSendDoubleReturnVoid =
+    ObjCRuntime.msgSendHandle(FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_DOUBLE))
 private val msgSendIdIdIdReturnVoid =
     ObjCRuntime.msgSendHandle(
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
@@ -62,6 +64,13 @@ public fun MemorySegment.sendVoid(
     argument: Boolean,
 ) {
     msgSendBooleanReturnVoid.invoke(this, selector, argument)
+}
+
+public fun MemorySegment.sendVoidDouble(
+    selector: MemorySegment,
+    argument: Double,
+) {
+    msgSendDoubleReturnVoid.invoke(this, selector, argument)
 }
 
 public fun MemorySegment.sendVoid(

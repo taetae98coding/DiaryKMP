@@ -27,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.math.absoluteValue
 
 @RunWith(RobolectricTestRunner::class)
 class DiaryMapOverlayLayoutTest {
@@ -34,7 +35,7 @@ class DiaryMapOverlayLayoutTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `TC-fe283bf5-5baf-4313-83d8-bd22352e4ab4 겹쳐 표시하는 배치에서 전환 컨트롤로 제공자를 선택한다`() {
+    fun `TC-fe283bf5-5baf-4313-83d8-bd22352e4ab4 지도 위 전환 컨트롤로 제공자를 선택한다`() {
         setDiaryMapOverlayLayout()
 
         composeRule.onNodeWithText(DEFAULT_GOOGLE_LABEL).performClick()
@@ -44,7 +45,7 @@ class DiaryMapOverlayLayoutTest {
     }
 
     @Test
-    fun `지도가 영역 전체를 채우고 전환 컨트롤이 그 위에 겹쳐 표시된다`() {
+    fun `TC-efd37f6d-3995-4458-a194-024402f8162c 지도가 영역을 채우고 전환 컨트롤이 위쪽 가운데에 겹친다`() {
         setDiaryMapOverlayLayout()
 
         val layoutBounds = composeRule.onNodeWithTag(LAYOUT_TEST_TAG).getUnclippedBoundsInRoot()
@@ -57,7 +58,10 @@ class DiaryMapOverlayLayoutTest {
         mapBounds.bottom shouldBe layoutBounds.bottom
 
         selectorBounds.top shouldBeGreaterThan mapBounds.top
-        selectorBounds.bottom shouldBeLessThan mapBounds.bottom
+        selectorBounds.bottom shouldBeLessThan (mapBounds.top + mapBounds.bottom) / 2
+        selectorBounds.left shouldBeGreaterThan mapBounds.left
+        selectorBounds.right shouldBeLessThan mapBounds.right
+        ((selectorBounds.left + selectorBounds.right) / 2 - (mapBounds.left + mapBounds.right) / 2).value.absoluteValue shouldBeLessThan 1F
     }
 
     private fun setDiaryMapOverlayLayout() {

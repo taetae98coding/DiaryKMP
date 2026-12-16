@@ -8,11 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.semantics.semantics
+import io.github.taetae98coding.diary.compose.core.interop.rememberNativeViewInputTarget
 import io.github.taetae98coding.diary.compose.map.DiaryMapCoordinate
 import io.github.taetae98coding.diary.compose.map.DiaryMapState
 import io.github.taetae98coding.diary.compose.map.rememberDiaryMapState
+import io.github.taetae98coding.diary.library.webkit.WebKitInputOverlay
 import io.github.taetae98coding.diary.library.webkit.WebKitWebViewPanel
-import io.github.taetae98coding.diary.library.webkit.hideWhileCoveredByOverlay
+import io.github.taetae98coding.diary.library.webkit.ignoreInputWhileCoveredByOverlay
 import io.github.taetae98coding.diary.library.webkit.webKitWebViewOverlayId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.uuid.Uuid
@@ -40,9 +42,10 @@ internal fun MapWebView(
         return
     }
 
+    val inputTarget = rememberNativeViewInputTarget()
     val webViewPanel =
-        remember(html, page) {
-            WebKitWebViewPanel().apply {
+        remember(html, page, inputTarget) {
+            WebKitWebViewPanel(inputOverlay = WebKitInputOverlay(inputTarget::contains)).apply {
                 if (page == null) {
                     loadHtml(html = html, baseUrl = baseUrl)
                 } else {
@@ -78,11 +81,14 @@ internal fun MapWebView(
     val overlayId = remember(webViewPanel) { Uuid.random() }
 
     LaunchedEffect(webViewPanel, overlayId) {
-        webViewPanel.hideWhileCoveredByOverlay(overlayId = overlayId)
+        webViewPanel.ignoreInputWhileCoveredByOverlay(overlayId = overlayId)
     }
 
     SwingPanel(
         factory = { webViewPanel },
-        modifier = modifier.semantics { webKitWebViewOverlayId = overlayId },
+        modifier =
+            modifier
+                .then(inputTarget.modifier)
+                .semantics { webKitWebViewOverlayId = overlayId },
     )
 }

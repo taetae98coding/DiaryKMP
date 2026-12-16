@@ -23,27 +23,40 @@ import javax.swing.SwingUtilities
  *
  * [shouldCancelNavigation]을 넘기면 웹뷰가 주소로 이동하기 전마다 AppKit 메인 스레드에서 그 주소로 부르고,
  * `true`를 돌려준 이동은 취소한다. 넘기지 않으면 모든 이동을 웹뷰의 기본 동작에 맡긴다.
+ * [inputOverlay]를 넘기면 그 영역 안의 마우스 입력은 웹뷰가 받지 않고 위에 그린 Compose가 받는다.
  */
 public class WebKitWebViewPanel(
     shouldCancelNavigation: ((url: String) -> Boolean)? = null,
+    inputOverlay: WebKitInputOverlay? = null,
 ) : JPanel() {
     private val ipcMessages = ConcurrentLinkedQueue<String>()
-    private val bridge = WebKitWebViewBridge(onIpcMessage = ipcMessages::add, shouldCancelNavigation = shouldCancelNavigation)
+    private val inputRoute = WebKitInputRoute(inputOverlay = inputOverlay)
+    private val bridge =
+        WebKitWebViewBridge(
+            onIpcMessage = ipcMessages::add,
+            shouldCancelNavigation = shouldCancelNavigation,
+            inputRoute = inputRoute,
+        )
 
     private var isComponentHidden: Boolean = false
         set(value) {
             field = value
-            updateWebViewHidden()
+            bridge.perform { target -> target.sendVoid(ObjCRuntime.selector("setHidden:"), value) }
         }
 
     /**
-     * 웹뷰는 창에 직접 붙은 네이티브 뷰라 Compose가 그리는 다이얼로그·팝업 위에 항상 떠 있다.
-     * 웹뷰보다 위에 Compose 레이어가 열려 있는 동안 호출자가 `true`로 두면 웹뷰를 감춰 그 레이어가 보이게 한다.
+     * 웹뷰보다 위에 Compose 레이어가 열려 있는 동안 호출자가 `true`로 두면 웹뷰가 입력을 받지 않아 그 레이어가 입력을 받는다.
      */
     public var isCoveredByOverlay: Boolean = false
         set(value) {
             field = value
-            updateWebViewHidden()
+            bridge.perform { target ->
+                inputRoute.isCovered = value
+
+                if (value) {
+                    WebKitInputPassThrough.resignFirstResponder(target)
+                }
+            }
         }
 
     init {
@@ -156,12 +169,9 @@ public class WebKitWebViewPanel(
                 contentHeight = rootPane.height,
             )
 
-        bridge.perform { target -> target.sendVoid(ObjCRuntime.selector("setFrame:"), frame) }
-    }
-
-    private fun updateWebViewHidden() {
-        val isHidden = isComponentHidden || isCoveredByOverlay
-
-        bridge.perform { target -> target.sendVoid(ObjCRuntime.selector("setHidden:"), isHidden) }
+        bridge.perform { target ->
+            target.sendVoid(ObjCRuntime.selector("setFrame:"), frame)
+            inputRoute.frame = frame
+        }
     }
 }

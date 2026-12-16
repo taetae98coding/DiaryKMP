@@ -11,6 +11,7 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.taetae98coding.diary.app.shared.App
 import io.github.taetae98coding.diary.app.shared.initializer.StartupInitializer
 import io.github.taetae98coding.diary.app.shared.web.saveWebLoginOnExit
+import io.github.taetae98coding.diary.compose.core.interop.ProvideNativeViewInputOverlays
 import kotlinx.coroutines.delay
 import java.awt.Dimension
 import kotlin.system.exitProcess
@@ -31,8 +32,7 @@ private const val AOT_TRAINING_RUN_PROPERTY = "compose.aot.training-run"
 private val AOT_TRAINING_RUN_DURATION = 10.seconds
 
 internal fun main() {
-    // SwingPanel은 기본적으로 Compose 위에 그려져 지도 자리의 패널이 다이얼로그를 가린다.
-    // 블렌딩을 켜야 지도 웹뷰를 감춘 동안 그 자리 위에 Compose 레이어가 보인다.
+    // 끄면 Compose 아래에 붙인 웹뷰 자리가 가려지거나 웹뷰 위의 다이얼로그·팝업이 보이지 않는다.
     System.setProperty("compose.interop.blending", "true")
     val graph = StartupInitializer.initialize(isDebug = true)
 
@@ -44,7 +44,9 @@ internal fun main() {
         ) {
             window.minimumSize = Dimension(MIN_WIDTH, MIN_HEIGHT)
 
-            App(dependencies = graph.appDependencies)
+            ProvideNativeViewInputOverlays {
+                App(dependencies = graph.appDependencies)
+            }
         }
 
         if (System.getProperty(AOT_TRAINING_RUN_PROPERTY).toBoolean()) {

@@ -6,6 +6,7 @@ import io.github.taetae98coding.diary.library.objc.nsString
 import io.github.taetae98coding.diary.library.objc.release
 import io.github.taetae98coding.diary.library.objc.send
 import io.github.taetae98coding.diary.library.objc.sendVoid
+import io.github.taetae98coding.diary.library.objc.sendVoidDouble
 import java.lang.foreign.MemorySegment
 
 private const val IPC_HANDLER_NAME = "ipc"
@@ -15,6 +16,9 @@ private const val IPC_BRIDGE_SCRIPT =
     "window.ipc = { postMessage: (message) => window.webkit.messageHandlers.$IPC_HANDLER_NAME.postMessage(message) };"
 
 private const val INJECTION_TIME_AT_DOCUMENT_START = 0L
+
+// Skia 레이어의 zPosition은 기본값 0이다.
+private const val BELOW_COMPOSE_Z_POSITION = -1.0
 
 internal class WebKitLoadCommand(
     val apply: (MemorySegment) -> Unit,
@@ -28,6 +32,7 @@ internal class WebKitLoadCommand(
 internal class WebKitWebViewBridge(
     private val onIpcMessage: (String) -> Unit,
     private val shouldCancelNavigation: ((url: String) -> Boolean)?,
+    private val inputRoute: WebKitInputRoute,
 ) {
     private var webView: MemorySegment? = null
     private var messageHandler: WebKitScriptMessageHandler? = null
@@ -103,7 +108,7 @@ internal class WebKitWebViewBridge(
         userScript.release()
 
         val webView =
-            webKitClass("WKWebView")
+            WebKitInputPassThrough.webViewClass
                 .send(ObjCRuntime.selector("alloc"))
                 .send(ObjCRuntime.selector("initWithFrame:configuration:"), AppKitRect.ZERO, configuration)
 
@@ -116,6 +121,8 @@ internal class WebKitWebViewBridge(
         val contentView = MemorySegment.ofAddress(nsWindowHandle).send(ObjCRuntime.selector("contentView"))
 
         contentView.sendVoid(ObjCRuntime.selector("addSubview:"), webView)
+        placeBelowCompose(webView)
+        WebKitInputPassThrough.register(webView = webView, route = inputRoute)
 
         this.webView = webView
         this.messageHandler = messageHandler
@@ -131,6 +138,12 @@ internal class WebKitWebViewBridge(
         }
     }
 
+    // Skia 레이어는 contentView 레이어의 형제 sublayer이므로 zPosition만 낮추면 그 아래에 놓인다.
+    private fun placeBelowCompose(webView: MemorySegment) {
+        webView.sendVoid(ObjCRuntime.selector("setWantsLayer:"), true)
+        webView.send(ObjCRuntime.selector("layer")).sendVoidDouble(ObjCRuntime.selector("setZPosition:"), BELOW_COMPOSE_Z_POSITION)
+    }
+
     private fun detachWebView() {
         val webView = this.webView ?: return
 
@@ -142,6 +155,7 @@ internal class WebKitWebViewBridge(
 
         contentController.sendVoid(ObjCRuntime.selector("removeScriptMessageHandlerForName:"), nsString(IPC_HANDLER_NAME))
         webView.sendVoid(ObjCRuntime.selector("setNavigationDelegate:"), MemorySegment.NULL)
+        WebKitInputPassThrough.dispose(webView)
         webView.sendVoid(ObjCRuntime.selector("removeFromSuperview"))
         webView.release()
 

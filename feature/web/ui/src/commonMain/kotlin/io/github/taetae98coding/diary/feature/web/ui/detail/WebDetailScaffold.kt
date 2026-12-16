@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import io.github.taetae98coding.diary.compose.core.interop.nativeViewInputOverlay
 import io.github.taetae98coding.diary.compose.core.layout.isCompactWidth
 import io.github.taetae98coding.diary.compose.core.scaffold.DiaryScaffoldDefaults
 import io.github.taetae98coding.diary.compose.core.shortcut.addShortcut
@@ -76,7 +77,12 @@ internal fun WebDetailScaffold(
                 uiStateProvider = uiStateProvider,
             )
         },
-        snackbarHost = { SnackbarHost(hostState = formState.snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = formState.snackbarHostState,
+                modifier = Modifier.nativeViewInputOverlay(),
+            )
+        },
         contentWindowInsets = DiaryScaffoldDefaults.contentWindowInsets,
     ) { paddingValues ->
         WebDetailScaffoldContent(

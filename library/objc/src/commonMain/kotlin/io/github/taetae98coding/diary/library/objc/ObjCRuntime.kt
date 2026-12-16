@@ -28,6 +28,12 @@ public object ObjCRuntime {
             ValueLayout.JAVA_DOUBLE.withName("height"),
         )
 
+    public val cgPointLayout: MemoryLayout =
+        MemoryLayout.structLayout(
+            ValueLayout.JAVA_DOUBLE.withName("x"),
+            ValueLayout.JAVA_DOUBLE.withName("y"),
+        )
+
     private val linker = Linker.nativeLinker()
     private val objc = SymbolLookup.libraryLookup("/usr/lib/libobjc.A.dylib", Arena.global())
 
@@ -49,6 +55,8 @@ public object ObjCRuntime {
                 ValueLayout.ADDRESS,
             ),
         )
+    private val classGetMethodImplementation =
+        downcall("class_getMethodImplementation", FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS))
     private val objcRegisterClassPair = downcall("objc_registerClassPair", FunctionDescriptor.ofVoid(ValueLayout.ADDRESS))
     private val autoreleasePoolPush = downcall("objc_autoreleasePoolPush", FunctionDescriptor.of(ValueLayout.ADDRESS))
     private val autoreleasePoolPop = downcall("objc_autoreleasePoolPop", FunctionDescriptor.ofVoid(ValueLayout.ADDRESS))
@@ -169,6 +177,16 @@ public object ObjCRuntime {
 
         return objcClass
     }
+
+    /**
+     * [objcClass]가 [selector]에 쓰는 구현 함수를 [descriptor] 모양으로 부르는 핸들.
+     * 하위 클래스가 덮어쓴 메서드에서 부모의 구현을 부를 때 쓴다.
+     */
+    public fun methodImplementationHandle(
+        objcClass: MemorySegment,
+        selector: MemorySegment,
+        descriptor: FunctionDescriptor,
+    ): MethodHandle = linker.downcallHandle(classGetMethodImplementation.invoke(objcClass, selector) as MemorySegment, descriptor)
 
     public fun upcallStub(
         handle: MethodHandle,

@@ -14,9 +14,11 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
+import io.github.taetae98coding.diary.compose.core.interop.rememberNativeViewInputTarget
 import io.github.taetae98coding.diary.core.model.web.WebPage
+import io.github.taetae98coding.diary.library.webkit.WebKitInputOverlay
 import io.github.taetae98coding.diary.library.webkit.WebKitWebViewPanel
-import io.github.taetae98coding.diary.library.webkit.hideWhileCoveredByOverlay
+import io.github.taetae98coding.diary.library.webkit.ignoreInputWhileCoveredByOverlay
 import io.github.taetae98coding.diary.library.webkit.webKitWebViewOverlayId
 import javax.swing.SwingUtilities
 import kotlin.uuid.Uuid
@@ -59,8 +61,9 @@ private fun WebKitWebView(
     update: (WebKitWebViewPanel) -> Unit,
 ) {
     val latestOnOtherAppUrl by rememberUpdatedState(onOtherAppUrl)
+    val inputTarget = rememberNativeViewInputTarget()
     val webViewPanel =
-        remember {
+        remember(inputTarget) {
             WebKitWebViewPanel(
                 shouldCancelNavigation = { url ->
                     val isOtherAppUrl = url.opensInOtherApp()
@@ -72,18 +75,20 @@ private fun WebKitWebView(
 
                     isOtherAppUrl
                 },
+                inputOverlay = WebKitInputOverlay(inputTarget::contains),
             )
         }
     val overlayId = remember(webViewPanel) { Uuid.random() }
 
     LaunchedEffect(webViewPanel, overlayId) {
-        webViewPanel.hideWhileCoveredByOverlay(overlayId = overlayId)
+        webViewPanel.ignoreInputWhileCoveredByOverlay(overlayId = overlayId)
     }
 
     SwingPanel(
         factory = { webViewPanel },
         modifier =
             modifier
+                .then(inputTarget.modifier)
                 .testTag(WEB_VIEW_TEST_TAG)
                 .semantics { webKitWebViewOverlayId = overlayId },
         update = update,

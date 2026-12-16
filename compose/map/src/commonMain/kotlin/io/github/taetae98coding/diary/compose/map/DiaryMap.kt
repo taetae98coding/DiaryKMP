@@ -19,30 +19,18 @@ public fun DiaryMap(
 ) {
     val dispatchSpotClick = rememberDispatch(callback = onSpotClick)
     val dispatchPinClick = rememberDispatch(callback = onPinClick)
-    val map: @Composable () -> Unit = {
-        DiaryMapContent(
-            state = state,
-            modifier = Modifier.fillMaxSize(),
-            onSpotClick = dispatchSpotClick,
-            onPinClick = dispatchPinClick,
-        )
-    }
-
-    when (diaryMapLayout) {
-        DiaryMapLayout.OVERLAY ->
-            DiaryMapOverlayLayout(
+    DiaryMapOverlayLayout(
+        state = state,
+        modifier = modifier,
+        map = {
+            DiaryMapContent(
                 state = state,
-                modifier = modifier,
-                map = map,
+                modifier = Modifier.fillMaxSize(),
+                onSpotClick = dispatchSpotClick,
+                onPinClick = dispatchPinClick,
             )
-
-        DiaryMapLayout.CARD ->
-            DiaryMapCardLayout(
-                state = state,
-                modifier = modifier,
-                map = map,
-            )
-    }
+        },
+    )
 }
 
 /**

@@ -2,10 +2,11 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 상태 | 열림 |
+| 상태 | 해소 |
 | 종류 | 보류 |
 | 기록 | 2026-12-07, taetae98coding/g2-memo-place |
 | 기준 | Compose Multiplatform 1.13.0 |
+| 해소 | 2026-12-16, mapOverlay. 웹뷰를 Compose 아래에 그려 스낵바가 보인다. 남은 입력 문제는 [데스크톱 웹뷰를 Compose 아래에 그리고 입력 대상만 따로 고름](desktop-webview-below-compose.md)이 이어받는다 |
 | 해소 신호 | Compose Desktop이 `SwingPanel` 위에 같은 창의 Compose 내용을 겹쳐 그리는 수단(가벼운 합성 계층이나 interop 배치 순서 지정)을 정식으로 제공 |
 
 ## 현상
@@ -18,7 +19,7 @@
 
 대응하지 않는다. 코드와 스펙은 바꾸지 않는다.
 
-- 감춤 판정: `library/webkit/src/commonMain/kotlin/io/github/taetae98coding/diary/library/webkit/WebKitWebViewOverlay.kt`의 `hideWhileCoveredByOverlay`. 창의 맨 위 semantics 레이어만 본다.
+- 감춤 판정: `library/webkit/src/commonMain/kotlin/io/github/taetae98coding/diary/library/webkit/WebKitWebViewOverlay.kt`의 `hideWhileCoveredByOverlay`(지금은 `ignoreInputWhileCoveredByOverlay`). 창의 맨 위 semantics 레이어만 본다.
 - 웹 표시 수단 배치: `feature/web/ui/src/jvmMain/kotlin/io/github/taetae98coding/diary/feature/web/ui/detail/page/JvmWebViewContent.kt`
 
 스낵바를 웹 페이지 영역 밖으로 옮기는 안과, 스낵바가 보이는 동안 웹 페이지를 감추는 안을 검토했다. 둘 다 데스크톱 한 플랫폼의 표시 제약 때문에 모든 플랫폼의 배치나 동작을 바꾸게 되므로, 툴킷이 겹쳐 그리기를 지원할 때까지 미룬다.

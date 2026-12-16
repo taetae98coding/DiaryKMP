@@ -286,6 +286,17 @@ Screen이 만든 인스턴스는 파라미터로 내려보낸다. 요청과 조�
 
 **`WKWebView.navigationDelegate`처럼 네이티브 뷰가 대리 객체를 약하게 참조하면, 뷰를 쓰는 동안 Kotlin 쪽 소유자가 대리 객체를 붙잡아 둔다.** 컴포저블은 `remember`로(`rememberOtherAppUrlNavigationDelegate`), 뷰를 감싼 클래스는 뷰를 떼어 낼 때까지 필드로(`WebKitWebViewBridge`) 둔다. 붙잡지 않으면 대리 객체가 먼저 해제되어 콜백이 오지 않는다. 이 이유는 여기에만 적고 호출부에 주석으로 반복하지 않는다.
 
+### 데스크톱 웹뷰는 Compose 아래에 그리고 입력만 Compose로 넘긴다
+
+**데스크톱(macOS)의 WKWebView는 창의 contentView에 붙이고 레이어를 Compose(Skia) 레이어 아래에 둔다(`WebKitWebViewBridge.placeBelowCompose`).** 그대로 두면 나중에 붙은 웹뷰가 Compose 위에 그려져 같은 창의 다이얼로그·팝업·스낵바를 가린다. `compose.interop.blending`을 켜 두어야 Compose가 `SwingPanel` 자리를 투명하게 비워 그 자리로 웹뷰가 보인다(`JvmApp`).
+
+**AppKit은 그리기 순서가 아니라 뷰 계층으로 마우스 입력의 대상을 정하므로, 웹뷰 위에 그린 Compose 내용을 눌러도 입력은 웹뷰로 간다.** 그래서 웹뷰가 `hitTest:`에서 nil을 돌려 입력을 contentView(AWT를 거쳐 Compose)로 넘기는 자리를 따로 정한다(`WebKitInputPassThrough`).
+
+- 웹뷰보다 위에 Compose 레이어(다이얼로그, 팝업)가 열리면 웹뷰 전체가 입력을 넘긴다(`ignoreInputWhileCoveredByOverlay`).
+- 같은 레이어에서 웹뷰 위에 겹쳐 그린 요소는 `compose:core`의 `Modifier.nativeViewInputOverlay()`를 단 자리만 입력을 넘긴다. 웹뷰 위에 겹치는 요소를 새로 두면 이 modifier를 함께 단다(지도 제공자 전환 컨트롤, WebDetail 스낵바). 모바일에서는 아무 일도 하지 않는다.
+
+다시 볼 조건과 남은 제약은 [tech-debt](../../docs/tech-debt/desktop-webview-below-compose.md)가 소유한다.
+
 ## Recomposition Loop (Cyclic Phase Dependency) 금지
 
 `onSizeChanged`로 기록한 크기를 형제의 크기나 배치에 쓰지 않고 custom `Layout`으로 한 measure pass 안에서 해결한다. ([recomposition loop](https://developer.android.com/develop/ui/compose/phases#recomp-loop))
