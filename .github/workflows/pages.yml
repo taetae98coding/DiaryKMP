@@ -1,32 +1,102 @@
 name: Pages
 
 on:
+  # 모듈 의존 리포트는 main의 모듈 그래프를 보여 주므로 site가 바뀌지 않은 머지에도 다시 만든다.
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  report:
+    name: 🧭 모듈 의존 리포트
+    # Gradle 구성에 Android SDK와 local.properties가 필요하므로 다른 워크플로와 같은 셀프호스트 러너에서 만든다.
+    runs-on: diary-macos
+    timeout-minutes: 30
+    steps:
+      - name: 📥 소스 가져오기
+        uses: actions/checkout@v7
+        with:
+          clean: true
+
+      - name: 🧰 빌드 환경 준비
+        uses: ./.github/actions/setup
+        with:
+          local-properties: ${{ secrets.LOCAL_PROPERTIES }}
+          android-sdk: 'true'
+
+      - name: 🧭 모듈 의존 리포트 생성
+        run: ./gradlew projectGuardAggregateCheck
+
+      # 규칙을 어긴 그래프도 리포트로 보여야 하므로 검사가 실패해도 올린다. ProjectGuard는 위반을 알리기 전에 리포트를 쓴다.
+      - name: 📤 리포트 업로드
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: project-guard-report
+          path: |
+            build/reports/projectguard/index.html
+            build/reports/projectguard/script.js
+            build/reports/projectguard/style.css
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: 🧹 비밀 파일 삭제
+        if: always()
+        run: rm -f local.properties
+
   deploy:
+    name: 🚀 Pages 배포
+    needs: report
+    # 리포트를 만들지 못해도 site의 변경은 배포한다. report 잡이 끝나야 시작하므로 셀프호스트 러너가 잡을 받을 때까지는 site만 바뀐 머지도 기다린다.
+    if: ${{ !cancelled() }}
     # upload-pages-artifact가 GNU tar(gtar)를 쓰므로 기본으로 갖춘 GitHub 호스팅 Linux 러너에서 배포한다.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - name: 📥 소스 가져오기
+        uses: actions/checkout@v7
+
+      - name: ⚙️ Pages 설정
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: 📥 리포트 내려받기
+        id: report
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: project-guard-report
+          path: site/project-guard
+
+      # Pages 배포는 사이트 전체를 바꾸므로, 이번 실행이 리포트를 만들지 못했으면 지금 게시된 리포트를 다시 싣는다.
+      - name: ♻️ 게시된 리포트 유지
+        if: steps.report.outcome != 'success'
+        env:
+          REPORT_URL: ${{ steps.pages.outputs.base_url }}/project-guard
+        run: |
+          mkdir -p site/project-guard
+          for file in index.html script.js style.css; do
+            curl --fail --silent --show-error --location --output "site/project-guard/$file" "$REPORT_URL/$file" || rm -f "site/project-guard/$file"
+          done
+
+      - name: 📦 사이트 묶기
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - id: deployment
+
+      - name: 🚀 Pages 배포
+        id: deployment
         uses: actions/deploy-pages@v5

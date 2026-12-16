@@ -39,7 +39,7 @@ jobs:
 
       # 한 번의 실행으로 모든 실패를 보도록, 한 검증이 실패해도 나머지를 끝까지 돌린다.
       - name: 🧪 포맷·정적 분석·의존성·단위 테스트
-        run: ./gradlew spotlessCheck detekt dependencyGuard jvmTest testAndroidHostTest --continue
+        run: ./gradlew spotlessCheck detekt dependencyGuard projectGuardAggregateCheck jvmTest testAndroidHostTest --continue
 
       - name: 📤 테스트 리포트 업로드
         if: failure()
@@ -49,6 +49,7 @@ jobs:
           path: |
             **/build/reports/tests/
             **/build/reports/detekt/
+            build/reports/projectguard/
           if-no-files-found: ignore
           retention-days: 7
 
