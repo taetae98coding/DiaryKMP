@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalUriHandler
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.web.WebHeader
 import io.github.taetae98coding.diary.core.testing.web.webPage
@@ -32,10 +34,8 @@ import io.github.taetae98coding.diary.feature.web.ui.add.LONG_URL
 import io.github.taetae98coding.diary.feature.web.ui.add.detailTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.web.ui.add.inputHeight
 import io.github.taetae98coding.diary.feature.web.ui.add.inputLineCount
-import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageUiState
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageViewModel
-import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -457,7 +457,7 @@ class WebDetailScreenTest {
                     navigateToTagDetail = {},
                     tagViewModel = detailTagScreenTestViewModel(),
                     contentSharerFactory = testContentSharerFactory(),
-                    webViewContent = AndroidWebViewContent(),
+                    webViewContent = remember { testWebViewContent() },
                 )
             }
         }
@@ -503,7 +503,7 @@ class WebDetailScreenTest {
                     navigateToTagDetail = {},
                     tagViewModel = detailTagScreenTestViewModel(),
                     contentSharerFactory = testContentSharerFactory(),
-                    webViewContent = AndroidWebViewContent(),
+                    webViewContent = remember { testWebViewContent() },
                 )
             }
         }
@@ -541,7 +541,7 @@ class WebDetailScreenTest {
                         navigateToTagDetail = {},
                         tagViewModel = detailTagScreenTestViewModel(),
                         contentSharerFactory = testContentSharerFactory(),
-                        webViewContent = AndroidWebViewContent(),
+                        webViewContent = remember { testWebViewContent() },
                     )
                 }
             }
@@ -592,7 +592,7 @@ class WebDetailScreenTest {
                         navigateToTagDetail = {},
                         tagViewModel = detailTagScreenTestViewModel(),
                         contentSharerFactory = testContentSharerFactory(),
-                        webViewContent = AndroidWebViewContent(),
+                        webViewContent = remember { testWebViewContent() },
                     )
                 }
             }

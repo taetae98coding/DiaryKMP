@@ -12,7 +12,7 @@ import androidx.paging.cachedIn
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.paging.isConfirmedEmpty
-import io.github.taetae98coding.diary.feature.memo.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -19,6 +19,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.Lifecycle
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
 import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.CalendarRoutineRecord
 import io.github.taetae98coding.diary.core.model.routine.RoutineCycle
 import io.github.taetae98coding.diary.core.model.routine.RoutineDetail
@@ -27,7 +28,6 @@ import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next

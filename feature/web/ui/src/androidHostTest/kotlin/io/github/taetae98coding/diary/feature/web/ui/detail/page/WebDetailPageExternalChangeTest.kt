@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -22,6 +23,7 @@ import io.github.taetae98coding.diary.feature.web.ui.detail.rememberWebDetailSca
 import io.github.taetae98coding.diary.feature.web.ui.detail.tab.WebDetailTab
 import io.github.taetae98coding.diary.feature.web.ui.detail.testContentUiState
 import io.github.taetae98coding.diary.feature.web.ui.detail.testWebDetail
+import io.github.taetae98coding.diary.feature.web.ui.detail.testWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.viewmode.WebDetailViewMode
 import io.github.taetae98coding.diary.feature.web.ui.form.rememberWebDetailFormState
 import io.github.taetae98coding.diary.feature.web.ui.web_detail_memo_empty_description
@@ -62,7 +64,7 @@ class WebDetailPageExternalChangeTest {
                     pageUiStateProvider = { WebDetailPageUiState.Loading },
                     onFormEvent = {},
                     onTagPickerEvent = {},
-                    webViewContent = AndroidWebViewContent(),
+                    webViewContent = remember { testWebViewContent() },
                 ) {
                     EntityDetailMemoTab(emptyTitle = stringResource(Res.string.web_detail_memo_empty_title), emptyDescription = stringResource(Res.string.web_detail_memo_empty_description), onEvent = {}, onMemoListEvent = {}, modifier = Modifier.fillMaxSize())
                 }
@@ -95,7 +97,7 @@ class WebDetailPageExternalChangeTest {
                     pageUiStateProvider = { WebDetailPageUiState.Loading },
                     onFormEvent = {},
                     onTagPickerEvent = {},
-                    webViewContent = AndroidWebViewContent(),
+                    webViewContent = remember { testWebViewContent() },
                 ) {
                     EntityDetailMemoTab(emptyTitle = stringResource(Res.string.web_detail_memo_empty_title), emptyDescription = stringResource(Res.string.web_detail_memo_empty_description), onEvent = {}, onMemoListEvent = {}, modifier = Modifier.fillMaxSize())
                 }
@@ -127,7 +129,7 @@ class WebDetailPageExternalChangeTest {
                     pageUiStateProvider = { WebDetailPageUiState.Loading },
                     onFormEvent = {},
                     onTagPickerEvent = {},
-                    webViewContent = AndroidWebViewContent(),
+                    webViewContent = remember { testWebViewContent() },
                 ) {
                     EntityDetailMemoTab(emptyTitle = stringResource(Res.string.web_detail_memo_empty_title), emptyDescription = stringResource(Res.string.web_detail_memo_empty_description), onEvent = {}, onMemoListEvent = {}, modifier = Modifier.fillMaxSize())
                 }

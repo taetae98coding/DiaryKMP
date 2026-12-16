@@ -1,6 +1,5 @@
 package io.github.taetae98coding.diary.feature.place.ui.home.viewmode
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -9,12 +8,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import io.github.taetae98coding.diary.compose.core.pulltorefresh.PULL_TO_REFRESH_TEST_TAG
 import io.github.taetae98coding.diary.compose.place.PLACE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.place.PlaceListEvent
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
 import io.github.taetae98coding.diary.core.model.place.Place
 import io.github.taetae98coding.diary.feature.place.ui.home.DEFAULT_ADD_DESCRIPTION
 import io.github.taetae98coding.diary.feature.place.ui.home.PlaceHomeScaffoldEvent
@@ -99,19 +98,10 @@ class PlaceHomeListViewModeTest {
         val eventList = mutableListOf<PlaceHomeScaffoldEvent>()
         setListViewModePlaceHomeScaffold(onEvent = { event -> eventList += event })
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList.withoutMoveMap() shouldBe listOf(PlaceHomeScaffoldEvent.ClickAdd(coordinate = null))
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private fun setListViewModePlaceHomeScaffold(

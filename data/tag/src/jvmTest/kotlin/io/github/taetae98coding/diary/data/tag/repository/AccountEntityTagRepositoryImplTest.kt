@@ -1,10 +1,7 @@
 package io.github.taetae98coding.diary.data.tag.repository
 
-import androidx.paging.LoadState
-import androidx.paging.PagingData
-import androidx.paging.PagingDataEvent
-import androidx.paging.PagingDataPresenter
 import androidx.paging.PagingSource
+import io.github.taetae98coding.diary.core.data.testing.paging.items
 import io.github.taetae98coding.diary.core.data.testing.tag.tagLocalEntity
 import io.github.taetae98coding.diary.core.database.api.entitytag.datasource.AccountEntityTagLocalDataSource
 import io.github.taetae98coding.diary.core.database.api.entitytag.entity.EntityTagKindLocalEntity
@@ -27,12 +24,8 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 
 private val kindPairList: List<Pair<EntityTagKind, EntityTagKindLocalEntity>> =
     listOf(
@@ -150,23 +143,6 @@ class AccountEntityTagRepositoryImplTest :
                         prevKey = null,
                         nextKey = null,
                     )
-            }
-
-        private suspend fun <T : Any> PagingData<T>.items(): List<T> =
-            coroutineScope {
-                val presenter =
-                    object : PagingDataPresenter<T>(mainContext = coroutineContext) {
-                        override suspend fun presentPagingDataEvent(event: PagingDataEvent<T>) = Unit
-                    }
-                val collection = launch { presenter.collectFrom(this@items) }
-
-                presenter.loadStateFlow
-                    .filterNotNull()
-                    .first { loadStates -> loadStates.refresh is LoadState.NotLoading }
-                val result = presenter.snapshot().items
-
-                collection.cancelAndJoin()
-                result
             }
     }
 }

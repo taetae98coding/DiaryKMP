@@ -22,7 +22,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                api(projects.logger.crashlytics.api)
+                api(projects.logger.core)
+                implementation(projects.logger.crashlytics.api)
             }
         }
 

@@ -1,7 +1,5 @@
 package io.github.taetae98coding.diary.feature.tag.ui.detail.contact
 
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -15,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -25,6 +22,9 @@ import androidx.paging.PagingData
 import io.github.taetae98coding.diary.compose.contact.CONTACT_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.contact.ContactListEffect
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.refreshableList
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.contact.ContactListItem
 import io.github.taetae98coding.diary.feature.tag.ui.detail.DEFAULT_CONTACT_TAB_DESCRIPTION
 import io.github.taetae98coding.diary.feature.tag.ui.detail.DEFAULT_DETAIL_TAB_DESCRIPTION
@@ -44,8 +44,6 @@ import io.github.taetae98coding.diary.feature.tag.ui.detail.syncViewModelRef
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tagDetail
 import io.github.taetae98coding.diary.feature.tag.ui.detail.tagDetailUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.titleInput
-import io.github.taetae98coding.diary.feature.tag.ui.refreshableList
-import io.github.taetae98coding.diary.feature.tag.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.tag.ui.tagContact
 import io.github.taetae98coding.diary.feature.tag.ui.tagEntityPagingData
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
@@ -408,14 +406,5 @@ class TagDetailContactScreenTest {
         const val KOREAN_UNDO_ACTION = "실행 취소"
         const val AFTER_UNDO_SNACKBAR_DISMISS_MILLIS = 11_000L
         const val TAB_CHANGE_SETTLE_MILLIS = 1_000L
-    }
-}
-
-private fun SemanticsNodeInteraction.performAddShortcut() {
-    performKeyInput {
-        keyDown(Key.MetaLeft)
-        keyDown(Key.A)
-        keyUp(Key.A)
-        keyUp(Key.MetaLeft)
     }
 }

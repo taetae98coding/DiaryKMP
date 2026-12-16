@@ -6,11 +6,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
 import io.github.taetae98coding.diary.app.shared.AppState
-import io.github.taetae98coding.diary.app.shared.rememberAppState
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-internal fun NavigationVisibleEffect(appState: AppState = rememberAppState()) {
+internal fun NavigationVisibleEffect(appState: AppState) {
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(appState, lifecycleOwner) {

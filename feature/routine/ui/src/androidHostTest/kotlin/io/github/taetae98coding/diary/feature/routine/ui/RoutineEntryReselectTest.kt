@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.Routine
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
 import io.kotest.matchers.shouldBe

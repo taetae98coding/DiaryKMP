@@ -21,12 +21,13 @@ import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.testing.asPagingSourceFactory
 import io.github.taetae98coding.diary.compose.tag.filter.TagFilterEvent
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.core.testing.tag.tagDetail
-import io.github.taetae98coding.diary.feature.calendar.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly

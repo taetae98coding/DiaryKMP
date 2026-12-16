@@ -1,6 +1,5 @@
 plugins {
-    alias(libs.plugins.convention.core.impl)
-    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.convention.core.network)
 }
 
 kotlin {
@@ -8,7 +7,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.core.supabase.api)
-                api(projects.library.ktor)
             }
         }
 
@@ -28,9 +26,7 @@ kotlin {
         jvmTest {
             dependencies {
                 implementation(ktorLibs.client.contentNegotiation)
-                implementation(ktorLibs.client.mock)
                 implementation(ktorLibs.serialization.kotlinx.json)
-                implementation(projects.logger.crashlytics.api)
             }
         }
     }

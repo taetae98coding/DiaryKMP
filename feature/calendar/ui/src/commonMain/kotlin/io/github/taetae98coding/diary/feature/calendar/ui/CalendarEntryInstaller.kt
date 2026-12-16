@@ -10,6 +10,8 @@ import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
 import io.github.taetae98coding.diary.feature.calendar.api.CalendarHomeNavKey
+import io.github.taetae98coding.diary.feature.calendar.api.calendarNavKeys
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -20,5 +22,9 @@ internal class CalendarEntryInstaller : ScreenEntryInstaller {
             backStack = navigator.backStack,
             homeReselectEvent = navigator.reselectEventOf(CalendarHomeNavKey),
         )
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        calendarNavKeys()
     }
 }

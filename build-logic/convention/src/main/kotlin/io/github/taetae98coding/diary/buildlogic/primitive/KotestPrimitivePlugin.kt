@@ -33,7 +33,7 @@ internal class KotestPrimitivePlugin : Plugin<Project> {
                 }
             }
 
-            // jvm 타깃을 build 파일에서 직접 선언하는 모듈에서는 이 플러그인이 타깃보다 먼저 적용되므로 소스셋을 만들지 않고 기다린다.
+            // macOS 바인딩 convention(LibraryMacosConventionPlugin)은 이 플러그인을 적용한 뒤에 jvm 타깃을 선언하므로 소스셋을 만들지 않고 기다린다.
             sourceSets.matching { it.name == "jvmTest" }.configureEach {
                 dependencies {
                     implementation(library("kotest.runner.junit5"))

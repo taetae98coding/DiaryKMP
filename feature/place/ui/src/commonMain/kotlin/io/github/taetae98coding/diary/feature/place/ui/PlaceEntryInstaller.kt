@@ -10,6 +10,8 @@ import io.github.taetae98coding.diary.compose.core.share.ContentSharerFactory
 import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
+import io.github.taetae98coding.diary.feature.place.api.placeNavKeys
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -19,5 +21,9 @@ internal class PlaceEntryInstaller(
 ) : ScreenEntryInstaller {
     override fun EntryProviderScope<ScreenNavKey>.install(navigator: ScreenNavigator) {
         placeEntry(backStack = navigator.backStack, contentSharerFactory = contentSharerFactory)
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        placeNavKeys()
     }
 }

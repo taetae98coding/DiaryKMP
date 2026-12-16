@@ -7,14 +7,11 @@ import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.integrity.repository.PlayIntegrityRepository
 import io.github.taetae98coding.diary.domain.integrity.usecase.LogPlayIntegrityUseCase
 import io.github.taetae98coding.diary.logger.analytics.api.AnalyticsEventLog
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
+import io.github.taetae98coding.diary.logger.testing.recordDiaryLog
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -70,10 +67,7 @@ class AppPlayIntegrityViewModelTest : FunSpec() {
                     fetchCount += 1
                     if (fetchCount == 1) serverResponse.await() else verdict
                 }
-                val logList = mutableListOf<DiaryLog>()
-                val delegate = mockk<DiaryLoggerDelegate>()
-                every { delegate.log(log = any()) } answers { logList += firstArg<DiaryLog>() }
-                DiaryLogger.add(delegate = delegate)
+                val logList = recordDiaryLog()
                 val viewModel = AppPlayIntegrityViewModel(logPlayIntegrityUseCase = logPlayIntegrityUseCase(repository = repository))
 
                 viewModel.log()

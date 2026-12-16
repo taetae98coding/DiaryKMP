@@ -14,13 +14,14 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import io.github.taetae98coding.diary.compose.testing.refreshableList
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.CalendarRoutineRecord
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.routine.ui.clickRoutineHomeMoreMenuItem
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreMenuItemNameList
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -338,7 +339,7 @@ class RoutineHomeFinishTest {
         environment.setSummaryList(summaryList)
         composeRule.setContent { environment.Content() }
         composeRule.waitUntilRoutineHomeQuickRecordNode(routineHomeQuickRecordCard(firstTitle))
-        composeRule.filterCaseRefreshableList().performScrollToIndex(SCROLLED_INDEX)
+        composeRule.refreshableList().performScrollToIndex(SCROLLED_INDEX)
         composeRule.onNode(routineHomeQuickRecordCard(scrolledTitle)).assertIsDisplayed()
 
         openFinishedList()

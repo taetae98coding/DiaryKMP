@@ -6,10 +6,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.paging.PagingData
+import io.github.taetae98coding.diary.compose.testing.refreshableList
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.routine.RoutineViewScope
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeCalendarViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeHolidayViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.routineSyncRefreshViewModel
@@ -259,7 +260,7 @@ class RoutineHomeFilterScrollTest {
         composeRule.waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             composeRule.onAllNodesWithText(environment.titleAt(0)).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.filterCaseRefreshableList().performScrollToIndex(SCROLLED_INDEX)
+        composeRule.refreshableList().performScrollToIndex(SCROLLED_INDEX)
         composeRule.waitForIdle()
         composeRule.onNodeWithText(environment.titleAt(SCROLLED_INDEX)).assertIsDisplayed()
         composeRule.onNodeWithText(environment.titleAt(0)).assertDoesNotExist()

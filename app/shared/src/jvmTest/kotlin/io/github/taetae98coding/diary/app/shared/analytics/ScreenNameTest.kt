@@ -2,7 +2,7 @@
 
 package io.github.taetae98coding.diary.app.shared.analytics
 
-import io.github.taetae98coding.diary.app.shared.navigation.AppNavKeySavedStateConfiguration
+import io.github.taetae98coding.diary.app.shared.navigation.appNavKeySavedStateConfiguration
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.account.api.ProfileImageEditNavKey
 import io.github.taetae98coding.diary.feature.account.api.ProfileImageViewerNavKey
@@ -280,7 +280,7 @@ class ScreenNameTest :
         private fun collectRegisteredScreenNavKey(): Map<KClass<*>, KSerializer<*>> {
             val collector = RegisteredScreenNavKeyCollector()
 
-            AppNavKeySavedStateConfiguration.serializersModule.dumpTo(collector)
+            appNavKeySavedStateConfiguration.serializersModule.dumpTo(collector)
 
             return collector.serializerByClass
         }

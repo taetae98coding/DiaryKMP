@@ -22,13 +22,14 @@ import kotlin.coroutines.resume
 internal class AndroidWebViewCookieDataSource(
     private val cookieManager: CookieManager,
     @WebCookieDispatcher private val dispatcher: CoroutineDispatcher,
+    private val visitedUrlRegistry: WebViewVisitedUrlRegistry,
 ) : WebViewCookieDataSource {
     // Android WebView는 쿠키 목록 전체를 꺼낼 수 없고, 주소 하나에 보내는 쿠키만 속성과 함께 읽을 수 있다.
     override suspend fun readSessionCookie(siteUrlSet: Set<String>): WebViewSessionCookieEntity? {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.GET_COOKIE_INFO)) return null
 
         val cookieListByUrl =
-            (siteUrlSet + WebViewVisitedUrlRegistry.read()).associateWith { url ->
+            (siteUrlSet + visitedUrlRegistry.read()).associateWith { url ->
                 CookieManagerCompat
                     .getCookieInfo(cookieManager, url)
                     .mapNotNull { setCookie -> parseSetCookie(url = url, setCookie = setCookie) }

@@ -9,7 +9,7 @@ import io.github.taetae98coding.diary.core.navigation.ScreenDeepLink
 public object DiaryDeepLink {
     private val appDeepLink: AppDeepLink by lazy { DiaryStartupInitializer.startedGraph().appDeepLink }
 
-    // Swift가 알림의 userInfo에서 주소를 꺼낼 때 쓰는 키다. 상수를 Swift에 다시 적지 않도록 여기서 내보낸다.
+    // Swift가 알림의 userInfo에서 주소를 꺼낼 때 쓰는 키다.
     public val notificationDataKey: String
         get() = ScreenDeepLink.NOTIFICATION_DATA_KEY
 

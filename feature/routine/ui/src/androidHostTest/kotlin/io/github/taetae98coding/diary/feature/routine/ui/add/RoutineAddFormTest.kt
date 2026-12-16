@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.RoutineTestTheme
 import io.github.taetae98coding.diary.feature.routine.ui.form.ROUTINE_FORM_DEFAULT_CYCLE_DAILY
 import io.github.taetae98coding.diary.feature.routine.ui.form.ROUTINE_FORM_DEFAULT_CYCLE_MONTHLY
@@ -34,7 +35,6 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormSelectC
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormSelectedCycle
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormTitleInput
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormTypePickerDate
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.compose.ui.color.toHexString
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe

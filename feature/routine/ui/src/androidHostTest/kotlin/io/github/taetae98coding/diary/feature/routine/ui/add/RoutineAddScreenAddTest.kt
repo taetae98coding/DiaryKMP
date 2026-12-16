@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.RoutineCycle
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.routine.ROUTINE_AMOUNT_RANGE
@@ -71,7 +72,6 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormSelecte
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormTitleInput
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormTypePickerDate
 import io.github.taetae98coding.diary.feature.routine.ui.form.today
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.compose.ui.color.randomColor
 import io.github.taetae98coding.diary.library.compose.ui.color.toColorLong
 import io.github.taetae98coding.diary.library.compose.ui.color.toHexString

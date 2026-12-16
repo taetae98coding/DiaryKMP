@@ -5,7 +5,7 @@ import kotlinx.datetime.DayOfWeek
 
 private val WeekendDayOfWeekSet: Set<DayOfWeek> = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
-public fun RoutineCycle.isDoneOn(dayOfWeek: DayOfWeek): Boolean =
+internal fun RoutineCycle.isDoneOn(dayOfWeek: DayOfWeek): Boolean =
     when (this) {
         RoutineCycle.DAILY, RoutineCycle.WEEKLY, RoutineCycle.MONTHLY -> true
         RoutineCycle.WEEKDAYS -> dayOfWeek !in WeekendDayOfWeekSet

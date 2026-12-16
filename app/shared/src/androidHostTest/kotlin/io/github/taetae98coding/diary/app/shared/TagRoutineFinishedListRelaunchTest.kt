@@ -11,6 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
+import io.github.taetae98coding.diary.app.shared.navigation.appTestDependencies
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
@@ -38,7 +39,7 @@ class TagRoutineFinishedListRelaunchTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(TopLevelNavigation.Tag)
@@ -57,7 +58,7 @@ class TagRoutineFinishedListRelaunchTest {
         lateinit var appState: AppState
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             }
         }
         composeRule.runOnIdle {
@@ -79,7 +80,7 @@ class TagRoutineFinishedListRelaunchTest {
         lateinit var appState: AppState
         composeRule.setContent {
             key(launchCount) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             }
         }
         composeRule.runOnIdle {

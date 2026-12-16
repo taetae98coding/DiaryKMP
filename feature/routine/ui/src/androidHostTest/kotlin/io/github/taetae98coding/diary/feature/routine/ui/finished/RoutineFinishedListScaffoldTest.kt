@@ -25,11 +25,11 @@ import io.github.taetae98coding.diary.compose.routine.ROUTINE_PROGRESS_BAR_TEST_
 import io.github.taetae98coding.diary.compose.routine.RoutineListEvent
 import io.github.taetae98coding.diary.compose.routine.SwipeRoutineCard
 import io.github.taetae98coding.diary.compose.routine.rememberRoutineListState
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.feature.routine.ui.home.calendar.ROUTINE_HOME_CALENDAR_RECORD_TEST_TAG
 import io.github.taetae98coding.diary.feature.routine.ui.home.record.ROUTINE_QUICK_RECORD_BUTTON_TEST_TAG
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe

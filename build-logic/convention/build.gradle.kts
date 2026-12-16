@@ -96,6 +96,10 @@ gradlePlugin {
             id = "io.github.taetae98coding.diary.convention.feature.ui"
             implementationClass = "io.github.taetae98coding.diary.buildlogic.convention.FeatureUiConventionPlugin"
         }
+        register("conventionLibraryMacos") {
+            id = "io.github.taetae98coding.diary.convention.library.macos"
+            implementationClass = "io.github.taetae98coding.diary.buildlogic.convention.LibraryMacosConventionPlugin"
+        }
         register("conventionWork") {
             id = "io.github.taetae98coding.diary.convention.work"
             implementationClass = "io.github.taetae98coding.diary.buildlogic.convention.WorkConventionPlugin"

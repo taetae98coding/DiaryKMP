@@ -18,7 +18,7 @@ kotlin {
 
         jvmTest {
             dependencies {
-                implementation(projects.logger.crashlytics.api)
+                implementation(projects.logger.testing)
             }
         }
     }

@@ -18,7 +18,7 @@ public data class AppActionPage<T>(
 }
 
 // iOS는 위치 대신 1부터 세는 페이지 번호로 목록을 고르므로, 같은 크기의 페이지 번호를 위치로 바꿔 같은 목록 동작을 쓴다.
-public fun appActionPageCursor(pageNumber: Int): String? {
+internal fun appActionPageCursor(pageNumber: Int): String? {
     if (pageNumber < 1) invalidArgument(message = "'page' must be 1 or greater.")
 
     return if (pageNumber == 1) null else ((pageNumber - 1) * APP_ACTION_PAGE_SIZE).toString()

@@ -15,7 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigation3.runtime.NavBackStack
-import io.github.taetae98coding.diary.app.shared.navigation.AppNavKeySavedStateConfiguration
+import androidx.savedstate.serialization.SavedStateConfiguration
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelReselectEvent
 import io.github.taetae98coding.diary.app.shared.navigation.rememberScreenNavBackStack
@@ -91,10 +91,10 @@ internal class AppState(
 }
 
 @Composable
-internal fun rememberAppState(): AppState {
+internal fun rememberAppState(configuration: SavedStateConfiguration): AppState {
     val backStack =
         rememberScreenNavBackStack(
-            configuration = AppNavKeySavedStateConfiguration,
+            configuration = configuration,
             elements = arrayOf(TopLevelNavigation.DEFAULT.key),
         )
     val scaffoldState = rememberNavigationSuiteScaffoldState()

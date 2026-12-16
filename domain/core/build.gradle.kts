@@ -12,5 +12,11 @@ kotlin {
                 implementation(projects.logger.console.api)
             }
         }
+
+        jvmTest {
+            dependencies {
+                implementation(projects.logger.testing)
+            }
+        }
     }
 }

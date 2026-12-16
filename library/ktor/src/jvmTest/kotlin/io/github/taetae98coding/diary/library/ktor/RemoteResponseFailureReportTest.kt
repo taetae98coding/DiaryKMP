@@ -1,9 +1,7 @@
 package io.github.taetae98coding.diary.library.ktor
 
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
 import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -36,8 +34,6 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.utils.io.writeStringUtf8
 import io.ktor.utils.io.writer
-import io.mockk.every
-import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -333,13 +329,5 @@ class RemoteResponseFailureReportTest :
             HttpClient(engine) {
                 install(ContentNegotiation) { json(DefaultHttpClientJson) }
             }
-
-        private fun recordCrashlyticsLog(): List<CrashlyticsLog> {
-            val reportList = mutableListOf<CrashlyticsLog>()
-            val delegate = mockk<DiaryLoggerDelegate>()
-            every { delegate.log(log = any()) } answers { (firstArg<DiaryLog>() as? CrashlyticsLog)?.let(reportList::add) }
-            DiaryLogger.add(delegate = delegate)
-            return reportList
-        }
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.Lifecycle
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.web.Web
 import io.github.taetae98coding.diary.core.model.web.WebDetail
 import io.github.taetae98coding.diary.core.model.web.WebHeader
@@ -45,11 +46,8 @@ import io.github.taetae98coding.diary.feature.web.ui.add.detailTagScreenTestView
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageUiState
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageViewModel
-import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
-import io.kotest.matchers.collections.shouldContainAll
-import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
@@ -80,6 +78,8 @@ import kotlin.time.Instant
 class WebDetailScreenWebViewTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private val visitedUrlRegistry = mockk<WebViewVisitedUrlRegistry>(relaxUnitFun = true)
 
     @Before
     fun setUp() {
@@ -200,12 +200,12 @@ class WebDetailScreenWebViewTest {
 
     @Test
     fun `TC-611702e5-253a-44e1-8463-36df5c6e072c URL 방식에서는 저장된 URL과 옮겨 간 페이지의 주소를 세션 쿠키를 확인할 주소로 남긴다`() {
-        val detail = testWebDetail(url = uniquePageUrl())
+        val detail = testWebDetail()
         setWebDetailScreen(webViewModel = webViewModel(detail = detail))
         val webView = findWebViewList().single()
         val webViewClient = shadowOf(webView).webViewClient.shouldNotBeNull()
-        val linkedUrl = uniquePageUrl()
-        val redirectedUrl = uniquePageUrl()
+        val linkedUrl = testPageUrl()
+        val redirectedUrl = testPageUrl()
         val otherAppUrl = "tel:+${Arb.positiveLong().next()}"
 
         webViewClient.doUpdateVisitedHistory(webView, linkedUrl, false)
@@ -213,25 +213,32 @@ class WebDetailScreenWebViewTest {
         webViewClient.shouldOverrideUrlLoading(webView, redirectRequest(target = otherAppUrl)) shouldBe true
         composeRule.waitForIdle()
 
-        WebViewVisitedUrlRegistry.read() shouldContainAll listOf(detail.url, linkedUrl, redirectedUrl)
-        WebViewVisitedUrlRegistry.read() shouldNotContain otherAppUrl
+        verify {
+            visitedUrlRegistry.record(url = detail.url)
+            visitedUrlRegistry.record(url = linkedUrl)
+            visitedUrlRegistry.record(url = redirectedUrl)
+        }
+        verify(exactly = 0) { visitedUrlRegistry.record(url = otherAppUrl) }
     }
 
     @Test
     fun `TC-611702e5-253a-44e1-8463-36df5c6e072c 응답 본문 방식에서는 응답을 받은 주소와 옮겨 간 페이지의 주소를 세션 쿠키를 확인할 주소로 남긴다`() {
         val detail = testWebDetail()
-        val page = Arb.webPage().next().copy(baseUrl = uniquePageUrl())
+        val page = Arb.webPage().next()
         setWebDetailScreen(
             webViewModel = webViewModel(detail = detail),
             pageViewModel = pageViewModel(detail = detail, fetchWebPageUseCase = fetchWebPageUseCase(page = page)),
         )
         composeRule.selectViewMode(label = DEFAULT_RESPONSE_VIEW_MODE_LABEL)
         val webView = awaitPageWebView(page = page)
-        val linkedUrl = uniquePageUrl()
+        val linkedUrl = testPageUrl()
 
         shadowOf(webView).webViewClient.shouldNotBeNull().doUpdateVisitedHistory(webView, linkedUrl, false)
 
-        WebViewVisitedUrlRegistry.read() shouldContainAll listOf(page.baseUrl, linkedUrl)
+        verify {
+            visitedUrlRegistry.record(url = page.baseUrl)
+            visitedUrlRegistry.record(url = linkedUrl)
+        }
     }
 
     @Test
@@ -594,8 +601,7 @@ class WebDetailScreenWebViewTest {
             every { isRedirect } returns true
         }
 
-    // 세션 쿠키를 확인할 주소 목록은 앱 전체에 하나라 테스트마다 다른 사이트의 주소를 쓴다.
-    private fun uniquePageUrl(): String = "https://${Arb.kotlinUuid().next().toHexString()}.example.com/page"
+    private fun testPageUrl(): String = "https://${Arb.kotlinUuid().next().toHexString()}.example.com/page"
 
     private fun assertOtherAppUrlHandedOver(
         webView: WebView,
@@ -684,7 +690,7 @@ class WebDetailScreenWebViewTest {
                     pageViewModel = pageViewModel,
                     tagViewModel = detailTagScreenTestViewModel(),
                     contentSharerFactory = testContentSharerFactory(),
-                    webViewContent = AndroidWebViewContent(),
+                    webViewContent = AndroidWebViewContent(visitedUrlRegistry = visitedUrlRegistry),
                 )
             }
         }

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.model.file.DiaryFileDetail
@@ -26,7 +27,6 @@ import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.core.testing.file.nonBlankDiaryFile
 import io.github.taetae98coding.diary.domain.file.exception.FileNameTooLongException
 import io.github.taetae98coding.diary.domain.file.usecase.UpdateFileUseCase
-import io.github.taetae98coding.diary.feature.file.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.file.ui.saver.FileSaveResult
 import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.github.taetae98coding.diary.library.fixture.nonBlankString

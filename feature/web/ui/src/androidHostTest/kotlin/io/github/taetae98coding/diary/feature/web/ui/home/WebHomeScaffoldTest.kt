@@ -16,12 +16,13 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.refreshableList
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.web.WEB_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.web.WebListEvent
 import io.github.taetae98coding.diary.core.model.web.Web
-import io.github.taetae98coding.diary.feature.web.ui.refreshableList
-import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Before
@@ -242,7 +243,8 @@ class WebHomeScaffoldTest {
         val eventList = mutableListOf<WebHomeScaffoldEvent>()
         setWebHomeScaffold(onEvent = eventList::add)
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe listOf(WebHomeScaffoldEvent.ClickAdd)
     }
@@ -255,7 +257,8 @@ class WebHomeScaffoldTest {
             componentVisible = WebHomeScaffoldComponentVisible(isAddButtonVisible = false),
         )
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
     }
@@ -272,16 +275,6 @@ class WebHomeScaffoldTest {
         composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private fun setWebHomeScaffold(

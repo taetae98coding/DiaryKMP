@@ -217,4 +217,5 @@ convention-data = { id = "io.github.taetae98coding.diary.convention.data" }
 convention-domain = { id = "io.github.taetae98coding.diary.convention.domain" }
 convention-feature-api = { id = "io.github.taetae98coding.diary.convention.feature.api" }
 convention-feature-ui = { id = "io.github.taetae98coding.diary.convention.feature.ui" }
+convention-library-macos = { id = "io.github.taetae98coding.diary.convention.library.macos" }
 convention-work = { id = "io.github.taetae98coding.diary.convention.work" }

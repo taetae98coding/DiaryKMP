@@ -7,19 +7,18 @@ import androidx.compose.runtime.retain.LocalRetainedValuesStoreProvider
 import androidx.compose.runtime.retain.ManagedRetainedValuesStore
 import androidx.compose.runtime.retain.retainRetainedValuesStoreRegistry
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performKeyInput
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.testing.memo.memo
 import io.github.taetae98coding.diary.core.testing.memo.memoDetail
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
-import io.github.taetae98coding.diary.feature.memo.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -68,7 +67,8 @@ class MemoHomeShortcutFocusTest {
         composeRule.waitForIdle()
         composeRule.runOnIdle { isShown.value = true }
         waitUntilMemoIsShown()
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         navigateToAddCount shouldBe 1
     }
@@ -85,7 +85,8 @@ class MemoHomeShortcutFocusTest {
 
         restorationTester.emulateSavedInstanceStateRestore()
         waitUntilMemoIsShown()
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         navigateToAddCount shouldBe 1
     }
@@ -111,16 +112,6 @@ class MemoHomeShortcutFocusTest {
         composeRule.waitUntil(timeoutMillis = LIST_ITEM_TIMEOUT_MILLIS) {
             composeRule.onAllNodesWithText(MEMO_TITLE).fetchSemanticsNodes().isNotEmpty()
         }
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private companion object {

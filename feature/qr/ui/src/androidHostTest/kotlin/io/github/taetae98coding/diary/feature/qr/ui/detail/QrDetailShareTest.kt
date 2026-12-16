@@ -24,6 +24,7 @@ import io.github.taetae98coding.diary.compose.core.share.ContentSharer
 import io.github.taetae98coding.diary.compose.core.share.ContentSharerFactory
 import io.github.taetae98coding.diary.compose.permission.rememberPermissionManager
 import io.github.taetae98coding.diary.compose.qr.qrCodePngOf
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
@@ -44,7 +45,6 @@ import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.onMoreButton
 import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
-import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder

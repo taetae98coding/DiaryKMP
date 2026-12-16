@@ -23,6 +23,7 @@ import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.routine.ROUTINE_PROGRESS_BAR_TEST_TAG
 import io.github.taetae98coding.diary.compose.routine.RoutineListEvent
 import io.github.taetae98coding.diary.compose.routine.rememberRoutineListState
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.dday.DDay
 import io.github.taetae98coding.diary.core.model.memo.Memo
@@ -50,7 +51,6 @@ import io.github.taetae98coding.diary.feature.search.ui.home.resultWeb
 import io.github.taetae98coding.diary.feature.search.ui.home.routine.SearchHomeRoutineList
 import io.github.taetae98coding.diary.feature.search.ui.home.tag.SearchHomeTagList
 import io.github.taetae98coding.diary.feature.search.ui.home.web.SearchHomeWebList
-import io.github.taetae98coding.diary.feature.search.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinxLocalDate
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb

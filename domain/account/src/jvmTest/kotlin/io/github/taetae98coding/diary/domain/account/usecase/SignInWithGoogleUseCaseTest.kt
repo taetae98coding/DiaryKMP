@@ -5,6 +5,7 @@ import io.github.taetae98coding.diary.core.testing.authentication.googleCredenti
 import io.github.taetae98coding.diary.core.testing.authentication.googleCredentialIdToken
 import io.github.taetae98coding.diary.domain.account.repository.LoginProviderRepository
 import io.github.taetae98coding.diary.domain.account.repository.SessionRepository
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.result.shouldBeSuccess

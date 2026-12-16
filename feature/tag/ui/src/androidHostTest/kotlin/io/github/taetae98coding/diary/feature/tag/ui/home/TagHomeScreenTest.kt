@@ -1,7 +1,6 @@
 package io.github.taetae98coding.diary.feature.tag.ui.home
 
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -9,17 +8,17 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.core.testing.tag.tagDetail
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
-import io.github.taetae98coding.diary.feature.tag.ui.list.tagPagingDataOf
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -136,12 +135,7 @@ class TagHomeScreenTest {
             navigateToAdd = { navigateToAddCount += 1 },
         )
 
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
+        composeRule.onRoot().performAddShortcut()
 
         navigateToAddCount shouldBe 1
     }
@@ -156,12 +150,7 @@ class TagHomeScreenTest {
         )
 
         composeRule.onNodeWithContentDescription(DEFAULT_ADD_BUTTON_DESCRIPTION).assertDoesNotExist()
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
+        composeRule.onRoot().performAddShortcut()
         composeRule.waitForIdle()
 
         navigateToAddCount shouldBe 0

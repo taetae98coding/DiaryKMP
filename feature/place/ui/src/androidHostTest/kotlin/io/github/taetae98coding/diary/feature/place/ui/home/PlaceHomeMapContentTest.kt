@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -20,7 +19,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.lifecycle.SavedStateHandle
@@ -29,6 +27,8 @@ import io.github.taetae98coding.diary.compose.map.LocalDiaryMapContentOverride
 import io.github.taetae98coding.diary.compose.map.provider.DiaryMapProvider
 import io.github.taetae98coding.diary.compose.place.PLACE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.place.toDiaryMapCoordinate
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.location.CoordinateBounds
@@ -47,7 +47,6 @@ import io.github.taetae98coding.diary.feature.place.ui.TestDiaryMap
 import io.github.taetae98coding.diary.feature.place.ui.boundsAround
 import io.github.taetae98coding.diary.feature.place.ui.home.list.PlaceHomePlaceListViewModel
 import io.github.taetae98coding.diary.feature.place.ui.home.map.PlaceHomeMapViewModel
-import io.github.taetae98coding.diary.feature.place.ui.resetAndroidUiDispatcher
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -330,7 +329,8 @@ class PlaceHomeMapContentTest {
         environment.reportCamera(reported)
 
         composeRule.onNodeWithContentDescription(DEFAULT_ADD_DESCRIPTION).performClick()
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         environment.addRequests shouldBe List(ADD_ACTION_COUNT) { reported }
     }
@@ -356,16 +356,6 @@ class PlaceHomeMapContentTest {
             .firstScope()
             .state.pins
             .map { pin -> pin.id } shouldContainExactlyInAnyOrder expected
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private class Environment(

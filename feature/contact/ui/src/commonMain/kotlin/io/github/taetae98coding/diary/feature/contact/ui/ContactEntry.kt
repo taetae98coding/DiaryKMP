@@ -24,8 +24,6 @@ import io.github.taetae98coding.diary.feature.contact.api.ContactAddNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactDetailNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactHomeNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactMemoFinishedListNavKey
-import io.github.taetae98coding.diary.feature.contact.api.isContactAddOnDetailPane
-import io.github.taetae98coding.diary.feature.contact.api.isContactListDetailPane
 import io.github.taetae98coding.diary.feature.contact.ui.add.ContactAddScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.contact.ui.add.ContactAddScreen
 import io.github.taetae98coding.diary.feature.contact.ui.add.initialDetail

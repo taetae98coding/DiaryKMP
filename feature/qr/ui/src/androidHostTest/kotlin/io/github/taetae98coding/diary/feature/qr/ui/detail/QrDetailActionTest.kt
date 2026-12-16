@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.compose.permission.rememberPermissionManager
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.qr.QrDetail
 import io.github.taetae98coding.diary.core.testing.qr.qrDetail
@@ -42,7 +43,6 @@ import io.github.taetae98coding.diary.feature.qr.ui.detail.action.AndroidQrActio
 import io.github.taetae98coding.diary.feature.qr.ui.detailTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.qr.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.qr.ui.openMoreMenu
-import io.github.taetae98coding.diary.feature.qr.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.qr.ui.scan.qrScanner
 import io.github.taetae98coding.diary.feature.qr.ui.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.qr.ui.testQrCodePngEncoder

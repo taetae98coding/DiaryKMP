@@ -2,7 +2,7 @@ package io.github.taetae98coding.diary.app.shared
 
 import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
-import io.github.taetae98coding.diary.app.shared.navigation.AppNavKeySavedStateConfiguration
+import io.github.taetae98coding.diary.app.shared.navigation.appNavKeySavedStateConfiguration
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactMemoFinishedListNavKey
 import io.github.taetae98coding.diary.feature.place.api.PlaceMemoFinishedListNavKey
@@ -29,13 +29,13 @@ class EntityMemoNavigationTest :
                 val savedState =
                     encodeToSavedState(
                         value = key,
-                        configuration = AppNavKeySavedStateConfiguration,
+                        configuration = appNavKeySavedStateConfiguration,
                     )
 
                 withClue(key) {
                     decodeFromSavedState<ScreenNavKey>(
                         savedState = savedState,
-                        configuration = AppNavKeySavedStateConfiguration,
+                        configuration = appNavKeySavedStateConfiguration,
                     ) shouldBe key
                 }
             }

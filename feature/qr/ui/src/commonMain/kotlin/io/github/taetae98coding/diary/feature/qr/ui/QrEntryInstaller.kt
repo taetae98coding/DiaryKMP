@@ -10,10 +10,12 @@ import io.github.taetae98coding.diary.compose.core.share.ContentSharerFactory
 import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
+import io.github.taetae98coding.diary.feature.qr.api.qrNavKeys
 import io.github.taetae98coding.diary.feature.qr.ui.detail.action.QrActionLauncherFactory
 import io.github.taetae98coding.diary.feature.qr.ui.detail.share.QrCodePngEncoder
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScanCameraPreviewContent
 import io.github.taetae98coding.diary.feature.qr.ui.scan.QrScannerFactory
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -34,5 +36,9 @@ internal class QrEntryInstaller(
             contentSharerFactory = contentSharerFactory,
             qrCodePngEncoder = qrCodePngEncoder,
         )
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        qrNavKeys()
     }
 }

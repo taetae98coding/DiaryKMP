@@ -14,7 +14,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.theme.preview.ComponentPreview
 
 @Composable
-public fun DiaryPickerSearchField(
+internal fun DiaryPickerSearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     state: DiaryPickerSearchFieldState = rememberDiaryPickerSearchFieldState(),

@@ -23,7 +23,9 @@ private const val ENCODING = "UTF-8"
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class, binding = binding<WebViewContent>())
-internal class AndroidWebViewContent : WebViewContent {
+internal class AndroidWebViewContent(
+    private val visitedUrlRegistry: WebViewVisitedUrlRegistry,
+) : WebViewContent {
     @Composable
     override fun UrlContent(
         url: String,
@@ -33,6 +35,7 @@ internal class AndroidWebViewContent : WebViewContent {
         UrlWebView(
             url = url,
             onOtherAppUrl = onOtherAppUrl,
+            visitedUrlRegistry = visitedUrlRegistry,
             modifier = modifier,
         )
     }
@@ -46,6 +49,7 @@ internal class AndroidWebViewContent : WebViewContent {
         PageWebView(
             page = page,
             onOtherAppUrl = onOtherAppUrl,
+            visitedUrlRegistry = visitedUrlRegistry,
             modifier = modifier,
         )
     }
@@ -55,6 +59,7 @@ internal class AndroidWebViewContent : WebViewContent {
 private fun UrlWebView(
     url: String,
     onOtherAppUrl: (String) -> Unit,
+    visitedUrlRegistry: WebViewVisitedUrlRegistry,
     modifier: Modifier,
 ) {
     val latestOnOtherAppUrl by rememberUpdatedState(onOtherAppUrl)
@@ -64,12 +69,16 @@ private fun UrlWebView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                webViewClient = WebDetailWebViewClient(onOtherAppUrl = { otherAppUrl -> latestOnOtherAppUrl(otherAppUrl) })
+                webViewClient =
+                    WebDetailWebViewClient(
+                        onOtherAppUrl = { otherAppUrl -> latestOnOtherAppUrl(otherAppUrl) },
+                        visitedUrlRegistry = visitedUrlRegistry,
+                    )
             }
         },
         modifier = modifier.testTag(WEB_VIEW_TEST_TAG),
         update = { webView ->
-            WebViewVisitedUrlRegistry.record(url = url)
+            visitedUrlRegistry.record(url = url)
             webView.loadUrl(url)
         },
     )
@@ -79,6 +88,7 @@ private fun UrlWebView(
 private fun PageWebView(
     page: WebPage,
     onOtherAppUrl: (String) -> Unit,
+    visitedUrlRegistry: WebViewVisitedUrlRegistry,
     modifier: Modifier,
 ) {
     val latestOnOtherAppUrl by rememberUpdatedState(onOtherAppUrl)
@@ -88,12 +98,16 @@ private fun PageWebView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                webViewClient = WebDetailWebViewClient(onOtherAppUrl = { otherAppUrl -> latestOnOtherAppUrl(otherAppUrl) })
+                webViewClient =
+                    WebDetailWebViewClient(
+                        onOtherAppUrl = { otherAppUrl -> latestOnOtherAppUrl(otherAppUrl) },
+                        visitedUrlRegistry = visitedUrlRegistry,
+                    )
             }
         },
         modifier = modifier.testTag(WEB_VIEW_TEST_TAG),
         update = { webView ->
-            WebViewVisitedUrlRegistry.record(url = page.baseUrl)
+            visitedUrlRegistry.record(url = page.baseUrl)
             webView.loadDataWithBaseURL(page.baseUrl, page.body, MIME_TYPE, ENCODING, null)
         },
     )
@@ -105,6 +119,7 @@ private fun PageWebView(
 // 옮겨 가는 중간 주소는 이동 판정에서, 이동을 마친 주소는 방문 기록 갱신에서 받는다.
 internal class WebDetailWebViewClient(
     private val onOtherAppUrl: (String) -> Unit,
+    private val visitedUrlRegistry: WebViewVisitedUrlRegistry,
 ) : WebViewClient() {
     override fun shouldOverrideUrlLoading(
         view: WebView,
@@ -131,7 +146,7 @@ internal class WebDetailWebViewClient(
 
     private fun recordPageUrl(url: String) {
         if (url.isWebUrl()) {
-            WebViewVisitedUrlRegistry.record(url = url)
+            visitedUrlRegistry.record(url = url)
         }
     }
 }

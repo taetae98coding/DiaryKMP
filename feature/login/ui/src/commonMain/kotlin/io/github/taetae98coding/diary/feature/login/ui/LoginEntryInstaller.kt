@@ -11,6 +11,8 @@ import io.github.taetae98coding.diary.compose.credential.google.GoogleCredential
 import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
+import io.github.taetae98coding.diary.feature.login.api.loginNavKeys
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -25,5 +27,9 @@ internal class LoginEntryInstaller(
             googleCredentialsManagerFactory = googleCredentialsManagerFactory,
             appleCredentialsManagerFactory = appleCredentialsManagerFactory,
         )
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        loginNavKeys()
     }
 }

@@ -29,7 +29,7 @@ import io.github.taetae98coding.diary.compose.theme.preview.BooleanPreviewParame
 import io.github.taetae98coding.diary.compose.theme.preview.ComponentPreview
 
 @Composable
-public fun DiarySearchInputField(
+internal fun DiarySearchInputField(
     placeholder: String,
     modifier: Modifier = Modifier,
     state: TextFieldState = rememberTextFieldState(),

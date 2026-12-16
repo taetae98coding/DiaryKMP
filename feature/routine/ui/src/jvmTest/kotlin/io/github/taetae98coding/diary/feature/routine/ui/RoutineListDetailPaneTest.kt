@@ -11,7 +11,6 @@ import io.github.taetae98coding.diary.feature.routine.api.RoutineAddNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeFilterNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
-import io.github.taetae98coding.diary.feature.routine.api.isRoutineAddOnDetailPane
 import io.github.taetae98coding.diary.feature.routine.api.navigateToRoutineDetail
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.core.spec.style.FunSpec

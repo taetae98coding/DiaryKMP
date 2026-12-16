@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotSelected
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.testing.web.webPage
 import io.github.taetae98coding.diary.feature.web.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.web.ui.add.detailTagScreenTestViewModel
@@ -43,7 +45,6 @@ import io.github.taetae98coding.diary.feature.web.ui.detail.headerNameInput
 import io.github.taetae98coding.diary.feature.web.ui.detail.headerValueInput
 import io.github.taetae98coding.diary.feature.web.ui.detail.memoScreenPageViewModel
 import io.github.taetae98coding.diary.feature.web.ui.detail.memoScreenWebViewModel
-import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageUiState
 import io.github.taetae98coding.diary.feature.web.ui.detail.prepareWebDetailTabViewModels
 import io.github.taetae98coding.diary.feature.web.ui.detail.selectViewMode
@@ -52,11 +53,11 @@ import io.github.taetae98coding.diary.feature.web.ui.detail.setWebDetailMemoScre
 import io.github.taetae98coding.diary.feature.web.ui.detail.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.web.ui.detail.testContentUiState
 import io.github.taetae98coding.diary.feature.web.ui.detail.testWebDetail
+import io.github.taetae98coding.diary.feature.web.ui.detail.testWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.titleInput
 import io.github.taetae98coding.diary.feature.web.ui.detail.urlInput
 import io.github.taetae98coding.diary.feature.web.ui.detail.webMemo
 import io.github.taetae98coding.diary.feature.web.ui.detail.webMemoPagingData
-import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -264,7 +265,7 @@ class WebDetailTabTest {
                         pageViewModel = memoScreenPageViewModel(),
                         tagViewModel = detailTagScreenTestViewModel(),
                         contentSharerFactory = testContentSharerFactory(),
-                        webViewContent = AndroidWebViewContent(),
+                        webViewContent = remember { testWebViewContent() },
                     )
                 }
             }
@@ -309,7 +310,7 @@ class WebDetailTabTest {
                         pageViewModel = launchedPageViewModelList[launchCount],
                         tagViewModel = launchedTagViewModelList[launchCount],
                         contentSharerFactory = testContentSharerFactory(),
-                        webViewContent = AndroidWebViewContent(),
+                        webViewContent = remember { testWebViewContent() },
                     )
                 }
             }

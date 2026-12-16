@@ -27,7 +27,7 @@ internal class ComposeTestPrimitivePlugin : Plugin<Project> {
             sourceSets {
                 getByName("androidHostTest") {
                     dependencies {
-                        implementation(library("jetbrains.compose.ui.test.junit4"))
+                        implementation(project(COMPOSE_TESTING_PATH))
                         implementation(library("androidx.compose.ui.test.manifest"))
                     }
                 }
@@ -35,3 +35,5 @@ internal class ComposeTestPrimitivePlugin : Plugin<Project> {
         }
     }
 }
+
+private const val COMPOSE_TESTING_PATH = ":compose:testing"

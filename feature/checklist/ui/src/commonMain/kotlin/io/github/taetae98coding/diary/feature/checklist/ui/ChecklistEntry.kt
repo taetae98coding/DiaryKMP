@@ -21,8 +21,6 @@ import io.github.taetae98coding.diary.domain.tag.EntityTagKind
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistAddNavKey
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistDetailNavKey
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistHomeNavKey
-import io.github.taetae98coding.diary.feature.checklist.api.isChecklistAddOnDetailPane
-import io.github.taetae98coding.diary.feature.checklist.api.isChecklistListDetailPane
 import io.github.taetae98coding.diary.feature.checklist.ui.add.ChecklistAddScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.checklist.ui.add.ChecklistAddScreen
 import io.github.taetae98coding.diary.feature.checklist.ui.detail.ChecklistDetailItemViewModel

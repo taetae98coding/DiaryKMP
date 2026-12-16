@@ -1,9 +1,5 @@
 package io.github.taetae98coding.diary.data.memo.repository
 
-import androidx.paging.LoadState
-import androidx.paging.PagingData
-import androidx.paging.PagingDataEvent
-import androidx.paging.PagingDataPresenter
 import androidx.paging.PagingSource
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.core.data.testing.memo.memoDetailLocalEntity
@@ -31,12 +27,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -242,21 +233,4 @@ private fun mockMemoPagingSource(memoList: List<MemoLocalEntity>): PagingSource<
                 prevKey = null,
                 nextKey = null,
             )
-    }
-
-private suspend fun <T : Any> PagingData<T>.items(): List<T> =
-    coroutineScope {
-        val presenter =
-            object : PagingDataPresenter<T>(mainContext = coroutineContext) {
-                override suspend fun presentPagingDataEvent(event: PagingDataEvent<T>) = Unit
-            }
-        val collection = launch { presenter.collectFrom(this@items) }
-
-        presenter.loadStateFlow
-            .filterNotNull()
-            .first { loadStates -> loadStates.refresh is LoadState.NotLoading }
-        val result = presenter.snapshot().items
-
-        collection.cancelAndJoin()
-        result
     }

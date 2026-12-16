@@ -18,6 +18,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
 import io.github.taetae98coding.diary.compose.place.PLACE_CARD_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.web.WEB_CARD_TEST_TAG
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.github.taetae98coding.diary.core.model.memo.Memo
@@ -27,7 +28,6 @@ import io.github.taetae98coding.diary.feature.tag.ui.TestDiaryMap
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.DEFAULT_SHOW_MAP_DESCRIPTION
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlaceListUiState
 import io.github.taetae98coding.diary.feature.tag.ui.detail.place.TagDetailPlaceUiState
-import io.github.taetae98coding.diary.feature.tag.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.tag.ui.tagEntityPagingData
 import io.github.taetae98coding.diary.feature.tag.ui.tagMemo
 import io.github.taetae98coding.diary.feature.tag.ui.tagMemoPagingData

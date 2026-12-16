@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.feature.web.ui.detail
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -15,10 +16,9 @@ import androidx.lifecycle.testing.TestLifecycleOwner
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.compose.memo.MEMO_DATE_HEADER_TEST_TAG
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.web.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.web.ui.add.detailTagScreenTestViewModel
-import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
-import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -120,7 +120,7 @@ class WebDetailScreenMemoReturnTest {
                         pageViewModel = memoScreenPageViewModel(),
                         tagViewModel = detailTagScreenTestViewModel(),
                         contentSharerFactory = testContentSharerFactory(),
-                        webViewContent = AndroidWebViewContent(),
+                        webViewContent = remember { testWebViewContent() },
                     )
                 }
             }

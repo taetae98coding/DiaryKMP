@@ -2,7 +2,6 @@ package io.github.taetae98coding.diary.feature.checklist.ui.home
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -16,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -26,6 +24,9 @@ import io.github.taetae98coding.diary.compose.checklist.CHECKLIST_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.checklist.ChecklistListEvent
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
 import io.github.taetae98coding.diary.compose.core.pulltorefresh.PULL_TO_REFRESH_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.refreshableList
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistSummary
 import io.github.taetae98coding.diary.core.testing.checklist.checklistSummary
@@ -33,8 +34,6 @@ import io.github.taetae98coding.diary.feature.checklist.ui.actionNameList
 import io.github.taetae98coding.diary.feature.checklist.ui.checklistPagingDataOf
 import io.github.taetae98coding.diary.feature.checklist.ui.failedChecklistPagingData
 import io.github.taetae98coding.diary.feature.checklist.ui.loadingChecklistPagingData
-import io.github.taetae98coding.diary.feature.checklist.ui.refreshableList
-import io.github.taetae98coding.diary.feature.checklist.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.checklist.ui.visibleTextList
 import io.github.taetae98coding.diary.feature.core.sync.SyncRefreshUiState
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -173,12 +172,7 @@ class ChecklistHomeScaffoldTest {
         val eventList = mutableListOf<ChecklistHomeScaffoldEvent>()
         setChecklistHomeScaffold(onEvent = eventList::add)
 
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
+        composeRule.onRoot().performAddShortcut()
         composeRule.waitForIdle()
 
         eventList shouldBe listOf(ChecklistHomeScaffoldEvent.ClickAdd)
@@ -193,12 +187,7 @@ class ChecklistHomeScaffoldTest {
         )
 
         composeRule.onNodeWithContentDescription(DEFAULT_ADD_DESCRIPTION).assertDoesNotExist()
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
+        composeRule.onRoot().performAddShortcut()
         composeRule.waitForIdle()
 
         eventList shouldBe emptyList()

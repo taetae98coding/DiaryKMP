@@ -27,6 +27,7 @@ import io.github.taetae98coding.diary.compose.map.DiaryMapContentOverrideScope
 import io.github.taetae98coding.diary.compose.map.DiaryMapCoordinate
 import io.github.taetae98coding.diary.compose.map.DiaryMapPin
 import io.github.taetae98coding.diary.compose.map.provider.DiaryMapProvider
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.location.CoordinateBounds
 import io.github.taetae98coding.diary.core.model.map.MapProvider
@@ -54,7 +55,6 @@ import io.github.taetae98coding.diary.feature.memo.ui.place.placeDialogSearchFie
 import io.github.taetae98coding.diary.feature.memo.ui.place.placePagingDataOf
 import io.github.taetae98coding.diary.feature.memo.ui.place.screenTestPlaceMapViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.place.testPlace
-import io.github.taetae98coding.diary.feature.memo.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.memo.ui.sendPlaceAddedResult
 import io.github.taetae98coding.diary.library.compose.ui.color.toColor
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder

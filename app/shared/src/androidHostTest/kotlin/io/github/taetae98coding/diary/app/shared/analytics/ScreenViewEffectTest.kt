@@ -28,6 +28,7 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.taetae98coding.diary.app.shared.AppState
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
 import io.github.taetae98coding.diary.app.shared.navigation.appEntryProvider
+import io.github.taetae98coding.diary.app.shared.navigation.appTestDependencies
 import io.github.taetae98coding.diary.app.shared.rememberAppState
 import io.github.taetae98coding.diary.compose.core.scene.rememberDiaryListDetailSceneStrategy
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
@@ -37,10 +38,10 @@ import io.github.taetae98coding.diary.feature.memo.api.MemoHomeFilterNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagMemoFinishedListNavKey
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.logger.analytics.api.ScreenViewLog
-import io.github.taetae98coding.diary.logger.core.DiaryLog
 import io.github.taetae98coding.diary.logger.core.DiaryLogger
 import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
 import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
+import io.github.taetae98coding.diary.logger.testing.recordDiaryLog
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.property.Arb
@@ -122,7 +123,7 @@ class ScreenViewEffectTest {
         var isDialogVisible by mutableStateOf(false)
 
         composeRule.setContent {
-            ScreenViewEffect(log = log)
+            ScreenViewEffect(log = log, appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration))
             if (isDialogVisible) {
                 Dialog(onDismissRequest = { isDialogVisible = false }) { BasicText(text = dialogText) }
             }
@@ -197,7 +198,7 @@ class ScreenViewEffectTest {
         lateinit var appState: AppState
 
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             ScreenViewEffect(log = log, appState = appState)
         }
 
@@ -222,7 +223,7 @@ class ScreenViewEffectTest {
         // 앱을 다시 실행하면 저장해 둔 화면 상태가 없으므로, 새 키로 저장 상태 없이 앱 상태와 기록을 다시 구성한다.
         composeRule.setContent {
             key(launchCount) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
                 ScreenViewEffect(log = log, appState = appState)
             }
         }
@@ -259,7 +260,7 @@ class ScreenViewEffectTest {
 
         composeRule.setContent {
             BasicText(text = content.value)
-            ScreenViewEffect(log = log)
+            ScreenViewEffect(log = log, appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration))
         }
 
         composeRule.runOnIdle { content.value = "changed ${content.value}" }
@@ -271,13 +272,10 @@ class ScreenViewEffectTest {
 
     @Test
     fun `TC-bb3a7d32-a89e-4aee-9c2c-d8ca4545a065 화면 조회는 오류 보고로 남지 않는다`() {
-        val logList = mutableListOf<DiaryLog>()
-        val delegate = mockk<DiaryLoggerDelegate>()
-        every { delegate.log(log = any()) } answers { logList += firstArg<DiaryLog>() }
-        DiaryLogger.add(delegate = delegate)
+        val logList = recordDiaryLog()
 
         composeRule.setContent {
-            ScreenViewEffect(log = DiaryLogger::log)
+            ScreenViewEffect(log = DiaryLogger::log, appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration))
         }
 
         composeRule.runOnIdle {
@@ -294,7 +292,7 @@ class ScreenViewEffectTest {
         lateinit var appState: AppState
 
         composeRule.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             BasicText(text = Arb.string().next(), modifier = Modifier.testTag(CONTENT_TEST_TAG))
             ScreenViewEffect(log = DiaryLogger::log, appState = appState)
         }
@@ -314,7 +312,7 @@ class ScreenViewEffectTest {
 
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
                 ScreenViewEffect(log = log, appState = appState)
             }
         }
@@ -327,7 +325,7 @@ class ScreenViewEffectTest {
         lateinit var appState: AppState
 
         composeRule.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             val backStack = appState.backStack
             val appEntryProvider =
                 remember(backStack) { appEntryProvider(backStack = backStack) }

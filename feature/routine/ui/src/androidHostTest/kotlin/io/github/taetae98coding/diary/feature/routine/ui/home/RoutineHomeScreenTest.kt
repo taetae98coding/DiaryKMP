@@ -1,12 +1,11 @@
 package io.github.taetae98coding.diary.feature.routine.ui.home
 
 import androidx.compose.runtime.remember
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeCalendarViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeHolidayViewModel
@@ -41,7 +40,8 @@ class RoutineHomeScreenTest {
         var navigateToAddCount = 0
         setRoutineHomeScreen(navigateToAdd = { navigateToAddCount += 1 })
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         navigateToAddCount shouldBe 1
     }
@@ -54,19 +54,10 @@ class RoutineHomeScreenTest {
             componentVisible = RoutineHomeScaffoldComponentVisible(isAddButtonVisible = false),
         )
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         navigateToAddCount shouldBe 0
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private fun setRoutineHomeScreen(

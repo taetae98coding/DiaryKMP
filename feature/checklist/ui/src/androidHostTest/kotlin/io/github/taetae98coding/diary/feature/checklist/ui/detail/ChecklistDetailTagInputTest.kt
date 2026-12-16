@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.checklist.ui.ChecklistTagTestTheme
 import io.github.taetae98coding.diary.feature.checklist.ui.DEFAULT_ENTITY_TAG_LABEL
@@ -20,7 +21,6 @@ import io.github.taetae98coding.diary.feature.checklist.ui.TEST_TAG_ADD_REQUEST_
 import io.github.taetae98coding.diary.feature.checklist.ui.clickEntityTagInput
 import io.github.taetae98coding.diary.feature.checklist.ui.detail.ChecklistDetailTestEnvironment.Companion.PASSPORT
 import io.github.taetae98coding.diary.feature.checklist.ui.detailTagScreenTestViewModel
-import io.github.taetae98coding.diary.feature.checklist.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.checklist.ui.sendTagAddedResult
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb

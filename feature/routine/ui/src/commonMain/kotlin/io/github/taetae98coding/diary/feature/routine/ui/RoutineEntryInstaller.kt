@@ -10,6 +10,8 @@ import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
+import io.github.taetae98coding.diary.feature.routine.api.routineNavKeys
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -20,5 +22,9 @@ internal class RoutineEntryInstaller : ScreenEntryInstaller {
             backStack = navigator.backStack,
             homeReselectEvent = navigator.reselectEventOf(RoutineHomeNavKey),
         )
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        routineNavKeys()
     }
 }

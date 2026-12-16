@@ -7,7 +7,7 @@ import io.github.taetae98coding.diary.compose.tag.entity.EntityTagPickerEvent
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import kotlin.uuid.Uuid
 
-public fun showEntityTagPickerOrNavigateToTagAdd(
+internal fun showEntityTagPickerOrNavigateToTagAdd(
     tagPickerDialogState: DialogState,
     selectableTagPagingItems: LazyPagingItems<Tag>,
     navigateToTagAdd: () -> Unit,

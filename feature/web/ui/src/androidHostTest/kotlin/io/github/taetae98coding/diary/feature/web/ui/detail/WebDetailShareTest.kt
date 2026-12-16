@@ -1,6 +1,7 @@
 package io.github.taetae98coding.diary.feature.web.ui.detail
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -13,12 +14,11 @@ import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.compose.core.share.ContentSharer
 import io.github.taetae98coding.diary.compose.core.share.ShareContent
 import io.github.taetae98coding.diary.compose.core.share.ShareResult
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.web.WebHeader
 import io.github.taetae98coding.diary.feature.web.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.web.ui.add.detailTagScreenTestViewModel
-import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageUiState
-import io.github.taetae98coding.diary.feature.web.ui.resetAndroidUiDispatcher
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -202,7 +202,7 @@ class WebDetailShareTest {
                 pageViewModel = memoScreenPageViewModel(pageUiState = WebDetailPageUiState.Loading),
                 tagViewModel = detailTagScreenTestViewModel(),
                 contentSharerFactory = contentSharer.asFactory(),
-                webViewContent = AndroidWebViewContent(),
+                webViewContent = remember { testWebViewContent() },
             )
         }
     }

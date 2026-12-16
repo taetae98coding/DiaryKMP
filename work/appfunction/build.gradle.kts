@@ -3,8 +3,9 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
-    alias(libs.plugins.convention.work)
     alias(libs.plugins.primitive.android.host.test)
+    alias(libs.plugins.primitive.metro)
+    alias(libs.plugins.primitive.kotest)
     alias(libs.plugins.ksp)
 }
 

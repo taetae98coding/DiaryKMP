@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.dday.DDayOverflowPolicy
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.dday.DDayInput
@@ -79,7 +80,6 @@ import io.github.taetae98coding.diary.feature.dday.ui.form.ddaySelectRepeatUnit
 import io.github.taetae98coding.diary.feature.dday.ui.form.ddayTitleInput
 import io.github.taetae98coding.diary.feature.dday.ui.form.ddayToggleCountsBaseDay
 import io.github.taetae98coding.diary.feature.dday.ui.form.ddayTypePickerDate
-import io.github.taetae98coding.diary.feature.dday.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.compose.ui.color.randomColor
 import io.github.taetae98coding.diary.library.compose.ui.color.toColorLong
 import io.github.taetae98coding.diary.library.compose.ui.color.toHexString

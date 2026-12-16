@@ -16,6 +16,7 @@ import io.github.taetae98coding.diary.core.testing.web.webDetail
 import io.github.taetae98coding.diary.core.testing.web.webPage
 import io.github.taetae98coding.diary.feature.web.ui.detail.WebDetailScaffoldState
 import io.github.taetae98coding.diary.feature.web.ui.detail.rememberWebDetailScaffoldState
+import io.github.taetae98coding.diary.feature.web.ui.detail.testWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.viewmode.WebDetailViewMode
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -70,7 +71,7 @@ class WebDetailPageWebViewTest {
                 CompositionLocalProvider(LocalDiaryWebSession provides session) {
                     WebDetailPage(
                         onEvent = {},
-                        webViewContent = remember { AndroidWebViewContent() },
+                        webViewContent = remember { testWebViewContent() },
                         state = state,
                         urlProvider = { url },
                         uiStateProvider = { WebDetailPageUiState.Content(page = page) },
@@ -96,7 +97,7 @@ class WebDetailPageWebViewTest {
             DiaryTheme {
                 WebDetailPage(
                     onEvent = {},
-                    webViewContent = remember { AndroidWebViewContent() },
+                    webViewContent = remember { testWebViewContent() },
                     urlProvider = { url },
                 )
             }
@@ -115,7 +116,7 @@ class WebDetailPageWebViewTest {
                 CompositionLocalProvider(LocalDiaryWebSession provides this.session) {
                     WebDetailPage(
                         onEvent = {},
-                        webViewContent = remember { AndroidWebViewContent() },
+                        webViewContent = remember { testWebViewContent() },
                         urlProvider = { url },
                     )
                 }

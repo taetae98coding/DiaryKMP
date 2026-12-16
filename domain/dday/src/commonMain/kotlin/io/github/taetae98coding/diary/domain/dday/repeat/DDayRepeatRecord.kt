@@ -5,7 +5,7 @@ import kotlinx.datetime.DateTimeUnit
 
 private val repeatInputUnitOrder: List<DDayRepeatUnit> = listOf(DDayRepeatUnit.DAY, DDayRepeatUnit.MONTH, DDayRepeatUnit.YEAR)
 
-public fun DDayRepeatInput.isRecordable(): Boolean = number != null && number >= 1
+internal fun DDayRepeatInput.isRecordable(): Boolean = number != null && number >= 1
 
 public fun List<DDayRepeatInput>.toRepeatSetOrNull(): Set<DateTimeUnit.DateBased>? {
     if (!all { input -> input.isRecordable() }) return null

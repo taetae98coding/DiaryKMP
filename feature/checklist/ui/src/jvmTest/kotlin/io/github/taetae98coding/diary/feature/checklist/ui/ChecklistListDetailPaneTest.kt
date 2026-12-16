@@ -4,11 +4,8 @@ import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistAddNavKey
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistDetailNavKey
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistHomeNavKey
-import io.github.taetae98coding.diary.feature.checklist.api.isChecklistAddOnDetailPane
-import io.github.taetae98coding.diary.feature.checklist.api.isChecklistListDetailPane
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
-import io.github.taetae98coding.diary.feature.tag.api.isTagListDetailPane
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -64,7 +61,7 @@ class ChecklistListDetailPaneTest :
             backStack.isChecklistListDetailPane(backStack.last()) shouldBe false
         }
 
-        test("TC-9a92f0f9-ae6b-4f72-b8ae-1f38395393c8 태그 입력에서 연 태그 추가와 태그 상세는 어느 목록·상세 배치에도 놓이지 않는다") {
+        test("TC-9a92f0f9-ae6b-4f72-b8ae-1f38395393c8 태그 입력에서 연 태그 추가와 태그 상세는 체크리스트 목록·상세 배치에 놓이지 않는다") {
             val detailPaneCases: List<List<ScreenNavKey>> =
                 listOf(
                     emptyList(),
@@ -82,7 +79,6 @@ class ChecklistListDetailPaneTest :
                     val backStack = listOf(OtherScreenNavKey, ChecklistHomeNavKey) + detailKeyList + tagKey
 
                     backStack.isChecklistListDetailPane(tagKey) shouldBe false
-                    backStack.isTagListDetailPane(tagKey) shouldBe false
                 }
             }
         }

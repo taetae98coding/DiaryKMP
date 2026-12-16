@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavBackStack
 import io.github.taetae98coding.diary.app.shared.AppState
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelReselectEvent
 import io.github.taetae98coding.diary.app.shared.navigation.appDeepLinkNavigationList
+import io.github.taetae98coding.diary.app.shared.navigation.detailPaneMetadataKeysOf
 import io.github.taetae98coding.diary.core.navigation.ScreenDeepLinkRequest
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.open
@@ -13,17 +14,15 @@ import io.github.taetae98coding.diary.domain.share.ShareContent
 import io.github.taetae98coding.diary.feature.calendar.api.CalendarHomeNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactAddNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactHomeNavKey
-import io.github.taetae98coding.diary.feature.contact.api.isContactListDetailPane
 import io.github.taetae98coding.diary.feature.memo.api.MemoAddNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoHomeNavKey
-import io.github.taetae98coding.diary.feature.memo.api.isMemoListDetailPane
 import io.github.taetae98coding.diary.feature.more.api.MoreHomeNavKey
 import io.github.taetae98coding.diary.feature.web.api.WebAddNavKey
 import io.github.taetae98coding.diary.feature.web.api.WebHomeNavKey
-import io.github.taetae98coding.diary.feature.web.api.isWebListDetailPane
 import io.github.taetae98coding.diary.library.fixture.alphanumericString
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -60,7 +59,7 @@ class ShareAddDeepLinkTest :
 
                     navigator.backStack.dropLast(1) shouldBe listBackStack
                     navigator.backStack.last().isStandaloneAddOf(homeList.last()) shouldBe true
-                    navigator.backStack.isOnListDetailPane(navigator.backStack.last()) shouldBe false
+                    navigator.detailPaneMetadataKeysOf(navigator.backStack.last()).shouldBeEmpty()
                 }
             }
         }
@@ -77,7 +76,7 @@ class ShareAddDeepLinkTest :
                     navigator.share(content = ShareContent.Text(text = "https://example.com"), isLaunch = false)
 
                     navigator.backStack.toList() shouldBe before + WebAddNavKey(initialUrl = "https://example.com", isStandalone = true)
-                    navigator.backStack.isOnListDetailPane(navigator.backStack.last()) shouldBe false
+                    navigator.detailPaneMetadataKeysOf(navigator.backStack.last()).shouldBeEmpty()
                 }
             }
         }
@@ -165,8 +164,6 @@ private fun ScreenNavKey.isStandaloneAddOf(homeKey: ScreenNavKey): Boolean =
         ContactHomeNavKey -> this is ContactAddNavKey && isStandalone
         else -> false
     }
-
-private fun List<ScreenNavKey>.isOnListDetailPane(key: ScreenNavKey): Boolean = isWebListDetailPane(key) || isMemoListDetailPane(key) || isContactListDetailPane(key)
 
 private fun crlf(vararg lineList: String): String = lineList.joinToString(separator = "\r\n")
 

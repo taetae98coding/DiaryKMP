@@ -43,12 +43,14 @@ import io.github.taetae98coding.diary.compose.core.scene.rememberDiaryListDetail
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderNavEntryDecorator
 import io.github.taetae98coding.diary.compose.core.scene.rememberListDetailPlaceholderStateHolder
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
+import io.github.taetae98coding.diary.compose.testing.refreshableList
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.compose.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.compose.web.WEB_CARD_TEST_TAG
 import io.github.taetae98coding.diary.core.model.list.ListSort
 import io.github.taetae98coding.diary.core.model.web.Web
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
-import io.github.taetae98coding.diary.core.testing.viewmodel.TestViewModelFactory
 import io.github.taetae98coding.diary.domain.tag.usecase.GetSelectedTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.PageTagUseCase
 import io.github.taetae98coding.diary.feature.core.list.ListSortUiState
@@ -74,11 +76,11 @@ import io.github.taetae98coding.diary.feature.web.ui.detail.WebDetailViewModel
 import io.github.taetae98coding.diary.feature.web.ui.detail.memo.WebDetailMemoViewModel
 import io.github.taetae98coding.diary.feature.web.ui.detail.memoScreenPageViewModel
 import io.github.taetae98coding.diary.feature.web.ui.detail.memoScreenWebViewModel
-import io.github.taetae98coding.diary.feature.web.ui.detail.page.AndroidWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebDetailPageViewModel
 import io.github.taetae98coding.diary.feature.web.ui.detail.selectWebDetailTab
 import io.github.taetae98coding.diary.feature.web.ui.detail.testContentSharerFactory
 import io.github.taetae98coding.diary.feature.web.ui.detail.testContentUiState
+import io.github.taetae98coding.diary.feature.web.ui.detail.testWebViewContent
 import io.github.taetae98coding.diary.feature.web.ui.detail.webMemo
 import io.github.taetae98coding.diary.feature.web.ui.detail.webMemoPagingData
 import io.github.taetae98coding.diary.feature.web.ui.home.WebHomeViewModel
@@ -317,6 +319,7 @@ class WebNavDisplayTest {
     @Composable
     private fun NavDisplayContent() {
         val holder = rememberListDetailPlaceholderStateHolder()
+        val webViewContent = remember { testWebViewContent() }
 
         CompositionLocalProvider(LocalListDetailPlaceholderStateHolder provides holder) {
             NavDisplay(
@@ -330,7 +333,7 @@ class WebNavDisplayTest {
                 entryProvider =
                     entryProvider {
                         entry<WebNavDisplayMoreNavKey> { Text(text = MORE_CONTENT) }
-                        webEntry(backStack = backStack, contentSharerFactory = testContentSharerFactory(), webViewContent = AndroidWebViewContent())
+                        webEntry(backStack = backStack, contentSharerFactory = testContentSharerFactory(), webViewContent = webViewContent)
                         entry<SearchHomeNavKey> { Text(text = ROUTE_CONTENT) }
                         entry<MemoAddNavKey> { Text(text = ROUTE_CONTENT) }
                         entry<MemoDetailNavKey> { Text(text = ROUTE_CONTENT) }

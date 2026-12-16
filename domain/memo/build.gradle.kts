@@ -22,7 +22,7 @@ kotlin {
         jvmTest {
             dependencies {
                 implementation(projects.domain.share)
-                implementation(projects.logger.crashlytics.api)
+                implementation(projects.logger.testing)
                 implementation(libs.androidx.paging.testing)
             }
         }

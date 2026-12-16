@@ -8,7 +8,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 
 @Composable
-public fun DiarySearchQueryEffect(
+internal fun DiarySearchQueryEffect(
     queryState: TextFieldState,
     onQueryChange: (String) -> Unit,
 ) {

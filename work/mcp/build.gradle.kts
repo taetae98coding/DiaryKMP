@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.convention.work)
+    alias(libs.plugins.primitive.android.library)
 }
 
 kotlin {

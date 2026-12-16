@@ -27,7 +27,7 @@ public fun <T : Any, R : DeepLinkMatcher.MatchResult<T>> DeepLinkMatcher<T, R>.t
     }
 
 // 주소의 값을 화면 키의 값으로 읽지 못하면(날짜가 아닌 date 등) 매처가 예외를 던지므로, 그런 주소는 맞지 않는 주소로 다룬다.
-public fun <T : Any, R : DeepLinkMatcher.MatchResult<T>> DeepLinkMatcher<T, R>.matchOrNull(request: DeepLinkRequest): R? =
+internal fun <T : Any, R : DeepLinkMatcher.MatchResult<T>> DeepLinkMatcher<T, R>.matchOrNull(request: DeepLinkRequest): R? =
     try {
         match(request)
     } catch (_: IllegalArgumentException) {

@@ -26,11 +26,12 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.testing.asPagingSourceFactory
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
 import io.github.taetae98coding.diary.compose.tag.filter.TagFilterEvent
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.core.testing.tag.tagDetail
-import io.github.taetae98coding.diary.feature.dday.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -377,17 +378,6 @@ class DDayHomeFilterBottomSheetContentTest {
                 )
 
         fun Tag.changed(title: String): Tag = copy(detail = detail.copy(emoji = TAG_EMOJI, title = title, color = detail.color.inv()))
-
-        fun tagPagingDataOf(tagList: List<Tag>): PagingData<Tag> =
-            PagingData.from(
-                data = tagList,
-                sourceLoadStates =
-                    LoadStates(
-                        refresh = LoadState.NotLoading(endOfPaginationReached = true),
-                        prepend = LoadState.NotLoading(endOfPaginationReached = true),
-                        append = LoadState.NotLoading(endOfPaginationReached = true),
-                    ),
-            )
 
         fun tagPagingDataWithRefresh(refresh: LoadState): PagingData<Tag> =
             PagingData.from(

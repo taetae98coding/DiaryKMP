@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
+import io.github.taetae98coding.diary.app.shared.navigation.appTestDependencies
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoDetailNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoFinishedListNavKey
@@ -101,7 +102,7 @@ class AppRelaunchListDetailTest {
         lateinit var appState: AppState
         composeRule.setContent {
             key(launchCount) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             }
         }
         composeRule.runOnIdle {

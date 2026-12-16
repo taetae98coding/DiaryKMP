@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.github.taetae98coding.diary.feature.tag.ui.detail.form.TagDetailLinkViewModel
 import io.github.taetae98coding.diary.feature.tag.ui.link.DEFAULT_PICKER_TAG_ADD
 import io.github.taetae98coding.diary.feature.tag.ui.link.DEFAULT_PICKER_TITLE
@@ -22,7 +23,6 @@ import io.github.taetae98coding.diary.feature.tag.ui.link.awaitTagLinkPickerRows
 import io.github.taetae98coding.diary.feature.tag.ui.link.dialogNodeWithText
 import io.github.taetae98coding.diary.feature.tag.ui.link.refreshFailedTagPagingData
 import io.github.taetae98coding.diary.feature.tag.ui.link.refreshingTagPagingData
-import io.github.taetae98coding.diary.feature.tag.ui.link.tagPagingDataOf
 import io.github.taetae98coding.diary.feature.tag.ui.link.testTag
 import io.github.taetae98coding.diary.feature.tag.ui.sendTagAddedResult
 import io.kotest.matchers.shouldBe

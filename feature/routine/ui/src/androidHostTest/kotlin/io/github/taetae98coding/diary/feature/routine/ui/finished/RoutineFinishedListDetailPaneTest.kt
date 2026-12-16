@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.serialization.NavBackStackSerializer
 import androidx.savedstate.serialization.SavedStateConfiguration
 import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.routine.ROUTINE_PROGRESS_BAR_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.Routine
 import io.github.taetae98coding.diary.core.model.routine.RoutineCycle
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
@@ -45,7 +46,6 @@ import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishe
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.RESTART_DESCRIPTION
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.UNIT_COUNT
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.UPDATE_DESCRIPTION
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
 import io.kotest.matchers.collections.shouldBeEmpty

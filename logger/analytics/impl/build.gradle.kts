@@ -22,7 +22,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                api(projects.logger.analytics.api)
+                api(projects.logger.core)
+                implementation(projects.logger.analytics.api)
             }
         }
 

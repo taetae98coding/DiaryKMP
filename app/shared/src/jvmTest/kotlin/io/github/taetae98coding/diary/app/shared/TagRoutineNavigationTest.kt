@@ -5,9 +5,9 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.navigation3.runtime.NavBackStack
 import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
-import io.github.taetae98coding.diary.app.shared.navigation.AppNavKeySavedStateConfiguration
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelReselectEvent
+import io.github.taetae98coding.diary.app.shared.navigation.appNavKeySavedStateConfiguration
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
@@ -28,12 +28,12 @@ class TagRoutineNavigationTest :
             val savedState =
                 encodeToSavedState(
                     value = key,
-                    configuration = AppNavKeySavedStateConfiguration,
+                    configuration = appNavKeySavedStateConfiguration,
                 )
 
             decodeFromSavedState<ScreenNavKey>(
                 savedState = savedState,
-                configuration = AppNavKeySavedStateConfiguration,
+                configuration = appNavKeySavedStateConfiguration,
             ) shouldBe key
         }
 

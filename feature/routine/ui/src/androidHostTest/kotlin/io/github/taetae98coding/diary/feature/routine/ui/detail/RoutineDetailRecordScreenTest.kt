@@ -25,6 +25,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.testing.asPagingSourceFactory
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.RoutineCycle
 import io.github.taetae98coding.diary.core.model.routine.RoutineRecord
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -35,7 +36,6 @@ import io.github.taetae98coding.diary.feature.routine.ui.detail.record.ROUTINE_R
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordUiState
 import io.github.taetae98coding.diary.feature.routine.ui.detail.record.RoutineDetailRecordViewModel
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineInputUnit
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan

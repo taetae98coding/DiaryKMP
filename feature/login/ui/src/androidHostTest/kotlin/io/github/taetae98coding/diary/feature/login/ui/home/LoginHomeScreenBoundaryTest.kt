@@ -16,9 +16,7 @@ import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.authentication.AppleCredential
 import io.github.taetae98coding.diary.core.model.authentication.GoogleCredential
 import io.github.taetae98coding.diary.core.testing.authentication.googleCredentialIdToken
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
+import io.github.taetae98coding.diary.logger.testing.recordDiaryLog
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -107,7 +105,7 @@ class LoginHomeScreenBoundaryTest {
 
     @Test
     fun `TC-0599fd8a-8e41-4262-869a-ae93c4a8b472 앱 로그인 전에 끝난 취소와 인증 결과 획득 실패는 오류 보고를 남기지 않는다`() {
-        val logList = recordLog()
+        val logList = recordDiaryLog()
         val viewModel = LoginHomeTestFixture().viewModel
         val googleCredentialsManager = mockGoogleCredentialsManager()
         val appleCredentialsManager = mockAppleCredentialsManager()
@@ -132,13 +130,5 @@ class LoginHomeScreenBoundaryTest {
         coVerify(exactly = 2) { googleCredentialsManager.signIn() }
         coVerify(exactly = 2) { appleCredentialsManager.signIn() }
         logList.shouldBeEmpty()
-    }
-
-    private fun recordLog(): List<DiaryLog> {
-        val logList = mutableListOf<DiaryLog>()
-        val delegate = mockk<DiaryLoggerDelegate>()
-        every { delegate.log(log = any()) } answers { logList += firstArg<DiaryLog>() }
-        DiaryLogger.add(delegate = delegate)
-        return logList
     }
 }

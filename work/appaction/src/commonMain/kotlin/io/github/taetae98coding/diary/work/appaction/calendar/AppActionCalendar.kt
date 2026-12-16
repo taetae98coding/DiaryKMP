@@ -67,7 +67,7 @@ internal fun CalendarContactBirthday.toAppActionCalendarBirthday(): AppActionCal
     )
 
 // 데스크톱 MCP 연결도 이 값으로 결과를 만들어 두 경로의 캘린더 디데이 결과가 같게 한다.
-public fun CalendarDDay.toAppActionCalendarDDay(): AppActionCalendarDDay =
+internal fun CalendarDDay.toAppActionCalendarDDay(): AppActionCalendarDDay =
     AppActionCalendarDDay(
         ddayId = ddayId.toString(),
         title = title,

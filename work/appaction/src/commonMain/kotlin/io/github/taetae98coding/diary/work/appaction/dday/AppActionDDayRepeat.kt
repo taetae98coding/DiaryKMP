@@ -16,7 +16,7 @@ private val repeatPattern: Regex = Regex("P(?:([0-9]+)Y)?(?:([0-9]+)M)?(?:([0-9]
 // 데스크톱 MCP 연결도 이 규칙으로 반복 간격을 읽고 적어 두 경로의 결과가 같게 한다.
 public fun List<String>.toDDayRepeatInputListOrNull(): List<DDayRepeatInput>? = map { value -> value.toDDayRepeatInputOrNull() ?: return null }
 
-public fun Set<DateTimeUnit.DateBased>.toDDayRepeatValueList(): List<String> = toRepeatInputList().map { input -> input.toDDayRepeatValue() }
+internal fun Set<DateTimeUnit.DateBased>.toDDayRepeatValueList(): List<String> = toRepeatInputList().map { input -> input.toDDayRepeatValue() }
 
 internal fun List<String>.toDDayRepeatInputListArgument(): List<DDayRepeatInput> =
     toDDayRepeatInputListOrNull()

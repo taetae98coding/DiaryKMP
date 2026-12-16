@@ -1,6 +1,5 @@
 package io.github.taetae98coding.diary.feature.file.ui.home
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -13,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -22,10 +20,11 @@ import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.pulltorefresh.PULL_TO_REFRESH_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.file.DiaryFile
 import io.github.taetae98coding.diary.core.testing.file.diaryFile
-import io.github.taetae98coding.diary.feature.file.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -259,7 +258,8 @@ class FileHomeScaffoldTest {
         val eventList = mutableListOf<FileHomeScaffoldEvent>()
         setFileHomeScaffold(onEvent = eventList::add, uiState = FileHomeUiState.User(accountId = Arb.kotlinUuid().next()))
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe listOf(FileHomeScaffoldEvent.ClickAdd)
     }
@@ -269,7 +269,8 @@ class FileHomeScaffoldTest {
         val eventList = mutableListOf<FileHomeScaffoldEvent>()
         setFileHomeScaffold(onEvent = eventList::add, uiState = FileHomeUiState.Loading)
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
     }
@@ -279,7 +280,8 @@ class FileHomeScaffoldTest {
         val eventList = mutableListOf<FileHomeScaffoldEvent>()
         setFileHomeScaffold(onEvent = eventList::add, uiState = FileHomeUiState.Guest)
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
     }
@@ -293,7 +295,8 @@ class FileHomeScaffoldTest {
             uploadUiState = FileHomeUploadUiState(isUploading = true),
         )
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
     }
@@ -308,20 +311,11 @@ class FileHomeScaffoldTest {
             componentVisible = FileHomeScaffoldComponentVisible(isAddButtonVisible = false),
         )
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithContentDescription(KOREAN_ADD_BUTTON_DESCRIPTION).assertDoesNotExist()
         eventList shouldBe emptyList()
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private fun setFileHomeScaffold(

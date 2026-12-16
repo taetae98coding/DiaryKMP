@@ -28,8 +28,6 @@ import io.github.taetae98coding.diary.feature.qr.api.QrAddNavKey
 import io.github.taetae98coding.diary.feature.qr.api.QrDetailNavKey
 import io.github.taetae98coding.diary.feature.qr.api.QrHomeNavKey
 import io.github.taetae98coding.diary.feature.qr.api.QrScanNavKey
-import io.github.taetae98coding.diary.feature.qr.api.isQrAddOnDetailPane
-import io.github.taetae98coding.diary.feature.qr.api.isQrListDetailPane
 import io.github.taetae98coding.diary.feature.qr.ui.add.QrAddScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.qr.ui.add.QrAddScreen
 import io.github.taetae98coding.diary.feature.qr.ui.detail.QrDetailScaffoldComponentVisible

@@ -20,7 +20,7 @@ kotlin {
 
         androidHostTest {
             dependencies {
-                implementation(projects.logger.core)
+                implementation(projects.logger.testing)
                 implementation(libs.kotlinx.coroutines.test)
             }
         }

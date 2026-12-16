@@ -48,7 +48,7 @@ private fun AppRoot(
     val playIntegrityViewModel = metroViewModel<AppPlayIntegrityViewModel>()
     val fileUploadViewModel = metroViewModel<AppFileUploadViewModel>()
     val webLoginViewModel = metroViewModel<AppWebLoginViewModel>()
-    val appState = rememberAppState()
+    val appState = rememberAppState(configuration = dependencies.navKeySavedStateConfiguration)
 
     DiaryImageLoaderEffect()
     RequestPermissionEffect(

@@ -10,6 +10,7 @@ import io.github.taetae98coding.diary.compose.routine.RoutineListEffect
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.testing.paging.appendFailingPagingData
 import io.github.taetae98coding.diary.core.testing.routine.routineSummary
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.core.testing.tag.tagDetail
@@ -19,7 +20,6 @@ import io.github.taetae98coding.diary.domain.routine.usecase.PageFinishedTagRout
 import io.github.taetae98coding.diary.domain.routine.usecase.RestartRoutineUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.RestoreRoutineUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.FindTagUseCase
-import io.github.taetae98coding.diary.feature.tag.ui.appendFailingPagingData
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.kotlinxLocalDate
 import io.github.taetae98coding.diary.library.fixture.nonBlankString

@@ -19,9 +19,10 @@ import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.music.MUSIC_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.music.MusicListEvent
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.refreshableList
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.playlist.Music
-import io.github.taetae98coding.diary.feature.playlist.ui.refreshableList
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
@@ -229,7 +230,8 @@ class PlaylistHomeScaffoldTest {
         val eventList = mutableListOf<PlaylistHomeScaffoldEvent>()
         setPlaylistHomeScaffold(onEvent = eventList::add)
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe listOf(PlaylistHomeScaffoldEvent.ClickAdd)
     }
@@ -242,7 +244,8 @@ class PlaylistHomeScaffoldTest {
             componentVisible = PlaylistHomeScaffoldComponentVisible(isAddButtonVisible = false),
         )
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
     }
@@ -259,16 +262,6 @@ class PlaylistHomeScaffoldTest {
         composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private fun setPlaylistHomeScaffold(

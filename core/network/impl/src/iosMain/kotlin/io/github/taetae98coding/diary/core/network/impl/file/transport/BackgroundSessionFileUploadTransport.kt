@@ -52,8 +52,8 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.resume
 import kotlin.uuid.Uuid
 
-// iosApp의 FileUploadBackgroundEvents.swift가 이 식별자로 SwiftUI 백그라운드 작업을 받으므로 바꾸면 함께 바꾼다.
-private const val FILE_UPLOAD_SESSION_IDENTIFIER: String = "io.github.taetae98coding.diary.fileUpload"
+// iosApp의 FileUploadBackgroundEvents.swift가 이 식별자로 SwiftUI 백그라운드 작업을 받는다.
+public const val FILE_UPLOAD_SESSION_IDENTIFIER: String = "io.github.taetae98coding.diary.fileUpload"
 private const val UPLOAD_DIRECTORY_NAME: String = "file-upload"
 
 // 시스템의 백그라운드 전송은 앱이 멈추거나 정리되어도 파일을 끝까지 보낸다. 대신 메모리의 내용이 아니라 기기의 파일에서만 보낼 수 있어,

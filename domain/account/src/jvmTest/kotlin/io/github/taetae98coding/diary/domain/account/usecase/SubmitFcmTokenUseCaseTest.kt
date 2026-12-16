@@ -4,6 +4,7 @@ import io.github.taetae98coding.diary.core.model.account.Account
 import io.github.taetae98coding.diary.core.testing.account.accountUser
 import io.github.taetae98coding.diary.domain.account.repository.FcmTokenRepository
 import io.github.taetae98coding.diary.domain.core.invoke
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.assertions.throwables.shouldThrowExactly
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty

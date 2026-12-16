@@ -14,11 +14,11 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineInputUnit
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineInputtedUnit
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineSelectCycle
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineSelectedCycle
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate
 import org.junit.After

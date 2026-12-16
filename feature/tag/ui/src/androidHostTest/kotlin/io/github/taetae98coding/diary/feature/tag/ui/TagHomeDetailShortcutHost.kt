@@ -15,11 +15,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.performKeyInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -243,12 +240,3 @@ private data object OtherTagDetailTestKey
 private data object OtherScreenTestKey
 
 private const val OTHER_SCREEN_TEXT = "OtherScreen"
-
-internal fun SemanticsNodeInteraction.performAddShortcut() {
-    performKeyInput {
-        keyDown(Key.MetaLeft)
-        keyDown(Key.A)
-        keyUp(Key.A)
-        keyUp(Key.MetaLeft)
-    }
-}

@@ -78,7 +78,7 @@ public fun RoutineSummary.toAppActionRoutine(today: LocalDate): AppActionRoutine
     )
 }
 
-public fun RoutineRecord.toAppActionRoutineRecord(): AppActionRoutineRecord =
+internal fun RoutineRecord.toAppActionRoutineRecord(): AppActionRoutineRecord =
     AppActionRoutineRecord(
         id = id.toString(),
         routineId = routineId.toString(),

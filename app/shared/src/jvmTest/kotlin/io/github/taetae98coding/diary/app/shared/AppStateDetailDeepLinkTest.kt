@@ -7,11 +7,9 @@ import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldState
 import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.entryProvider
-import dev.zacsweers.metro.createGraph
-import io.github.taetae98coding.diary.app.shared.di.JvmAppGraph
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelReselectEvent
+import io.github.taetae98coding.diary.app.shared.navigation.detailPaneMetadataKeysOf
 import io.github.taetae98coding.diary.app.shared.navigation.openDeepLink
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.checklist.api.ChecklistDetailNavKey
@@ -162,9 +160,6 @@ class AppStateDetailDeepLinkTest :
     )
 
     private companion object {
-        // 앱과 같은 그래프에서 모은 entry로 판정해, 화면이 실제로 받는 배치 메타데이터를 확인한다.
-        private val entryInstallerList by lazy { createGraph<JvmAppGraph>().appDependencies.entryInstallerList }
-
         private fun detailCaseList(): List<DetailCase> {
             val more = listOf(TopLevelNavigation.Calendar.key, TopLevelNavigation.More.key)
 
@@ -223,15 +218,6 @@ class AppStateDetailDeepLinkTest :
                 ViewingCase("routine-detail", routine + RoutineFinishedListNavKey + RoutineDetailNavKey(id()), isViewingOnDetailPane = true),
                 ViewingCase("routine-detail", tag + TagDetailNavKey(id()) + TagRoutineFinishedListNavKey(tagId = id())),
             )
-        }
-
-        private fun AppState.detailPaneMetadataKeysOf(key: ScreenNavKey): Set<String> {
-            val provider =
-                entryProvider<ScreenNavKey> {
-                    entryInstallerList.forEach { installer -> with(installer) { install(navigator = this@detailPaneMetadataKeysOf) } }
-                }
-
-            return provider(key).metadata.keys intersect ListDetailSceneStrategy.detailPane().keys
         }
 
         private fun createAppState(vararg keys: ScreenNavKey): AppState =

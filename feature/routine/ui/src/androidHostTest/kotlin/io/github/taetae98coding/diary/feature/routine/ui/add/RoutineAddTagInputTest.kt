@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.tag.usecase.GetSelectedTagUseCase
@@ -31,7 +32,6 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormInputte
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormSelectedCycle
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormTitleInput
 import io.github.taetae98coding.diary.feature.routine.ui.form.today
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb

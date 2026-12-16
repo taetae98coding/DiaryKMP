@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation3.runtime.result.ResultEventBus
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.contact.ui.DEFAULT_ENTITY_TAG_LABEL
 import io.github.taetae98coding.diary.feature.contact.ui.add.descriptionInput
@@ -19,7 +20,6 @@ import io.github.taetae98coding.diary.feature.contact.ui.add.nameInput
 import io.github.taetae98coding.diary.feature.contact.ui.add.phoneNumberInput
 import io.github.taetae98coding.diary.feature.contact.ui.clickEntityTagInput
 import io.github.taetae98coding.diary.feature.contact.ui.detailTagScreenTestViewModel
-import io.github.taetae98coding.diary.feature.contact.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.contact.ui.sendTagAddedResult
 import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.kotest.matchers.shouldBe

@@ -11,6 +11,8 @@ import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
 import io.github.taetae98coding.diary.feature.memo.api.MemoHomeNavKey
+import io.github.taetae98coding.diary.feature.memo.api.memoNavKeys
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -24,5 +26,9 @@ internal class MemoEntryInstaller(
             homeReselectEvent = navigator.reselectEventOf(MemoHomeNavKey),
             contentSharerFactory = contentSharerFactory,
         )
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        memoNavKeys()
     }
 }

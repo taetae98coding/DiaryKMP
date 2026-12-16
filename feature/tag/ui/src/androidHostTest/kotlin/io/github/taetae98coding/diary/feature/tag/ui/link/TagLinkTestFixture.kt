@@ -33,6 +33,7 @@ import io.github.taetae98coding.diary.compose.core.dialog.rememberDiaryPickerSea
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import kotlinx.coroutines.flow.Flow
@@ -68,17 +69,6 @@ internal fun testTag(
 
     return tag.copy(detail = tag.detail.copy(emoji = emoji))
 }
-
-internal fun tagPagingDataOf(tagList: List<Tag>): PagingData<Tag> =
-    PagingData.from(
-        data = tagList,
-        sourceLoadStates =
-            LoadStates(
-                refresh = LoadState.NotLoading(endOfPaginationReached = true),
-                prepend = LoadState.NotLoading(endOfPaginationReached = true),
-                append = LoadState.NotLoading(endOfPaginationReached = true),
-            ),
-    )
 
 internal fun refreshingTagPagingData(): PagingData<Tag> =
     PagingData.from(

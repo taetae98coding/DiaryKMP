@@ -125,10 +125,6 @@ import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.sync.usecase.PrepareSyncUseCase
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
-import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
 import io.github.taetae98coding.diary.work.sync.mapper.toRemote
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.boolean
@@ -779,22 +775,6 @@ internal fun memoPlacePulls(usnList: List<Long>): List<MemoPlacePullRemoteEntity
     usnList.map { usn ->
         MemoPlacePullRemoteEntity(memoPlace = memoPlace().toRemote(), usn = usn)
     }
-
-internal fun recordCrashlyticsLog(): List<CrashlyticsLog> {
-    val reportList = mutableListOf<CrashlyticsLog>()
-    val delegate = mockk<DiaryLoggerDelegate>()
-
-    every { delegate.log(log = any()) } answers {
-        val log = firstArg<DiaryLog>()
-        if (log is CrashlyticsLog) {
-            reportList += log
-        }
-    }
-
-    DiaryLogger.add(delegate = delegate)
-
-    return reportList
-}
 
 internal fun entityTags(size: Int): List<EntityTagLocalEntity> = List(size) { entityTag() }
 

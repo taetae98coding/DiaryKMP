@@ -26,10 +26,7 @@ import io.github.taetae98coding.diary.domain.account.usecase.CheckAppleReauthent
 import io.github.taetae98coding.diary.domain.account.usecase.GetAccountUseCase
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.sync.usecase.DeleteAccountUseCase
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
-import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
@@ -257,10 +254,7 @@ class ProfileScreenTest {
 
     @Test
     fun `TC-364abafa-b866-4902-b128-c8a3799b563f Apple 재인증 취소는 오류 보고를 남기지 않는다`() {
-        val reportList = mutableListOf<CrashlyticsLog>()
-        val delegate = mockk<DiaryLoggerDelegate>()
-        every { delegate.log(log = any()) } answers { (firstArg<DiaryLog>() as? CrashlyticsLog)?.let(reportList::add) }
-        DiaryLogger.add(delegate = delegate)
+        val reportList = recordCrashlyticsLog()
         val fixture = Fixture(isAppleReauthenticationRequired = true)
         coEvery { fixture.appleCredentialsManager.signIn() } throws AppleCredentialsUserCancelException()
         setScreen(fixture)
@@ -641,15 +635,6 @@ private fun ProfileContent(fixture: Fixture) {
             deleteViewModel = fixture.deleteViewModel,
         )
     }
-}
-
-private fun recordCrashlyticsLog(): List<CrashlyticsLog> {
-    val reportList = mutableListOf<CrashlyticsLog>()
-    val delegate = mockk<DiaryLoggerDelegate>()
-    every { delegate.log(log = any()) } answers { (firstArg<DiaryLog>() as? CrashlyticsLog)?.let(reportList::add) }
-    DiaryLogger.add(delegate = delegate)
-
-    return reportList
 }
 
 private fun signInResult(authorization: AppleAuthorization?): AppleSignInResult = AppleSignInResult(credential = Arb.appleCredential().next(), authorization = authorization)

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.tag.usecase.GetSelectedTagUseCase
@@ -24,7 +25,6 @@ import io.github.taetae98coding.diary.feature.checklist.ui.clickEntityTagInput
 import io.github.taetae98coding.diary.feature.checklist.ui.detail.descriptionInput
 import io.github.taetae98coding.diary.feature.checklist.ui.detail.itemInput
 import io.github.taetae98coding.diary.feature.checklist.ui.detail.titleInput
-import io.github.taetae98coding.diary.feature.checklist.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.checklist.ui.sendTagAddedResult
 import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagViewModel
 import io.kotest.matchers.shouldBe

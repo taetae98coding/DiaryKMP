@@ -25,6 +25,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.memo.MemoDetail
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.github.taetae98coding.diary.feature.memo.ui.DEFAULT_MORE_BUTTON_DESCRIPTION
 import io.github.taetae98coding.diary.feature.memo.ui.KOREAN_MORE_BUTTON_DESCRIPTION
 import io.github.taetae98coding.diary.feature.memo.ui.form.rememberMemoDetailFormState
@@ -32,7 +33,6 @@ import io.github.taetae98coding.diary.feature.memo.ui.gemini.MemoGeminiUiState
 import io.github.taetae98coding.diary.feature.memo.ui.onMoreButton
 import io.github.taetae98coding.diary.feature.memo.ui.onMoreMenuItem
 import io.github.taetae98coding.diary.feature.memo.ui.place.DEFAULT_MAP_DESCRIPTION
-import io.github.taetae98coding.diary.feature.memo.ui.tag.tagPagingDataOf
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule

@@ -4,8 +4,6 @@ import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.playlist.api.MusicAddNavKey
 import io.github.taetae98coding.diary.feature.playlist.api.MusicDetailNavKey
 import io.github.taetae98coding.diary.feature.playlist.api.PlaylistHomeNavKey
-import io.github.taetae98coding.diary.feature.playlist.api.isPlaylistAddOnDetailPane
-import io.github.taetae98coding.diary.feature.playlist.api.isPlaylistListDetailPane
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.uuid.Uuid

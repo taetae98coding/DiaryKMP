@@ -2,10 +2,7 @@ package io.github.taetae98coding.diary.domain.lunar.usecase
 
 import io.github.taetae98coding.diary.core.testing.lunar.lunarDate
 import io.github.taetae98coding.diary.domain.lunar.repository.LunarRepository
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
-import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.result.shouldBeFailure
@@ -19,7 +16,6 @@ import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.string
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
 
 class FetchLunarUseCaseTest :
@@ -79,19 +75,3 @@ class FetchLunarUseCaseTest :
             }
         }
     })
-
-private fun recordCrashlyticsLog(): List<CrashlyticsLog> {
-    val reportList = mutableListOf<CrashlyticsLog>()
-    val delegate = mockk<DiaryLoggerDelegate>()
-
-    every { delegate.log(log = any()) } answers {
-        val log = firstArg<DiaryLog>()
-        if (log is CrashlyticsLog) {
-            reportList += log
-        }
-    }
-
-    DiaryLogger.add(delegate = delegate)
-
-    return reportList
-}

@@ -24,9 +24,10 @@ import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.dialog.DIARY_PAGING_PICKER_LIST_TEST_TAG
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
-import io.github.taetae98coding.diary.compose.tag.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Before
 import org.junit.Rule
@@ -109,7 +110,7 @@ class EntityTagPickerDialogHostTest {
     @Test
     fun `TC-f4b3e2c8-9c00-4b73-be4c-f5f5479b24e5 화면이 재생성되어도 태그 선택 목록의 열림 상태가 유지된다`() {
         val restorationTester = StateRestorationTester(composeRule)
-        val tagPagingDataFlow = MutableStateFlow(entityTagPagingDataOf(listOf(entityTestTag(title = WORK_TAG_TITLE))))
+        val tagPagingDataFlow = MutableStateFlow(tagPagingDataOf(listOf(entityTestTag(title = WORK_TAG_TITLE))))
         restorationTester.setContent {
             val dialogState = rememberDialogState()
 
@@ -184,7 +185,7 @@ class EntityTagPickerDialogHostTest {
     fun `TC-2957233a-dd62-4930-b6bb-29bf13335217 저장된 태그가 바뀌면 태그 입력과 태그 선택 목록에 함께 반영된다`() {
         val workTag = entityTestTag(title = WORK_TAG_TITLE)
         var selectedTagList by mutableStateOf(listOf(workTag))
-        val tagPagingDataFlow = MutableStateFlow(entityTagPagingDataOf(listOf(workTag)))
+        val tagPagingDataFlow = MutableStateFlow(tagPagingDataOf(listOf(workTag)))
 
         composeRule.setContent {
             DiaryTheme {
@@ -209,7 +210,7 @@ class EntityTagPickerDialogHostTest {
         val renamedTag = workTag.copy(detail = workTag.detail.copy(title = RENAMED_TAG_TITLE))
         composeRule.runOnIdle {
             selectedTagList = listOf(renamedTag)
-            tagPagingDataFlow.value = entityTagPagingDataOf(listOf(renamedTag))
+            tagPagingDataFlow.value = tagPagingDataOf(listOf(renamedTag))
         }
         composeRule.waitForIdle()
 
@@ -231,7 +232,7 @@ class EntityTagPickerDialogHostTest {
         tagList: List<Tag>,
         selectedTagList: List<Tag> = emptyList(),
     ) {
-        val tagPagingDataFlow = MutableStateFlow(entityTagPagingDataOf(tagList))
+        val tagPagingDataFlow = MutableStateFlow(tagPagingDataOf(tagList))
 
         composeRule.setContent {
             var selected by remember { mutableStateOf(selectedTagList) }

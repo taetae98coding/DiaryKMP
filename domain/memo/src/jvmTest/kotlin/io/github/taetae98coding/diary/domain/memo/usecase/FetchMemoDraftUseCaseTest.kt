@@ -14,6 +14,7 @@ import io.github.taetae98coding.diary.domain.memo.repository.MemoDraftRepository
 import io.github.taetae98coding.diary.domain.setting.exception.GeminiApiKeyInvalidException
 import io.github.taetae98coding.diary.domain.setting.exception.GeminiRequestException
 import io.github.taetae98coding.diary.domain.setting.repository.GeminiSettingRepository
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.result.shouldBeFailure

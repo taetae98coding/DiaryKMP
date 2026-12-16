@@ -28,7 +28,7 @@ class OpenDeepLinkEffectTest {
 
         appDeepLink.open(deepLink = ScreenDeepLink.FILE_HOME)
         composeRule.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             OpenDeepLinkEffect(deepLink = appDeepLink.deepLink, deepLinkNavigationList = appDeepLinkNavigationList, navigator = appState)
         }
 
@@ -49,7 +49,7 @@ class OpenDeepLinkEffectTest {
 
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
                 OpenDeepLinkEffect(deepLink = appDeepLink.deepLink, deepLinkNavigationList = appDeepLinkNavigationList, navigator = appState)
             }
         }
@@ -78,7 +78,7 @@ class OpenDeepLinkEffectTest {
 
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
                 OpenDeepLinkEffect(deepLink = appDeepLink.deepLink, deepLinkNavigationList = appDeepLinkNavigationList, navigator = appState)
             }
         }

@@ -6,10 +6,8 @@ import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.integrity.repository.PlayIntegrityRepository
 import io.github.taetae98coding.diary.logger.analytics.api.AnalyticsEventLog
 import io.github.taetae98coding.diary.logger.console.api.ConsoleLog
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
 import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
+import io.github.taetae98coding.diary.logger.testing.recordDiaryLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -22,7 +20,6 @@ import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.string
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -60,7 +57,7 @@ class LogPlayIntegrityUseCaseTest :
                             "playProtectVerdict" to text(value[11]),
                         ),
                 )
-            val logList = recordLog()
+            val logList = recordDiaryLog()
 
             When("판정을 확인한다") {
                 val result = useCase(verdict = verdict)()
@@ -98,7 +95,7 @@ class LogPlayIntegrityUseCaseTest :
                 verdict(
                     "deviceIntegrity" to group("deviceRecognitionVerdict" to valueList(*valueList.map { value -> text(value) }.toTypedArray())),
                 )
-            val logList = recordLog()
+            val logList = recordDiaryLog()
 
             When("판정을 확인한다") {
                 useCase(verdict = verdict)()
@@ -120,7 +117,7 @@ class LogPlayIntegrityUseCaseTest :
                     "accountDetails" to group("appLicensingVerdict" to PlayIntegrityVerdictValue.Flag(value = true)),
                     "environmentDetails" to group("playProtectVerdict" to PlayIntegrityVerdictValue.Flag(value = false)),
                 )
-            val logList = recordLog()
+            val logList = recordDiaryLog()
 
             When("판정을 확인한다") {
                 useCase(verdict = verdict)()
@@ -152,7 +149,7 @@ class LogPlayIntegrityUseCaseTest :
             When("판정을 확인한다") {
                 Then("TC-c5632ab5-b9ef-470e-80b3-68cb37d79349 빈 필드에서 나온 이름은 담지 않는다") {
                     deviceIntegrityList.forEach { deviceIntegrity ->
-                        val logList = recordLog()
+                        val logList = recordDiaryLog()
                         val verdict =
                             verdict(
                                 "appIntegrity" to group("appRecognitionVerdict" to text(appRecognitionVerdict)),
@@ -175,7 +172,7 @@ class LogPlayIntegrityUseCaseTest :
                     "appIntegrity" to group("appRecognitionVerdict" to text(appRecognitionVerdict)),
                     "environmentDetails" to group("newVerdict" to text(Arb.string().next())),
                 )
-            val logList = recordLog()
+            val logList = recordDiaryLog()
 
             When("판정을 확인한다") {
                 useCase(verdict = verdict)()
@@ -188,7 +185,7 @@ class LogPlayIntegrityUseCaseTest :
         }
 
         Given("Play Integrity를 제공하지 않는 플랫폼이다") {
-            val logList = recordLog()
+            val logList = recordDiaryLog()
 
             When("판정을 확인한다") {
                 val result = useCase(verdict = null)()
@@ -206,7 +203,7 @@ class LogPlayIntegrityUseCaseTest :
             val failure = IllegalStateException(Arb.string().next())
             val repository = mockk<PlayIntegrityRepository>()
             coEvery { repository.fetch() } throws failure
-            val logList = recordLog()
+            val logList = recordDiaryLog()
 
             When("판정을 확인한다") {
                 val result = LogPlayIntegrityUseCase(playIntegrityRepository = repository)()
@@ -235,14 +232,5 @@ class LogPlayIntegrityUseCaseTest :
         fun valueList(vararg value: PlayIntegrityVerdictValue): PlayIntegrityVerdictValue.ValueList = PlayIntegrityVerdictValue.ValueList(valueList = value.toList())
 
         fun text(value: String): PlayIntegrityVerdictValue.Text = PlayIntegrityVerdictValue.Text(value = value)
-
-        fun recordLog(): List<DiaryLog> {
-            val logList = mutableListOf<DiaryLog>()
-            val delegate = mockk<DiaryLoggerDelegate>()
-            every { delegate.log(log = any()) } answers { logList += firstArg<DiaryLog>() }
-            DiaryLogger.add(delegate = delegate)
-
-            return logList
-        }
     }
 }

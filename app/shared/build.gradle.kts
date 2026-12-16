@@ -127,6 +127,7 @@ kotlin {
                 implementation(projects.work.fileUpload)
                 implementation(projects.work.mcp)
                 implementation(projects.work.sync)
+                implementation(projects.logger.analytics.api)
                 implementation(projects.logger.analytics.impl)
                 implementation(projects.logger.console.impl)
                 implementation(projects.logger.crashlytics.impl)
@@ -159,6 +160,7 @@ kotlin {
         androidHostTest {
             dependencies {
                 implementation(projects.compose.routine)
+                implementation(projects.logger.testing)
 
                 implementation(libs.androidx.lifecycle.runtime.testing)
             }
@@ -180,6 +182,9 @@ kotlin {
 
         jvmTest {
             dependencies {
+                implementation(projects.logger.console.api)
+                implementation(projects.logger.testing)
+
                 implementation(libs.kotlin.reflect)
             }
         }

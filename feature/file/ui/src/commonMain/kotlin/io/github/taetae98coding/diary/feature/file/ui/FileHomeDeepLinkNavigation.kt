@@ -14,7 +14,6 @@ import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.toDeepLinkNavigation
 import io.github.taetae98coding.diary.feature.file.api.FileAddNavKey
 import io.github.taetae98coding.diary.feature.file.api.FileHomeNavKey
-import io.github.taetae98coding.diary.feature.file.api.isFileListDetailPane
 import io.github.taetae98coding.diary.feature.more.api.MoreHomeNavKey
 
 @Inject

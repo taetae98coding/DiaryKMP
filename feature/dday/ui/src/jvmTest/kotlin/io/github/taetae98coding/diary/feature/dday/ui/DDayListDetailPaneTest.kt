@@ -11,7 +11,6 @@ import io.github.taetae98coding.diary.feature.dday.api.DDayAddNavKey
 import io.github.taetae98coding.diary.feature.dday.api.DDayDetailNavKey
 import io.github.taetae98coding.diary.feature.dday.api.DDayHomeFilterNavKey
 import io.github.taetae98coding.diary.feature.dday.api.DDayHomeNavKey
-import io.github.taetae98coding.diary.feature.dday.api.isDDayAddOnDetailPane
 import io.github.taetae98coding.diary.feature.tag.api.TagAddNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagDetailNavKey
 import io.github.taetae98coding.diary.feature.tag.api.TagHomeNavKey

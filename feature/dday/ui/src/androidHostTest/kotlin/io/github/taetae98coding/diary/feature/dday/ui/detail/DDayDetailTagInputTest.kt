@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.compose.tag.primary.PrimaryTagInputUiState
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.dday.ui.form.DDAY_FORM_DEFAULT_PRIMARY_TAG_SET
 import io.github.taetae98coding.diary.feature.dday.ui.form.DDAY_FORM_DEFAULT_PRIMARY_TAG_UNSET
@@ -22,7 +23,6 @@ import io.github.taetae98coding.diary.feature.dday.ui.form.ddayInputRepeatNumber
 import io.github.taetae98coding.diary.feature.dday.ui.form.ddayPrimaryTagChip
 import io.github.taetae98coding.diary.feature.dday.ui.form.ddayRepeatList
 import io.github.taetae98coding.diary.feature.dday.ui.form.ddayTitleInput
-import io.github.taetae98coding.diary.feature.dday.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next

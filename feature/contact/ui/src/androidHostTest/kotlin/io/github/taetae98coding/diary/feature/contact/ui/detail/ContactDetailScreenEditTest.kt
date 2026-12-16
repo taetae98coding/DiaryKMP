@@ -25,6 +25,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.compose.memo.list.MemoListItem
+import io.github.taetae98coding.diary.compose.testing.refreshableList
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthday
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthdayCalendar
 import io.github.taetae98coding.diary.core.model.contact.ContactDetail
@@ -46,8 +48,6 @@ import io.github.taetae98coding.diary.feature.contact.ui.add.selectBirthday
 import io.github.taetae98coding.diary.feature.contact.ui.add.today
 import io.github.taetae98coding.diary.feature.contact.ui.add.todayDisplayText
 import io.github.taetae98coding.diary.feature.contact.ui.detailTagScreenTestViewModel
-import io.github.taetae98coding.diary.feature.contact.ui.refreshableList
-import io.github.taetae98coding.diary.feature.contact.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int

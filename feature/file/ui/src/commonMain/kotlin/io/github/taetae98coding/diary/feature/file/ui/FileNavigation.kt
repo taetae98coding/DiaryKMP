@@ -6,7 +6,6 @@ import io.github.taetae98coding.diary.core.navigation.navigateToDetail
 import io.github.taetae98coding.diary.core.navigation.navigateUpTo
 import io.github.taetae98coding.diary.feature.file.api.FileDetailNavKey
 import io.github.taetae98coding.diary.feature.file.api.FileHomeNavKey
-import io.github.taetae98coding.diary.feature.file.api.isFileDetailPaneKey
 import kotlin.uuid.Uuid
 
 internal fun NavBackStack<ScreenNavKey>.navigateToFileDetail(id: Uuid) {

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEventBus
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagViewModel
@@ -17,7 +18,6 @@ import io.github.taetae98coding.diary.feature.playlist.ui.TEST_TAG_ADD_REQUEST_K
 import io.github.taetae98coding.diary.feature.playlist.ui.addTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.playlist.ui.addTagViewModel
 import io.github.taetae98coding.diary.feature.playlist.ui.clickEntityTagInput
-import io.github.taetae98coding.diary.feature.playlist.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.playlist.ui.sendTagAddedResult
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb

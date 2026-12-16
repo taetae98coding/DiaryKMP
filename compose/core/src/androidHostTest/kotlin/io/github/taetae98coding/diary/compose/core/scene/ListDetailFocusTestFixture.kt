@@ -17,11 +17,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -37,9 +33,7 @@ internal const val DETAIL_INPUT_TAG = "DetailInput"
 internal const val PLACEHOLDER_INPUT_TAG = "PlaceholderInput"
 
 // 단축키는 초점이 있는 요소와 그 조상만 받으므로, 화면을 누르지 않은 채 목록의 단축키가 동작하면 목록이 초점을 받은 것이다.
-internal class ListDetailFocusTestHost(
-    private val composeRule: ComposeContentTestRule,
-) {
+internal class ListDetailFocusTestHost {
     val backStack: SnapshotStateList<Any> = mutableStateListOf(ListKey)
     var listAddCount = 0
         private set
@@ -85,16 +79,6 @@ internal class ListDetailFocusTestHost(
                 )
             }
         }
-    }
-
-    fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     @Composable

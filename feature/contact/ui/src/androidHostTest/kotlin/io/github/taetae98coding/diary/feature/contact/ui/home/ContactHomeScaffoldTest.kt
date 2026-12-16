@@ -17,9 +17,10 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.contact.CONTACT_CARD_TEST_TAG
 import io.github.taetae98coding.diary.compose.contact.ContactListEvent
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
+import io.github.taetae98coding.diary.compose.testing.refreshableList
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.contact.ContactListItem
-import io.github.taetae98coding.diary.feature.contact.ui.refreshableList
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
@@ -166,7 +167,8 @@ class ContactHomeScaffoldTest {
         val eventList = mutableListOf<ContactHomeScaffoldEvent>()
         setContactHomeScaffold(onEvent = eventList::add)
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe listOf(ContactHomeScaffoldEvent.ClickAdd)
     }
@@ -179,7 +181,8 @@ class ContactHomeScaffoldTest {
             componentVisible = ContactHomeScaffoldComponentVisible(isAddButtonVisible = false),
         )
 
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
     }
@@ -196,16 +199,6 @@ class ContactHomeScaffoldTest {
         composeRule.waitForIdle()
 
         eventList shouldBe emptyList()
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private fun setContactHomeScaffold(

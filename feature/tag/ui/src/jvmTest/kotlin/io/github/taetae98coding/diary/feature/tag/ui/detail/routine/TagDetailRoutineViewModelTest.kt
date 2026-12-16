@@ -10,13 +10,13 @@ import app.cash.turbine.test
 import io.github.taetae98coding.diary.compose.routine.RoutineListEffect
 import io.github.taetae98coding.diary.core.model.routine.RoutineSummary
 import io.github.taetae98coding.diary.core.model.tag.TagScope
+import io.github.taetae98coding.diary.core.testing.paging.appendFailingPagingData
 import io.github.taetae98coding.diary.core.testing.routine.routineSummary
 import io.github.taetae98coding.diary.domain.routine.usecase.DeleteRoutineUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.FinishRoutineUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.PageTagRoutineUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.RestartRoutineUseCase
 import io.github.taetae98coding.diary.domain.routine.usecase.RestoreRoutineUseCase
-import io.github.taetae98coding.diary.feature.tag.ui.appendFailingPagingData
 import io.github.taetae98coding.diary.feature.tag.ui.detail.scope.TagDetailScopeUiState
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.kotlinxLocalDate

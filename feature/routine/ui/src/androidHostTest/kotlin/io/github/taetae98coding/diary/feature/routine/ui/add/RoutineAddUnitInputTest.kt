@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.RoutineCycle
 import io.github.taetae98coding.diary.feature.routine.ui.RoutineTestTheme
 import io.github.taetae98coding.diary.feature.routine.ui.form.ROUTINE_FORM_DEFAULT_CYCLE_WEEKDAYS
@@ -25,7 +26,6 @@ import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormPickDat
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormSelectCycle
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineFormSelectedCycle
 import io.github.taetae98coding.diary.feature.routine.ui.form.routineUnitInput
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate

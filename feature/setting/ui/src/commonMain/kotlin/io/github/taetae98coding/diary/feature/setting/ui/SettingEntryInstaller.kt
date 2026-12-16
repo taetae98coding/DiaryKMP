@@ -9,6 +9,8 @@ import dev.zacsweers.metro.binding
 import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
+import io.github.taetae98coding.diary.feature.setting.api.settingNavKeys
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -16,5 +18,9 @@ import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
 internal class SettingEntryInstaller : ScreenEntryInstaller {
     override fun EntryProviderScope<ScreenNavKey>.install(navigator: ScreenNavigator) {
         settingEntry(backStack = navigator.backStack)
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        settingNavKeys()
     }
 }

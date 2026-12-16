@@ -24,8 +24,6 @@ import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.playlist.api.MusicAddNavKey
 import io.github.taetae98coding.diary.feature.playlist.api.MusicDetailNavKey
 import io.github.taetae98coding.diary.feature.playlist.api.PlaylistHomeNavKey
-import io.github.taetae98coding.diary.feature.playlist.api.isPlaylistAddOnDetailPane
-import io.github.taetae98coding.diary.feature.playlist.api.isPlaylistListDetailPane
 import io.github.taetae98coding.diary.feature.playlist.ui.add.MusicAddScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.playlist.ui.add.MusicAddScreen
 import io.github.taetae98coding.diary.feature.playlist.ui.detail.MusicDetailScaffoldComponentVisible

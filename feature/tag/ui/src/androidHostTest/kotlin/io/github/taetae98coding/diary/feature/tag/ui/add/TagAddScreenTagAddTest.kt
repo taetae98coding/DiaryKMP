@@ -18,7 +18,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.paging.PagingData
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.github.taetae98coding.diary.domain.tag.usecase.GetSelectedTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.PageTagUseCase
 import io.github.taetae98coding.diary.feature.tag.api.TagAddedResult
@@ -35,9 +37,7 @@ import io.github.taetae98coding.diary.feature.tag.ui.link.closeDialogByBack
 import io.github.taetae98coding.diary.feature.tag.ui.link.dialogNodeWithText
 import io.github.taetae98coding.diary.feature.tag.ui.link.refreshFailedTagPagingData
 import io.github.taetae98coding.diary.feature.tag.ui.link.refreshingTagPagingData
-import io.github.taetae98coding.diary.feature.tag.ui.link.tagPagingDataOf
 import io.github.taetae98coding.diary.feature.tag.ui.link.testTag
-import io.github.taetae98coding.diary.feature.tag.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.tag.ui.sendTagAddedResult
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe

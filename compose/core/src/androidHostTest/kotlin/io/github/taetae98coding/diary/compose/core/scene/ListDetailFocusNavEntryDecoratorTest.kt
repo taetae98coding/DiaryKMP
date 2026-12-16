@@ -6,7 +6,9 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -20,7 +22,7 @@ class ListDetailFocusNavEntryDecoratorTest {
     @get:Rule
     val composeRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
-    private val host = ListDetailFocusTestHost(composeRule = composeRule)
+    private val host = ListDetailFocusTestHost()
 
     @Test
     fun `초점이 목록에 있으면 상세 영역의 화면이 사라져도 초점을 옮기지 않는다`() {
@@ -45,7 +47,8 @@ class ListDetailFocusNavEntryDecoratorTest {
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
-        host.performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         host.listAddCount shouldBe 1
         host.detailAddCount shouldBe 0
@@ -61,7 +64,8 @@ class ListDetailFocusNavEntryDecoratorTest {
 
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
-        host.performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         host.detailAddCount shouldBe 1
         host.listAddCount shouldBe 0
@@ -81,7 +85,8 @@ class ListDetailFocusNavEntryDecoratorTest {
         composeRule.waitForIdle()
         composeRule.runOnIdle { host.backStack.removeLastOrNull() }
         composeRule.waitForIdle()
-        host.performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         host.detailAddCount shouldBe 1
         host.listAddCount shouldBe 0
@@ -93,7 +98,8 @@ class ListDetailFocusNavEntryDecoratorTest {
         composeRule.setContent { host.FocusNavDisplay() }
         composeRule.waitForIdle()
 
-        host.performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         host.detailAddCount shouldBe 1
         host.listAddCount shouldBe 0

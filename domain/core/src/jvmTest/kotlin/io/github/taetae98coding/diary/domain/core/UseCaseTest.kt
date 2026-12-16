@@ -3,6 +3,7 @@ package io.github.taetae98coding.diary.domain.core
 import io.github.taetae98coding.diary.logger.console.api.ConsoleLog
 import io.github.taetae98coding.diary.logger.core.DiaryLog
 import io.github.taetae98coding.diary.logger.core.DiaryLogger
+import io.github.taetae98coding.diary.logger.testing.recordDiaryLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -30,8 +31,7 @@ import kotlin.io.path.readText
 class UseCaseTest :
     BehaviorSpec({
         Given("콘솔 기록 수단이 등록되어 있고 한 번 실행하고 끝나는 작업이 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 실행한다") {
                 Then("TC-4fc2499b-f700-42cd-a3b9-493ab186dc7d 실패한 작업의 이름이 태그로, 실패 원인이 오류 정보로 남는다") {
@@ -40,8 +40,8 @@ class UseCaseTest :
 
                     useCase(parameter = Arb.string().next())
 
-                    recording.logList.shouldHaveSize(1)
-                    val log = recording.logList.single().shouldBeInstanceOf<ConsoleLog>()
+                    logList.shouldHaveSize(1)
+                    val log = logList.single().shouldBeInstanceOf<ConsoleLog>()
                     log.tag shouldBe "FailingUseCase"
                     log.throwable shouldBeSameInstanceAs failure
                 }
@@ -58,8 +58,7 @@ class UseCaseTest :
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 한 번 실행하는 작업이 다른 작업의 실패를 이어받아 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("바깥 작업을 실행한다") {
                 Then("TC-75ca3733-21b8-4f5c-9416-eb6754875509 안쪽 작업과 바깥 작업의 이름으로 실패 로그가 하나씩 남는다") {
@@ -68,14 +67,13 @@ class UseCaseTest :
 
                     useCase(parameter = Arb.string().next())
 
-                    recording.logList.map { log -> log.shouldBeInstanceOf<ConsoleLog>().tag } shouldBe listOf("FailingUseCase", "RethrowingUseCase")
+                    logList.map { log -> log.shouldBeInstanceOf<ConsoleLog>().tag } shouldBe listOf("FailingUseCase", "RethrowingUseCase")
                 }
             }
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 같은 작업이 실패를 반복하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("같은 작업을 두 번 실행한다") {
                 Then("TC-ffab2916-0d70-4877-b321-ec59083a40e9 실패 로그가 두 번 남는다") {
@@ -85,14 +83,13 @@ class UseCaseTest :
                     useCase(parameter = Arb.string().next())
                     useCase(parameter = Arb.string().next())
 
-                    recording.logList.shouldHaveSize(2)
+                    logList.shouldHaveSize(2)
                 }
             }
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 작업이 성공하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 실행한다") {
                 Then("TC-ab12ade8-95b3-443e-ba83-0b1fda65f82a 실패 로그가 남지 않는다") {
@@ -102,14 +99,13 @@ class UseCaseTest :
                     val result = useCase(parameter = parameter)
 
                     result.shouldBeSuccess() shouldBe parameter
-                    recording.logList.shouldBeEmpty()
+                    logList.shouldBeEmpty()
                 }
             }
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 작업이 중단을 기다리도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("진행 중이던 작업을 중단한다") {
                 Then("TC-9f2cf9fb-cb64-462f-a7e3-efc210cd71ce 실패 로그가 남지 않는다") {
@@ -123,14 +119,13 @@ class UseCaseTest :
                         job.cancelAndJoin()
                     }
 
-                    recording.logList.shouldBeEmpty()
+                    logList.shouldBeEmpty()
                 }
             }
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 특정 문자열을 입력 값으로 받은 작업이 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 실행한다") {
                 Then("TC-7d961071-3576-4a0b-8b28-21d4cf998249 실패 로그에 입력 값이 포함되지 않는다") {
@@ -140,7 +135,7 @@ class UseCaseTest :
 
                     useCase(parameter = parameter)
 
-                    recording.logList.single().toString() shouldNotContain parameter
+                    logList.single().toString() shouldNotContain parameter
                 }
             }
         }
@@ -162,8 +157,7 @@ class UseCaseTest :
         }
 
         Given("기록 수단이 등록되어 있고 오류 보고 대상 작업이 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 실행한다") {
                 Then("TC-117c1b06-4930-4a5e-acd3-d7895901b0b7 콘솔 로그와 오류 보고가 함께 남는다") {
@@ -172,13 +166,13 @@ class UseCaseTest :
 
                     useCase(parameter = Arb.string().next())
 
-                    recording.logList.shouldHaveSize(2)
+                    logList.shouldHaveSize(2)
 
-                    val consoleLog = recording.logList.filterIsInstance<ConsoleLog>().single()
+                    val consoleLog = logList.filterIsInstance<ConsoleLog>().single()
                     consoleLog.tag shouldBe "ReportingFailingUseCase"
                     consoleLog.throwable shouldBeSameInstanceAs failure
 
-                    val reportLog = recording.logList.filterIsInstance<TestReportLog>().single()
+                    val reportLog = logList.filterIsInstance<TestReportLog>().single()
                     reportLog.message shouldContain "ReportingFailingUseCase"
                     reportLog.throwable shouldBeSameInstanceAs failure
                 }
@@ -195,8 +189,7 @@ class UseCaseTest :
         }
 
         Given("기록 수단이 등록되어 있고 오류 보고 대상이 아닌 작업이 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 실행한다") {
                 Then("TC-318e8f13-7bf1-403a-986d-9bc10d750dcc 콘솔 로그만 남고 오류 보고는 남지 않는다") {
@@ -205,15 +198,14 @@ class UseCaseTest :
 
                     useCase(parameter = Arb.string().next())
 
-                    recording.logList.shouldHaveSize(1)
-                    recording.logList.single().shouldBeInstanceOf<ConsoleLog>()
+                    logList.shouldHaveSize(1)
+                    logList.single().shouldBeInstanceOf<ConsoleLog>()
                 }
             }
         }
 
         Given("기록 수단이 등록되어 있고 오류 보고 대상 작업이 중단을 기다리도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("진행 중이던 작업을 중단한다") {
                 Then("TC-c31898f9-0147-4546-a29e-c9f84d5cc9c2 콘솔 로그와 오류 보고가 모두 남지 않는다") {
@@ -227,7 +219,7 @@ class UseCaseTest :
                         job.cancelAndJoin()
                     }
 
-                    recording.logList.shouldBeEmpty()
+                    logList.shouldBeEmpty()
                 }
             }
         }
@@ -246,8 +238,7 @@ class UseCaseTest :
         }
 
         Given("기록 수단이 등록되어 있고 오류 보고 대상 작업이 성공하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 실행한다") {
                 Then("성공한 오류 보고 대상 작업은 콘솔 로그와 오류 보고를 남기지 않는다") {
@@ -257,7 +248,7 @@ class UseCaseTest :
                     val result = useCase(parameter = parameter)
 
                     result.shouldBeSuccess() shouldBe parameter
-                    recording.logList.shouldBeEmpty()
+                    logList.shouldBeEmpty()
                 }
             }
         }

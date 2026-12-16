@@ -1,6 +1,5 @@
 package io.github.taetae98coding.diary.feature.place.ui.home
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -12,9 +11,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import io.github.taetae98coding.diary.compose.place.PLACE_CARD_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.performAddShortcut
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.map.MapProvider
@@ -168,19 +167,10 @@ class PlaceHomeScaffoldTest {
         )
 
         composeRule.onNodeWithContentDescription(DEFAULT_ADD_DESCRIPTION).performClick()
-        performAddShortcut()
+        composeRule.onRoot().performAddShortcut()
+        composeRule.waitForIdle()
 
         eventList.filterIsInstance<PlaceHomeScaffoldEvent.ClickAdd>() shouldBe List(ADD_ACTION_COUNT) { PlaceHomeScaffoldEvent.ClickAdd(coordinate = initialCoordinate) }
-    }
-
-    private fun performAddShortcut() {
-        composeRule.onRoot().performKeyInput {
-            keyDown(Key.MetaLeft)
-            keyDown(Key.A)
-            keyUp(Key.A)
-            keyUp(Key.MetaLeft)
-        }
-        composeRule.waitForIdle()
     }
 
     private fun setPlaceHomeScaffold(

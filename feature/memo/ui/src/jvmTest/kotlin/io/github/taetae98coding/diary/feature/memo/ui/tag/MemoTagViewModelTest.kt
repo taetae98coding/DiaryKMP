@@ -11,6 +11,7 @@ import io.github.taetae98coding.diary.compose.tag.primary.PrimaryTagInputUiState
 import io.github.taetae98coding.diary.core.model.memo.Memo
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.testing.memo.memo
+import io.github.taetae98coding.diary.core.testing.paging.appendFailingPagingData
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.domain.memo.usecase.AddMemoTagUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.FindMemoUseCase
@@ -19,7 +20,6 @@ import io.github.taetae98coding.diary.domain.memo.usecase.PageMemoSelectableTagU
 import io.github.taetae98coding.diary.domain.memo.usecase.RemoveMemoTagUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.SetMemoPrimaryTagUseCase
 import io.github.taetae98coding.diary.domain.memo.usecase.UnsetMemoPrimaryTagUseCase
-import io.github.taetae98coding.diary.feature.memo.ui.appendFailingPagingData
 import io.github.taetae98coding.diary.library.coroutines.flow.INPUT_IDLE_DELAY
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant

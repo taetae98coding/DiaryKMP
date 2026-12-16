@@ -8,7 +8,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.testing.asPagingSourceFactory
 import io.github.taetae98coding.diary.compose.core.dialog.DIARY_PAGING_PICKER_LIST_TEST_TAG
-import io.github.taetae98coding.diary.feature.memo.ui.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test

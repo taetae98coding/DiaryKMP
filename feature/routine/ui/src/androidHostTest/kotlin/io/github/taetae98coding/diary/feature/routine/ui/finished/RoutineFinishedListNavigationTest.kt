@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.navigation3.runtime.NavBackStack
 import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.Routine
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
@@ -23,7 +24,6 @@ import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.DELETE_DESCRIPTION
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.FINISHED_TEXT
 import io.github.taetae98coding.diary.feature.routine.ui.finished.RoutineFinishedListRobot.Companion.RESTART_DESCRIPTION
-import io.github.taetae98coding.diary.feature.routine.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.routine.ui.routineHomeMoreButton
 import io.kotest.matchers.shouldBe
 import io.mockk.verify

@@ -11,6 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import io.github.taetae98coding.diary.app.shared.navigation.TopLevelNavigation
+import io.github.taetae98coding.diary.app.shared.navigation.appTestDependencies
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactDetailNavKey
 import io.github.taetae98coding.diary.feature.contact.api.ContactHomeNavKey
@@ -57,7 +58,7 @@ class RememberAppStateTest {
     fun `TC-a1456939-ef2d-44a8-b187-db9eccce49e9 앱을 캘린더 목적지에서 시작한다`() {
         lateinit var appState: AppState
         composeRule.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
 
         composeRule.runOnIdle {
@@ -72,7 +73,7 @@ class RememberAppStateTest {
     fun `TC-af129482-c473-4ec8-a9df-79c72a9de480 넓은 창에서 세부 화면과 함께 표시되면 내비게이션을 유지한다`() {
         lateinit var appState: AppState
         composeRule.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
 
         composeRule.runOnIdle {
@@ -89,7 +90,7 @@ class RememberAppStateTest {
     fun `TC-e499dc91-528f-4d46-a621-c4f9867ec27a 좁은 창에서 세부 화면으로 이동하면 내비게이션을 숨긴다`() {
         lateinit var appState: AppState
         composeRule.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
 
         composeRule.runOnIdle {
@@ -107,7 +108,7 @@ class RememberAppStateTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(TopLevelNavigation.More)
@@ -133,7 +134,7 @@ class RememberAppStateTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(TopLevelNavigation.Tag)
@@ -157,7 +158,7 @@ class RememberAppStateTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(TopLevelNavigation.Tag)
@@ -200,7 +201,7 @@ class RememberAppStateTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(TopLevelNavigation.More)
@@ -256,7 +257,7 @@ class RememberAppStateTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(TopLevelNavigation.More)
@@ -511,7 +512,7 @@ class RememberAppStateTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(topLevelNavigation)
@@ -531,7 +532,7 @@ class RememberAppStateTest {
         lateinit var appState: AppState
         composeRule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             }
         }
         composeRule.runOnIdle {
@@ -552,7 +553,7 @@ class RememberAppStateTest {
         val restorationTester = StateRestorationTester(composeRule)
         lateinit var appState: AppState
         restorationTester.setContent {
-            appState = rememberAppState()
+            appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
         }
         composeRule.runOnIdle {
             appState.navigateTo(TopLevelNavigation.Memo)
@@ -622,7 +623,7 @@ class RememberAppStateTest {
         lateinit var appState: AppState
         composeRule.setContent {
             key(launchCount) {
-                appState = rememberAppState()
+                appState = rememberAppState(configuration = appTestDependencies.navKeySavedStateConfiguration)
             }
         }
         composeRule.waitForIdle()

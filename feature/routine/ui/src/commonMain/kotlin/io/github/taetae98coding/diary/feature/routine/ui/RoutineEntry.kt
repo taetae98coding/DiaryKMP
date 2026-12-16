@@ -28,8 +28,6 @@ import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineFinishedListNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeFilterNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
-import io.github.taetae98coding.diary.feature.routine.api.findRoutineDetailPaneListKey
-import io.github.taetae98coding.diary.feature.routine.api.isRoutineAddOnDetailPane
 import io.github.taetae98coding.diary.feature.routine.api.navigateToRoutineDetail
 import io.github.taetae98coding.diary.feature.routine.ui.add.RoutineAddScaffoldComponentVisible
 import io.github.taetae98coding.diary.feature.routine.ui.add.RoutineAddScreen

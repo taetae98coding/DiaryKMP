@@ -17,8 +17,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.testing.file.fileUploadSource
-import io.github.taetae98coding.diary.feature.file.ui.resetAndroidUiDispatcher
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import org.junit.Before

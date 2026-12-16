@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation3.runtime.result.ResultEventBus
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.testing.tag.tag
 import io.github.taetae98coding.diary.feature.core.tag.EntityDetailTagViewModel
 import io.github.taetae98coding.diary.feature.playlist.ui.DEFAULT_ENTITY_TAG_LABEL
@@ -19,7 +20,6 @@ import io.github.taetae98coding.diary.feature.playlist.ui.MusicTagTestTheme
 import io.github.taetae98coding.diary.feature.playlist.ui.TEST_TAG_ADD_REQUEST_KEY
 import io.github.taetae98coding.diary.feature.playlist.ui.clickEntityTagInput
 import io.github.taetae98coding.diary.feature.playlist.ui.detailTagScreenTestViewModel
-import io.github.taetae98coding.diary.feature.playlist.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.playlist.ui.sendTagAddedResult
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb

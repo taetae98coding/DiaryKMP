@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation3.runtime.NavBackStack
 import io.github.taetae98coding.diary.compose.routine.ROUTINE_CARD_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.routine.Routine
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.testing.tag.tag
@@ -17,7 +18,6 @@ import io.github.taetae98coding.diary.feature.routine.api.RoutineAddNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineDetailNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineFinishedListNavKey
 import io.github.taetae98coding.diary.feature.routine.api.RoutineHomeNavKey
-import io.github.taetae98coding.diary.feature.routine.api.isRoutineListDetailPane
 import io.github.taetae98coding.diary.feature.routine.ui.RoutineListDetailRobot.Companion.CYCLE_WEEKLY
 import io.github.taetae98coding.diary.feature.routine.ui.RoutineListDetailRobot.Companion.FINISHED_LIST_TITLE
 import io.github.taetae98coding.diary.feature.routine.ui.RoutineListDetailRobot.Companion.FINISH_DESCRIPTION

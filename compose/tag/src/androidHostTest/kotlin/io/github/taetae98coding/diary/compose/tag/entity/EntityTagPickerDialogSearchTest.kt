@@ -20,9 +20,10 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.dialog.DialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDiaryPickerSearchFieldState
-import io.github.taetae98coding.diary.compose.tag.resetAndroidUiDispatcher
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Before
@@ -124,7 +125,7 @@ class EntityTagPickerDialogSearchTest {
             DiaryTheme {
                 EntityTagPickerDialog(
                     searchFieldState = rememberDiaryPickerSearchFieldState(initialText = WORK_TAG_QUERY),
-                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(listOf(workTag))) }.collectAsLazyPagingItems(),
+                    tagPagingItems = remember { MutableStateFlow(tagPagingDataOf(listOf(workTag))) }.collectAsLazyPagingItems(),
                     uiStateProvider = { uiState.value },
                     onDismissRequest = {},
                     onEvent = { event ->
@@ -177,7 +178,7 @@ class EntityTagPickerDialogSearchTest {
                 EntityTagPickerDialog(
                     onDismissRequest = {},
                     onEvent = {},
-                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
+                    tagPagingItems = remember { MutableStateFlow(tagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
                     uiStateProvider = { EntityTagInputUiState(appliedQuery = appliedQuery) },
                 )
             }
@@ -201,7 +202,7 @@ class EntityTagPickerDialogSearchTest {
                 EntityTagPickerDialogHost(
                     dialogState = rememberDialogState(initialVisible = true),
                     onEvent = { event -> if (event is EntityTagPickerEvent.ChangeQuery) appliedQuery = event.query },
-                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
+                    tagPagingItems = remember { MutableStateFlow(tagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
                     uiStateProvider = { EntityTagInputUiState(appliedQuery = appliedQuery) },
                 )
             }
@@ -236,7 +237,7 @@ class EntityTagPickerDialogSearchTest {
                 EntityTagPickerDialogHost(
                     dialogState = rememberDialogState(initialVisible = true),
                     onEvent = { event -> if (event is EntityTagPickerEvent.ChangeQuery) receivedQueryList += event.query },
-                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
+                    tagPagingItems = remember { MutableStateFlow(tagPagingDataOf(emptyList())) }.collectAsLazyPagingItems(),
                     uiStateProvider = { EntityTagInputUiState(appliedQuery = appliedQueryState.value) },
                 )
             }
@@ -329,7 +330,7 @@ class EntityTagPickerDialogSearchTest {
     fun `TC-5c858cbd-3b3c-4b5a-a764-2a9eda7d50ce 화면이 회전해도 열려 있는 목록의 검색어와 좁힌 결과가 유지된다`() {
         val workTag = entityTestTag(title = WORK_TAG_TITLE)
         val exerciseTag = entityTestTag(title = EXERCISE_TAG_TITLE)
-        val tagPagingDataFlow = MutableStateFlow(entityTagPagingDataOf(listOf(workTag, exerciseTag)))
+        val tagPagingDataFlow = MutableStateFlow(tagPagingDataOf(listOf(workTag, exerciseTag)))
         val queryList = mutableListOf<String>()
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
@@ -340,7 +341,7 @@ class EntityTagPickerDialogSearchTest {
                         if (event is EntityTagPickerEvent.ChangeQuery) {
                             queryList += event.query
                             val narrowedList = if (event.query.isEmpty()) listOf(workTag, exerciseTag) else listOf(workTag)
-                            tagPagingDataFlow.value = entityTagPagingDataOf(narrowedList)
+                            tagPagingDataFlow.value = tagPagingDataOf(narrowedList)
                         }
                     },
                     tagPagingItems = tagPagingDataFlow.collectAsLazyPagingItems(),
@@ -375,7 +376,7 @@ class EntityTagPickerDialogSearchTest {
                 EntityTagPickerDialogHost(
                     dialogState = dialogState,
                     onEvent = { event -> if (event is EntityTagPickerEvent.ChangeQuery) receivedQueryList += event.query },
-                    tagPagingItems = remember { MutableStateFlow(entityTagPagingDataOf(tagList)) }.collectAsLazyPagingItems(),
+                    tagPagingItems = remember { MutableStateFlow(tagPagingDataOf(tagList)) }.collectAsLazyPagingItems(),
                 )
             }
         }
@@ -397,7 +398,7 @@ class EntityTagPickerDialogSearchTest {
             // 검색어마다 새 목록을 만들어 목록이 처음 그릴 때 그 검색어의 조회 결과를 받게 한다.
             val tagPagingItems =
                 remember(query) {
-                    MutableStateFlow(entityTagPagingDataOf(tagList.filter { tag -> tag.detail.title.contains(query, ignoreCase = true) }))
+                    MutableStateFlow(tagPagingDataOf(tagList.filter { tag -> tag.detail.title.contains(query, ignoreCase = true) }))
                 }.collectAsLazyPagingItems()
 
             DiaryTheme {

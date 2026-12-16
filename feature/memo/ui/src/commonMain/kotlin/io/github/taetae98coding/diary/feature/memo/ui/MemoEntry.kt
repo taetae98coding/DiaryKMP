@@ -29,7 +29,6 @@ import io.github.taetae98coding.diary.feature.memo.api.MemoDetailNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoFinishedListNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoHomeFilterNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoHomeNavKey
-import io.github.taetae98coding.diary.feature.memo.api.findMemoDetailPaneListKey
 import io.github.taetae98coding.diary.feature.memo.api.navigateToMemoDetail
 import io.github.taetae98coding.diary.feature.memo.ui.add.MemoAddContactViewModel
 import io.github.taetae98coding.diary.feature.memo.ui.add.MemoAddPlaceViewModel

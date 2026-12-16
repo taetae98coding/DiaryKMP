@@ -7,7 +7,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-public fun DDayCount.toCardText(): String =
+internal fun DDayCount.toCardText(): String =
     when (this) {
         is DDayCount.Upcoming -> {
             withPeriod(

@@ -9,6 +9,9 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import io.github.taetae98coding.diary.compose.core.scene.BottomSheetSceneStrategy
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
+import io.github.taetae98coding.diary.feature.checklist.api.ChecklistAddNavKey
+import io.github.taetae98coding.diary.feature.checklist.api.ChecklistDetailNavKey
+import io.github.taetae98coding.diary.feature.checklist.api.ChecklistHomeNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoDetailNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoFinishedListNavKey
 import io.github.taetae98coding.diary.feature.memo.api.MemoHomeFilterNavKey
@@ -122,6 +125,29 @@ class TagEntryTest :
 
             backStackCases.forEach { (backStack, key) ->
                 metadataOf(backStack = backStack, key = key).shouldBeEmpty()
+            }
+        }
+
+        test("TC-9a92f0f9-ae6b-4f72-b8ae-1f38395393c8 체크리스트의 태그 입력에서 연 태그 추가와 태그 상세는 태그 목록·상세 배치에 참여하지 않는다") {
+            val detailPaneCases: List<List<ScreenNavKey>> =
+                listOf(
+                    emptyList(),
+                    listOf(ChecklistDetailNavKey(id = Arb.kotlinUuid().next())),
+                    listOf(ChecklistDetailNavKey(id = Arb.kotlinUuid().next()), ChecklistAddNavKey()),
+                )
+            val tagKeyList: List<ScreenNavKey> =
+                listOf(
+                    TagAddNavKey(requestKey = Arb.kotlinUuid().next()),
+                    TagDetailNavKey(id = Arb.kotlinUuid().next()),
+                )
+
+            detailPaneCases.forEach { detailKeyList ->
+                tagKeyList.forEach { tagKey ->
+                    val backStack = listOf(OtherTopLevelNavKey, ChecklistHomeNavKey) + detailKeyList + tagKey
+
+                    backStack.tagDetailPaneSceneKey(tagKey) shouldBe null
+                    metadataOf(backStack = backStack, key = tagKey).shouldBeEmpty()
+                }
             }
         }
 

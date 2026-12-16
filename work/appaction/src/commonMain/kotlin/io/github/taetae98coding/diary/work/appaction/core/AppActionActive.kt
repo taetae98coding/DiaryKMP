@@ -8,7 +8,7 @@ public suspend fun <T : Any> FlowUseCase<Uuid, T?>.readActive(
     isDeleted: (T) -> Boolean,
 ): T? = readFirst(parameter = id)?.takeUnless(isDeleted)
 
-public suspend fun <T : Any> FlowUseCase<Uuid, T?>.isActive(
+internal suspend fun <T : Any> FlowUseCase<Uuid, T?>.isActive(
     id: Uuid,
     isDeleted: (T) -> Boolean,
 ): Boolean = readActive(id = id, isDeleted = isDeleted) != null

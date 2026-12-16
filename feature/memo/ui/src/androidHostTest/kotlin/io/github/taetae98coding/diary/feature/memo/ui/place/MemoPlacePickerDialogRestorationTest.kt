@@ -9,8 +9,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.taetae98coding.diary.compose.core.dialog.DIARY_PAGING_PICKER_LIST_TEST_TAG
 import io.github.taetae98coding.diary.compose.core.dialog.rememberDialogState
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
-import io.github.taetae98coding.diary.feature.memo.ui.resetAndroidUiDispatcher
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test

@@ -6,6 +6,7 @@ import io.github.taetae98coding.diary.core.testing.account.userData
 import io.github.taetae98coding.diary.domain.account.repository.LoginProviderRepository
 import io.github.taetae98coding.diary.domain.account.repository.UserDataRepository
 import io.github.taetae98coding.diary.domain.core.invoke
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.result.shouldBeFailure

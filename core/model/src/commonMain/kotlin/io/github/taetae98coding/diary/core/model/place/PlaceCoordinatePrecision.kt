@@ -4,9 +4,9 @@ import io.github.taetae98coding.diary.core.model.location.Coordinate
 import kotlin.math.pow
 import kotlin.math.round
 
-public const val PLACE_COORDINATE_FRACTION_DIGITS: Int = 6
+internal const val PLACE_COORDINATE_FRACTION_DIGITS: Int = 6
 
-public val PLACE_COORDINATE_SCALE: Long = 10.0.pow(PLACE_COORDINATE_FRACTION_DIGITS).toLong()
+internal val PLACE_COORDINATE_SCALE: Long = 10.0.pow(PLACE_COORDINATE_FRACTION_DIGITS).toLong()
 
 public fun Coordinate.toPlacePrecision(): Coordinate =
     Coordinate(

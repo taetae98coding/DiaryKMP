@@ -27,7 +27,9 @@ kotlin {
                 implementation(projects.compose.core)
                 implementation(projects.compose.qr)
                 implementation(projects.core.navigation)
+                implementation(projects.core.network.impl)
                 implementation(projects.work.appaction)
+                implementation(projects.work.fileUpload)
                 implementation(libs.jetbrains.compose.ui)
             }
         }

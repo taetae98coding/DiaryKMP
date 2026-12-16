@@ -10,7 +10,9 @@ import io.github.taetae98coding.diary.compose.core.share.ContentSharerFactory
 import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
+import io.github.taetae98coding.diary.feature.web.api.webNavKeys
 import io.github.taetae98coding.diary.feature.web.ui.detail.page.WebViewContent
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -21,5 +23,9 @@ internal class WebEntryInstaller(
 ) : ScreenEntryInstaller {
     override fun EntryProviderScope<ScreenNavKey>.install(navigator: ScreenNavigator) {
         webEntry(backStack = navigator.backStack, contentSharerFactory = contentSharerFactory, webViewContent = webViewContent)
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        webNavKeys()
     }
 }

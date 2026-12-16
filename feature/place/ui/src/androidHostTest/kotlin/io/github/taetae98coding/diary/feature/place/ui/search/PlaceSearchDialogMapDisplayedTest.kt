@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import io.github.taetae98coding.diary.compose.map.LocalDiaryMapContentOverride
 import io.github.taetae98coding.diary.compose.place.toDiaryMapCoordinate
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.location.Coordinate
 import io.github.taetae98coding.diary.core.model.map.MapProvider
 import io.github.taetae98coding.diary.core.model.place.SearchedPlace
@@ -34,7 +35,6 @@ import io.github.taetae98coding.diary.feature.place.ui.add.PlaceAddScreenTestThe
 import io.github.taetae98coding.diary.feature.place.ui.add.PlaceAddUiState
 import io.github.taetae98coding.diary.feature.place.ui.add.addTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.place.ui.add.screenTestViewModel
-import io.github.taetae98coding.diary.feature.place.ui.resetAndroidUiDispatcher
 import io.kotest.matchers.collections.shouldNotContainAnyOf
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull

@@ -24,7 +24,7 @@ kotlin {
                 implementation(projects.core.ipNetwork.api)
                 implementation(projects.core.location.api)
                 implementation(projects.data.location)
-                implementation(projects.logger.crashlytics.api)
+                implementation(projects.logger.testing)
             }
         }
     }

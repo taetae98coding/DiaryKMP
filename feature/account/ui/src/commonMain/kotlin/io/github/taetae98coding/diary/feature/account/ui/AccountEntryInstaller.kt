@@ -10,7 +10,9 @@ import io.github.taetae98coding.diary.compose.credential.apple.AppleCredentialsM
 import io.github.taetae98coding.diary.core.navigation.ScreenEntryInstaller
 import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 import io.github.taetae98coding.diary.core.navigation.ScreenNavigator
+import io.github.taetae98coding.diary.feature.account.api.accountNavKeys
 import io.github.taetae98coding.diary.feature.account.ui.photo.PhotoPickerFactory
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
 
 @Inject
 @SingleIn(AppScope::class)
@@ -25,5 +27,9 @@ internal class AccountEntryInstaller(
             appleCredentialsManagerFactory = appleCredentialsManagerFactory,
             photoPickerFactory = photoPickerFactory,
         )
+    }
+
+    override fun PolymorphicModuleBuilder<ScreenNavKey>.registerNavKeys() {
+        accountNavKeys()
     }
 }

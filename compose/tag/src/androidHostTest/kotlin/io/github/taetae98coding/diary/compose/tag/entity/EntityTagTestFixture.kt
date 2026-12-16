@@ -35,6 +35,7 @@ import io.github.taetae98coding.diary.compose.core.dialog.rememberDiaryPickerSea
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
 import io.github.taetae98coding.diary.core.model.tag.TagDetail
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.robolectric.shadows.ShadowDialog
@@ -71,17 +72,6 @@ internal fun entityTestTag(
         isDeleted = false,
         updatedAt = Instant.DISTANT_PAST,
         createdAt = Instant.DISTANT_PAST,
-    )
-
-internal fun entityTagPagingDataOf(tagList: List<Tag>): PagingData<Tag> =
-    PagingData.from(
-        data = tagList,
-        sourceLoadStates =
-            LoadStates(
-                refresh = LoadState.NotLoading(endOfPaginationReached = true),
-                prepend = LoadState.NotLoading(endOfPaginationReached = true),
-                append = LoadState.NotLoading(endOfPaginationReached = true),
-            ),
     )
 
 internal fun appendingEntityTagPagingDataOf(tagList: List<Tag>): PagingData<Tag> =
@@ -171,7 +161,7 @@ internal fun ComposeContentTestRule.setEntityTagInputWithTagList(): (List<Tag>) 
 internal fun ComposeContentTestRule.setEntityTagPickerDialog(
     tagList: List<Tag> = emptyList(),
     uiState: EntityTagInputUiState = EntityTagInputUiState(),
-    tagPagingData: PagingData<Tag> = entityTagPagingDataOf(tagList),
+    tagPagingData: PagingData<Tag> = tagPagingDataOf(tagList),
     tagPagingDataFlow: Flow<PagingData<Tag>> = MutableStateFlow(tagPagingData),
     query: String = "",
     appliedQuery: String = query,
@@ -208,7 +198,7 @@ internal fun ComposeContentTestRule.setEntityTagPickerDialog(
 internal fun ComposeContentTestRule.setEntityTagPickerDialogHost(
     dialogState: DialogState = DialogState(isVisible = true),
     tagList: List<Tag> = emptyList(),
-    tagPagingDataFlow: Flow<PagingData<Tag>> = MutableStateFlow(entityTagPagingDataOf(tagList)),
+    tagPagingDataFlow: Flow<PagingData<Tag>> = MutableStateFlow(tagPagingDataOf(tagList)),
     uiState: EntityTagInputUiState = EntityTagInputUiState(),
     onQueryChange: (String) -> Unit = {},
     onClickAdd: () -> Unit = {},

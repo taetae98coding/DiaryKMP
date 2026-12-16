@@ -18,6 +18,7 @@ import io.github.taetae98coding.diary.compose.core.share.ContentSharer
 import io.github.taetae98coding.diary.compose.core.share.ShareContent
 import io.github.taetae98coding.diary.compose.core.share.ShareFileType
 import io.github.taetae98coding.diary.compose.core.share.ShareResult
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthday
 import io.github.taetae98coding.diary.core.model.contact.ContactBirthdayCalendar
 import io.github.taetae98coding.diary.core.model.contact.ContactDetail
@@ -30,7 +31,6 @@ import io.github.taetae98coding.diary.feature.contact.ui.add.phoneNumberInput
 import io.github.taetae98coding.diary.feature.contact.ui.add.selectBirthday
 import io.github.taetae98coding.diary.feature.contact.ui.add.today
 import io.github.taetae98coding.diary.feature.contact.ui.detailTagScreenTestViewModel
-import io.github.taetae98coding.diary.feature.contact.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.library.fixture.kotlinxLocalDate
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf

@@ -11,10 +11,7 @@ import io.github.taetae98coding.diary.data.weather.WeatherDataTestGraph
 import io.github.taetae98coding.diary.domain.core.invoke
 import io.github.taetae98coding.diary.domain.weather.usecase.FetchCurrentWeatherUseCase
 import io.github.taetae98coding.diary.library.fixture.secondPrecisionInstant
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
-import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -112,19 +109,3 @@ private fun clock(now: () -> Instant): Clock =
     mockk<Clock>().also { clock ->
         every { clock.now() } answers { now() }
     }
-
-private fun recordCrashlyticsLog(): List<CrashlyticsLog> {
-    val reportList = mutableListOf<CrashlyticsLog>()
-    val delegate = mockk<DiaryLoggerDelegate>()
-
-    every { delegate.log(log = any()) } answers {
-        val log = firstArg<DiaryLog>()
-        if (log is CrashlyticsLog) {
-            reportList += log
-        }
-    }
-
-    DiaryLogger.add(delegate = delegate)
-
-    return reportList
-}

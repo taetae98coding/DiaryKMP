@@ -34,7 +34,16 @@ class AndroidWebViewCookieRestoreTest {
             )
         cookieManager.setCookie(cookie.toUrl(), "sid=old; Path=/")
 
-        runTest { AndroidWebViewCookieDataSource(cookieManager = cookieManager, dispatcher = StandardTestDispatcher(testScheduler)).upsertCookie(cookieList = listOf(cookie)) }
+        runTest {
+            val dataSource =
+                AndroidWebViewCookieDataSource(
+                    cookieManager = cookieManager,
+                    dispatcher = StandardTestDispatcher(testScheduler),
+                    visitedUrlRegistry = AndroidWebViewVisitedUrlRegistry(),
+                )
+
+            dataSource.upsertCookie(cookieList = listOf(cookie))
+        }
 
         cookieManager.getCookie(cookie.toUrl()) shouldBe "sid=saved"
     }

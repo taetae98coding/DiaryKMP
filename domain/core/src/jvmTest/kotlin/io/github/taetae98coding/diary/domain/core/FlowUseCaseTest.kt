@@ -3,7 +3,7 @@ package io.github.taetae98coding.diary.domain.core
 import app.cash.turbine.test
 import io.github.taetae98coding.diary.library.fixture.MAX_COLLECTION_SIZE
 import io.github.taetae98coding.diary.logger.console.api.ConsoleLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
+import io.github.taetae98coding.diary.logger.testing.recordDiaryLog
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -25,8 +25,7 @@ import kotlinx.coroutines.flow.flowOf
 class FlowUseCaseTest :
     BehaviorSpec({
         Given("콘솔 기록 수단이 등록되어 있고 지속 관찰하는 작업이 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 관찰한다") {
                 Then("TC-28ec08f7-b94c-40aa-a1b8-fd3d949171ad 실패한 작업의 이름이 태그로, 실패 원인이 오류 정보로 남는다") {
@@ -38,8 +37,8 @@ class FlowUseCaseTest :
                         awaitComplete()
                     }
 
-                    recording.logList.shouldHaveSize(1)
-                    val log = recording.logList.single().shouldBeInstanceOf<ConsoleLog>()
+                    logList.shouldHaveSize(1)
+                    val log = logList.single().shouldBeInstanceOf<ConsoleLog>()
                     log.tag shouldBe "FailingFlowUseCase"
                     log.throwable shouldBeSameInstanceAs failure
                 }
@@ -47,8 +46,7 @@ class FlowUseCaseTest :
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 특정 문자열을 입력 값으로 받은 지속 관찰하는 작업이 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 관찰한다") {
                 Then("TC-7d961071-3576-4a0b-8b28-21d4cf998249 실패 로그에 입력 값이 포함되지 않는다") {
@@ -61,14 +59,13 @@ class FlowUseCaseTest :
                         awaitComplete()
                     }
 
-                    recording.logList.single().toString() shouldNotContain parameter
+                    logList.single().toString() shouldNotContain parameter
                 }
             }
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 지속 관찰하는 작업이 값을 보낸 뒤 실패하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 한 번 관찰한다") {
                 Then("TC-6562f13e-51d3-4c9c-a1c9-604783c587e8 실패를 전달한 뒤 관찰이 끝나고 실패 로그는 한 번만 남는다") {
@@ -82,14 +79,13 @@ class FlowUseCaseTest :
                         awaitComplete()
                     }
 
-                    recording.logList.shouldHaveSize(1)
+                    logList.shouldHaveSize(1)
                 }
             }
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 지속 관찰하는 작업이 지켜보던 작업의 실패를 그대로 전달하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("바깥 작업을 관찰한다") {
                 Then("TC-f8ba9a1c-4bbe-4a12-9e00-527a7a8fdcd6 실패는 결과로 전달되고 안쪽 작업 이름의 실패 로그 하나만 남는다") {
@@ -101,8 +97,8 @@ class FlowUseCaseTest :
                         awaitComplete()
                     }
 
-                    recording.logList.shouldHaveSize(1)
-                    recording.logList
+                    logList.shouldHaveSize(1)
+                    logList
                         .single()
                         .shouldBeInstanceOf<ConsoleLog>()
                         .tag shouldBe "FailingFlowUseCase"
@@ -111,8 +107,7 @@ class FlowUseCaseTest :
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 지속 관찰하는 작업이 실패를 반복하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("같은 작업을 두 번 관찰한다") {
                 Then("TC-ffab2916-0d70-4877-b321-ec59083a40e9 실패 로그가 두 번 남는다") {
@@ -126,14 +121,13 @@ class FlowUseCaseTest :
                         }
                     }
 
-                    recording.logList.shouldHaveSize(2)
+                    logList.shouldHaveSize(2)
                 }
             }
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 지속 관찰하는 작업이 성공하도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("작업을 관찰한다") {
                 Then("TC-ab12ade8-95b3-443e-ba83-0b1fda65f82a 실패 로그가 남지 않는다") {
@@ -145,7 +139,7 @@ class FlowUseCaseTest :
                         awaitComplete()
                     }
 
-                    recording.logList.shouldBeEmpty()
+                    logList.shouldBeEmpty()
                 }
             }
         }
@@ -165,8 +159,7 @@ class FlowUseCaseTest :
         }
 
         Given("콘솔 기록 수단이 등록되어 있고 지속 관찰하는 작업이 중단을 기다리도록 준비되어 있다") {
-            val recording = recordingDelegate()
-            DiaryLogger.add(delegate = recording.delegate)
+            val logList = recordDiaryLog()
 
             When("관찰 중이던 작업을 중단한다") {
                 Then("TC-9f2cf9fb-cb64-462f-a7e3-efc210cd71ce 실패 로그가 남지 않는다") {
@@ -178,7 +171,7 @@ class FlowUseCaseTest :
                         cancel()
                     }
 
-                    recording.logList.shouldBeEmpty()
+                    logList.shouldBeEmpty()
                 }
             }
         }

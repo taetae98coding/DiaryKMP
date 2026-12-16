@@ -31,6 +31,7 @@ import io.github.taetae98coding.diary.compose.tag.primary.PrimaryTagPickerDialog
 import io.github.taetae98coding.diary.compose.tag.primary.PrimaryTagPickerEvent
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.uuid.Uuid

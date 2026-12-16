@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.primitive.kmp)
-    alias(libs.plugins.primitive.android.library)
     alias(libs.plugins.primitive.kotest)
 }
 
@@ -16,7 +15,7 @@ kotlin {
             }
         }
 
-        androidJvmMain {
+        jvmMain {
             dependencies {
                 implementation(ktorLibs.client.okhttp)
             }
@@ -31,6 +30,7 @@ kotlin {
         jvmTest {
             dependencies {
                 implementation(ktorLibs.client.mock)
+                implementation(projects.logger.testing)
             }
         }
     }

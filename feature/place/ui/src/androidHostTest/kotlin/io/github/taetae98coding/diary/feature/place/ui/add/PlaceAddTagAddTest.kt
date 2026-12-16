@@ -22,13 +22,14 @@ import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import io.github.taetae98coding.diary.compose.tag.entity.EntityTagInputUiState
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.tag.Tag
+import io.github.taetae98coding.diary.core.testing.tag.tagPagingDataOf
 import io.github.taetae98coding.diary.domain.tag.usecase.GetSelectedTagUseCase
 import io.github.taetae98coding.diary.domain.tag.usecase.PageTagUseCase
 import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagSelectionUiState
 import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagViewModel
 import io.github.taetae98coding.diary.feature.place.ui.TEST_TAG_ADD_REQUEST_KEY
-import io.github.taetae98coding.diary.feature.place.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.place.ui.sendTagAddedResult
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -255,7 +256,7 @@ class PlaceAddTagAddTest {
                     remember {
                         selectionTagViewModel(
                             tagList = listOf(addedTag),
-                            tagPagingData = MutableStateFlow(loadedTagPagingDataOf(emptyList())),
+                            tagPagingData = MutableStateFlow(tagPagingDataOf(emptyList())),
                         )
                     }
                 resultEventBus = remember { ResultEventBus() }
@@ -302,7 +303,7 @@ class PlaceAddTagAddTest {
     @Test
     fun `TC-6c2518cc-0002-4ec6-bbd2-c42b55754d35 TC-275e3447-faf3-4877-861a-c88b99f5dc75 저장된 태그가 없으면 목록을 연 적이 없어도 첫 누름에 태그 추가 항목이 TagAdd 이동을 요청한다`() {
         val pageTagUseCase = mockk<PageTagUseCase>()
-        every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(loadedTagPagingDataOf(emptyList())))
+        every { pageTagUseCase(parameter = any()) } returns flowOf(Result.success(tagPagingDataOf(emptyList())))
         val getSelectedTagUseCase = mockk<GetSelectedTagUseCase>()
         every { getSelectedTagUseCase(parameter = any()) } returns flowOf(Result.success(emptyList()))
         val tagViewModel = EntityAddTagViewModel(savedStateHandle = SavedStateHandle(), initialTagId = null, pageTagUseCase = pageTagUseCase, getSelectedTagUseCase = getSelectedTagUseCase)
@@ -325,7 +326,7 @@ class PlaceAddTagAddTest {
 
     private fun setPlaceAddScreen(
         tagList: List<Tag> = emptyList(),
-        tagPagingData: MutableStateFlow<PagingData<Tag>> = MutableStateFlow(loadedTagPagingDataOf(tagList)),
+        tagPagingData: MutableStateFlow<PagingData<Tag>> = MutableStateFlow(tagPagingDataOf(tagList)),
         navigateToTagAdd: () -> Unit = {},
         resultEventBus: ResultEventBus = ResultEventBus(),
         tagViewModel: EntityAddTagViewModel = selectionTagViewModel(tagList = tagList, tagPagingData = tagPagingData),
@@ -355,17 +356,6 @@ class PlaceAddTagAddTest {
         const val DEFAULT_PICKER_TITLE: String = "Select Tag"
         const val DEFAULT_PICKER_TAG_ADD: String = "Add tag"
         val OTHER_REQUEST_KEY: Uuid = Uuid.parse("20000000-0000-0000-0000-000000000002")
-
-        fun loadedTagPagingDataOf(tagList: List<Tag>): PagingData<Tag> =
-            PagingData.from(
-                data = tagList,
-                sourceLoadStates =
-                    LoadStates(
-                        refresh = LoadState.NotLoading(endOfPaginationReached = true),
-                        prepend = LoadState.NotLoading(endOfPaginationReached = true),
-                        append = LoadState.NotLoading(endOfPaginationReached = true),
-                    ),
-            )
 
         fun refreshingTagPagingData(): PagingData<Tag> =
             PagingData.from(

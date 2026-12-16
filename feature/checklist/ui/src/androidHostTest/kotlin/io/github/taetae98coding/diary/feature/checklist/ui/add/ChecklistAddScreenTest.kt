@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import androidx.navigation3.runtime.result.ResultEventBus
 import io.github.taetae98coding.diary.compose.core.empty.DIARY_EMPTY_BOX_TEST_TAG
+import io.github.taetae98coding.diary.compose.testing.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.core.model.checklist.ChecklistDetail
 import io.github.taetae98coding.diary.domain.checklist.exception.ChecklistTitleBlankException
 import io.github.taetae98coding.diary.domain.checklist.usecase.AddChecklistUseCase
@@ -40,7 +41,6 @@ import io.github.taetae98coding.diary.feature.checklist.ui.TEST_TAG_ADD_REQUEST_
 import io.github.taetae98coding.diary.feature.checklist.ui.actionNameList
 import io.github.taetae98coding.diary.feature.checklist.ui.addTagScreenTestViewModel
 import io.github.taetae98coding.diary.feature.checklist.ui.editableText
-import io.github.taetae98coding.diary.feature.checklist.ui.resetAndroidUiDispatcher
 import io.github.taetae98coding.diary.feature.checklist.ui.visibleTextList
 import io.github.taetae98coding.diary.feature.core.tag.EntityAddTagViewModel
 import io.github.taetae98coding.diary.library.fixture.kotlinUuid

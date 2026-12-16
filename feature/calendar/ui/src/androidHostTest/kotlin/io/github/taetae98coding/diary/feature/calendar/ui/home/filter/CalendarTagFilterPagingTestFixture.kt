@@ -8,17 +8,6 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.next
 import io.kotest.property.arbitrary.string
 
-internal fun tagPagingDataOf(tagList: List<Tag>): PagingData<Tag> =
-    PagingData.from(
-        data = tagList,
-        sourceLoadStates =
-            LoadStates(
-                refresh = LoadState.NotLoading(endOfPaginationReached = true),
-                prepend = LoadState.NotLoading(endOfPaginationReached = true),
-                append = LoadState.NotLoading(endOfPaginationReached = true),
-            ),
-    )
-
 internal fun refreshingTagPagingData(): PagingData<Tag> =
     PagingData.from(
         data = emptyList(),

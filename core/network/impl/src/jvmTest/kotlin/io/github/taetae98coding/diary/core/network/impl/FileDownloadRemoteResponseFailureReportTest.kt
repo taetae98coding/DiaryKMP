@@ -1,9 +1,6 @@
 package io.github.taetae98coding.diary.core.network.impl
 
-import io.github.taetae98coding.diary.logger.core.DiaryLog
-import io.github.taetae98coding.diary.logger.core.DiaryLogger
-import io.github.taetae98coding.diary.logger.core.DiaryLoggerDelegate
-import io.github.taetae98coding.diary.logger.crashlytics.api.CrashlyticsLog
+import io.github.taetae98coding.diary.logger.testing.recordCrashlyticsLog
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -13,8 +10,6 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
-import io.mockk.every
-import io.mockk.mockk
 
 class FileDownloadRemoteResponseFailureReportTest :
     FunSpec({
@@ -47,13 +42,5 @@ class FileDownloadRemoteResponseFailureReportTest :
         private const val HOST = "storage.example.test"
         private const val PATH = "object/sign/files/account-id/file-id"
         private const val TOKEN = "signed-token"
-
-        private fun recordCrashlyticsLog(): List<CrashlyticsLog> {
-            val reportList = mutableListOf<CrashlyticsLog>()
-            val delegate = mockk<DiaryLoggerDelegate>()
-            every { delegate.log(log = any()) } answers { (firstArg<DiaryLog>() as? CrashlyticsLog)?.let(reportList::add) }
-            DiaryLogger.add(delegate = delegate)
-            return reportList
-        }
     }
 }

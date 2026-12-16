@@ -8,9 +8,8 @@ kotlin {
             dependencies {
                 implementation(projects.compose.list)
                 api(projects.compose.memo)
-                api(projects.compose.routine)
                 api(projects.compose.tag)
-                api(projects.domain.sync)
+                implementation(projects.domain.sync)
                 api(projects.domain.tag)
                 implementation(projects.feature.tag.api)
             }

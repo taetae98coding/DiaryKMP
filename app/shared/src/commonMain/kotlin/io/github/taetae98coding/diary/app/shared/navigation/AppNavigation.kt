@@ -23,7 +23,6 @@ import androidx.navigation3.runtime.result.rememberResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.taetae98coding.diary.app.shared.AppState
-import io.github.taetae98coding.diary.app.shared.rememberAppState
 import io.github.taetae98coding.diary.compose.core.animation.DiaryFadeContentTransform
 import io.github.taetae98coding.diary.compose.core.appbar.rememberDiaryTopBarAlphaNavEntryDecorator
 import io.github.taetae98coding.diary.compose.core.scene.BottomSheetSceneStrategy
@@ -40,8 +39,8 @@ import io.github.taetae98coding.diary.core.navigation.ScreenNavKey
 @Composable
 internal fun AppNavigation(
     entryInstallerList: List<ScreenEntryInstaller>,
+    appState: AppState,
     modifier: Modifier = Modifier,
-    appState: AppState = rememberAppState(),
 ) {
     // 목록·상세 배치의 상세 placeholder는 NavEntry가 아니어서 entry decorator가 감싸지 않는다.
     // entry는 decorator가 결과 버스를 제공하고, placeholder에 놓인 화면도 같은 버스로 결과를 주고받도록 NavDisplay 위에서 한 번 더 제공한다.

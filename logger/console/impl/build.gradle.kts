@@ -8,7 +8,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                api(projects.logger.console.api)
+                api(projects.logger.core)
+                implementation(projects.logger.console.api)
             }
         }
     }
