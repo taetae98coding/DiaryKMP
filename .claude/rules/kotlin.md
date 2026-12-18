@@ -243,6 +243,14 @@ is MemoDateTime.AllDay -> "${dateRange.start.toDisplayText()} ~ ${dateRange.endI
 
 글자 단위로 세거나 자르는 코드는 `isHighSurrogate`·`isLowSurrogate`로 서로게이트 쌍을 직접 판정하지 않고 `kotlin.text.unicode`의 `forEachCodePoint`·`CodePoint`를 쓴다(`@file:OptIn(ExperimentalUnicodeApi::class)`). 사용자에게 보이는 글자 수는 UTF-16 길이가 아니라 `library:kotlin`의 `codePointLength()`로 센다. 그래핌 경계(ZWJ, 이형 선택자, 국기)가 필요하면 `compose:core`의 그래핌 판정을 쓴다.
 
+## 원격 보고에 클래스 이름을 읽어 넣지 않는다
+
+**앱 밖으로 나가는 글(Crashlytics 같은 원격 보고의 메시지·키, AI 도구에 돌려주는 실패 메시지)에 `::class.simpleName`·`qualifiedName`·`::class.java.name`으로 읽은 이름을 넣지 않는다.** Android 배포 빌드는 R8이 클래스 이름을 바꾸고, Crashlytics는 업로드한 매핑 파일로 스택 트레이스만 해독할 뿐 메시지 문자열은 해독하지 않는다. 이름을 남기려고 `-keepnames` 규칙을 더하지 않는다.
+
+- 기능 이름은 문자열 상수로 넘긴다(`logCrashlyticsFailure(name = FEATURE_NAME, ...)`).
+- 예외는 종류 이름을 담지 않고 메시지만 담는다. 원격 응답 실패의 읽지 못한 이유처럼 메시지도 담을 수 없으면, 코드 경로나 `is` 검사로 정한 고정 문구를 담는다(`MISMATCHED_STRUCTURE_REASON`).
+- 이름을 글로 내보내지 않는 사용은 대상이 아니다. 같은 빌드 안의 클래스 비교(`workerClassName == SyncWorker::class.java.name`), 스택에서 자기 위치를 찾는 비교, 디버그 빌드에서만 등록되는 콘솔 기록의 출처 이름이 그렇다.
+
 ## 현재 시각은 `Clock`을 주입받는다
 
 **`domain`·`data`·`work`는 `Clock.System`을 직접 참조하지 않고 `Clock`을 생성자로 주입받는다.** `Clock.System`은 `app:shared`의 `AppModule.providesClock` 한 곳에서만 제공한다. 직접 참조하면 오늘 날짜와 경과 시간에 따라 갈리는 정책을 테스트가 고정된 시각으로 확인할 수 없다. 그래프가 만들지 않는 `feature`·`compose`의 state 홀더는 대상이 아니다.

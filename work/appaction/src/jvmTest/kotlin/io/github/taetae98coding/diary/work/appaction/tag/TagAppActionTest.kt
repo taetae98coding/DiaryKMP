@@ -110,7 +110,7 @@ class TagAppActionTest :
                 every { pageFilteredTagUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(message)))
                 val action = tagAppActionOf(pageFilteredTagUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.list(sort = null, cursor = null) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.list(sort = null, cursor = null) }.message shouldBe message
             }
         }
 
@@ -226,7 +226,7 @@ class TagAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.add(title = " ", emoji = null, description = null, color = null, linkedTagIds = emptyList())
-                }.message shouldBe "IllegalArgumentException: $message"
+                }.message shouldBe message
             }
         }
 
@@ -308,7 +308,7 @@ class TagAppActionTest :
                 coEvery { deleteTagUseCase(parameter = any()) } returns Result.failure(IllegalStateException(message))
                 val action = tagAppActionOf(deleteTagUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.delete(tagId = Arb.kotlinUuid().next().toString()) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.delete(tagId = Arb.kotlinUuid().next().toString()) }.message shouldBe message
             }
         }
 

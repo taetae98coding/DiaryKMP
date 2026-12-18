@@ -65,7 +65,7 @@ class LunarAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.list(startDate = dateRange.start.toString(), endDate = dateRange.endInclusive.toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
             }
         }
     })

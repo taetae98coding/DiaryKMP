@@ -504,7 +504,7 @@ class DDayAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.add(title = " ", description = null, color = null, baseDate = null, countsBaseDay = null, repeats = emptyList(), endDate = null, overflowPolicy = null, primaryTagId = null, tagIds = emptyList())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
             }
         }
 

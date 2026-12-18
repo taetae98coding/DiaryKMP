@@ -210,7 +210,7 @@ class MemoAppFunctionUseCaseTest {
 
             val error = response.shouldBeInstanceOf<ExecuteAppFunctionResponse.Error>().error
             error.shouldBeInstanceOf<AppFunctionAppUnknownException>()
-            error.errorMessage shouldBe "MemoTitleBlankException"
+            error.errorMessage shouldBe "Memo title is blank."
             coVerify(exactly = 1) { addMemoUseCase(parameter = any()) }
             confirmWriteNotCalled()
         }

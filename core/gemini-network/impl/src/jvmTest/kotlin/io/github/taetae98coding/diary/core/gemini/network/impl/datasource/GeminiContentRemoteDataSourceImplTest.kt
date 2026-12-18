@@ -293,8 +293,8 @@ class GeminiContentRemoteDataSourceImplTest :
             shouldThrow<GeminiException.InvalidContent> { createDataSource(createEngine(body = "data: {not json\n\n")).stream(request = request) }
 
             val report = reportList.single()
-            report.message shouldContain "POST generativelanguage.googleapis.com/v1beta/${request.model}:streamGenerateContent 200"
-            report.message shouldContain "JsonDecodingException"
+            report.message shouldBe "원격 응답 내용을 읽지 못함: POST generativelanguage.googleapis.com/v1beta/${request.model}:streamGenerateContent 200 내용의 구조가 다름"
+            report.throwable.cause shouldBe null
         }
 
         test("TC-ad9b9bbf-b6c9-4611-b438-bed0b7576447 대기 초과, 통신 오류, 도중에 끊긴 연결은 오류 보고를 남기지 않는다") {

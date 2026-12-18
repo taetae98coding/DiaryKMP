@@ -36,32 +36,32 @@ public val RemoteResponseFailureReport: ClientPlugin<RemoteResponseFailureReport
                 try {
                     proceed()
                 } catch (cause: ContentConvertException) {
-                    if (response.status.isSuccess()) reporter.reportUnreadableContent(response = response, reason = cause.toReason())
+                    if (response.status.isSuccess()) reporter.reportUnreadableContent(response = response, reason = MISMATCHED_STRUCTURE_REASON)
                     throw cause
                 }
 
             val body = result.response
             if (response.status.isSuccess() && body !is NullBody && !result.expectedType.type.isInstance(body)) {
-                reporter.reportUnreadableContent(response = response, reason = UNTRANSFORMED_REASON)
+                reporter.reportUnreadableContent(response = response, reason = UNEXPECTED_KIND_REASON)
             }
         }
     }
 
 // 응답 내용을 직접 나누어 읽는 호출처가 형식이 다른 내용을 만났을 때 같은 기준으로 보고한다. 보고 수단을 설치하지 않은 요청은 보고하지 않는다.
-public fun HttpResponse.reportUnreadableContent(cause: Throwable) {
+public fun HttpResponse.reportUnreadableContent() {
     if (!status.isSuccess()) return
 
-    call.attributes.getOrNull(ReporterKey)?.reportUnreadableContent(response = this, reason = cause.toReason())
+    call.attributes.getOrNull(ReporterKey)?.reportUnreadableContent(response = this, reason = MISMATCHED_STRUCTURE_REASON)
 }
 
 // Ktor를 거치지 않고 운영체제의 전송 수단으로 보낸 요청(iOS 백그라운드 파일 올리기)이 받은 응답을, 플러그인과 같은 기준과 형식으로 보고한다.
-// [unreadableCause]는 성공 응답의 내용을 기대한 형식으로 읽지 못했을 때만 넘긴다. 주소의 검색 조건은 받지 않는다.
+// [isContentUnreadable]은 성공 응답의 내용을 기대한 형식으로 읽지 못했을 때만 켠다. 주소의 검색 조건은 받지 않는다.
 public fun reportRemoteResponse(
     method: String,
     host: String,
     encodedPath: String,
     statusCode: Int,
-    unreadableCause: Throwable? = null,
+    isContentUnreadable: Boolean = false,
 ) {
     val status = HttpStatusCode.fromValue(statusCode)
     val target = "$method $host$encodedPath"
@@ -69,8 +69,8 @@ public fun reportRemoteResponse(
     when {
         status.isReportedFailure() -> reportTarget(target = target, message = "$STATUS_FAILURE_MESSAGE $target $statusCode")
 
-        status.isSuccess() && unreadableCause != null ->
-            reportTarget(target = target, message = "$UNREADABLE_CONTENT_MESSAGE $target $statusCode ${unreadableCause.toReason()}")
+        status.isSuccess() && isContentUnreadable ->
+            reportTarget(target = target, message = "$UNREADABLE_CONTENT_MESSAGE $target $statusCode $MISMATCHED_STRUCTURE_REASON")
     }
 }
 
@@ -119,12 +119,6 @@ internal class RemoteResponseFailureException(
     message: String,
 ) : Exception(message)
 
-// 읽지 못한 이유는 오류 종류로만 남긴다. 해석 오류의 문장에는 응답 내용 일부가 들어 있다.
-private fun Throwable.toReason(): String =
-    generateSequence(this) { throwable -> throwable.cause }
-        .map { throwable -> throwable::class.simpleName.orEmpty() }
-        .joinToString(separator = REASON_SEPARATOR)
-
 private fun HttpStatusCode.isReportedFailure(): Boolean = this == HttpStatusCode.Unauthorized || this == HttpStatusCode.Forbidden || value in SERVER_ERROR_RANGE
 
 private val ReporterKey: AttributeKey<RemoteResponseFailureReporter> = AttributeKey(name = "RemoteResponseFailureReporter")
@@ -133,5 +127,5 @@ private val SERVER_ERROR_RANGE: IntRange = 500..599
 
 private const val STATUS_FAILURE_MESSAGE = "원격 응답 실패:"
 private const val UNREADABLE_CONTENT_MESSAGE = "원격 응답 내용을 읽지 못함:"
-private const val UNTRANSFORMED_REASON = "NoTransformationFoundException"
-private const val REASON_SEPARATOR = " < "
+internal const val MISMATCHED_STRUCTURE_REASON = "내용의 구조가 다름"
+internal const val UNEXPECTED_KIND_REASON = "기대하지 않은 종류의 내용"

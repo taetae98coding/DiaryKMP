@@ -539,7 +539,7 @@ class ContactAppActionTest :
                 coEvery { deleteContactUseCase(parameter = any()) } returns Result.failure(IllegalStateException(message))
                 val action = contactAppActionOf(deleteContactUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.delete(contactId = Arb.kotlinUuid().next().toString()) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.delete(contactId = Arb.kotlinUuid().next().toString()) }.message shouldBe message
             }
         }
 
@@ -626,7 +626,7 @@ class ContactAppActionTest :
                 shouldThrow<AppActionException.InvalidArgument> { action.add(kind = AppActionEntityTagKind.CONTACT, entityId = Arb.kotlinUuid().next().toString(), tagId = "tag") }.message shouldBe "'tagId' must be an id."
                 shouldThrow<AppActionException.Failure> {
                     action.remove(kind = AppActionEntityTagKind.CONTACT, entityId = Arb.kotlinUuid().next().toString(), tagId = Arb.kotlinUuid().next().toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
                 coVerify(exactly = 0) { addEntityTagUseCase(parameter = any()) }
             }
         }

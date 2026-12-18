@@ -306,7 +306,7 @@ class PlaceAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.add(title = Arb.nonBlankString().next(), latitude = "north", longitude = "1e3", address = null, description = null, color = null, tagIds = emptyList())
-                }.message shouldBe "PlaceCoordinateInvalidException"
+                }.message shouldBe "Place coordinate is invalid."
                 parameter.captured.detail.coordinate.latitude
                     .isNaN() shouldBe true
                 parameter.captured.detail.coordinate.longitude
@@ -413,7 +413,7 @@ class PlaceAppActionTest :
                 shouldThrow<AppActionException.InvalidArgument> { action.add(kind = AppActionEntityTagKind.PLACE, entityId = Arb.kotlinUuid().next().toString(), tagId = "tag") }.message shouldBe "'tagId' must be an id."
                 shouldThrow<AppActionException.Failure> {
                     action.remove(kind = AppActionEntityTagKind.PLACE, entityId = Arb.kotlinUuid().next().toString(), tagId = Arb.kotlinUuid().next().toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
                 coVerify(exactly = 0) { addEntityTagUseCase(parameter = any()) }
             }
         }

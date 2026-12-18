@@ -145,7 +145,7 @@ class MemoLinkAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.tagAdd(memoId = Arb.kotlinUuid().next().toString(), tagId = Arb.kotlinUuid().next().toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
             }
         }
     })

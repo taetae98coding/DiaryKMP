@@ -162,7 +162,7 @@ class CalendarAppActionTest :
                 every { getCalendarHolidayUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(message)))
                 val action = calendarAppActionOf(getCalendarHolidayUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.holidayList(year = Arb.int(1900..2100).next()) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.holidayList(year = Arb.int(1900..2100).next()) }.message shouldBe message
             }
         }
     })

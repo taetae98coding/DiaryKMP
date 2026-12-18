@@ -152,7 +152,7 @@ class SearchAppActionTest :
                 every { searchMemoUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(message)))
                 val action = searchAppActionOf(searchMemoUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.memo(query = Arb.string().next(), sort = null, cursor = null) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.memo(query = Arb.string().next(), sort = null, cursor = null) }.message shouldBe message
             }
         }
     })

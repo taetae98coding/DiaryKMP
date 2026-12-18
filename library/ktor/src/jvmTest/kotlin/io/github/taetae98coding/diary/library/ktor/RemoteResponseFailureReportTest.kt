@@ -9,6 +9,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int
@@ -78,10 +79,10 @@ class RemoteResponseFailureReportTest :
             }
         }
 
-        test("TC-736f7b6b-267f-4e01-9b85-70a53caa72ff 성공 응답의 내용을 기대한 형식으로 읽지 못하면 오류 보고가 한 번 남는다") {
+        test("TC-97415501-54fe-4c61-9e52-73ae346ef115 성공 응답의 내용을 기대한 형식으로 읽지 못하면 그 경우를 이유로 담은 오류 보고가 한 번 남는다") {
             listOf(
-                MockEngine { respond(content = JSON_ARRAY, status = HttpStatusCode.OK, headers = JSON_HEADERS) } to "JsonConvertException",
-                MockEngine { respond(content = "<html></html>", status = HttpStatusCode.OK, headers = headersOf(HttpHeaders.ContentType, ContentType.Text.Html.toString())) } to "NoTransformationFoundException",
+                MockEngine { respond(content = JSON_ARRAY, status = HttpStatusCode.OK, headers = JSON_HEADERS) } to MISMATCHED_STRUCTURE_REASON,
+                MockEngine { respond(content = "<html></html>", status = HttpStatusCode.OK, headers = headersOf(HttpHeaders.ContentType, ContentType.Text.Html.toString())) } to UNEXPECTED_KIND_REASON,
             ).forEach { (engine, reason) ->
                 val reportList = recordCrashlyticsLog()
                 val client = createJsonHttpClient(baseUrl = BASE_URL, engine = engine)
@@ -89,7 +90,8 @@ class RemoteResponseFailureReportTest :
                 shouldThrowAny { client.get(PATH).body<JsonObject>() }
 
                 reportList shouldHaveSize 1
-                reportList.single().message shouldContain reason
+                reportList.single().message shouldBe "원격 응답 내용을 읽지 못함: GET $HOST/$PATH 200 $reason"
+                reportList.single().throwable.cause shouldBe null
             }
         }
 
@@ -247,17 +249,17 @@ class RemoteResponseFailureReportTest :
             val installed = createJsonHttpClient(baseUrl = BASE_URL, engine = jsonEngine(status = HttpStatusCode.OK, content = VALID_JSON))
             val notInstalled = HttpClient(jsonEngine(status = HttpStatusCode.OK, content = VALID_JSON))
 
-            installed.get(PATH).reportUnreadableContent(cause = IllegalStateException("unreadable"))
-            notInstalled.get("$BASE_URL$PATH").reportUnreadableContent(cause = IllegalStateException("unreadable"))
+            installed.get(PATH).reportUnreadableContent()
+            notInstalled.get("$BASE_URL$PATH").reportUnreadableContent()
 
-            reportList.single().message shouldContain "IllegalStateException"
+            reportList.single().message shouldEndWith " $MISMATCHED_STRUCTURE_REASON"
         }
 
         test("실패 응답에서는 응답 내용을 직접 읽는 호출처의 보고를 남기지 않는다") {
             val reportList = recordCrashlyticsLog()
             val client = createJsonHttpClient(baseUrl = BASE_URL, engine = jsonEngine(status = HttpStatusCode.BadRequest, content = ""), expectSuccess = false)
 
-            client.get(PATH).reportUnreadableContent(cause = IllegalStateException("unreadable"))
+            client.get(PATH).reportUnreadableContent()
 
             reportList.shouldBeEmpty()
         }
@@ -267,8 +269,8 @@ class RemoteResponseFailureReportTest :
 
             listOf(401, 403, 500, 503).forEach { status -> reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = status) }
             listOf(400, 404, 413, 200).forEach { status -> reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = status) }
-            reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = 200, unreadableCause = IllegalArgumentException("body"))
-            reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = 500, unreadableCause = IllegalArgumentException("body"))
+            reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = 200, isContentUnreadable = true)
+            reportRemoteResponse(method = "POST", host = HOST, encodedPath = "/$PATH", statusCode = 500, isContentUnreadable = true)
 
             reportList.map(CrashlyticsLog::message) shouldBe
                 listOf(
@@ -276,7 +278,7 @@ class RemoteResponseFailureReportTest :
                     "원격 응답 실패: POST $HOST/$PATH 403",
                     "원격 응답 실패: POST $HOST/$PATH 500",
                     "원격 응답 실패: POST $HOST/$PATH 503",
-                    "원격 응답 내용을 읽지 못함: POST $HOST/$PATH 200 IllegalArgumentException",
+                    "원격 응답 내용을 읽지 못함: POST $HOST/$PATH 200 $MISMATCHED_STRUCTURE_REASON",
                     "원격 응답 실패: POST $HOST/$PATH 500",
                 )
             reportList.map(CrashlyticsLog::issueKey).distinct() shouldBe listOf("POST $HOST/$PATH")

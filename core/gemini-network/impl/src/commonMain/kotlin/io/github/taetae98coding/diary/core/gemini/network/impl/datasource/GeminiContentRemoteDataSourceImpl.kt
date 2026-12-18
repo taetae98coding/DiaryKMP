@@ -124,8 +124,8 @@ internal class GeminiContentRemoteDataSourceImpl(
         val event =
             try {
                 json.decodeFromString<GenerateContentResponseRemoteEntity>(data)
-            } catch (exception: SerializationException) {
-                response.reportUnreadableContent(cause = exception)
+            } catch (_: SerializationException) {
+                response.reportUnreadableContent()
                 // 조각에는 생성된 내용이 담기므로 파싱 예외를 원인으로 잇지 않는다.
                 throw GeminiException.InvalidContent(detail = "stream event could not be read")
             }

@@ -250,7 +250,7 @@ class ChecklistAppActionTest :
                 coEvery { addChecklistUseCase(parameter = any()) } returns Result.failure(IllegalStateException(message))
                 val action = checklistAppActionOf(addChecklistUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.add(title = " ", description = null, items = emptyList(), tagIds = emptyList()) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.add(title = " ", description = null, items = emptyList(), tagIds = emptyList()) }.message shouldBe message
             }
         }
 
@@ -321,7 +321,7 @@ class ChecklistAppActionTest :
                 shouldThrow<AppActionException.InvalidArgument> { action.add(kind = AppActionEntityTagKind.CHECKLIST, entityId = Arb.kotlinUuid().next().toString(), tagId = "tag") }.message shouldBe "'tagId' must be an id."
                 shouldThrow<AppActionException.Failure> {
                     action.remove(kind = AppActionEntityTagKind.CHECKLIST, entityId = Arb.kotlinUuid().next().toString(), tagId = Arb.kotlinUuid().next().toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
                 coVerify(exactly = 0) { addEntityTagUseCase(parameter = any()) }
             }
         }

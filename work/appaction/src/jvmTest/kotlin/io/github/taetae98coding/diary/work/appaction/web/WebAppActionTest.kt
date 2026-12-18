@@ -272,7 +272,7 @@ class WebAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.add(title = Arb.nonBlankString().next(), url = " ", description = null, headers = emptyList(), tagIds = emptyList())
-                }.message shouldBe "WebUrlBlankException"
+                }.message shouldBe "Web URL is blank."
             }
         }
 
@@ -368,7 +368,7 @@ class WebAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.add(kind = AppActionEntityTagKind.WEB, entityId = Arb.kotlinUuid().next().toString(), tagId = Arb.kotlinUuid().next().toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
             }
         }
 

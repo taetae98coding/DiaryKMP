@@ -127,7 +127,7 @@ class MemoAppActionTest :
                 every { pageMemoUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(message)))
                 val action = memoListAppActionOf(pageMemoUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.list(sort = null, cursor = null) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.list(sort = null, cursor = null) }.message shouldBe message
             }
         }
 
@@ -403,7 +403,7 @@ class MemoAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     action.add(title = " ", description = null, color = null, dateTime = null, primaryTagId = null, tagIds = emptyList(), placeIds = emptyList(), webIds = emptyList(), contactIds = emptyList())
-                }.message shouldBe "MemoTitleBlankException"
+                }.message shouldBe "Memo title is blank."
             }
         }
 
@@ -539,7 +539,7 @@ class MemoAppActionTest :
                 coEvery { deleteMemoUseCase(parameter = any()) } returns Result.failure(IllegalStateException(message))
                 val action = memoAppActionOf(deleteMemoUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.delete(memoId = Arb.kotlinUuid().next().toString()) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.delete(memoId = Arb.kotlinUuid().next().toString()) }.message shouldBe message
             }
         }
 

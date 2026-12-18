@@ -229,7 +229,7 @@ class JvmMcpServerManagerTest :
                         .single()
                         .jsonObject
                         .getValue("text")
-                        .jsonPrimitive.content shouldBe "IllegalStateException: $message"
+                        .jsonPrimitive.content shouldBe message
                     manager.getState().first() shouldBe McpServerState.Running(address = mcpServerAddress(port = port))
                 } finally {
                     manager.stop()

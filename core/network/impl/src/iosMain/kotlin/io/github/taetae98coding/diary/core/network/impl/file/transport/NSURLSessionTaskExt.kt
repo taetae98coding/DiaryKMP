@@ -46,7 +46,7 @@ internal fun NSURLSessionTask.reportResponseFailure(
         host = url.host.orEmpty(),
         encodedPath = url.path.orEmpty(),
         statusCode = statusCode,
-        unreadableCause = result.exceptionOrNull(),
+        isContentUnreadable = result.isFailure,
     )
 }
 

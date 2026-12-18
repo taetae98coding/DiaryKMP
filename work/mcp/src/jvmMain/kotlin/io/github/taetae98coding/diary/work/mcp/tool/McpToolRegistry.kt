@@ -48,7 +48,7 @@ internal class McpToolRegistry(
 
 private fun McpToolSet.order(): Int {
     val order = mcpToolSetOrderList.indexOf(this::class)
-    check(order >= 0) { "${this::class.simpleName} is missing from mcpToolSetOrderList." }
+    check(order >= 0) { "A tool set with ${toolList.map(McpTool::name)} is missing from mcpToolSetOrderList." }
 
     return order
 }

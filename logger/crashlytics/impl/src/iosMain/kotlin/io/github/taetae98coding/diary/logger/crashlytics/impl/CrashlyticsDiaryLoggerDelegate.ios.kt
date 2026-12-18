@@ -9,14 +9,14 @@ import swiftPMImport.DiaryKmp.logger.crashlytics.logger.crashlytics.impl.FIRExce
 import swiftPMImport.DiaryKmp.logger.crashlytics.logger.crashlytics.impl.FIRStackFrame
 import kotlin.experimental.ExperimentalNativeApi
 
-private const val UNKNOWN_EXCEPTION_NAME = "Throwable"
+private const val EXCEPTION_NAME = "Throwable"
 
 internal actual fun recordException(log: CrashlyticsLog) {
     val throwable = log.throwable
     val symbolList = if (log.issueKey.isEmpty()) throwable.getStackTrace().toList() else listOf(log.issueKey)
     val exceptionModel =
         FIRExceptionModel(
-            name = throwable::class.simpleName ?: UNKNOWN_EXCEPTION_NAME,
+            name = EXCEPTION_NAME,
             reason = throwable.message.orEmpty(),
         ).apply {
             stackTrace = symbolList.map { symbol -> FIRStackFrame.stackFrameWithSymbol(symbol = symbol, file = "", line = 0L) }

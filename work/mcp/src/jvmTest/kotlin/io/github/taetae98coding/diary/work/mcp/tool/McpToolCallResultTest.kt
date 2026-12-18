@@ -28,16 +28,16 @@ class McpToolCallResultTest :
             received shouldBe value
         }
 
-        test("기능이 실패하면 예외 이름과 내용을 담은 실패로 바꾼다") {
+        test("기능이 실패하면 예외 이름 없이 내용만 담은 실패로 바꾼다") {
             val message = Arb.alphanumericString(prefix = "failure").next()
 
             tool { throw IllegalStateException(message) }.call(arguments = JsonObject(emptyMap())) shouldBe
-                McpToolCallResult.Failure(message = "IllegalStateException: $message")
+                McpToolCallResult.Failure(message = message)
         }
 
-        test("내용이 없는 실패는 예외 이름만 담는다") {
+        test("내용이 없는 실패는 예외 이름 대신 정해진 안내를 담는다") {
             tool { throw IllegalStateException() }.call(arguments = JsonObject(emptyMap())) shouldBe
-                McpToolCallResult.Failure(message = "IllegalStateException")
+                McpToolCallResult.Failure(message = "The request failed.")
         }
 
         test("받은 값이 잘못되어 실패하면 안내 문장만 담는다") {

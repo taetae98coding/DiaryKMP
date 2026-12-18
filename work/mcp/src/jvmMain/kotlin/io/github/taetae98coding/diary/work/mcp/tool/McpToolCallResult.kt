@@ -23,13 +23,6 @@ internal suspend fun McpTool.call(arguments: JsonObject): McpToolCallResult =
         McpToolCallResult.Failure(message = throwable.toFailureMessage())
     }
 
-private fun Throwable.toFailureMessage(): String {
-    val name = this::class.simpleName.orEmpty()
-    val detail = message.orEmpty()
+private fun Throwable.toFailureMessage(): String = message?.takeIf(String::isNotBlank) ?: UNKNOWN_FAILURE_MESSAGE
 
-    return when {
-        this is McpToolArgumentException -> detail
-        detail.isBlank() -> name
-        else -> "$name: $detail"
-    }
-}
+private const val UNKNOWN_FAILURE_MESSAGE = "The request failed."

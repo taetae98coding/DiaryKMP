@@ -329,7 +329,7 @@ class TagItemAppActionTest :
                 val action = tagItemAppActionOf(pageTagPlaceUseCase)
 
                 shouldThrow<AppActionException.Failure> { action.placeList(tagId = Arb.kotlinUuid().next().toString(), scope = null, sort = null, cursor = null) }.message shouldBe
-                    "IllegalStateException: $message"
+                    message
             }
         }
     })

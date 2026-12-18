@@ -232,7 +232,7 @@ private fun memoChangeCaseList(): List<TargetCase> =
             val memo = memoTarget(state)
             memoAppActionOf(memo.findUseCase).update(memoId = memo.id, title = null, description = null, color = null, dateTime = null, clearDateTime = null)
         },
-        TargetCase(name = "메모 복사", expected = "IllegalArgumentException: Required value was null.") { state ->
+        TargetCase(name = "메모 복사", expected = "Required value was null.") { state ->
             val memo = memoTarget(state)
             memoAppActionOf(memo.findUseCase).copy(memoId = memo.id)
         },

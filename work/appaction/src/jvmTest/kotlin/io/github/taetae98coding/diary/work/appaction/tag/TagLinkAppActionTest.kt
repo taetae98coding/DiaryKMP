@@ -66,7 +66,7 @@ class TagLinkAppActionTest :
                 coEvery { addTagLinkUseCase(parameter = any()) } returns Result.failure(IllegalArgumentException(message))
                 val action = tagLinkAppActionOf(addTagLinkUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.add(tagId = tagId, linkedTagId = tagId) }.message shouldBe "IllegalArgumentException: $message"
+                shouldThrow<AppActionException.Failure> { action.add(tagId = tagId, linkedTagId = tagId) }.message shouldBe message
             }
         }
     })

@@ -94,7 +94,7 @@ class MusicAppActionTest :
                 every { pageMusicUseCase(parameter = any()) } returns flowOf(Result.failure(IllegalStateException(message)))
                 val action = musicAppActionOf(pageMusicUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.list(sort = null, cursor = null) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.list(sort = null, cursor = null) }.message shouldBe message
             }
         }
 
@@ -168,7 +168,7 @@ class MusicAppActionTest :
                 val action = musicAppActionOf(addMusicUseCase)
 
                 shouldThrow<AppActionException.Failure> { action.add(title = Arb.nonBlankString().next(), artist = null, link = "https://example.com", tagIds = emptyList()) }.message shouldBe
-                    "MusicLinkNotYoutubeException"
+                    "Music link is not a YouTube link."
             }
         }
 
@@ -238,7 +238,7 @@ class MusicAppActionTest :
                 coEvery { deleteMusicUseCase(parameter = any()) } returns Result.failure(IllegalStateException(message))
                 val action = musicAppActionOf(deleteMusicUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.delete(musicId = Arb.kotlinUuid().next().toString()) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.delete(musicId = Arb.kotlinUuid().next().toString()) }.message shouldBe message
             }
         }
 
@@ -309,7 +309,7 @@ class MusicAppActionTest :
                 shouldThrow<AppActionException.InvalidArgument> { action.add(kind = AppActionEntityTagKind.MUSIC, entityId = Arb.kotlinUuid().next().toString(), tagId = "tag") }.message shouldBe "'tagId' must be an id."
                 shouldThrow<AppActionException.Failure> {
                     action.remove(kind = AppActionEntityTagKind.MUSIC, entityId = Arb.kotlinUuid().next().toString(), tagId = Arb.kotlinUuid().next().toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
                 coVerify(exactly = 0) { addEntityTagUseCase(parameter = any()) }
             }
         }

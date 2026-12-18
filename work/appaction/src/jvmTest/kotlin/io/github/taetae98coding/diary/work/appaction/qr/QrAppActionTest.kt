@@ -78,7 +78,7 @@ class QrAppActionTest :
                 every { pageQrUseCase() } returns flowOf(Result.failure(IllegalStateException(message)))
                 val action = qrAppActionOf(pageQrUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.list(cursor = null) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.list(cursor = null) }.message shouldBe message
             }
         }
 
@@ -151,7 +151,7 @@ class QrAppActionTest :
                 coEvery { addQrUseCase(parameter = any()) } returns Result.failure(QrValueEmptyException())
                 val action = qrAppActionOf(addQrUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.add(title = Arb.nonBlankString().next(), description = null, value = "", tagIds = emptyList()) }.message shouldBe "QrValueEmptyException"
+                shouldThrow<AppActionException.Failure> { action.add(title = Arb.nonBlankString().next(), description = null, value = "", tagIds = emptyList()) }.message shouldBe "QR value is empty."
             }
         }
 
@@ -168,10 +168,10 @@ class QrAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     qrAppActionOf(addQrUseCase).add(title = Arb.nonBlankString().next(), description = null, value = value, tagIds = emptyList())
-                }.message shouldBe "QrValueTooLongException"
+                }.message shouldBe "QR value is too long."
                 shouldThrow<AppActionException.Failure> {
                     qrAppActionOf(findQrUseCase, updateQrUseCase).update(qrId = qr.id.toString(), title = null, description = null, value = value)
-                }.message shouldBe "QrValueTooLongException"
+                }.message shouldBe "QR value is too long."
             }
         }
 
@@ -192,7 +192,7 @@ class QrAppActionTest :
 
                 shouldThrow<AppActionException.Failure> {
                     qrAppActionOf(findQrUseCase, updateQrUseCase).update(qrId = qr.id.toString(), title = title, description = null, value = null)
-                }.message shouldBe "QrValueTooLongException"
+                }.message shouldBe "QR value is too long."
                 coVerify(exactly = 1) { updateQrUseCase(parameter = match { parameter -> parameter.detail.value == storedValue && parameter.detail.title == title }) }
             }
         }
@@ -264,7 +264,7 @@ class QrAppActionTest :
                 coEvery { restoreQrUseCase(parameter = any()) } returns Result.failure(IllegalStateException(message))
                 val action = qrAppActionOf(restoreQrUseCase)
 
-                shouldThrow<AppActionException.Failure> { action.restore(qrId = Arb.kotlinUuid().next().toString()) }.message shouldBe "IllegalStateException: $message"
+                shouldThrow<AppActionException.Failure> { action.restore(qrId = Arb.kotlinUuid().next().toString()) }.message shouldBe message
             }
         }
 
@@ -335,7 +335,7 @@ class QrAppActionTest :
                 shouldThrow<AppActionException.InvalidArgument> { action.add(kind = AppActionEntityTagKind.QR, entityId = Arb.kotlinUuid().next().toString(), tagId = "tag") }.message shouldBe "'tagId' must be an id."
                 shouldThrow<AppActionException.Failure> {
                     action.remove(kind = AppActionEntityTagKind.QR, entityId = Arb.kotlinUuid().next().toString(), tagId = Arb.kotlinUuid().next().toString())
-                }.message shouldBe "IllegalStateException: $message"
+                }.message shouldBe message
                 coVerify(exactly = 0) { addEntityTagUseCase(parameter = any()) }
             }
         }

@@ -244,7 +244,7 @@ private fun routineTarget(isDeleted: Boolean): Target =
 private fun changeCaseList(): List<TargetCase> =
     listOf(
         TargetCase(toolName = "memo_update", idName = "memoId", toolSet = { useCaseList -> toolSetOf<MemoMcpToolSet>(*useCaseList.toTypedArray()) }, target = ::memoTarget),
-        TargetCase(toolName = "memo_copy", idName = "memoId", toolSet = { useCaseList -> toolSetOf<MemoMcpToolSet>(*useCaseList.toTypedArray()) }, target = ::memoTarget, expected = McpToolCallResult.Failure(message = "IllegalArgumentException: Required value was null.")),
+        TargetCase(toolName = "memo_copy", idName = "memoId", toolSet = { useCaseList -> toolSetOf<MemoMcpToolSet>(*useCaseList.toTypedArray()) }, target = ::memoTarget, expected = McpToolCallResult.Failure(message = "Required value was null.")),
         TargetCase(toolName = "memo_finish", idName = "memoId", toolSet = { useCaseList -> toolSetOf<MemoMcpToolSet>(*useCaseList.toTypedArray()) }, target = ::memoTarget),
         TargetCase(toolName = "memo_restart", idName = "memoId", toolSet = { useCaseList -> toolSetOf<MemoMcpToolSet>(*useCaseList.toTypedArray()) }, target = ::memoTarget),
         TargetCase(toolName = "memo_delete", idName = "memoId", toolSet = { useCaseList -> toolSetOf<MemoMcpToolSet>(*useCaseList.toTypedArray()) }, target = ::memoTarget),
