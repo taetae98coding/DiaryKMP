@@ -64,7 +64,6 @@
 | [Robolectric 테스트 사이에 `AndroidUiDispatcher` 예약 상태를 리플렉션으로 비움](robolectric-android-ui-dispatcher-reset.md) | 우회 | Compose UI 1.13.0, Robolectric 4.18.1 | 테스트 규칙이나 Robolectric이 예약 상태를 초기화 |
 | [Robolectric 테스트 사이에 `FileProvider` 경로 캐시를 리플렉션으로 비움](robolectric-file-provider-cache-reset.md) | 우회 | androidx.core(전이), Robolectric 4.18.1 | 공개 초기화 방법, 또는 `sCache` 필드 변경 |
 | [MockK agent가 남기는 CDS 경고를 클래스 공유를 꺼서 숨김](mockk-cds-sharing-warning.md) | 수용한 경고 | MockK 1.14.13, JDK 25 | 부트 classpath를 늘리지 않는 MockK 릴리스([mockk#1120](https://github.com/mockk/mockk/issues/1120)) |
-| [detekt 집계 태스크에 explicit API 모드를 직접 전달함](detekt-redundant-visibility-explicit-api.md) | 우회 | detekt 2.0.0-alpha.8 | detekt가 explicit API를 집계 태스크에도 전달([detekt#9063](https://github.com/detekt/detekt/issues/9063)은 NOT_PLANNED) |
 | [Kotlin Beta 기능 안내를 설정으로 숨김](kotlin-beta-feature-notices.md) | 수용한 경고 | Kotlin 2.5.0 | Swift export·expect/actual 클래스의 Stable 릴리스 |
 | [KMP Android 라이브러리가 KSP 리소스를 패키징하지 않아 직접 등록함](ksp-resources-kmp-android-library.md) | 우회 | AGP 9.5.3, KSP 2.3.15 | AGP나 KSP가 KSP 리소스를 자동 등록 |
 | [AppFunction 함수를 진입점 클래스 하나에 모아 detekt 크기 경고를 끔](appfunction-single-entry-point.md) | 수용한 경고 | androidx.appfunctions 1.0.0, Android 16 | 여러 클래스의 함수를 모아 주는 컴파일러, 또는 최소 버전 상향 |
@@ -75,7 +74,6 @@
 | [navigation3의 `rememberNavBackStack`이 요소 타입을 `NavKey`로 고정함](nav-back-stack-element-type.md) | 우회 | Navigation 3 1.2.0 | 요소 타입을 받는 오버로드 |
 | [Robolectric NATIVE 픽셀 테스트를 SDK 36으로 고정함](robolectric-sdk-37-marquee-capture.md) | 우회 | Robolectric 4.18.1, Compose foundation 1.13.0 | Robolectric이나 Compose foundation 업데이트 |
 | [Compose 1.13에서 다이얼로그 입력 칸을 처음 열 때 키보드가 간헐적으로 열리지 않음](compose-dialog-keyboard-intermittent.md) | 보류 | Compose Multiplatform 1.13.0 | 고쳐진 Compose foundation |
-| [iOS 상태 표시줄 누름을 받으려고 Compose 본문마다 대신 받을 스크롤 뷰를 붙임](ios-status-bar-scroll-to-top-mirror.md) | 보류 | Compose Multiplatform 1.13.0 | Compose가 스크롤 영역을 `scrollsToTop` 대상에 올리거나 떠 있는 창을 알려 주는 공개 수단 제공 |
 | [데스크톱 웹뷰를 Compose 아래에 그리고 입력 대상만 따로 고름](desktop-webview-below-compose.md) | 우회 | Compose Multiplatform 1.13.0, skiko 0.156.1 | Compose Desktop이 AppKit 뷰를 그리기 순서와 입력 판정 안에 두는 interop 제공 |
 | [Style의 크기 속성이 intrinsic 측정에 보고되지 않아 크기를 Modifier로 남김](compose-style-size-intrinsic.md) | 보류 | Compose Multiplatform 1.13.0 | `StyleOuterNode`가 intrinsic 측정을 재정의하는 foundation 릴리스 |
 | [Android 파일 올리기가 고른 파일을 영구 읽기 허락으로 다시 읽음](android-file-upload-reread-copy.md) | 보류 | androidx.work, Android 문서 선택 도구 | 50MB 사본 복사의 시간과 공간이 받아들일 만한지 확인 |
@@ -87,6 +85,8 @@
 
 | 항목 | 종류 | 해소 |
 | --- | --- | --- |
+| [iOS 상태 표시줄 누름을 받으려고 Compose 본문마다 대신 받을 스크롤 뷰를 붙임](ios-status-bar-scroll-to-top-mirror.md) | 보류 | 2026-12-18, checkTechDebt |
+| [detekt 집계 태스크에 explicit API 모드를 직접 전달함](detekt-redundant-visibility-explicit-api.md) | 우회 | 2026-12-18, checkTechDebt |
 | [coil의 Skia 디코더가 EXIF 방향을 무시함](coil-skia-exif-orientation.md) | 우회 | 2026-12-16, checkTechDebt |
 | [목록·상세 배치의 상세 placeholder를 entry decorator가 감싸지 않음](list-detail-placeholder-decorator.md) | 우회 | 2026-12-16, checkTechDebt |
 | [Guava가 참조하는 j2objc 주석이 없어 R8 경고를 끔](guava-j2objc-annotations-r8.md) | 수용한 경고 | 2026-12-16, checkTechDebt |
