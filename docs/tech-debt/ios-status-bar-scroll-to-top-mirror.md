@@ -25,3 +25,4 @@ iOS는 상태 표시줄 누름을 `UIScrollView`에만 전달하는데, Compose 
 ## 근거
 
 - [scrollsToTop – Apple Developer](https://developer.apple.com/documentation/uikit/uiscrollview/scrollstotop)
+- 2026-12-16 신호 점검: Compose가 상태 표시줄 누름을 지원해 달라는 [CMP-4187](https://youtrack.jetbrains.com/issue/CMP-4187)은 2026-11-28 `As designed`로 닫혔다. 화면에 스크롤 영역이 여럿일 때 대상을 고르려면 API 변경이 필요해 미뤘다며, 앱이 숨긴 `UIScrollView`를 두고 `scrollViewShouldScrollToTop`을 처리하라고 안내한다([KotlinConf 앱의 `ScrollToTopHandler.kt`](https://github.com/JetBrains/kotlinconf-app/blob/main/shared/src/iosMain/kotlin/org/jetbrains/kotlinconf/ScrollToTopHandler.kt)). 대신 받을 스크롤 뷰는 Compose가 권하는 방식과 같으므로 앞 신호는 가까운 시일에 오지 않는다. 다이얼로그·Bottom Sheet·메뉴가 떠 있는지 알려 주는 공개 수단도 [최신 릴리스](https://github.com/JetBrains/compose-multiplatform/releases) 1.13.0(카탈로그와 같음)까지 없어 `isUnderOverlay`의 추정은 그대로 둔다.

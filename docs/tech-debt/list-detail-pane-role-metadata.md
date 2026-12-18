@@ -14,7 +14,7 @@
 
 ## 지금 처리
 
-- `compose/core/src/commonMain/kotlin/io/github/taetae98coding/diary/compose/core/scene/ListDetailFocusNavEntryDecorator.kt`의 `NavEntry<*>.listDetailArea()`: 공개 팩토리 `listPane()`·`detailPane()`이 만든 맵의 값과 entry 메타데이터의 값이 같은 타입인지로 영역을 가린다. 팩토리가 값 하나만 담은 맵을 돌려준다는 데 기댄다(`values.single()`).
+- `compose/core/src/commonMain/kotlin/io/github/taetae98coding/diary/compose/core/scene/ListDetailFocusNavEntryDecorator.kt`의 `NavEntry<*>.listDetailArea()`: 공개 팩토리 `listPane()`·`detailPane()`이 만든 맵의 값과 entry 메타데이터의 값이 같은 타입인지로 영역을 가린다. 타입은 파일 상단의 `listPaneMetadataType`·`detailPaneMetadataType`이 팩토리 결과에서 꺼내 두며, 팩토리가 값 하나만 담은 맵을 돌려준다는 데 기댄다(`values.single()`).
 
 ## 해소 방법
 

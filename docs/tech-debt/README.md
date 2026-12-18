@@ -60,8 +60,7 @@
 | [Kotlin 2.5 문법을 포맷·정적 분석 도구가 파싱하지 못함](kotlin-2-5-syntax-tooling-support.md) | 보류 | spotless 8.12.0(ktlint 1.8.0), detekt 2.0.0-alpha.8 | spotless의 ktlint 2.x 지원, detekt의 companion block 오탐 수정 |
 | [고칠 수 없는 Gradle·AGP 경고](unfixable-build-warnings.md) | 수용한 경고 | AGP 9.5.3, androidx.baselineprofile 1.5.0, Kotlin 2.5.0 | 각 플러그인의 새 버전, `compose:testing`의 테스트나 타깃 추가 |
 | [데스크톱 AOT·AppCDS가 Mac App Store 샌드박스 빌드에서 동작하지 않음](desktop-aot-sandbox.md) | 보류 | Compose Multiplatform 1.13.0 | Compose 플러그인이 샌드박스 서명 전 학습 실행이나 번들 밖 아카이브 위치를 지원 |
-| [App Store pkg의 최소 OS를 앱과 맞추려고 jpackage에 resource 폴더를 직접 넘김](mac-app-store-pkg-minimum-os.md) | 우회 | Compose Multiplatform 1.13.0 | Compose가 pkg 단계에도 `--resource-dir`을 넘김 |
-| [Guava가 참조하는 j2objc 주석이 없어 R8 경고를 끔](guava-j2objc-annotations-r8.md) | 수용한 경고 | Guava 33.2.1(CameraX 1.7.0 전이), AGP 9.5.3 | Guava Android 변형이 j2objc-annotations를 다시 포함 |
+| [App Store pkg의 최소 OS를 앱과 맞추려고 jpackage에 resource 폴더를 직접 넘김](mac-app-store-pkg-minimum-os.md) | 우회 | Compose Multiplatform 1.13.0 | Compose가 pkg 단계에도 `--resource-dir`을 넘김([compose-multiplatform#5817](https://github.com/JetBrains/compose-multiplatform/pull/5817) master 머지, 1.13.0 다음 릴리스) |
 | [Robolectric 테스트 사이에 `AndroidUiDispatcher` 예약 상태를 리플렉션으로 비움](robolectric-android-ui-dispatcher-reset.md) | 우회 | Compose UI 1.13.0, Robolectric 4.18.1 | 테스트 규칙이나 Robolectric이 예약 상태를 초기화 |
 | [Robolectric 테스트 사이에 `FileProvider` 경로 캐시를 리플렉션으로 비움](robolectric-file-provider-cache-reset.md) | 우회 | androidx.core(전이), Robolectric 4.18.1 | 공개 초기화 방법, 또는 `sCache` 필드 변경 |
 | [MockK agent가 남기는 CDS 경고를 클래스 공유를 꺼서 숨김](mockk-cds-sharing-warning.md) | 수용한 경고 | MockK 1.14.13, JDK 25 | 부트 classpath를 늘리지 않는 MockK 릴리스([mockk#1120](https://github.com/mockk/mockk/issues/1120)) |
@@ -69,10 +68,9 @@
 | [Kotlin Beta 기능 안내를 설정으로 숨김](kotlin-beta-feature-notices.md) | 수용한 경고 | Kotlin 2.5.0 | Swift export·expect/actual 클래스의 Stable 릴리스 |
 | [KMP Android 라이브러리가 KSP 리소스를 패키징하지 않아 직접 등록함](ksp-resources-kmp-android-library.md) | 우회 | AGP 9.5.3, KSP 2.3.15 | AGP나 KSP가 KSP 리소스를 자동 등록 |
 | [AppFunction 함수를 진입점 클래스 하나에 모아 detekt 크기 경고를 끔](appfunction-single-entry-point.md) | 수용한 경고 | androidx.appfunctions 1.0.0, Android 16 | 여러 클래스의 함수를 모아 주는 컴파일러, 또는 최소 버전 상향 |
+| [iOS 공유 확장이 응답자 사슬에서 찾은 앱 객체로 앱을 엶](ios-share-extension-open-app.md) | 우회 | iOS 배포 대상 26.5 | 공유 확장에서 앱을 여는 공개 API, 또는 지금 방식이 막히는 iOS |
 | [Swift export가 `Throwable`과 `description` 멤버를 내보내지 않음](swift-export-throwable-description.md) | 우회 | Kotlin 2.5.0 | [KT-90497](https://youtrack.jetbrains.com/issue/KT-90497) 해결. `Throwable`은 Kotlin을 올릴 때 `KotlinError.description` 형식 재확인 |
 | [supabase-kt의 내부 API `httpConfig`로 Ktor 플러그인을 설치함](supabase-internal-http-config.md) | 우회 | supabase-kt 3.9.0 | 공개 플러그인 API, 또는 `@SupabaseInternal` 제거 |
-| [coil의 Skia 디코더가 EXIF 방향을 무시함](coil-skia-exif-orientation.md) | 우회 | coil 3.7.0 | non-Android `SkiaImageDecoder`의 EXIF 반영 |
-| [목록·상세 배치의 상세 placeholder를 entry decorator가 감싸지 않음](list-detail-placeholder-decorator.md) | 우회 | adaptive-navigation3 1.4.0-alpha01 | placeholder가 decorator 범위를 받는 릴리스 |
 | [목록·상세 배치에서 entry의 영역을 공개 API로 알 수 없음](list-detail-pane-role-metadata.md) | 우회 | adaptive-navigation3 1.4.0-alpha01 | entry의 영역을 읽는 공개 API를 내놓는 릴리스 |
 | [navigation3의 `rememberNavBackStack`이 요소 타입을 `NavKey`로 고정함](nav-back-stack-element-type.md) | 우회 | Navigation 3 1.2.0 | 요소 타입을 받는 오버로드 |
 | [Robolectric NATIVE 픽셀 테스트를 SDK 36으로 고정함](robolectric-sdk-37-marquee-capture.md) | 우회 | Robolectric 4.18.1, Compose foundation 1.13.0 | Robolectric이나 Compose foundation 업데이트 |
@@ -89,6 +87,9 @@
 
 | 항목 | 종류 | 해소 |
 | --- | --- | --- |
+| [coil의 Skia 디코더가 EXIF 방향을 무시함](coil-skia-exif-orientation.md) | 우회 | 2026-12-16, checkTechDebt |
+| [목록·상세 배치의 상세 placeholder를 entry decorator가 감싸지 않음](list-detail-placeholder-decorator.md) | 우회 | 2026-12-16, checkTechDebt |
+| [Guava가 참조하는 j2objc 주석이 없어 R8 경고를 끔](guava-j2objc-annotations-r8.md) | 수용한 경고 | 2026-12-16, checkTechDebt |
 | [데스크톱 WebDetail에서 웹 페이지 영역과 겹친 스낵바가 웹 페이지에 가려짐](desktop-webview-snackbar-overlap.md) | 보류 | 2026-12-16, mapOverlay |
 | [coil의 Skiko 버전 불일치 경고 제외](coil-skiko-version-mismatch.md) | 수용한 경고 | 2026-12-14, libUpdate |
 | [테스트의 `ExperimentalCoroutinesApi` opt-in 경고](test-coroutines-opt-in-warnings.md) | 수용한 경고 | 2026-12-04, updateTechDebt |

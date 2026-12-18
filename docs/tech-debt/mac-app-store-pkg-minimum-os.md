@@ -6,7 +6,7 @@
 | 종류 | 우회 |
 | 기록 | 2026-12-07, develop |
 | 기준 | Compose Multiplatform 1.13.0(`AbstractJPackageTask`), jpackage(Zulu 25.0.5.1) |
-| 해소 신호 | Compose 플러그인이 앱 이미지로 pkg를 만드는 단계(`package*Pkg`)에도 `--resource-dir`을 넘길 때 |
+| 해소 신호 | Compose 플러그인이 앱 이미지로 pkg를 만드는 단계(`package*Pkg`)에도 `--resource-dir`을 넘길 때. [compose-multiplatform#5817](https://github.com/JetBrains/compose-multiplatform/pull/5817)이 master에 머지됐고 1.13.0 다음 릴리스(1.14.0 예상)에 들어간다 |
 
 ## 현상
 

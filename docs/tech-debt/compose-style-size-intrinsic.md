@@ -6,7 +6,7 @@
 | 종류 | 보류 |
 | 기록 | 2026-12-14, libUpdate. [Compose Styles API 조사](../reference/compose-styles.md)의 `다시 볼 것`을 옮김 |
 | 기준 | Compose Multiplatform 1.13.0 |
-| 해소 신호 | `StyleOuterNode`가 `SizeNode`처럼 intrinsic 측정을 재정의하는 foundation 릴리스 |
+| 해소 신호 | Style의 크기가 intrinsic 측정에 보고되는 foundation 릴리스. 1.14.0-alpha02부터 `styleable()` 기반 API가 deprecated되고 `styleResolver` 기반 API로 바뀌므로, 새 API에서 다시 확인한다 |
 
 ## 현상
 
@@ -27,3 +27,4 @@
 
 - [Styles in Compose](https://developer.android.com/develop/ui/compose/styles)
 - [Compose Styles API 조사](../reference/compose-styles.md) (foundation 1.12.0 소스 기준 조사)
+- 2026-12-16 신호 점검: Compose Multiplatform 최신 안정은 1.13.0 그대로다. [Compose Foundation 1.14.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.14.0-alpha02) 릴리스 노트에 intrinsic 관련 Style 수정은 없고, 대신 `styleable()` 수정자와 `Style`·`StyleScope` 같은 관련 타입이 deprecated되어 `styleResolver` 수정자 기반 API로 바뀌었다(I54677). `androidx-main`은 2026-12-09 "Revert^2 [Styles API] Remove deprecated styleable() based API and types"로 옛 API를 지웠다. 이 저장소는 `styleable`을 `compose/*` 여러 곳에서 쓰므로 1.14로 올릴 때 Styles API 이행과 함께 이 항목을 다시 본다.

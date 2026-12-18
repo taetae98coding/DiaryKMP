@@ -15,6 +15,7 @@
 ## 지금 처리
 
 - `:compose:testing`의 `compose/testing/src/androidMain/kotlin/io/github/taetae98coding/diary/compose/testing/AndroidUiDispatcherTestReset.kt`에 있는 `resetAndroidUiDispatcher()`가 `AndroidUiDispatcher`의 비공개 필드 `lock`·`toRunTrampolined`·`toRunOnFrame`·`scheduledTrampolineDispatch`·`scheduledFrameDispatch`를 리플렉션으로 열어 비운다. 테스트가 `@Before`에서 부른다.
+- 같은 원인을 페이징을 화면 밖에서 미리 불러 두는 방식으로 피하는 테스트도 있다. `feature/contact/ui/src/androidHostTest/kotlin/io/github/taetae98coding/diary/feature/contact/ui/detail/memo/ContactDetailMemoPlaceholderTest.kt`와 `feature/place/ui/src/androidHostTest/kotlin/io/github/taetae98coding/diary/feature/place/ui/detail/memo/PlaceDetailMemoPlaceholderTest.kt`의 `loadedPlaceholderPagingDataFlow()`다. 해소되면 이 두 테스트도 화면이 페이지를 직접 받게 되돌릴 수 있다.
 - 선언은 이 파일 하나다. `ComposeTestPrimitivePlugin`이 `:compose:testing`을 적용 모듈의 `androidHostTest`에 넣어 화면 테스트가 이 함수를 부른다.
 - 절차는 [testcode-wave](../../.claude/skills/testcode-wave/SKILL.md)의 Robolectric 화면 테스트 항목이 소유한다.
 

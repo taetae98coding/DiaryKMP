@@ -6,7 +6,7 @@
 | 종류 | 보류 |
 | 기록 | 2026-12-03, `advanced-kotlin-feature` 브랜치(Kotlin 2.5.0 업그레이드) |
 | 기준 | Kotlin 2.5.0, spotless 8.12.0(기본 ktlint 1.8.0), detekt 2.0.0-alpha.8 |
-| 해소 신호 | spotless가 ktlint 2.x를 지원하는 릴리스([diffplug/spotless#3207](https://github.com/diffplug/spotless/pull/3207)), [detekt/detekt#9744](https://github.com/detekt/detekt/issues/9744) 해결 |
+| 해소 신호 | spotless가 ktlint 2.x를 지원하는 릴리스([diffplug/spotless#3207](https://github.com/diffplug/spotless/pull/3207)), [detekt/detekt#9744](https://github.com/detekt/detekt/issues/9744) 해결(companion block 테스트를 켜는 [detekt/detekt#9975](https://github.com/detekt/detekt/issues/9975)와 함께 본다) |
 
 ## 현상
 

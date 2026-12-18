@@ -6,7 +6,7 @@
 | 종류 | 우회 |
 | 기록 | 2026-12-15, modulization |
 | 기준 | ProjectGuard 1.0.0-rc03(`projectGuard`) |
-| 해소 신호 | 경계가 있는 경로 매칭(glob, 정규식, 접미사)을 지원하는 ProjectGuard 릴리스 |
+| 해소 신호 | 경계가 있는 경로 매칭(glob, 정규식, 접미사)을 지원하는 ProjectGuard 릴리스([ProjectGuard#51](https://github.com/rubensousa/ProjectGuard/issues/51) 정규식 지원 요청) |
 
 ## 현상
 
