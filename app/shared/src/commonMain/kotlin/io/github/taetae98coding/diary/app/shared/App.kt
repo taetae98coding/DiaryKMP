@@ -16,7 +16,6 @@ import io.github.taetae98coding.diary.app.shared.scaffold.AppScaffold
 import io.github.taetae98coding.diary.app.shared.web.ProvideDiaryWebSession
 import io.github.taetae98coding.diary.app.shared.web.RestoreWebLoginEffect
 import io.github.taetae98coding.diary.app.shared.web.SaveWebLoginEffect
-import io.github.taetae98coding.diary.compose.core.image.DiaryImageLoaderEffect
 import io.github.taetae98coding.diary.compose.map.LocalDiaryMapContentOverride
 import io.github.taetae98coding.diary.compose.permission.RequestPermissionEffect
 import io.github.taetae98coding.diary.compose.theme.DiaryTheme
@@ -50,7 +49,6 @@ private fun AppRoot(
     val webLoginViewModel = metroViewModel<AppWebLoginViewModel>()
     val appState = rememberAppState(configuration = dependencies.navKeySavedStateConfiguration)
 
-    DiaryImageLoaderEffect()
     RequestPermissionEffect(
         permission = Permission.NOTIFICATION,
         onResult = {},
