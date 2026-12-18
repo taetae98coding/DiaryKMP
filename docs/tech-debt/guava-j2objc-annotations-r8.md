@@ -2,9 +2,9 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 상태 | 열림 |
+| 상태 | 해소 |
 | 종류 | 수용한 경고 |
-| 기록 | 2026-12-06, develop |
+| 기록 | 2026-12-06, develop. 해소 2026-12-16, checkTechDebt |
 | 기준 | Guava 33.2.1(`androidx.camera:camera-compose` 1.7.0의 전이 의존성, Android 런타임 변형), AGP 9.5.3 |
 | 해소 신호 | 전이 Guava가 바뀔 때. Android 런타임 변형이 `com.google.j2objc:j2objc-annotations`를 다시 의존성에 넣으면 규칙이 필요 없다 |
 
@@ -25,3 +25,4 @@ CameraX 1.7.0으로 올리면서 전이 Guava가 32.0.1-android에서 33.2.1로 
 
 - `./gradlew :app:android:dependencyInsight --configuration realReleaseRuntimeClasspath --dependency com.google.guava:guava`: `androidRuntimeElements` 변형, `androidx.camera:camera-compose:1.7.0`이 끌어옴
 - `realReleaseRuntimeClasspath.txt` baseline 비교: `com.google.j2objc:j2objc-annotations:2.8` 제거, `guava:32.0.1-android` → `33.2.1-jre`
+- 2026-12-16 해소: QR 스캔을 시스템 스캐너로 바꾼 866855606에서 CameraX가 빠져 `realReleaseRuntimeClasspath.txt`의 Guava가 `32.0.1-android`로 돌아왔고 `com.google.j2objc:j2objc-annotations:2.8`이 다시 들어왔다. 규칙을 지우고 `./gradlew :app:android:minifyRealReleaseWithR8 -Pbuildkonfig.flavor=real`이 통과했다. 같은 날 UseCase 이름 유지 규칙도 지워 남은 규칙이 없으므로 `proguard-rules.pro`와 `proguardFiles`의 참조도 지웠다.

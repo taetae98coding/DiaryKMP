@@ -24,11 +24,13 @@ public class SignInWithAppleUseCase internal constructor(
         } catch (exception: CancellationException) {
             throw exception
         } catch (throwable: Throwable) {
-            DiaryLogger.log(log = ConsoleLog(tag = "SignInWithAppleUseCase", message = "로그인 수단 기록 실패", throwable = throwable))
+            DiaryLogger.log(log = ConsoleLog(tag = FEATURE_NAME, message = "로그인 수단 기록 실패", throwable = throwable))
         }
     }
 
     override fun onFailure(throwable: Throwable) {
-        DiaryLogger.logCrashlyticsFailure(source = this, throwable = throwable)
+        DiaryLogger.logCrashlyticsFailure(name = FEATURE_NAME, throwable = throwable)
     }
 }
+
+private const val FEATURE_NAME = "SignInWithAppleUseCase"
